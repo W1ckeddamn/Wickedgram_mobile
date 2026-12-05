@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   host-checks:
@@ -27,9 +27,7 @@ jobs:
           python3 .agents/skills/wickedgram-feature-status/scripts/validate_registry.py --config-map docs/audit/config-feature-map.json
       - name: Playlist model tests
         run: |
-          if [ -f Tools/test-playlists.sh ]; then
-            bash Tools/test-playlists.sh
-          fi
+          bash Tools/test-playlists.sh
 
   apk:
     needs: host-checks

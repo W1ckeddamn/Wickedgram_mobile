@@ -23,6 +23,12 @@ public final class PlaylistCodec {
             return root.put("playlists", lists).toString();
         } catch (JSONException e) { throw new IOException("Invalid playlist state", e); }
     }
+    public static State decodeForOwner(String raw, long owner) throws IOException {
+        State state = decode(raw);
+        if (owner <= 0 || state.ownerId() != owner || state.schemaVersion() != SCHEMA_VERSION)
+            throw new IOException("Foreign owner or unsupported playlist schema");
+        return state;
+    }
     public static State decode(String raw) throws IOException {
         try {
             JSONObject root = new JSONObject(raw);

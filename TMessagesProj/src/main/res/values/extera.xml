@@ -1460,4 +1460,21 @@
     <string name="MessageExportStickerToSavedMessages">Sticker sent to **Saved Messages**.</string>
     <string name="MessageExportStickerToUser">Sticker sent to **%1$s**.</string>
     <string name="MessageExportStickerToChats">Sticker sent to **%1$s**.</string>
+
+    <!-- Local playlists, shared by Full and Lite. -->
+    <string name="WgPlaylists">Local playlists</string>
+    <string name="WgPlaylistsInfo">Manage local playlists from the audio player menu. Stored separately for each account.</string>
+    <string name="WgPlaylistAdd">Add to local playlist</string>
+    <string name="WgPlaylistCreate">Create playlist</string>
+    <string name="WgPlaylistName">Playlist name</string>
+    <string name="WgPlaylistNameRequired">Enter a playlist name</string>
+    <string name="WgPlaylistRename">Rename playlist</string>
+    <string name="WgPlaylistDelete">Delete playlist</string>
+    <string name="WgPlaylistDeleteConfirm">Delete this local playlist? The original messages and audio files will be kept.</string>
+    <string name="WgPlaylistAdded">Added to playlist</string>
+    <string name="WgPlaylistDuplicate">This track is already in the playlist</string>
+    <string name="WgPlaylistError">Could not open or save the playlist. Check the active account and try again.</string>
+    <string name="WgPlaylistUnavailable">Track unavailable</string>
+    <string name="WgPlaylistPlay">Play from here</string>
+    <string name="WgPlaylistRemove">Remove from playlist</string>
 </resources>

@@ -30,7 +30,7 @@ public final class PlaylistRepository {
         library = new PlaylistLibrary(owner, new Storage() {
             public State read() throws IOException {
                 String raw = preferences.getString(key, null);
-                return raw == null ? null : PlaylistCodec.decode(raw);
+                return raw == null ? null : PlaylistCodec.decodeForOwner(raw, owner);
             }
             public void write(State state) throws IOException {
                 requireOwner();

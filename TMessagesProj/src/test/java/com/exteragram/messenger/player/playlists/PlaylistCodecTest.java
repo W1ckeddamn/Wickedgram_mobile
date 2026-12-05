@@ -18,7 +18,12 @@ public final class PlaylistCodecTest {
         rejected = false;
         try { PlaylistCodec.decode("broken-json"); } catch (IOException expected) { rejected = true; }
         check(rejected, "malformed root must fail without returning an empty library");
-        System.out.println("Playlist codec: 4 behavioral assertions passed");
+        rejected = false;
+        try { PlaylistCodec.decodeForOwner(PlaylistCodec.encode(state), 456); }
+        catch (IOException expected) { rejected = true; }
+        check(rejected, "backup from another owner must not be reassigned to active account");
+        check(PlaylistCodec.decodeForOwner(PlaylistCodec.encode(state), 123).equals(state), "own backup must be accepted");
+        System.out.println("Playlist codec: 6 behavioral assertions passed");
     }
     static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
 }

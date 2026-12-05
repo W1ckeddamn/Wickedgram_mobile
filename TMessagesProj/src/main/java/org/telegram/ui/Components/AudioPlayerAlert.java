@@ -1590,7 +1590,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                     idx++;
                 }
                 if (idx >= 0) {
-                    if (SharedConfig.playOrderReversed) {
+                    if (MediaController.getInstance().isCustomPlaylist() ? !SharedConfig.playOrderReversed : SharedConfig.playOrderReversed) {
                         layoutManager.scrollToPosition(idx);
                     } else {
                         layoutManager.scrollToPosition(playlist.size() - idx);
@@ -2576,7 +2576,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             if (searchWas) {
                 messageObject = searchResult.get(position);
                 needDivider = position + 1 < searchResult.size();
-            } else if (savedMusicList != null ? !SharedConfig.playOrderReversed : SharedConfig.playOrderReversed) {
+            } else if (savedMusicList != null || MediaController.getInstance().isCustomPlaylist() ? !SharedConfig.playOrderReversed : SharedConfig.playOrderReversed) {
                 messageObject = playlist.get(position);
                 needDivider = position + 1 < playlist.size();
             } else {
@@ -2888,6 +2888,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         }
 
         final ItemOptions o = ItemOptions.makeOptions(container, resourcesProvider, v, true);
+        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), resourcesProvider, messageObject, !noforwards);
         ItemOptions o2 = buildSaveOptions(o, messageObject);
         if (!isMyList()) {
             o.addIf(!noforwards, R.drawable.msg_stories_save, getString(R.string.AudioSaveTo), () -> o.openSwipeback(o2));
@@ -2979,6 +2980,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
     private void showOptions(AudioPlayerCell cell, MessageObject messageObject) {
         final ItemOptions o = ItemOptions.makeOptions(container, resourcesProvider, cell, true);
+        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), resourcesProvider, messageObject, !noforwards);
 
         if (isMyList()) {
             o.addIf(!noforwards, R.drawable.msg_forward, getString(R.string.Forward), () -> {

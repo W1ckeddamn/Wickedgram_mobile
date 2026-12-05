@@ -393,7 +393,7 @@ public class PlayerQueueView extends FrameLayout {
     }
 
     private boolean isDirectOrder() {
-        final boolean myList = delegate != null && delegate.getSavedMusicList() != null;
+        final boolean myList = MediaController.getInstance().isCustomPlaylist() || delegate != null && delegate.getSavedMusicList() != null;
         return myList != SharedConfig.playOrderReversed;
     }
 

@@ -1414,4 +1414,21 @@
     <string name="MaximumReactionsGroupValue_many">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupValue_other">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupInfo">Ограничьте количество разных реакций, которые можно поставить на сообщение, включая уже отправленные.</string>
+
+    <!-- Local playlists, shared by Full and Lite. -->
+    <string name="WgPlaylists">Локальные плейлисты</string>
+    <string name="WgPlaylistsInfo">Управление локальными плейлистами из меню аудиоплеера. У каждого аккаунта своя библиотека.</string>
+    <string name="WgPlaylistAdd">Добавить в локальный плейлист</string>
+    <string name="WgPlaylistCreate">Создать плейлист</string>
+    <string name="WgPlaylistName">Название плейлиста</string>
+    <string name="WgPlaylistNameRequired">Введите название плейлиста</string>
+    <string name="WgPlaylistRename">Переименовать плейлист</string>
+    <string name="WgPlaylistDelete">Удалить плейлист</string>
+    <string name="WgPlaylistDeleteConfirm">Удалить этот локальный плейлист? Исходные сообщения и аудиофайлы сохранятся.</string>
+    <string name="WgPlaylistAdded">Добавлено в плейлист</string>
+    <string name="WgPlaylistDuplicate">Этот трек уже есть в плейлисте</string>
+    <string name="WgPlaylistError">Не удалось открыть или сохранить плейлист. Проверьте активный аккаунт и повторите попытку.</string>
+    <string name="WgPlaylistUnavailable">Трек недоступен</string>
+    <string name="WgPlaylistPlay">Воспроизвести отсюда</string>
+    <string name="WgPlaylistRemove">Убрать из плейлиста</string>
 </resources>

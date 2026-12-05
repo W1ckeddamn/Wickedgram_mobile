@@ -1174,6 +1174,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         }
         final boolean serviceTrack = PlayerActions.isServiceTrack(messageObject);
         final ItemOptions o = makeMenu(moreButton, true, false);
+        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), getThemedResourcesProvider(), messageObject, !noforwards);
         if (!serviceTrack) {
             if (!isMyList() && !noforwards) {
                 final ItemOptions saveTo = buildSaveOptions(o, messageObject);
@@ -1414,6 +1415,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
 
     private void showTrackOptions(PlayerQueueCell cell, MessageObject messageObject) {
         final ItemOptions o = makeMenu(cell, true, false);
+        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), getThemedResourcesProvider(), messageObject, !noforwards);
         if (isMyList()) {
             addForwardAndShare(o, messageObject);
             o.addIf(!noforwards, R.drawable.menu_download_round, getString(R.string.SaveToMusic), () -> {
@@ -1980,7 +1982,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         if (messageObject != null) {
             final ArrayList<MessageObject> playlist = MediaController.getInstance().getPlaylist();
             final int index = playlist.indexOf(messageObject);
-            final long dialogId = list == null && !MediaController.getInstance().currentPlaylistIsGlobalSearch() ? messageObject.getDialogId() : 0;
+            final long dialogId = list == null && !MediaController.getInstance().isCustomPlaylist() && !MediaController.getInstance().currentPlaylistIsGlobalSearch() ? messageObject.getDialogId() : 0;
             if (dialogId != musicCountDialogId) {
                 musicCountDialogId = dialogId;
                 musicCount = 0;
@@ -1990,7 +1992,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
             }
             final int total = Math.max(playlist.size(), musicCount);
             if (index >= 0 && total > 1) {
-                final boolean direct = (list == null) == SharedConfig.playOrderReversed;
+                final boolean direct = MediaController.getInstance().isCustomPlaylist() ? !SharedConfig.playOrderReversed : (list == null) == SharedConfig.playOrderReversed;
                 final int number = direct ? total - playlist.size() + index + 1 : playlist.size() - index;
                 subtitle = formatString(R.string.PlayerTrackOf, number, total);
             }

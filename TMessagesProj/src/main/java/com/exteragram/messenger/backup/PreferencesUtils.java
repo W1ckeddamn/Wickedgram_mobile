@@ -23,6 +23,8 @@ import androidx.annotation.Nullable;
 import androidx.collection.LongSparseArray;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.player.playlists.PlaylistRepository;
+import com.exteragram.messenger.player.playlists.PlaylistCodec;
 import com.exteragram.messenger.ai.AiConfig;
 import com.exteragram.messenger.ai.network.backend.OnDeviceAvailability;
 import com.exteragram.messenger.pillstack.core.PillStackConfig;
@@ -155,6 +157,7 @@ public class PreferencesUtils {
             PillStackConfig.CONFIG_NAME,
             CustomPillStore.CONFIG_NAME,
             MAIN_CONFIG,
+            PlaylistRepository.CONFIG_NAME,
     };
     private static PreferencesUtils instance;
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
@@ -197,6 +200,13 @@ public class PreferencesUtils {
 
     private BackupItem findBackupItem(String config, String key) {
         if (TextUtils.isEmpty(config) || TextUtils.isEmpty(key)) {
+            return null;
+        }
+        if (PlaylistRepository.CONFIG_NAME.equals(config)) {
+            for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+                UserConfig user = UserConfig.getInstance(account);
+                if (user.isClientActivated() && key.equals("owner_" + user.getClientUserId())) return new BackupItem(key, String.class);
+            }
             return null;
         }
         switch (config) {
@@ -245,6 +255,13 @@ public class PreferencesUtils {
         BackupItem item = findBackupItem(config, key);
         if (item == null || value == null) {
             return false;
+        }
+
+        if (PlaylistRepository.CONFIG_NAME.equals(config)) {
+            try {
+                String raw = value instanceof JsonElement ? ((JsonElement) value).getAsString() : (String) value;
+                PlaylistCodec.decodeForOwner(raw, Long.parseLong(key.substring("owner_".length())));
+            } catch (Exception e) { return false; }
         }
 
         JsonElement element = value instanceof JsonElement
