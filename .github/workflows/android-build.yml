@@ -2,8 +2,20 @@ name: Full and Lite Android APK
 
 on:
   push:
-    branches: ["codex/custom-playlists"]
+    branches: ["main", "codex/custom-playlists"]
   workflow_dispatch:
+    inputs:
+      use_ccache:
+        description: Cache C/C++ compilation
+        type: boolean
+        default: true
+
+# Keep these exact package versions aligned with TMessagesProj/build.gradle.
+env:
+  ANDROID_PLATFORM_PACKAGE: android-37.0
+  ANDROID_BUILD_TOOLS: 36.0.0
+  ANDROID_NDK_VERSION: 29.0.14206865
+  ANDROID_CMAKE_VERSION: 4.0.3
 
 permissions:
   contents: read
@@ -17,6 +29,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Cache verified host JSON dependency
+        uses: actions/cache@v4
+        with:
+          path: build/playlist-tests/json.jar
+          key: playlist-json-v1-${{ runner.os }}-${{ hashFiles('Tools/test-playlists.sh') }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -38,10 +57,17 @@ jobs:
       matrix:
         edition: [full, lite]
     env:
+      USE_CCACHE: ${{ github.event_name != 'workflow_dispatch' || inputs.use_ccache }}
+      CCACHE_DIR: ${{ github.workspace }}/build/ccache
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_COMPILERCHECK: content
       GRADLE_TASK: ${{ matrix.edition == 'full' && ':TMessagesProj:assembleFullArm64Debug' || ':TMessagesProj:assembleLiteArm64Debug' }}
     steps:
+      - name: Fetch submodules in parallel
+        run: git config --global submodule.fetchJobs 4
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
           submodules: recursive
       - uses: actions/setup-java@v4
         with:
@@ -51,6 +77,47 @@ jobs:
         with:
           python-version: "3.11"
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Cache analyzer downloads
+        if: matrix.edition == 'full'
+        uses: actions/cache@v4
+        with:
+          path: Tools/temp/analyzer
+          key: analyzer-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Tools/download_analyzer.py', 'TMessagesProj/gradle/extera-python.gradle') }}-${{ github.run_id }}
+          restore-keys: |
+            analyzer-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Tools/download_analyzer.py', 'TMessagesProj/gradle/extera-python.gradle') }}-
+      - name: Locate Android SDK
+        id: android-paths
+        run: echo "sdk=${ANDROID_HOME}" >> "${GITHUB_OUTPUT}"
+      - name: Cache exact Android packages
+        id: android-toolchain
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ steps.android-paths.outputs.sdk }}/platforms/${{ env.ANDROID_PLATFORM_PACKAGE }}
+            ${{ steps.android-paths.outputs.sdk }}/build-tools/${{ env.ANDROID_BUILD_TOOLS }}
+            ${{ steps.android-paths.outputs.sdk }}/ndk/${{ env.ANDROID_NDK_VERSION }}
+            ${{ steps.android-paths.outputs.sdk }}/cmake/${{ env.ANDROID_CMAKE_VERSION }}
+            ${{ steps.android-paths.outputs.sdk }}/licenses
+          key: android-sdk-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.ANDROID_PLATFORM_PACKAGE }}-${{ env.ANDROID_BUILD_TOOLS }}-${{ env.ANDROID_NDK_VERSION }}-${{ env.ANDROID_CMAKE_VERSION }}
+      - name: Restore native compiler cache
+        if: env.USE_CCACHE == 'true'
+        id: ccache-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.edition }}-${{ env.ANDROID_NDK_VERSION }}-${{ env.ANDROID_CMAKE_VERSION }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.edition }}-${{ env.ANDROID_NDK_VERSION }}-${{ env.ANDROID_CMAKE_VERSION }}-
+      - name: Install and configure ccache
+        if: env.USE_CCACHE == 'true'
+        id: ccache-setup
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ccache
+          ccache --max-size 1G
+          ccache --zero-stats
       - name: Prepare ignored credentials
         env:
           API_CONFIGURATION: ${{ secrets.ANDROID_API_KEYS }}
@@ -74,17 +141,39 @@ jobs:
           target.write_bytes(base64.b64decode(keystore, validate=True))
           PY
       - name: Install Android toolchain
+        if: steps.android-toolchain.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           # API 37 is published as android-37.0 in the SDK package repository.
-          "${SDKMANAGER}" --install "platforms;android-37.0" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.3"
-          printf 'sdk.dir=%s\ncmake.dir=%s\npython.build=%s\n' "${ANDROID_HOME}" "${ANDROID_HOME}/cmake/4.0.3" "$(command -v python3.11)" > local.properties
+          "${SDKMANAGER}" --install "platforms;${ANDROID_PLATFORM_PACKAGE}" "build-tools;${ANDROID_BUILD_TOOLS}" "ndk;${ANDROID_NDK_VERSION}" "cmake;${ANDROID_CMAKE_VERSION}"
+      - name: Configure local toolchain paths
+        run: |
+          set -euo pipefail
+          test -f "${ANDROID_HOME}/platforms/${ANDROID_PLATFORM_PACKAGE}/android.jar"
+          test -x "${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          test -x "${ANDROID_HOME}/cmake/${ANDROID_CMAKE_VERSION}/bin/cmake"
+          printf 'sdk.dir=%s\ncmake.dir=%s\npython.build=%s\n' "${ANDROID_HOME}" "${ANDROID_HOME}/cmake/${ANDROID_CMAKE_VERSION}" "$(command -v python3.11)" > local.properties
       - name: Assemble selected APK
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p build/reports/wickedgram
-          bash ./gradlew "${GRADLE_TASK}" --console=plain --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' 2>&1 | tee build/reports/wickedgram/assemble.log
+          ccache_args=()
+          if [ "${USE_CCACHE}" = true ]; then
+            ccache_args+=("-Pwickedgram.ccache=$(command -v ccache)")
+          fi
+          bash ./gradlew "${GRADLE_TASK}" "-Pwickedgram.buildNumber=${{ github.run_number }}" "${ccache_args[@]}" --console=plain --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' 2>&1 | tee build/reports/wickedgram/assemble.log
+      - name: Native compiler cache statistics
+        if: ${{ !cancelled() && steps.ccache-setup.outcome == 'success' }}
+        run: ccache --show-stats --verbose
+      - name: Save native compiler cache
+        if: ${{ !cancelled() && steps.ccache-setup.outcome == 'success' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
       - name: Record APK provenance
         env:
           EDITION: ${{ matrix.edition }}
