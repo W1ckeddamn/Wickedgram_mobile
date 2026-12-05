@@ -18,6 +18,14 @@ import static com.exteragram.messenger.player.playlists.PlaylistLibrary.*;
 public final class PlaylistRepository {
     public static final org.telegram.messenger.DispatchQueue QUEUE = new org.telegram.messenger.DispatchQueue("playlist-storage");
     public static final String CONFIG_NAME = "wickedgram_playlists";
+    private static final java.util.concurrent.ConcurrentHashMap<Long, PlaylistPolicy.VersionGate> versions = new java.util.concurrent.ConcurrentHashMap<>();
+    private static PlaylistPolicy.VersionGate version(long owner) { return versions.computeIfAbsent(owner, ignored -> new PlaylistPolicy.VersionGate()); }
+    public static void onRestore() {
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            long owner = UserConfig.getInstance(account).getClientUserId();
+            if (owner > 0) version(owner).changed();
+        }
+    }
     private final int account;
     private final long owner;
     private final PlaylistLibrary library;
@@ -36,6 +44,7 @@ public final class PlaylistRepository {
             public void write(State state) throws IOException {
                 requireOwner();
                 if (!preferences.edit().putString(key, PlaylistCodec.encode(state)).commit()) throw new IOException("Playlist write failed");
+                version(owner).changed();
             }
         });
     }
@@ -103,6 +112,8 @@ public final class PlaylistRepository {
             try {
                 PlaylistRepository fresh = forAccount(account);
                 if (fresh.owner != owner) return;
+                PlaylistPolicy.VersionGate gate = version(owner);
+                long[] expected = {gate.token()};
                 Playlist list = fresh.get(id);
                 ArrayList<Row> rows = new ArrayList<>(fresh.resolve(id));
                 int state = org.telegram.tgnet.ConnectionsManager.getInstance(account).getConnectionState();
@@ -114,7 +125,7 @@ public final class PlaylistRepository {
                         boolean cached = row.message() != null && (row.message().mediaExists || row.message().attachPathExists);
                         if (!PlaylistPolicy.available(row.track().unavailable(), false, cached, false)) rows.set(i, new Row(row.track(), null));
                     }
-                    deliver(list, rows, callback);
+                    deliver(list, rows, expected[0], callback);
                     return;
                 }
                 java.util.Map<Long, ArrayList<Integer>> groups = new java.util.HashMap<>();
@@ -125,7 +136,7 @@ public final class PlaylistRepository {
                 ArrayList<ArrayList<Integer>> batches = new ArrayList<>();
                 for (var group : groups.values()) for (int i = 0; i < group.size(); i += 100)
                     batches.add(new ArrayList<>(group.subList(i, Math.min(group.size(), i + 100))));
-                if (batches.isEmpty()) { deliver(list, rows, callback); return; }
+                if (batches.isEmpty()) { deliver(list, rows, expected[0], callback); return; }
                 java.util.concurrent.atomic.AtomicInteger pending = new java.util.concurrent.atomic.AtomicInteger(batches.size());
                 java.util.HashSet<TrackKey> invalid = new java.util.HashSet<>();
                 for (var batch : batches) {
@@ -144,6 +155,7 @@ public final class PlaylistRepository {
                     org.telegram.tgnet.ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> QUEUE.postRunnable(() -> {
                         try {
                             requireOwner();
+                            if (!gate.isCurrent(expected[0])) return;
                             TLRPC.messages_Messages messages = response instanceof TLRPC.messages_Messages ? (TLRPC.messages_Messages) response : null;
                             for (int index : batch) {
                                 Row old = rows.get(index);
@@ -165,8 +177,14 @@ public final class PlaylistRepository {
                             if (pending.decrementAndGet() == 0) {
                                 PlaylistRepository latest = forAccount(account);
                                 if (latest.owner != owner) return;
-                                for (TrackKey key : invalid) latest.library.markUnavailable(key);
-                                deliver(list, rows, callback);
+                                for (TrackKey key : invalid) {
+                                    if (!gate.isCurrent(expected[0])) return;
+                                    State before = latest.library.snapshot();
+                                    latest.library.markUnavailable(key);
+                                    if (before != latest.library.snapshot()) expected[0]++;
+                                }
+                                if (!gate.isCurrent(expected[0])) return;
+                                deliver(list, rows, expected[0], callback);
                             }
                         } catch (Exception e) { fail(e, failure); }
                     }));
@@ -174,11 +192,11 @@ public final class PlaylistRepository {
             } catch (Exception e) { fail(e, failure); }
         });
     }
-    private void deliver(Playlist list, List<Row> rows, java.util.function.Consumer<Resolved> callback) {
+    private void deliver(Playlist list, List<Row> rows, long expected, java.util.function.Consumer<Resolved> callback) {
         requireOwner();
         Resolved result = new Resolved(list, List.copyOf(rows));
         org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> {
-            if (UserConfig.getInstance(account).getClientUserId() == owner && UserConfig.getInstance(account).isClientActivated()) callback.accept(result);
+            if (version(owner).isCurrent(expected) && UserConfig.getInstance(account).getClientUserId() == owner && UserConfig.getInstance(account).isClientActivated()) callback.accept(result);
         });
     }
     private void fail(Exception error, java.util.function.Consumer<Exception> failure) {
@@ -190,6 +208,7 @@ public final class PlaylistRepository {
     public static void invalidate(int account, long dialog, long channel, java.util.Set<Integer> ids) {
         long owner = UserConfig.getInstance(account).getClientUserId();
         if (owner <= 0) return;
+        version(owner).changed();
         QUEUE.postRunnable(() -> {
             try {
                 PlaylistRepository repository = forAccount(account);

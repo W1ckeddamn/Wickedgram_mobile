@@ -593,6 +593,7 @@ public class PreferencesUtils {
         for (String config : configs) {
             importConfig(jsonObject, config);
         }
+        PlaylistRepository.onRestore();
 
         ExteraConfig.reloadConfig();
         PillStackConfig.setConfigLoaded(false);

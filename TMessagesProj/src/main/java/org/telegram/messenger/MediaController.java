@@ -1783,6 +1783,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         cancelVideoConvert(null);
     }
 
+    private final com.exteragram.messenger.player.playlists.PlaylistPolicy.VersionGate queueVersion = new com.exteragram.messenger.player.playlists.PlaylistPolicy.VersionGate();
+    public long getPlaylistVersion() { return queueVersion.token(); }
     private boolean customPlaylist;
     private long customPlaylistOwner;
     private int customPlaylistAccount = -1;
@@ -1791,6 +1793,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
     private void invalidateCustomQueue(java.util.function.Predicate<MessageObject> matches) {
         int account = customPlaylistAccount;
+        queueVersion.changed();
         if (playingMessageObject != null && matches.test(playingMessageObject)) cleanupPlayer(false, true);
         playlist.removeIf(matches);
         shuffledPlaylist.removeIf(matches);
@@ -1800,6 +1803,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
 
     private void clearPlaylist() {
+        queueVersion.changed();
         customPlaylist = false;
         customPlaylistOwner = 0;
         customPlaylistAccount = -1;

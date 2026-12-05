@@ -2637,12 +2637,13 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         }
 
         private void processSearch(final String query) {
+            final long queueVersion = MediaController.getInstance().getPlaylistVersion();
             AndroidUtilities.runOnUIThread(() -> {
                 final ArrayList<MessageObject> copy = new ArrayList<>(playlist);
                 Utilities.searchQueue.postRunnable(() -> {
                     String search1 = query.trim().toLowerCase();
                     if (search1.length() == 0) {
-                        updateSearchResults(new ArrayList<>(), query);
+                        updateSearchResults(new ArrayList<>(), query, queueVersion);
                         return;
                     }
                     String search2 = LocaleController.getInstance().getTranslitString(search1);
@@ -2695,14 +2696,14 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                         }
                     }
 
-                    updateSearchResults(resultArray, query);
+                    updateSearchResults(resultArray, query, queueVersion);
                 });
             });
         }
 
-        private void updateSearchResults(final ArrayList<MessageObject> documents, String query) {
+        private void updateSearchResults(final ArrayList<MessageObject> documents, String query, long queueVersion) {
             AndroidUtilities.runOnUIThread(() -> {
-                if (!searching) {
+                if (!searching || MediaController.getInstance().getPlaylistVersion() != queueVersion) {
                     return;
                 }
                 searchWas = true;

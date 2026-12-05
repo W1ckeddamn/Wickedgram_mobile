@@ -26,7 +26,12 @@ public final class PlaylistPolicyTest {
   check(!PlaylistPolicy.backupFits(1048577, 50), "oversized library must be reported, not silently filtered");
   check(!PlaylistPolicy.backupFits(100, 4194305), "exported encoded file must fit import limit");
   check(PlaylistPolicy.backupFits(100, 1000), "bounded backup roundtrip");
-  System.out.println("Playlist policy: 13 behavioral assertions passed");
+  PlaylistPolicy.VersionGate gate = new PlaylistPolicy.VersionGate();
+  long response = gate.token();
+  gate.changed();
+  check(!gate.isCurrent(response), "delete/restore/queue change must discard an older async response");
+  check(gate.isCurrent(gate.token()), "new response generation may publish");
+  System.out.println("Playlist policy: 15 behavioral assertions passed");
  }
  static void check(boolean condition, String message) { if(!condition) throw new AssertionError(message); }
 }
