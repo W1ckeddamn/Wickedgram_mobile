@@ -23,7 +23,10 @@ public final class PlaylistCodecTest {
         catch (IOException expected) { rejected = true; }
         check(rejected, "backup from another owner must not be reassigned to active account");
         check(PlaylistCodec.decodeForOwner(PlaylistCodec.encode(state), 123).equals(state), "own backup must be accepted");
-        System.out.println("Playlist codec: 6 behavioral assertions passed");
+        State deleted = new State(1, 123, List.of(new Playlist("one", "list", 1,
+            List.of(new TrackRef(new TrackKey(123, -1009, 8), 77, "snapshot", "title", "author", true)))));
+        check(PlaylistCodec.decodeForOwner(PlaylistCodec.encode(deleted), 123).equals(deleted), "authoritative unavailable state survives JSON backup/restart");
+        System.out.println("Playlist codec: 7 behavioral assertions passed");
     }
     static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
 }

@@ -19,7 +19,10 @@ public final class PlaylistLibrary {
 
     public record TrackKey(long ownerId, long dialogId, int messageId) { }
 
-    public record TrackRef(TrackKey key, long documentId, String snapshot, String title, String author) {
+    public record TrackRef(TrackKey key, long documentId, String snapshot, String title, String author, boolean unavailable) {
+        public TrackRef(TrackKey key, long documentId, String snapshot, String title, String author) {
+            this(key, documentId, snapshot, title, author, false);
+        }
         public TrackRef {
             snapshot = snapshot == null ? "" : snapshot;
             title = title == null ? "" : title;
@@ -111,6 +114,23 @@ public final class PlaylistLibrary {
         if (!tracks.removeIf(track -> track.key().equals(key))) return false;
         replace(index, new Playlist(previous.id(), previous.title(), previous.createdAt(), tracks));
         return true;
+    }
+
+    public synchronized void markUnavailable(TrackKey key) throws IOException {
+        ArrayList<Playlist> next = new ArrayList<>();
+        boolean changed = false;
+        for (Playlist list : state.playlists()) {
+            ArrayList<TrackRef> tracks = new ArrayList<>();
+            for (TrackRef track : list.tracks()) {
+                if (track.key().equals(key) && !track.unavailable()) {
+                    track = new TrackRef(track.key(), track.documentId(), track.snapshot(), track.title(), track.author(), true);
+                    changed = true;
+                }
+                tracks.add(track);
+            }
+            next.add(new Playlist(list.id(), list.title(), list.createdAt(), tracks));
+        }
+        if (changed) persist(next);
     }
 
     private int indexOf(String id) {

@@ -1789,6 +1789,16 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
     public boolean isCustomPlaylist() { return customPlaylist; }
 
+    private void invalidateCustomQueue(java.util.function.Predicate<MessageObject> matches) {
+        int account = customPlaylistAccount;
+        if (playingMessageObject != null && matches.test(playingMessageObject)) cleanupPlayer(false, true);
+        playlist.removeIf(matches);
+        shuffledPlaylist.removeIf(matches);
+        syncPlaylistNum(SharedConfig.shuffleMusic ? shuffledPlaylist : playlist);
+        NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.customPlaylistChanged);
+    }
+
+
     private void clearPlaylist() {
         customPlaylist = false;
         customPlaylistOwner = 0;
@@ -1965,6 +1975,12 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
             long channelId = (Long) args[1];
             ArrayList<Integer> markAsDeletedMessages = (ArrayList<Integer>) args[0];
+            java.util.Set<Integer> deletedIds = new java.util.HashSet<>(markAsDeletedMessages);
+            com.exteragram.messenger.player.playlists.PlaylistRepository.invalidate(account, 0, channelId, deletedIds);
+            if (customPlaylist && customPlaylistAccount == account) {
+                invalidateCustomQueue(message -> message.messageOwner.peer_id.channel_id == channelId && deletedIds.contains(message.getId()));
+            }
+
             if (playingMessageObject != null) {
                 if (playingMessageObject.currentAccount == account && channelId == playingMessageObject.messageOwner.peer_id.channel_id) {
                     if (markAsDeletedMessages.contains(playingMessageObject.getId())) {
@@ -1987,7 +2003,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
         } else if (id == NotificationCenter.removeAllMessagesFromDialog) {
             long did = (Long) args[0];
-            if (playingMessageObject != null && playingMessageObject.getDialogId() == did) {
+            com.exteragram.messenger.player.playlists.PlaylistRepository.invalidate(account, did, 0, java.util.Set.of());
+            if (customPlaylist && customPlaylistAccount == account) invalidateCustomQueue(message -> message.getDialogId() == did);
+
+            if (playingMessageObject != null && playingMessageObject.currentAccount == account && playingMessageObject.getDialogId() == did) {
                 cleanupPlayer(false, true);
             }
         } else if (id == NotificationCenter.musicDidLoad) {
@@ -3016,11 +3035,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         currentPlaylistNum = selection.selectedIndex();
         playMusicAgain = !sameActive;
         if (SharedConfig.shuffleMusic) buildShuffledPlayList(selection.selected());
-        if (sameActive) {
-            NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.moreMusicDidLoad, 0);
-            return true;
-        }
-        return playMessage(selection.selected());
+        boolean started = playMessage(selection.selected());
+        NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.customPlaylistChanged);
+        return started;
     }
 
     private static com.exteragram.messenger.player.playlists.PlaylistLibrary.TrackKey customTrackKey(MessageObject message) {
@@ -3041,6 +3058,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public boolean setPlaylist(ArrayList<MessageObject> messageObjects, MessageObject current, long mergeDialogId, boolean loadMusic, PlaylistGlobalSearchParams params, long topicId) {
+        boolean leavingCustom = customPlaylist;
+        if (leavingCustom && isSamePlayingMessage(current)) current = playingMessageObject;
+
         if (!customPlaylist && playingMessageObject == current) {
             int newIdx = playlist.indexOf(current);
             if (newIdx >= 0) {
@@ -3059,6 +3079,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         int maxId = Integer.MIN_VALUE;
         for (int a = messageObjects.size() - 1; a >= 0; a--) {
             MessageObject messageObject = messageObjects.get(a);
+            if (leavingCustom) messageObject = com.exteragram.messenger.player.playlists.PlaylistQueue.reuseActive(
+                    messageObject, playingMessageObject, MediaController::customTrackKey);
             if (messageObject.isMusic()) {
                 int id = messageObject.getId();
                 if (id > 0 || isSecretChat) {
@@ -3089,7 +3111,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 }
             }
         }
-        return playMessage(current);
+        boolean started = playMessage(current);
+        if (leavingCustom) NotificationCenter.getInstance(current.currentAccount).postNotificationName(NotificationCenter.customPlaylistChanged);
+        return started;
     }
 
     private void sortPlaylist() {
@@ -3272,13 +3296,13 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         }
         boolean last = false;
         final int wasCurrentPlaylistNum = currentPlaylistNum;
-        int connectionState = ConnectionsManager.getInstance(UserConfig.selectedAccount).getConnectionState();
+        int connectionState = ConnectionsManager.getInstance(playingMessageObject != null ? playingMessageObject.currentAccount : UserConfig.selectedAccount).getConnectionState();
         boolean offline = connectionState == ConnectionsManager.ConnectionStateWaitingForNetwork;
         currentPlaylistNum += direction;
         if (offline) {
             while (currentPlaylistNum < playlist.size() && currentPlaylistNum >= 0) {
                 MessageObject audio = playlist.get(currentPlaylistNum);
-                if (audio != null && audio.mediaExists) {
+                if (audio != null && (audio.mediaExists || customPlaylist && audio.attachPathExists)) {
                     break;
                 }
                 currentPlaylistNum += direction;
@@ -3289,7 +3313,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             if (offline) {
                 while (currentPlaylistNum >= 0 && currentPlaylistNum < playlist.size() && (direction > 0 ? currentPlaylistNum <= wasCurrentPlaylistNum : currentPlaylistNum >= wasCurrentPlaylistNum)) {
                     MessageObject audio = playlist.get(currentPlaylistNum);
-                    if (audio != null && audio.mediaExists) {
+                    if (audio != null && (audio.mediaExists || customPlaylist && audio.attachPathExists)) {
                         break;
                     }
                     currentPlaylistNum += direction;

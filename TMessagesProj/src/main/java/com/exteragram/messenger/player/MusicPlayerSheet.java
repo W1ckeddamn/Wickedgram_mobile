@@ -767,6 +767,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
                 .add(NotificationCenter.fileLoadProgressChanged)
                 .add(NotificationCenter.musicDidLoad)
                 .add(NotificationCenter.moreMusicDidLoad)
+                .add(NotificationCenter.customPlaylistChanged)
                 .add(NotificationCenter.musicIdsLoaded)
                 .add(NotificationCenter.mediaCountDidLoad)
                 .addGlobal(NotificationCenter.messagePlayingSpeedChanged);
@@ -2321,7 +2322,13 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        if (id == NotificationCenter.messagePlayingDidStart || id == NotificationCenter.messagePlayingPlayStateChanged || id == NotificationCenter.messagePlayingDidReset) {
+        if (id == NotificationCenter.customPlaylistChanged) {
+            savedMusicList = MediaController.getInstance().currentSavedMusicList;
+            queueView.clearSearch();
+            queueView.update();
+            bindMessage(false, true);
+            updateHeader();
+        } else if (id == NotificationCenter.messagePlayingDidStart || id == NotificationCenter.messagePlayingPlayStateChanged || id == NotificationCenter.messagePlayingDidReset) {
             bindMessage(id == NotificationCenter.messagePlayingDidReset && args.length > 1 && (Boolean) args[1], true);
             if (id == NotificationCenter.messagePlayingDidStart) {
                 final MessageObject messageObject = (MessageObject) args[0];

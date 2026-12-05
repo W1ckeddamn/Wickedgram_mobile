@@ -17,7 +17,7 @@ public final class PlaylistCodec {
                 JSONArray tracks = new JSONArray();
                 for (TrackRef track : list.tracks()) tracks.put(new JSONObject()
                     .put("owner", track.key().ownerId()).put("dialog", track.key().dialogId()).put("message", track.key().messageId())
-                    .put("document", track.documentId()).put("snapshot", track.snapshot()).put("title", track.title()).put("author", track.author()));
+                    .put("document", track.documentId()).put("snapshot", track.snapshot()).put("title", track.title()).put("author", track.author()).put("unavailable", track.unavailable()));
                 lists.put(new JSONObject().put("id", list.id()).put("title", list.title()).put("created", list.createdAt()).put("tracks", tracks));
             }
             return root.put("playlists", lists).toString();
@@ -45,7 +45,7 @@ public final class PlaylistCodec {
                         if (track == null) continue;
                         try {
                             tracks.add(new TrackRef(new TrackKey(exactLong(track, "owner"), exactLong(track, "dialog"), exactInt(track, "message")),
-                                exactLong(track, "document"), track.getString("snapshot"), track.optString("title"), track.optString("author")));
+                                exactLong(track, "document"), track.getString("snapshot"), track.optString("title"), track.optString("author"), track.optBoolean("unavailable", false)));
                         } catch (JSONException ignored) { }
                     }
                     lists.add(new Playlist(list.getString("id"), list.getString("title"), list.optLong("created"), tracks));

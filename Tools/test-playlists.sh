@@ -17,3 +17,5 @@ classpath="$out:$json"
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) classpath="$out;$json";; esac
 javac --release 17 -encoding UTF-8 -cp "$classpath" -d "$out" "$main/PlaylistCodec.java" "$tests/PlaylistCodecTest.java"
 java -cp "$classpath" com.exteragram.messenger.player.playlists.PlaylistCodecTest
+javac --release 17 -encoding UTF-8 -cp "$out" -d "$out" "$main/PlaylistPolicy.java" "$tests/PlaylistPolicyTest.java"
+java -cp "$out" com.exteragram.messenger.player.playlists.PlaylistPolicyTest

@@ -25,6 +25,7 @@ import androidx.collection.LongSparseArray;
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.player.playlists.PlaylistRepository;
 import com.exteragram.messenger.player.playlists.PlaylistCodec;
+import com.exteragram.messenger.player.playlists.PlaylistPolicy;
 import com.exteragram.messenger.ai.AiConfig;
 import com.exteragram.messenger.ai.network.backend.OnDeviceAvailability;
 import com.exteragram.messenger.pillstack.core.PillStackConfig;
@@ -508,9 +509,10 @@ public class PreferencesUtils {
         }
 
         try {
+            String backup = getBackup(true);
             FileOutputStream stream = new FileOutputStream(file);
             OutputStreamWriter writer = new OutputStreamWriter(stream, StandardCharsets.UTF_8);
-            writer.write(getBackup(true));
+            writer.write(backup);
             writer.flush();
             writer.close();
 
@@ -522,17 +524,33 @@ public class PreferencesUtils {
                     }
                 }
             });
+        } catch (BackupTooLargeException e) {
+            BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.WgPlaylistBackupTooLarge)).show();
         } catch (Exception e) {
             FileLog.e(e);
         }
     }
+
+    private static final class BackupTooLargeException extends IllegalStateException { }
 
     public String getBackup(boolean encrypt) {
         AiConfig.ensureConfigMigrated();
         JsonObject jsonPrefs = new JsonObject();
 
         for (String config : configs) {
-            JsonObject object = toJsonObject(config, getPreferences(config).getAll());
+            Map<String, ?> values = getPreferences(config).getAll();
+            JsonObject object;
+            if (PlaylistRepository.CONFIG_NAME.equals(config)) {
+                object = new JsonObject();
+                for (Map.Entry<String, ?> entry : values.entrySet()) {
+                    if (findBackupItem(config, entry.getKey()) == null || !(entry.getValue() instanceof String raw)) continue;
+                    // Do not silently drop a whole owner library at the generic string limit.
+                    if (encrypt && !PlaylistPolicy.backupFits(raw.length(), 0)) throw new BackupTooLargeException();
+                    try { PlaylistCodec.decodeForOwner(raw, Long.parseLong(entry.getKey().substring("owner_".length()))); }
+                    catch (Exception e) { if (encrypt) throw new BackupTooLargeException(); else continue; }
+                    object.addProperty(entry.getKey(), raw);
+                }
+            } else object = toJsonObject(config, values);
             if (!object.isEmpty()) {
                 jsonPrefs.add(config, object);
             }
@@ -541,7 +559,9 @@ public class PreferencesUtils {
         String backupData = gson.toJson(jsonPrefs);
 
         if (encrypt) {
-            return InvisibleEncryptor.encode(backupData);
+            String encoded = InvisibleEncryptor.encode(backupData);
+            if (!PlaylistPolicy.backupFits(0, encoded.getBytes(StandardCharsets.UTF_8).length)) throw new BackupTooLargeException();
+            return encoded;
         } else {
             return backupData;
         }
@@ -685,7 +705,7 @@ public class PreferencesUtils {
                     if (isExpectedValue(config, key, value)) {
                         return true;
                     } else {
-                        FileLog.e("Unexpected value: " + key + " " + value);
+                        FileLog.e("Rejected backup field: " + config + "/" + key);
                     }
                 }
             }

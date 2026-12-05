@@ -11,6 +11,9 @@ public final class PlaylistQueue {
     public record Selection<T>(List<T> messages, T selected, int selectedIndex) {
         public Selection { messages = List.copyOf(messages); }
     }
+    public static <T> T reuseActive(T candidate, T active, Function<T, TrackKey> keyOf) {
+        return active != null && keyOf.apply(candidate).equals(keyOf.apply(active)) ? active : candidate;
+    }
     public static <T> Selection<T> select(List<T> available, TrackKey selectedKey,
             T active, Function<T, TrackKey> keyOf) {
         ArrayList<T> messages = new ArrayList<>(available);

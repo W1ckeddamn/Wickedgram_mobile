@@ -20,7 +20,10 @@ public final class PlaylistQueueTest {
         boolean immutable = false;
         try { result.messages().clear(); } catch (UnsupportedOperationException expected) { immutable = true; }
         check(immutable, "result must be immutable");
-        System.out.println("Playlist queue: 6 behavioral assertions passed");
+        check(PlaylistQueue.reuseActive(a, active, Song::key) == active,
+            "destination chat queue must keep reconstructed active instance for shuffle transitions");
+        check(PlaylistQueue.reuseActive(b, active, Song::key) == b, "different dialogs must not be substituted");
+        System.out.println("Playlist queue: 8 behavioral assertions passed");
     }
     static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
 }
