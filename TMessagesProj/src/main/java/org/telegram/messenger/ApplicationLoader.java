@@ -54,6 +54,7 @@ import com.exteragram.messenger.utils.network.RemoteUtils;
 import com.exteragram.messenger.utils.system.AppProcess;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GooglePlayServicesUtil;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.analytics.FirebaseAnalytics;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
@@ -177,7 +178,8 @@ public class ApplicationLoader extends Application implements Provider {
         } catch (Exception e) {
             FileLog.e(e);
         }
-        return new File("/data/data/com.exteragram.messenger/files");
+        String pkg = applicationContext != null ? applicationContext.getPackageName() : BuildConfig.APPLICATION_ID;
+        return new File("/data/data/" + pkg + "/files");
     }
 
     public static File getFilesDirFixed(String child) {
@@ -493,16 +495,47 @@ public class ApplicationLoader extends Application implements Provider {
         }
     }
 
+    private static volatile Boolean firebaseAvailable;
     private static FirebaseAnalytics firebaseAnalytics;
     private static FirebaseCrashlytics firebaseCrashlytics;
 
+    public static boolean isFirebaseAvailable() {
+        Boolean cached = firebaseAvailable;
+        if (cached != null) {
+            return cached;
+        }
+        synchronized (ApplicationLoader.class) {
+            if (firebaseAvailable != null) {
+                return firebaseAvailable;
+            }
+            boolean available = false;
+            try {
+                Context context = applicationContext;
+                if (context != null) {
+                    available = !FirebaseApp.getApps(context).isEmpty() || FirebaseApp.initializeApp(context) != null;
+                }
+            } catch (Throwable ignored) {
+                available = false;
+            }
+            firebaseAvailable = available;
+            return available;
+        }
+    }
+
     private void initFirebase() {
         AndroidUtilities.runOnUIThread(() -> {
-            firebaseAnalytics = FirebaseAnalytics.getInstance(this);
-            firebaseCrashlytics = FirebaseCrashlytics.getInstance();
-            firebaseCrashlytics.setCustomKey("app_flavor", BuildVars.IS_LITE_VERSION ? "lite" : "full");
-            firebaseAnalytics.setAnalyticsCollectionEnabled(ExteraConfig.getUseGoogleAnalytics());
-            firebaseCrashlytics.setCrashlyticsCollectionEnabled(ExteraConfig.getUseGoogleCrashlytics());
+            if (!isFirebaseAvailable()) {
+                return;
+            }
+            try {
+                firebaseAnalytics = FirebaseAnalytics.getInstance(this);
+                firebaseCrashlytics = FirebaseCrashlytics.getInstance();
+                firebaseCrashlytics.setCustomKey("app_flavor", BuildVars.IS_LITE_VERSION ? "lite" : "full");
+                firebaseAnalytics.setAnalyticsCollectionEnabled(ExteraConfig.getUseGoogleAnalytics());
+                firebaseCrashlytics.setCrashlyticsCollectionEnabled(ExteraConfig.getUseGoogleCrashlytics());
+            } catch (Throwable e) {
+                FileLog.e(e);
+            }
         });
     }
 

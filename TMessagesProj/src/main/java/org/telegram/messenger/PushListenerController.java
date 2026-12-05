@@ -1848,6 +1848,10 @@ public class PushListenerController {
         public boolean hasServices() {
             if (hasServices == null) {
                 try {
+                    if (!ApplicationLoader.isFirebaseAvailable()) {
+                        hasServices = false;
+                        return false;
+                    }
                     int resultCode = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(ApplicationLoader.applicationContext);
                     hasServices = resultCode == ConnectionResult.SUCCESS;
                 } catch (Exception e) {

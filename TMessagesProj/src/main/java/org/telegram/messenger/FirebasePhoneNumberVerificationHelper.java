@@ -157,7 +157,7 @@ public class FirebasePhoneNumberVerificationHelper {
     }
 
     public static void getVerificationSupportInfo(Utilities.Callback<List<VerificationSupportResult>> callback) {
-        if (!BuildVars.SUPPORTS_FPNV) {
+        if (!BuildVars.SUPPORTS_FPNV || !ApplicationLoader.isFirebaseAvailable()) {
             callback.run(Collections.emptyList());
             return;
         }
