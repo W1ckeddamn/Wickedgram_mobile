@@ -1,0 +1,4 @@
+interface:
+  display_name: "Инвентаризация функций Wickedgram"
+  short_description: "Реестр функций по коду, diff и точкам применения"
+  default_prompt: "Используй $wickedgram-inventory для обновления списка функций и различий с 100gram по текущим исходникам."

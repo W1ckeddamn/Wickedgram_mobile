@@ -1,0 +1,4 @@
+interface:
+  display_name: "Перенос функций в Wickedgram"
+  short_description: "Добавление нужных функций поверх новой базы"
+  default_prompt: "Используй $wickedgram-port-feature для реализации выбранных функций из реестра без потери возможностей новой базы."

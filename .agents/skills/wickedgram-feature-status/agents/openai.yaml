@@ -1,0 +1,4 @@
+interface:
+  display_name: "Статусы функций Wickedgram"
+  short_description: "Что есть, что реализовано и что проверено на деле"
+  default_prompt: "Используй $wickedgram-feature-status для обновления журнала готовности функций по фактическим изменениям и проверкам."

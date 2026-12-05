@@ -1,0 +1,4 @@
+interface:
+  display_name: "Сборка и проверка Wickedgram"
+  short_description: "APK, актуальная среда и доказательства проверки"
+  default_prompt: "Используй $wickedgram-build-verify для сборки нужного APK и точной фиксации выполненных проверок."
