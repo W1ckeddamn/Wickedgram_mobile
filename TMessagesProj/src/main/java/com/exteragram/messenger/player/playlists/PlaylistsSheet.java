@@ -25,6 +25,7 @@ import static com.exteragram.messenger.player.playlists.PlaylistLibrary.*;
 /** Shared UI; all library IO is serialized off the UI thread. */
 public final class PlaylistsSheet implements NotificationCenter.NotificationCenterDelegate {
     private final Context context;
+    private final android.app.Activity activity;
     private final Theme.ResourcesProvider resources;
     private final int account;
     private final long owner;
@@ -32,6 +33,7 @@ public final class PlaylistsSheet implements NotificationCenter.NotificationCent
     private boolean observing;
     private PlaylistsSheet(Context context, Theme.ResourcesProvider resources, int account) {
         this.context = context; this.resources = resources; this.account = account;
+        activity = AndroidUtilities.findActivity(context);
         owner = UserConfig.getInstance(account).getClientUserId();
     }
     public static void addMenu(ItemOptions menu, Context context, Theme.ResourcesProvider resources,
@@ -45,7 +47,8 @@ public final class PlaylistsSheet implements NotificationCenter.NotificationCent
         menu.add(R.drawable.msg_list, getString(R.string.WgPlaylists), () -> { menu.dismiss(); sheet.lists(null); });
     }
     private boolean live() {
-        return ExteraConfig.getCustomPlaylistsEnabled() && PlaylistPolicy.canPublish(account, owner,
+        return activity != null && !activity.isFinishing() && !activity.isDestroyed()
+                && ExteraConfig.getCustomPlaylistsEnabled() && PlaylistPolicy.canPublish(account, owner,
                 UserConfig.selectedAccount, UserConfig.getInstance(account).getClientUserId(), UserConfig.getInstance(account).isClientActivated());
     }
     private interface Work<T> { T run(PlaylistRepository repository) throws Exception; }
