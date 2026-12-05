@@ -3205,71 +3205,140 @@
       "id": "MUS03",
       "title": "Собственные плейлисты: создать, rename, delete",
       "area": "Плеер и музыкальная библиотека",
-      "parity": "not_found",
-      "parity_note": "Не найден аналог менеджера произвольных локальных плейлистов",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "partial",
+      "parity_note": "Адаптирована локальная библиотека Full/Lite, управление в обоих плеерах; окончательная проверка Android и устройства ещё не выполнена.",
+      "target_revision": "a7178c3832303e67e0bc07354410812da426d1ca",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/player/playlists/PlaylistsSheet.java",
+          "symbol": "lists, editName, open",
+          "summary": "Создание, переименование и удаление с подтверждением через общую UI обоих плееров."
+        }
+      ],
+      "acceptance": [
+        "При включённой настройке создать, переименовать и удалить локальный плейлист в современном и классическом плеере."
+      ],
       "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "related_ids": [
+        "MUS04",
+        "MUS05",
+        "MUS06",
+        "MUS07"
+      ],
+      "notes": "Исправления свежего code review внесены. Финальная feature CI этой ревизии ожидает выполнения; build/device acceptance не завершены. Runtime на устройстве не проверен. Серверная проверка сообщений нужна онлайн; офлайн разрешены локальные файлы, кроме известных удалённых. Размер backup ограничен 1 MiB/string и 4 MiB/file; при превышении экспорт показывает ошибку, неполная копия не выдаётся."
     },
     {
       "id": "MUS04",
       "title": "Добавлять/удалять треки, защита от дублей и unavailable track",
       "area": "Плеер и музыкальная библиотека",
-      "parity": "not_found",
-      "parity_note": "Не найдено как часть своих плейлистов",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "partial",
+      "parity_note": "Адаптирована локальная библиотека Full/Lite, управление в обоих плеерах; окончательная проверка Android и устройства ещё не выполнена.",
+      "target_revision": "a7178c3832303e67e0bc07354410812da426d1ca",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/player/playlists/PlaylistLibrary.java",
+          "symbol": "addTrack, removeTrack",
+          "summary": "Дубли определяются owner/dialog/message; UI сохраняет недоступные строки и удаляет по TrackKey."
+        }
+      ],
+      "acceptance": [
+        "Один и тот же трек не добавляется повторно; одинаковый message ID в разных диалогах допустим.",
+        "Недоступная выбранная строка не подменяется соседним треком."
+      ],
       "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "related_ids": [
+        "MUS03",
+        "MUS05",
+        "MUS06",
+        "MUS07"
+      ],
+      "notes": "Исправления свежего code review внесены. Финальная feature CI этой ревизии ожидает выполнения; build/device acceptance не завершены. Runtime на устройстве не проверен. Серверная проверка сообщений нужна онлайн; офлайн разрешены локальные файлы, кроме известных удалённых. Размер backup ограничен 1 MiB/string и 4 MiB/file; при превышении экспорт показывает ошибку, неполная копия не выдаётся."
     },
     {
       "id": "MUS05",
       "title": "Сохранять свои плейлисты после перезапуска",
       "area": "Плеер и музыкальная библиотека",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный модуль",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "partial",
+      "parity_note": "Адаптирована локальная библиотека Full/Lite, управление в обоих плеерах; окончательная проверка Android и устройства ещё не выполнена.",
+      "target_revision": "a7178c3832303e67e0bc07354410812da426d1ca",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/player/playlists/PlaylistRepository.java",
+          "symbol": "forAccount, Storage.read/write",
+          "summary": "JSON в SharedPreferences по owner ID; codec проверяет владельца и версию, запись commit перед изменением модели."
+        }
+      ],
+      "acceptance": [
+        "После перезапуска сохранить названия, порядок и состав; слот другого владельца не раскрывает старую библиотеку.",
+        "Backup/restore принимает только библиотеку активного владельца; reset опции не удаляет плейлисты."
+      ],
       "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "related_ids": [
+        "MUS03",
+        "MUS04",
+        "MUS06",
+        "MUS07"
+      ],
+      "notes": "Исправления свежего code review внесены. Финальная feature CI этой ревизии ожидает выполнения; build/device acceptance не завершены. Runtime на устройстве не проверен. Серверная проверка сообщений нужна онлайн; офлайн разрешены локальные файлы, кроме известных удалённых. Размер backup ограничен 1 MiB/string и 4 MiB/file; при превышении экспорт показывает ошибку, неполная копия не выдаётся."
     },
     {
       "id": "MUS06",
       "title": "Открывать плейлист с выбранного трека, переключать очереди, удерживать текущий трек",
       "area": "Плеер и музыкальная библиотека",
       "parity": "partial",
-      "parity_note": "Частично: текущая очередь MediaController есть; свои очереди требуют нового слоя",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity_note": "Адаптирована локальная библиотека Full/Lite, управление в обоих плеерах; окончательная проверка Android и устройства ещё не выполнена.",
+      "target_revision": "a7178c3832303e67e0bc07354410812da426d1ca",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java",
+          "symbol": "setCustomPlaylist, isCustomPlaylist",
+          "summary": "Отдельная очередь в порядке библиотеки, reuse активного MessageObject; chat/global pagination и сортировка блокируются."
+        }
+      ],
+      "acceptance": [
+        "Открыть с выбранного трека; при том же текущем треке заменить очередь без сброса позиции.",
+        "Проверить shuffle/reverse/repeat и возврат в обычную/профильную очередь."
+      ],
       "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "related_ids": [
+        "MUS03",
+        "MUS04",
+        "MUS05",
+        "MUS07"
+      ],
+      "notes": "Исправления свежего code review внесены. Финальная feature CI этой ревизии ожидает выполнения; build/device acceptance не завершены. Runtime на устройстве не проверен. Серверная проверка сообщений нужна онлайн; офлайн разрешены локальные файлы, кроме известных удалённых. Размер backup ограничен 1 MiB/string и 4 MiB/file; при превышении экспорт показывает ошибку, неполная копия не выдаётся."
     },
     {
       "id": "MUS07",
       "title": "Выключаемое управление треками плейлиста",
       "area": "Плеер и музыкальная библиотека",
-      "parity": "not_found",
-      "parity_note": "Не найден такой модуль",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "partial",
+      "parity_note": "Адаптирована локальная библиотека Full/Lite, управление в обоих плеерах; окончательная проверка Android и устройства ещё не выполнена.",
+      "target_revision": "a7178c3832303e67e0bc07354410812da426d1ca",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "customPlaylistsEnabled",
+          "summary": "BooleanPref(false), EN/RU UI и поиск в Appearance; обе UI плеера условно открывают общие действия."
+        }
+      ],
+      "acceptance": [
+        "По умолчанию меню плейлистов скрыто; включение/выключение сохраняется после restart/backup/reset.",
+        "Выключение скрывает действия, сохраняя библиотеку и текущее воспроизведение."
+      ],
       "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "related_ids": [
+        "MUS03",
+        "MUS04",
+        "MUS05",
+        "MUS06"
+      ],
+      "notes": "Исправления свежего code review внесены. Финальная feature CI этой ревизии ожидает выполнения; build/device acceptance не завершены. Runtime на устройстве не проверен. Серверная проверка сообщений нужна онлайн; офлайн разрешены локальные файлы, кроме известных удалённых. Размер backup ограничен 1 MiB/string и 4 MiB/file; при превышении экспорт показывает ошибку, неполная копия не выдаётся."
     },
     {
       "id": "MUS08",
