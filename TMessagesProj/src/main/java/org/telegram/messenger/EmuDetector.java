@@ -177,6 +177,10 @@ public class EmuDetector {
     }
 
     public boolean detect() {
+        if (com.exteragram.messenger.ExteraConfig.getBypassEmuDetector()) {
+            detected = false;
+            return false;
+        }
         if (detected) {
             return detectResult;
         }

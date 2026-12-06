@@ -1775,4 +1775,60 @@
     <string name="WgContentFilterRegexNoMatch">Does not match sample text</string>
     <string name="WgAutomationDuplicateRule">Duplicate Rule</string>
     <string name="WgAutomationRulesEmpty">No automation rules yet. Tap Create Rule or + above to automate saving, forwarding, or notifications.</string>
+
+    <!-- Telegraher / Hardcore Privacy, Anti-Ban & QoL -->
+    <string name="WgPasscodeDuressHeader">Emergency &amp; Hardening</string>
+    <string name="WgSetDuressCode">Set Duress Passcode</string>
+    <string name="WgChangeDuressCode">Change Duress Passcode</string>
+    <string name="WgDisableDuressCode">Remove Duress Passcode</string>
+    <string name="WgCreateDuressTitle">Create Duress Code</string>
+    <string name="WgEnterNewDuressTitle">New Duress Code</string>
+    <string name="WgDuressConfirmHint">Re-enter Duress Code</string>
+    <string name="WgDuressSameAsMain">Duress code must differ from main passcode.</string>
+    <string name="WgDisableDuressConfirm">Turn off and clear the duress wipe passcode?</string>
+    <string name="WgShufflePinButtons">Scramble PIN Keypad</string>
+    <string name="WgFastPinRetry">Fast PIN Retry (3s)</string>
+    <string name="WgKaboomOnFailedPin">Wipe Data After 10 Failed PINs</string>
+    <string name="WgDisablePasscodeBiometrics">Disable Biometric Unlock</string>
+    <string name="WgPasscodeHardeningInfo">Duress code triggers an immediate local wipe of all accounts, sessions, and app data. Scrambling PIN randomizes keypad digits on each unlock.</string>
+
+    <string name="WgKeepSecretMedia">Keep Self-Destructing (TTL) Media</string>
+    <string name="WgKeepSecretMediaInfo">Prevent TTL photos/videos from expiring locally and enable saving/exporting from the secret viewer (including encrypted cache).</string>
+    <string name="WgAllowSecretScreenshots">Allow Secret Viewer Screenshots</string>
+    <string name="WgAllowSecretScreenshotsInfo">Clear FLAG_SECURE inside the secret media viewer when global screenshot blocking is off.</string>
+    <string name="WgRemoveAds">Remove Ads &amp; Sponsored Posts</string>
+    <string name="WgRemoveAdsInfo">Hide sponsored channel/bot messages and video ads without Premium.</string>
+    <string name="WgSaveToGallery">Save to Gallery</string>
+    <string name="WgSaveToDownloads">Save to Downloads</string>
+
+    <string name="WgBypassRestrictions">Bypass Content &amp; Chat Restrictions</string>
+    <string name="WgBypassRestrictionsInfo">Ignore client-side restricted flags and hide-edit limits where cached locally.</string>
+    <string name="WgStayInBannedChats">Keep Banned Chats Cached</string>
+    <string name="WgStayInBannedChatsInfo">Keep locally cached messages readable instead of immediately closing a banned/kicked chat.</string>
+    <string name="WgAllowSamePhoneLogin">Allow Same-Phone Multi-Login</string>
+    <string name="WgAllowSamePhoneLoginInfo">Allow adding the same phone number across multiple account slots.</string>
+    <string name="WgBypassEmuDetector">Disable Emulator Detection</string>
+    <string name="WgBypassEmuDetectorInfo">Report a real device environment during login checks.</string>
+    <string name="WgNoSimLogin">No-SIM Login Mode</string>
+    <string name="WgNoSimLoginInfo">Skip reading local SIM card info and Android system account sync prompts.</string>
+    <string name="WgDeviceSpoofing">Device &amp; Vendor Spoofing</string>
+    <string name="WgDeviceSpoofingInfo">Override reported device brand, model, Android version, and store installer sent in connection init.</string>
+    <string name="WgSpoofBrand">Device Brand</string>
+    <string name="WgSpoofModel">Device Model</string>
+    <string name="WgSpoofSystem">System Version</string>
+    <string name="WgSpoofVendor">Installer / Package Spoof</string>
+    <string name="WgDefaultSystemValue">Default (System)</string>
+
+    <string name="WgKillApp">Force Stop / Kill App</string>
+    <string name="WgKillAppInfo">Immediately terminate all app tasks and exit the process.</string>
+    <string name="WgVoipDisableBeeps">Mute VoIP Call Beeps</string>
+    <string name="WgDisableEmojiStatus">Hide Emoji Statuses</string>
+    <string name="WgDisablePremiumEmojis">Hide Premium Custom Emojis</string>
+    <string name="WgDisableSpoilers">Reveal Media &amp; Text Spoilers</string>
+    <string name="WgRealForwardedTime">Show Original Forward Time</string>
+    <string name="WgHideStickersInChat">Hide Stickers in Chats</string>
+    <string name="WgPhotoMaxResolution">Max Upload Photo Resolution</string>
+    <string name="WgPhotoMax1280">1280px (Standard)</string>
+    <string name="WgPhotoMax2560">2560px (HD)</string>
+    <string name="WgPhotoMax3840">3840px (Ultra / 4K)</string>
 </resources>

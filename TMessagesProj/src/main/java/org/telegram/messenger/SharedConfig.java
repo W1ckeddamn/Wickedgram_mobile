@@ -223,6 +223,7 @@ public class SharedConfig {
     @PasscodeType
     public static int passcodeType;
     public static String passcodeHash = "";
+    public static String duressHash = "";
     public static long passcodeRetryInMs;
     public static long lastUptimeMillis;
     public static int badPasscodeTries;
@@ -403,6 +404,7 @@ public class SharedConfig {
                 SharedPreferences.Editor editor = preferences.edit();
                 editor.putBoolean("saveIncomingPhotos", saveIncomingPhotos);
                 editor.putString("passcodeHash1", passcodeHash);
+                editor.putString("duressHash", duressHash);
                 editor.putString("passcodeSalt", passcodeSalt.length > 0 ? Base64.encodeToString(passcodeSalt, Base64.DEFAULT) : "");
                 editor.putBoolean("appLocked", appLocked);
                 editor.putInt("passcodeType", passcodeType);
@@ -500,6 +502,7 @@ public class SharedConfig {
 
             saveIncomingPhotos = preferences.getBoolean("saveIncomingPhotos", false);
             passcodeHash = preferences.getString("passcodeHash1", "");
+            duressHash = preferences.getString("duressHash", "");
             appLocked = preferences.getBoolean("appLocked", false);
             passcodeType = preferences.getInt("passcodeType", 0);
             passcodeRetryInMs = preferences.getLong("passcodeRetryInMs", 0);
@@ -695,25 +698,29 @@ public class SharedConfig {
     public static void increaseBadPasscodeTries() {
         badPasscodeTries++;
         if (badPasscodeTries >= 3) {
-            switch (badPasscodeTries) {
-                case 3:
-                    passcodeRetryInMs = 5000;
-                    break;
-                case 4:
-                    passcodeRetryInMs = 10000;
-                    break;
-                case 5:
-                    passcodeRetryInMs = 15000;
-                    break;
-                case 6:
-                    passcodeRetryInMs = 20000;
-                    break;
-                case 7:
-                    passcodeRetryInMs = 25000;
-                    break;
-                default:
-                    passcodeRetryInMs = 30000;
-                    break;
+            if (com.exteragram.messenger.ExteraConfig.getFastPinRetry()) {
+                passcodeRetryInMs = 3000;
+            } else {
+                switch (badPasscodeTries) {
+                    case 3:
+                        passcodeRetryInMs = 5000;
+                        break;
+                    case 4:
+                        passcodeRetryInMs = 10000;
+                        break;
+                    case 5:
+                        passcodeRetryInMs = 15000;
+                        break;
+                    case 6:
+                        passcodeRetryInMs = 20000;
+                        break;
+                    case 7:
+                        passcodeRetryInMs = 25000;
+                        break;
+                    default:
+                        passcodeRetryInMs = 30000;
+                        break;
+                }
             }
             lastUptimeMillis = SystemClock.elapsedRealtime();
         }
@@ -813,19 +820,37 @@ public class SharedConfig {
         return true;
     }
 
+    public static String hashPasscodeWithSalt(String passcode, boolean generateSaltIfEmpty) {
+        if (generateSaltIfEmpty || passcodeSalt.length == 0) {
+            passcodeSalt = new byte[16];
+            Utilities.random.nextBytes(passcodeSalt);
+        }
+        byte[] passcodeBytes = passcode.getBytes(StandardCharsets.UTF_8);
+        byte[] bytes = new byte[32 + passcodeBytes.length];
+        System.arraycopy(passcodeSalt, 0, bytes, 0, 16);
+        System.arraycopy(passcodeBytes, 0, bytes, 16, passcodeBytes.length);
+        System.arraycopy(passcodeSalt, 0, bytes, passcodeBytes.length + 16, 16);
+        return Utilities.bytesToHex(Utilities.computeSHA256(bytes, 0, bytes.length));
+    }
+
+    private static boolean checkSaltedPasscode(String targetHash, String passcode) {
+        if (TextUtils.isEmpty(targetHash) || passcode == null) {
+            return false;
+        }
+        try {
+            return targetHash.equals(hashPasscodeWithSalt(passcode, false));
+        } catch (Exception e) {
+            FileLog.e(e);
+            return false;
+        }
+    }
+
     public static boolean checkPasscode(String passcode) {
         if (passcodeSalt.length == 0) {
             boolean result = Utilities.MD5(passcode).equals(passcodeHash);
             if (result) {
                 try {
-                    passcodeSalt = new byte[16];
-                    Utilities.random.nextBytes(passcodeSalt);
-                    byte[] passcodeBytes = passcode.getBytes(StandardCharsets.UTF_8);
-                    byte[] bytes = new byte[32 + passcodeBytes.length];
-                    System.arraycopy(passcodeSalt, 0, bytes, 0, 16);
-                    System.arraycopy(passcodeBytes, 0, bytes, 16, passcodeBytes.length);
-                    System.arraycopy(passcodeSalt, 0, bytes, passcodeBytes.length + 16, 16);
-                    passcodeHash = Utilities.bytesToHex(Utilities.computeSHA256(bytes, 0, bytes.length));
+                    passcodeHash = hashPasscodeWithSalt(passcode, true);
                     saveConfig();
                 } catch (Exception e) {
                     FileLog.e(e);
@@ -833,19 +858,36 @@ public class SharedConfig {
             }
             return result;
         } else {
+            return checkSaltedPasscode(passcodeHash, passcode);
+        }
+    }
+
+    public static boolean checkDuress(String passcode) {
+        return !TextUtils.isEmpty(duressHash) && checkSaltedPasscode(duressHash, passcode);
+    }
+
+    public static void triggerKaboom(Context context) {
+        try {
+            for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+                try {
+                    com.exteragram.messenger.vault.VaultManager.getInstance(a).clearVault(0, null);
+                } catch (Throwable ignore) {}
+            }
+        } catch (Throwable ignore) {}
+        try {
+            clearConfig();
+        } catch (Throwable ignore) {}
+        if (context != null) {
             try {
-                byte[] passcodeBytes = passcode.getBytes(StandardCharsets.UTF_8);
-                byte[] bytes = new byte[32 + passcodeBytes.length];
-                System.arraycopy(passcodeSalt, 0, bytes, 0, 16);
-                System.arraycopy(passcodeBytes, 0, bytes, 16, passcodeBytes.length);
-                System.arraycopy(passcodeSalt, 0, bytes, passcodeBytes.length + 16, 16);
-                String hash = Utilities.bytesToHex(Utilities.computeSHA256(bytes, 0, bytes.length));
-                return passcodeHash.equals(hash);
-            } catch (Exception e) {
+                ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+                if (am != null && am.clearApplicationUserData()) {
+                    return;
+                }
+            } catch (Throwable e) {
                 FileLog.e(e);
             }
         }
-        return false;
+        System.exit(0);
     }
 
     public static void clearConfig() {
@@ -856,6 +898,7 @@ public class SharedConfig {
         lastUptimeMillis = 0;
         badPasscodeTries = 0;
         passcodeHash = "";
+        duressHash = "";
         passcodeSalt = new byte[0];
         autoLockIn = 60 * 60;
         lastPauseTime = 0;

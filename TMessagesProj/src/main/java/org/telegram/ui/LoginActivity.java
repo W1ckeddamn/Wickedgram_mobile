@@ -3021,7 +3021,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     getConnectionsManager().switchBackend(false);
                     testBackend = LoginActivity.this.testBackend;
                 }
-                if (getParentActivity() instanceof LaunchActivity) {
+                if (!com.exteragram.messenger.ExteraConfig.getAllowSamePhoneLogin() && getParentActivity() instanceof LaunchActivity) {
                     for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
                         UserConfig userConfig = UserConfig.getInstance(a);
                         if (!userConfig.isClientActivated()) {
@@ -3667,6 +3667,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
     private HashSet<String> getUserPhoneNumbers(boolean removePlus) {
         final HashSet<String> numbers = new HashSet<>();
+        if (com.exteragram.messenger.ExteraConfig.getNoSimLogin()) {
+            return numbers;
+        }
         try {
             final TelephonyManager tm = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
             final String number = tm.getLine1Number();

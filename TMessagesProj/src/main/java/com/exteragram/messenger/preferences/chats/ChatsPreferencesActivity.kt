@@ -148,7 +148,19 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         SHOW_FORWARDS_COUNT,
         BYPASS_CONTENT_PROTECTION,
         ANTI_SCREENSHOT_NOTIFY,
-        BLOCK_SCREENSHOTS;
+        BLOCK_SCREENSHOTS,
+        KEEP_SECRET_MEDIA,
+        ALLOW_SECRET_SCREENSHOTS,
+        REMOVE_ADS,
+        BYPASS_RESTRICTIONS,
+        STAY_IN_BANNED_CHATS,
+        DISABLE_EMOJI_STATUS,
+        DISABLE_PREMIUM_EMOJIS,
+        DISABLE_SPOILERS,
+        REAL_FORWARDED_TIME,
+        HIDE_STICKERS_IN_CHAT,
+        PHOTO_MAX_RESOLUTION,
+        VOIP_DISABLE_BEEPS;
 
         val id: Int = ordinal + 1
     }
@@ -161,6 +173,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
     private lateinit var doubleTapSeekDurationOptions: Array<CharSequence>
     private lateinit var cameraTypeOptions: Array<CharSequence>
     private lateinit var recognitionLanguageOptions: Array<CharSequence>
+    private lateinit var photoMaxResolutionOptions: Array<CharSequence>
 
     private var resetItem: ActionBarMenuItem? = null
     private var stickerSizeCell: SliderPreviewCell? = null
@@ -273,6 +286,11 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         recognitionLanguageOptions = languageCodes.map {
             RecognitionModelDialogs.getRecognitionLanguageOption(it)
         }.toTypedArray()
+        photoMaxResolutionOptions = arrayOf(
+            getString(R.string.WgPhotoMax1280),
+            getString(R.string.WgPhotoMax2560),
+            getString(R.string.WgPhotoMax3840)
+        )
     }
 
     override fun createView(context: Context): View {
@@ -366,6 +384,11 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(ChatsItem.LOGS_AND_HISTORY, getString(R.string.WgLogsTitle), R.drawable.msg_log, subtext = getString(R.string.WgLogsInfo), linkAlias = "logsAndHistory"))
         items.add(uButton(ChatsItem.VAULT_AND_ANTI_DELETE, getString(R.string.WgVaultTitle), R.drawable.msg_archive, subtext = getString(R.string.WgVaultInfo), linkAlias = "vaultAndAntiDelete"))
         items.add(uCheck(ChatsItem.BYPASS_CONTENT_PROTECTION, getString(R.string.WgBypassContentProtection), bypassContentProtection, getString(R.string.WgBypassContentProtectionInfo), linkAlias = "bypassContentProtection"))
+        items.add(uCheck(ChatsItem.KEEP_SECRET_MEDIA, getString(R.string.WgKeepSecretMedia), keepSecretMedia, getString(R.string.WgKeepSecretMediaInfo), linkAlias = "keepSecretMedia"))
+        items.add(uCheck(ChatsItem.ALLOW_SECRET_SCREENSHOTS, getString(R.string.WgAllowSecretScreenshots), allowSecretScreenshots, getString(R.string.WgAllowSecretScreenshotsInfo), linkAlias = "allowSecretScreenshots"))
+        items.add(uCheck(ChatsItem.REMOVE_ADS, getString(R.string.WgRemoveAds), removeAds, getString(R.string.WgRemoveAdsInfo), linkAlias = "removeAds"))
+        items.add(uCheck(ChatsItem.BYPASS_RESTRICTIONS, getString(R.string.WgBypassRestrictions), bypassRestrictions, getString(R.string.WgBypassRestrictionsInfo), linkAlias = "bypassRestrictions"))
+        items.add(uCheck(ChatsItem.STAY_IN_BANNED_CHATS, getString(R.string.WgStayInBannedChats), stayInBannedChats, getString(R.string.WgStayInBannedChatsInfo), linkAlias = "stayInBannedChats"))
         items.add(uCheck(ChatsItem.ANTI_SCREENSHOT_NOTIFY, getString(R.string.WgAntiScreenshotNotify), antiScreenshotNotify, getString(R.string.WgAntiScreenshotNotifyInfo), linkAlias = "antiScreenshotNotify"))
         items.add(uCheck(ChatsItem.BLOCK_SCREENSHOTS, getString(R.string.WgBlockScreenshots), blockScreenshots, getString(R.string.WgBlockScreenshotsInfo), linkAlias = "blockScreenshots"))
         items.add(uButton(ChatsItem.CHAT_SETTINGS, getString(R.string.ChatSettings), R.drawable.msg_discussion, subtext = getString(R.string.ChatSettingsInfo), searchable = false, linkAlias = "chatSettings"))
@@ -392,6 +415,11 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.ADMIN_SHORTCUTS, getString(R.string.AdminShortcuts), quickAdminShortcuts, linkAlias = "adminShortcuts"))
         quickTransitions.fill(items)
         items.add(uCheck(ChatsItem.DISABLE_GREETING_STICKER, getString(R.string.DisableGreetingSticker), disableGreetingSticker, linkAlias = "disableGreetingSticker"))
+        items.add(uCheck(ChatsItem.HIDE_STICKERS_IN_CHAT, getString(R.string.WgHideStickersInChat), hideStickersInChat, linkAlias = "hideStickersInChat"))
+        items.add(uCheck(ChatsItem.DISABLE_SPOILERS, getString(R.string.WgDisableSpoilers), disableSpoilers, linkAlias = "disableSpoilers"))
+        items.add(uCheck(ChatsItem.REAL_FORWARDED_TIME, getString(R.string.WgRealForwardedTime), realForwardedTime, linkAlias = "realForwardedTime"))
+        items.add(uCheck(ChatsItem.DISABLE_EMOJI_STATUS, getString(R.string.WgDisableEmojiStatus), disableEmojiStatus, linkAlias = "disableEmojiStatus"))
+        items.add(uCheck(ChatsItem.DISABLE_PREMIUM_EMOJIS, getString(R.string.WgDisablePremiumEmojis), disablePremiumEmojis, linkAlias = "disablePremiumEmojis"))
         items.add(uCheck(ChatsItem.AUTO_RUN_WIDGETS, getString(R.string.AutoRunWidgets), autoRunWidgets, getString(R.string.AutoRunWidgetsInfo), linkAlias = "autoRunWidgets"))
         items.add(uCheck(ChatsItem.HIDE_KEYBOARD_ON_SCROLL, getString(R.string.HideKeyboardOnScroll), hideKeyboardOnScroll, linkAlias = "hideKeyboardOnScroll"))
         items.add(uCheck(ChatsItem.ADD_COMMA_AFTER_MENTION, getString(R.string.AddCommaAfterMention), addCommaAfterMention, linkAlias = "addCommaAfterMention"))
@@ -428,10 +456,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.addIf(videoMessagesCamera != VideoMessagesCamera.ASK, uCheck(ChatsItem.REMEMBER_LAST_USED_CAMERA, getString(R.string.RememberLastUsedCamera), rememberLastUsedCamera, getString(R.string.RememberLastUsedCameraInfo), linkAlias = "rememberLastUsedCamera"))
         items.add(uCheck(ChatsItem.ZOOM_SLIDER, getString(R.string.ZoomSlider), zoomSlider, getString(R.string.ZoomSliderInfo), linkAlias = "zoomSlider"))
         items.add(uCheck(ChatsItem.STATIC_ZOOM, getString(R.string.StaticZoom), staticZoom, linkAlias = "staticZoom"))
+        items.add(uCheck(ChatsItem.VOIP_DISABLE_BEEPS, getString(R.string.WgVoipDisableBeeps), voipDisableBeeps, linkAlias = "voipDisableBeeps"))
         items.add(UItem.asShadow(getString(R.string.StaticZoomInfo)))
 
         items.add(UItem.asHeader(getString(R.string.AutoDownloadPhotos)))
         items.add(uCheck(ChatsItem.ALWAYS_SEND_IN_HD, getString(R.string.AlwaysSendInHD), alwaysSendInHD, linkAlias = "alwaysSendInHD"))
+        items.add(uButton(ChatsItem.PHOTO_MAX_RESOLUTION, getString(R.string.WgPhotoMaxResolution), value = photoMaxResolutionOptions.getOrElse(photoMaxResolution) { photoMaxResolutionOptions[0] }, linkAlias = "photoMaxResolution"))
         items.add(uCheck(ChatsItem.HIDE_CAMERA_TILE, getString(R.string.HideCameraTile), hideCameraTile, linkAlias = "hideCameraTile"))
         items.add(UItem.asShadow(getString(R.string.HideCameraTileInfo)))
 
@@ -461,6 +491,11 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.LOGS_AND_HISTORY -> presentFragment(com.exteragram.messenger.preferences.logs.LogsPreferencesActivity())
             ChatsItem.VAULT_AND_ANTI_DELETE -> presentFragment(com.exteragram.messenger.preferences.vault.VaultPreferencesActivity())
             ChatsItem.BYPASS_CONTENT_PROTECTION -> toggleBooleanSettingAndRefresh(item) { bypassContentProtection = it }
+            ChatsItem.KEEP_SECRET_MEDIA -> toggleBooleanSettingAndRefresh(item) { keepSecretMedia = it }
+            ChatsItem.ALLOW_SECRET_SCREENSHOTS -> toggleBooleanSettingAndRefresh(item) { allowSecretScreenshots = it }
+            ChatsItem.REMOVE_ADS -> toggleBooleanSettingAndRefresh(item) { removeAds = it }
+            ChatsItem.BYPASS_RESTRICTIONS -> toggleBooleanSettingAndRefresh(item) { bypassRestrictions = it }
+            ChatsItem.STAY_IN_BANNED_CHATS -> toggleBooleanSettingAndRefresh(item) { stayInBannedChats = it }
             ChatsItem.ANTI_SCREENSHOT_NOTIFY -> toggleBooleanSettingAndRefresh(item) { antiScreenshotNotify = it }
             ChatsItem.BLOCK_SCREENSHOTS -> {
                 toggleBooleanSettingAndRefresh(item) { blockScreenshots = it }
@@ -541,7 +576,29 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.REMEMBER_LAST_USED_CAMERA -> toggleBooleanSettingAndRefresh(item) { rememberLastUsedCamera = it }
             ChatsItem.ZOOM_SLIDER -> toggleBooleanSettingAndRefresh(item) { zoomSlider = it }
             ChatsItem.STATIC_ZOOM -> toggleBooleanSettingAndRefresh(item) { staticZoom = it }
+            ChatsItem.VOIP_DISABLE_BEEPS -> toggleBooleanSettingAndRefresh(item) { voipDisableBeeps = it }
             ChatsItem.ALWAYS_SEND_IN_HD -> toggleBooleanSettingAndRefresh(item) { alwaysSendInHD = it }
+            ChatsItem.PHOTO_MAX_RESOLUTION -> showListDialog(item, photoMaxResolutionOptions, getString(R.string.WgPhotoMaxResolution), photoMaxResolution) { photoMaxResolution = it }
+            ChatsItem.HIDE_STICKERS_IN_CHAT -> {
+                toggleBooleanSettingAndRefresh(item) { hideStickersInChat = it }
+                parentLayout.rebuildFragments(0)
+            }
+            ChatsItem.DISABLE_SPOILERS -> {
+                toggleBooleanSettingAndRefresh(item) { disableSpoilers = it }
+                parentLayout.rebuildFragments(0)
+            }
+            ChatsItem.REAL_FORWARDED_TIME -> {
+                toggleBooleanSettingAndRefresh(item) { realForwardedTime = it }
+                parentLayout.rebuildFragments(0)
+            }
+            ChatsItem.DISABLE_EMOJI_STATUS -> {
+                toggleBooleanSettingAndRefresh(item) { disableEmojiStatus = it }
+                parentLayout.rebuildFragments(0)
+            }
+            ChatsItem.DISABLE_PREMIUM_EMOJIS -> {
+                toggleBooleanSettingAndRefresh(item) { disablePremiumEmojis = it }
+                parentLayout.rebuildFragments(0)
+            }
             ChatsItem.HIDE_CAMERA_TILE -> toggleBooleanSettingAndRefresh(item) { hideCameraTile = it }
             ChatsItem.DOUBLE_TAP_SEEK_DURATION -> showListDialog(item, doubleTapSeekDurationOptions, getString(R.string.DoubleTapSeekDuration), doubleTapSeekDuration) { doubleTapSeekDuration = it }
             ChatsItem.PREFER_ORIGINAL_QUALITY -> toggleBooleanSettingAndRefresh(item) { preferOriginalQuality = it }

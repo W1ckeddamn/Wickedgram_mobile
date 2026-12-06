@@ -1870,7 +1870,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			} else if (phoneCall.reason instanceof TLRPC.TL_phoneCallDiscardReasonBusy) {
 				dispatchStateChanged(STATE_BUSY);
 				playingSound = true;
-				Utilities.globalQueue.postRunnable(() -> soundPool.play(spBusyId, 1, 1, 0, -1, 1));
+				if (!com.exteragram.messenger.ExteraConfig.getVoipDisableBeeps()) {
+					Utilities.globalQueue.postRunnable(() -> soundPool.play(spBusyId, 1, 1, 0, -1, 1));
+				}
 				AndroidUtilities.runOnUIThread(afterSoundRunnable, 1500);
 				endConnectionServiceCall(1500);
 				stopSelf();
@@ -1952,7 +1954,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 					if (spPlayId != 0) {
 						soundPool.stop(spPlayId);
 					}
-					spPlayId = soundPool.play(spRingbackID, 1, 1, 0, -1, 1);
+					if (!com.exteragram.messenger.ExteraConfig.getVoipDisableBeeps()) {
+						spPlayId = soundPool.play(spRingbackID, 1, 1, 0, -1, 1);
+					}
 				});
 				if (timeoutRunnable != null) {
 					AndroidUtilities.cancelRunOnUIThread(timeoutRunnable);
@@ -3675,11 +3679,16 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	}
 
 	public void playConnectedSound() {
-		Utilities.globalQueue.postRunnable(() -> soundPool.play(spVoiceChatStartId, 1.0f, 1.0f, 0, 0, 1));
+		if (!com.exteragram.messenger.ExteraConfig.getVoipDisableBeeps()) {
+			Utilities.globalQueue.postRunnable(() -> soundPool.play(spVoiceChatStartId, 1.0f, 1.0f, 0, 0, 1));
+		}
 		playedConnectedSound = true;
 	}
 
 	private void startConnectingSound() {
+		if (com.exteragram.messenger.ExteraConfig.getVoipDisableBeeps()) {
+			return;
+		}
 		Utilities.globalQueue.postRunnable(() -> {
 			if (spPlayId != 0) {
 				soundPool.stop(spPlayId);
@@ -5579,7 +5588,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		AndroidUtilities.runOnUIThread(() -> dispatchStateChanged(STATE_FAILED));
 		if (TextUtils.equals(error, Instance.ERROR_LOCALIZED) && soundPool != null) {
 			playingSound = true;
-			Utilities.globalQueue.postRunnable(() -> soundPool.play(spFailedID, 1, 1, 0, 0, 1));
+			if (!com.exteragram.messenger.ExteraConfig.getVoipDisableBeeps()) {
+				Utilities.globalQueue.postRunnable(() -> soundPool.play(spFailedID, 1, 1, 0, 0, 1));
+			}
 			AndroidUtilities.runOnUIThread(afterSoundRunnable, 1000);
 		}
 		if (USE_CONNECTION_SERVICE && systemCallConnection != null) {
@@ -5716,9 +5727,13 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		if (needPlayEndSound) {
 			playingSound = true;
 			if (groupCall == null) {
-				Utilities.globalQueue.postRunnable(() -> soundPool.play(spEndId, 1, 1, 0, 0, 1));
+				if (!com.exteragram.messenger.ExteraConfig.getVoipDisableBeeps()) {
+					Utilities.globalQueue.postRunnable(() -> soundPool.play(spEndId, 1, 1, 0, 0, 1));
+				}
 			} else {
-				Utilities.globalQueue.postRunnable(() -> soundPool.play(spVoiceChatEndId, 1.0f, 1.0f, 0, 0, 1), 100);
+				if (!com.exteragram.messenger.ExteraConfig.getVoipDisableBeeps()) {
+					Utilities.globalQueue.postRunnable(() -> soundPool.play(spVoiceChatEndId, 1.0f, 1.0f, 0, 0, 1), 100);
+				}
 				delay = 500;
 			}
 			AndroidUtilities.runOnUIThread(afterSoundRunnable, delay);

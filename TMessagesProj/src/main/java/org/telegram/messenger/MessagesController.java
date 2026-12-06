@@ -23059,7 +23059,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isSensitive(ArrayList<TLRPC.RestrictionReason> reasons) {
-        if (reasons == null || reasons.isEmpty()) {
+        if (ExteraConfig.getBypassRestrictions() || reasons == null || reasons.isEmpty()) {
             return false;
         }
         for (int a = 0, N = reasons.size(); a < N; a++) {

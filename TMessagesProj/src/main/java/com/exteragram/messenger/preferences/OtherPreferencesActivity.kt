@@ -47,6 +47,7 @@ class OtherPreferencesActivity : BasePreferencesActivity() {
         EXPORT_SETTINGS,
         EXPORT_DATA,
         RESET_SETTINGS,
+        KILL_APP,
         DELETE_ACCOUNT;
 
         val id: Int = ordinal + 1
@@ -63,6 +64,7 @@ class OtherPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(OtherItem.EXPORT_DATA, getString(R.string.ExportData), R.drawable.msg_archive, linkAlias = "exportData"))
         items.add(uButton(OtherItem.EXPORT_SETTINGS, getString(R.string.ExportSettings), R.drawable.msg_settings, linkAlias = "exportSettings"))
         items.add(uButton(OtherItem.RESET_SETTINGS, getString(R.string.ResetSettings), R.drawable.msg_reset, linkAlias = "resetSettings"))
+        items.add(uButton(OtherItem.KILL_APP, getString(R.string.WgKillApp), R.drawable.msg_block, subtext = getString(R.string.WgKillAppInfo), red = true, linkAlias = "killApp"))
         items.add(uButton(OtherItem.DELETE_ACCOUNT, getString(R.string.DeleteAccount), R.drawable.msg_clearcache, red = true, linkAlias = "deleteAccount"))
         items.add(UItem.asShadow())
     }
@@ -81,6 +83,10 @@ class OtherPreferencesActivity : BasePreferencesActivity() {
                 handleAnalyticsClick()
             }
             OtherItem.RESET_SETTINGS -> handleResetSettingsClick()
+            OtherItem.KILL_APP -> {
+                parentActivity?.finishAndRemoveTask()
+                kotlin.system.exitProcess(0)
+            }
             OtherItem.DELETE_ACCOUNT -> handleDeleteAccountClick()
             OtherItem.EXPORT_SETTINGS -> PreferencesUtils.getInstance().exportSettings(this)
             OtherItem.EXPORT_DATA -> ExportActivity.open(this)

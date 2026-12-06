@@ -659,6 +659,9 @@ public class MessageObject {
     }
 
     public boolean hasMediaSpoilers() {
+        if (com.exteragram.messenger.ExteraConfig.getDisableSpoilers()) {
+            return !isRepostPreview && needDrawBluredPreview() || isHiddenSensitive();
+        }
         return !isRepostPreview && (messageOwner.media != null && messageOwner.media.spoiler || needDrawBluredPreview()) || isHiddenSensitive();
     }
 
@@ -8439,6 +8442,9 @@ public class MessageObject {
             newRun.start = entity.offset;
             newRun.end = newRun.start + entity.length;
             if (entity instanceof TLRPC.TL_messageEntitySpoiler) {
+                if (com.exteragram.messenger.ExteraConfig.getDisableSpoilers()) {
+                    continue;
+                }
                 newRun.flags = TextStyleSpan.FLAG_STYLE_SPOILER;
             } else if (entity instanceof TLRPC.TL_messageEntityStrike) {
                 newRun.flags = TextStyleSpan.FLAG_STYLE_STRIKE;

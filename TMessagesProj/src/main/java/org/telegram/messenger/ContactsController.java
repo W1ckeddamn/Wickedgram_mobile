@@ -421,7 +421,7 @@ public class ContactsController extends BaseController {
             }
             if (getUserConfig().isClientActivated()) {
                 readContacts();
-                if (systemAccount == null) {
+                if (systemAccount == null && !com.exteragram.messenger.ExteraConfig.getNoSimLogin()) {
                     try {
                         systemAccount = new Account("" + getUserConfig().getClientUserId(), "org.telegram.messenger");
                         am.addAccountExplicitly(systemAccount, "", null);

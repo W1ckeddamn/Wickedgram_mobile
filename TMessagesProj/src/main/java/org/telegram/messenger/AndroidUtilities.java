@@ -3164,6 +3164,12 @@ public class AndroidUtilities {
     }
 
     public static int getPhotoSize(boolean highQuality) {
+        int overrideRes = com.exteragram.messenger.ExteraConfig.getPhotoMaxResolution();
+        if (overrideRes == 2) {
+            return 3840;
+        } else if (overrideRes == 1) {
+            return 2560;
+        }
         if (highQuality) {
             if (highQualityPhotoSize == null) {
                 highQualityPhotoSize = 2560;
@@ -3987,6 +3993,9 @@ public class AndroidUtilities {
     }
 
     public static boolean isSimAvailable() {
+        if (com.exteragram.messenger.ExteraConfig.getNoSimLogin()) {
+            return false;
+        }
         TelephonyManager tm = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
         int state = tm.getSimState();
         return state != TelephonyManager.SIM_STATE_ABSENT && state != TelephonyManager.SIM_STATE_UNKNOWN && tm.getPhoneType() != TelephonyManager.PHONE_TYPE_NONE && !isAirplaneModeOn();

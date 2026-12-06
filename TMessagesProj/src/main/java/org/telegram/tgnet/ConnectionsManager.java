@@ -248,6 +248,18 @@ public class ConnectionsManager extends BaseController {
             systemLangCode = LocaleController.getSystemLocaleStringIso639().toLowerCase();
             langCode = LocaleController.getLocaleStringIso639().toLowerCase();
             deviceModel = Build.MANUFACTURER + Build.MODEL;
+            systemVersion = "SDK " + Build.VERSION.SDK_INT;
+            if (com.exteragram.messenger.ExteraConfig.getDeviceSpoofingEnabled()) {
+                String spoofBrand = com.exteragram.messenger.ExteraConfig.getSpoofDeviceBrand();
+                String spoofModel = com.exteragram.messenger.ExteraConfig.getSpoofDeviceModel();
+                if (!TextUtils.isEmpty(spoofBrand) || !TextUtils.isEmpty(spoofModel)) {
+                    deviceModel = ((spoofBrand != null ? spoofBrand : "") + " " + (spoofModel != null ? spoofModel : "")).trim();
+                }
+                String spoofSys = com.exteragram.messenger.ExteraConfig.getSpoofSystemVersion();
+                if (!TextUtils.isEmpty(spoofSys)) {
+                    systemVersion = spoofSys;
+                }
+            }
             if (useOfficialIdentity) {
                 appVersion = BuildVars.BUILD_VERSION_STRING + " (" + officialBuildVersion + ")";
             } else {
@@ -259,7 +271,6 @@ public class ConnectionsManager extends BaseController {
                     appVersion += " beta";
                 }
             }
-            systemVersion = "SDK " + Build.VERSION.SDK_INT;
         } catch (Exception e) {
             systemLangCode = "en";
             langCode = "";
@@ -776,7 +787,7 @@ public class ConnectionsManager extends BaseController {
         }
         String installer = "";
         String packageId = "";
-        if (apiId == OFFICIAL_TELEGRAM_APP_ID) {
+        if (apiId == OFFICIAL_TELEGRAM_APP_ID || com.exteragram.messenger.ExteraConfig.getSpoofVendorPackage()) {
             installer = OFFICIAL_TELEGRAM_INSTALLER;
             packageId = OFFICIAL_TELEGRAM_WEB_PACKAGE;
         } else {

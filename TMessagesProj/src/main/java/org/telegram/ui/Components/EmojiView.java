@@ -7904,7 +7904,10 @@ public class EmojiView extends FrameLayout implements
 
         public void processEmoji(boolean updateEmojipacks) {
             emojipacksProcessed.clear();
-            if (!allowAnimatedEmoji) {
+            if (!allowAnimatedEmoji || com.exteragram.messenger.ExteraConfig.getDisablePremiumEmojis()) {
+                if (emojiTabs != null) {
+                    emojiTabs.updateEmojiPacks(getEmojipacks());
+                }
                 return;
             }
 

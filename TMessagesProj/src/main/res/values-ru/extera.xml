@@ -1729,4 +1729,60 @@
     <string name="WgContentFilterRegexNoMatch">Не совпадает с тестовым текстом</string>
     <string name="WgAutomationDuplicateRule">Дублировать правило</string>
     <string name="WgAutomationRulesEmpty">Правил пока нет. Нажмите «Создать правило» или + сверху, чтобы настроить автосохранение, пересылку или уведомления.</string>
+
+    <!-- Telegraher / Хардкорная приватность, анти-бан и QoL -->
+    <string name="WgPasscodeDuressHeader">Экстренная защита и PIN</string>
+    <string name="WgSetDuressCode">Задать код принуждения (Duress)</string>
+    <string name="WgChangeDuressCode">Изменить код принуждения</string>
+    <string name="WgDisableDuressCode">Удалить код принуждения</string>
+    <string name="WgCreateDuressTitle">Новый код принуждения</string>
+    <string name="WgEnterNewDuressTitle">Изменение кода принуждения</string>
+    <string name="WgDuressConfirmHint">Повторите код принуждения</string>
+    <string name="WgDuressSameAsMain">Код принуждения должен отличаться от основного кода-пароля.</string>
+    <string name="WgDisableDuressConfirm">Отключить и удалить код экстренного сброса?</string>
+    <string name="WgShufflePinButtons">Перемешивать кнопки PIN</string>
+    <string name="WgFastPinRetry">Быстрый повтор PIN (3 сек.)</string>
+    <string name="WgKaboomOnFailedPin">Стирать данные после 10 ошибок PIN</string>
+    <string name="WgDisablePasscodeBiometrics">Запретить разблокировку биометрией</string>
+    <string name="WgPasscodeHardeningInfo">Код принуждения мгновенно очищает данные приложения, сессии и Vault. Перемешивание меняет порядок цифр на экране ввода PIN.</string>
+
+    <string name="WgKeepSecretMedia">Сохранять TTL-медиа (без удаления)</string>
+    <string name="WgKeepSecretMediaInfo">Отключает локальное удаление самоуничтожающихся фото/видео и включает кнопки сохранения (включая расшифровку кэша).</string>
+    <string name="WgAllowSecretScreenshots">Разрешить скриншоты в Secret Viewer</string>
+    <string name="WgAllowSecretScreenshotsInfo">Снимает FLAG_SECURE при просмотре TTL-медиа, если глобальная блокировка скриншотов выключена.</string>
+    <string name="WgRemoveAds">Убрать рекламу и промо-посты</string>
+    <string name="WgRemoveAdsInfo">Скрывает рекламные посты в каналах/ботах и видеорекламу без Premium.</string>
+    <string name="WgSaveToGallery">Сохранить в галерею</string>
+    <string name="WgSaveToDownloads">Сохранить в загрузки</string>
+
+    <string name="WgBypassRestrictions">Обход ограничений чатов и контента</string>
+    <string name="WgBypassRestrictionsInfo">Игнорирует клиентские флаги restricted и скрывает блокировки доступа на уровне клиента.</string>
+    <string name="WgStayInBannedChats">Оставаться в заблокированном чате</string>
+    <string name="WgStayInBannedChatsInfo">Оставляет локально закешированный чат доступным для чтения после бана или кика.</string>
+    <string name="WgAllowSamePhoneLogin">Повторный вход с тем же номером</string>
+    <string name="WgAllowSamePhoneLoginInfo">Разрешает добавить один и тот же номер телефона в несколько слотов аккаунтов.</string>
+    <string name="WgBypassEmuDetector">Отключить детектор эмулятора</string>
+    <string name="WgBypassEmuDetectorInfo">Отправлять профиль обычного устройства при проверках входа.</string>
+    <string name="WgNoSimLogin">Вход без проверки SIM</string>
+    <string name="WgNoSimLoginInfo">Не читать данные SIM-карты и не синхронизировать системные аккаунты Android.</string>
+    <string name="WgDeviceSpoofing">Спуфинг устройства и установщика</string>
+    <string name="WgDeviceSpoofingInfo">Подменяет бренд, модель, версию ОС и источник установки в сетевой инициализации.</string>
+    <string name="WgSpoofBrand">Бренд устройства</string>
+    <string name="WgSpoofModel">Модель устройства</string>
+    <string name="WgSpoofSystem">Версия системы</string>
+    <string name="WgSpoofVendor">Подмена установщика / пакета</string>
+    <string name="WgDefaultSystemValue">Системное значение</string>
+
+    <string name="WgKillApp">Остановить приложение (Kill App)</string>
+    <string name="WgKillAppInfo">Немедленно завершает все задачи и процесс приложения.</string>
+    <string name="WgVoipDisableBeeps">Отключить звуки начала/конца звонка</string>
+    <string name="WgDisableEmojiStatus">Скрывать эмодзи-статусы</string>
+    <string name="WgDisablePremiumEmojis">Скрывать Premium-эмодзи</string>
+    <string name="WgDisableSpoilers">Раскрывать спойлеры текста и медиа</string>
+    <string name="WgRealForwardedTime">Показывать исходное время пересылки</string>
+    <string name="WgHideStickersInChat">Скрывать стикеры в чатах</string>
+    <string name="WgPhotoMaxResolution">Макс. разрешение фото</string>
+    <string name="WgPhotoMax1280">1280px (Стандарт)</string>
+    <string name="WgPhotoMax2560">2560px (HD)</string>
+    <string name="WgPhotoMax3840">3840px (Ultra / 4K)</string>
 </resources>

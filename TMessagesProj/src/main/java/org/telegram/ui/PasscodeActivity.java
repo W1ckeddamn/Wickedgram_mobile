@@ -99,14 +99,16 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
     public final static int TYPE_MANAGE_CODE_SETTINGS = 0,
             TYPE_SETUP_CODE = 1,
             TYPE_ENTER_CODE_TO_MANAGE_SETTINGS = 2,
-            TYPE_ENTER_CODE_TO_GRAM_WALLET = 3;
+            TYPE_ENTER_CODE_TO_GRAM_WALLET = 3,
+            TYPE_SETUP_DURESS = 4;
 
     @Retention(RetentionPolicy.SOURCE)
     @IntDef({
             TYPE_MANAGE_CODE_SETTINGS,
             TYPE_SETUP_CODE,
             TYPE_ENTER_CODE_TO_MANAGE_SETTINGS,
-            TYPE_ENTER_CODE_TO_GRAM_WALLET
+            TYPE_ENTER_CODE_TO_GRAM_WALLET,
+            TYPE_SETUP_DURESS
     })
     public @interface PasscodeActivityType {}
 
@@ -159,6 +161,15 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
     @Keep
     private int disablePasscodeRow;
 
+    private int duressHeaderRow;
+    private int changeDuressRow;
+    private int disableDuressRow;
+    private int shufflePinRow;
+    private int fastRetryRow;
+    private int disableBiometricsRow;
+    private int kaboomPinRow;
+    private int duressDetailRow;
+
     private int rowCount;
 
     private ActionBarMenuItem otherItem;
@@ -174,6 +185,9 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
     public PasscodeActivity(@PasscodeActivityType int type) {
         super();
         this.type = type;
+        if (type == TYPE_SETUP_DURESS) {
+            this.currentPasswordType = SharedConfig.passcodeType;
+        }
     }
 
     @Override
@@ -314,6 +328,7 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                                 .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
                                 .setPositiveButton(LocaleController.getString(R.string.DisablePasscodeTurnOff), (dialog, which) -> {
                                     SharedConfig.passcodeHash = "";
+                                    SharedConfig.duressHash = "";
                                     SharedConfig.appLocked = false;
                                     SharedConfig.saveConfig();
                                     getMediaDataController().buildShortcuts();
@@ -333,6 +348,39 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                         ThemeBind.textColor((TextView)alertDialog.getButton(Dialog.BUTTON_POSITIVE), Theme.key_text_RedBold);
                     } else if (position == changePasscodeRow) {
                         presentFragment(new PasscodeActivity(TYPE_SETUP_CODE));
+                    } else if (position == changeDuressRow) {
+                        presentFragment(new PasscodeActivity(TYPE_SETUP_DURESS));
+                    } else if (position == disableDuressRow) {
+                        AlertDialog alertDialog = new AlertDialog.Builder(getParentActivity())
+                                .setTitle(LocaleController.getString(R.string.WgDisableDuressCode))
+                                .setMessage(LocaleController.getString(R.string.WgDisableDuressConfirm))
+                                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                                .setPositiveButton(LocaleController.getString(R.string.DisablePasscodeTurnOff), (dialog, which) -> {
+                                    SharedConfig.duressHash = "";
+                                    SharedConfig.saveConfig();
+                                    updateRows();
+                                    if (listAdapter != null) {
+                                        listAdapter.notifyDataSetChanged();
+                                    }
+                                }).create();
+                        alertDialog.show();
+                        ThemeBind.textColor((TextView) alertDialog.getButton(Dialog.BUTTON_POSITIVE), Theme.key_text_RedBold);
+                    } else if (position == shufflePinRow) {
+                        boolean v = !com.exteragram.messenger.ExteraConfig.getShufflePinButtons();
+                        com.exteragram.messenger.ExteraConfig.setShufflePinButtons(v);
+                        ((TextCheckCell) view).setChecked(v);
+                    } else if (position == fastRetryRow) {
+                        boolean v = !com.exteragram.messenger.ExteraConfig.getFastPinRetry();
+                        com.exteragram.messenger.ExteraConfig.setFastPinRetry(v);
+                        ((TextCheckCell) view).setChecked(v);
+                    } else if (position == disableBiometricsRow) {
+                        boolean v = !com.exteragram.messenger.ExteraConfig.getDisablePasscodeBiometrics();
+                        com.exteragram.messenger.ExteraConfig.setDisablePasscodeBiometrics(v);
+                        ((TextCheckCell) view).setChecked(v);
+                    } else if (position == kaboomPinRow) {
+                        boolean v = !com.exteragram.messenger.ExteraConfig.getKaboomOnFailedPin();
+                        com.exteragram.messenger.ExteraConfig.setKaboomOnFailedPin(v);
+                        ((TextCheckCell) view).setChecked(v);
                     } else if (position == autoLockRow) {
                         if (getParentActivity() == null) {
                             return;
@@ -420,6 +468,7 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                 break;
             }
             case TYPE_SETUP_CODE:
+            case TYPE_SETUP_DURESS:
             case TYPE_ENTER_CODE_TO_MANAGE_SETTINGS:
             case TYPE_ENTER_CODE_TO_GRAM_WALLET: {
                 if (actionBar != null) {
@@ -487,6 +536,12 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                     } else {
                         titleTextView.setText(LocaleController.getString(R.string.CreatePasscode));
                     }
+                } else if (type == TYPE_SETUP_DURESS) {
+                    if (!SharedConfig.duressHash.isEmpty()) {
+                        titleTextView.setText(LocaleController.getString(R.string.WgEnterNewDuressTitle));
+                    } else {
+                        titleTextView.setText(LocaleController.getString(R.string.WgCreateDuressTitle));
+                    }
                 } else {
                     titleTextView.setText(LocaleController.getString(R.string.EnterYourPasscode));
                 }
@@ -539,7 +594,7 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                 passwordEditText.setLines(1);
                 passwordEditText.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
                 passwordEditText.setSingleLine(true);
-                if (type == TYPE_SETUP_CODE) {
+                if (type == TYPE_SETUP_CODE || type == TYPE_SETUP_DURESS) {
                     passcodeSetStep = 0;
                     passwordEditText.setImeOptions(EditorInfo.IME_ACTION_NEXT);
                 } else {
@@ -687,7 +742,7 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
 
                 innerLinearLayout.addView(codeContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 32, 0, 72));
 
-                if (type == TYPE_SETUP_CODE) {
+                if (type == TYPE_SETUP_CODE || type == TYPE_SETUP_DURESS) {
                     frameLayout.setTag(Theme.key_windowBackgroundWhite);
                 }
 
@@ -695,7 +750,7 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                 VerticalPositionAutoAnimator.attach(floatingButton);
                 frameLayout.addView(floatingButton, FragmentFloatingButton.createDefaultLayoutParamsBig());
                 floatingButton.setOnClickListener(view -> {
-                    if (type == TYPE_SETUP_CODE) {
+                    if (type == TYPE_SETUP_CODE || type == TYPE_SETUP_DURESS) {
                         if (passcodeSetStep == 0) {
                             processNext();
                         } else {
@@ -890,6 +945,28 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
         captureHeaderRow = rowCount++;
         captureRow = rowCount++;
         captureDetailRow = rowCount++;
+
+        duressHeaderRow = -1;
+        changeDuressRow = -1;
+        disableDuressRow = -1;
+        shufflePinRow = -1;
+        fastRetryRow = -1;
+        disableBiometricsRow = -1;
+        kaboomPinRow = -1;
+        duressDetailRow = -1;
+        if (com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+            duressHeaderRow = rowCount++;
+            changeDuressRow = rowCount++;
+            if (!TextUtils.isEmpty(SharedConfig.duressHash)) {
+                disableDuressRow = rowCount++;
+            }
+            shufflePinRow = rowCount++;
+            fastRetryRow = rowCount++;
+            disableBiometricsRow = rowCount++;
+            kaboomPinRow = rowCount++;
+            duressDetailRow = rowCount++;
+        }
+
         disablePasscodeRow = rowCount++;
     }
 
@@ -980,12 +1057,12 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
     }
 
     private boolean isPinCode() {
-        return type == TYPE_SETUP_CODE && currentPasswordType == SharedConfig.PASSCODE_TYPE_PIN ||
+        return (type == TYPE_SETUP_CODE || type == TYPE_SETUP_DURESS) && currentPasswordType == SharedConfig.PASSCODE_TYPE_PIN ||
                 (type == TYPE_ENTER_CODE_TO_MANAGE_SETTINGS || type == TYPE_ENTER_CODE_TO_GRAM_WALLET) && SharedConfig.passcodeType == SharedConfig.PASSCODE_TYPE_PIN;
     }
 
     private boolean isPassword() {
-        return type == TYPE_SETUP_CODE && currentPasswordType == SharedConfig.PASSCODE_TYPE_PASSWORD ||
+        return (type == TYPE_SETUP_CODE || type == TYPE_SETUP_DURESS) && currentPasswordType == SharedConfig.PASSCODE_TYPE_PASSWORD ||
                 (type == TYPE_ENTER_CODE_TO_MANAGE_SETTINGS || type == TYPE_ENTER_CODE_TO_GRAM_WALLET) && SharedConfig.passcodeType == SharedConfig.PASSCODE_TYPE_PASSWORD;
     }
 
@@ -995,7 +1072,7 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
             return;
         }
         String password = isPinCode() ? codeFieldContainer.getCode() : passwordEditText.getText().toString();
-        if (type == TYPE_SETUP_CODE) {
+        if (type == TYPE_SETUP_CODE || type == TYPE_SETUP_DURESS) {
             if (!firstPassword.equals(password)) {
                 AndroidUtilities.updateViewVisibilityAnimated(passcodesDoNotMatchTextView, true);
                 for (CodeNumberField f : codeFieldContainer.codeField) {
@@ -1014,22 +1091,37 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                 });
                 return;
             }
+            if (type == TYPE_SETUP_DURESS && SharedConfig.checkPasscode(firstPassword)) {
+                if (getParentActivity() != null) {
+                    Toast.makeText(getParentActivity(), LocaleController.getString(R.string.WgDuressSameAsMain), Toast.LENGTH_SHORT).show();
+                }
+                for (CodeNumberField f : codeFieldContainer.codeField) {
+                    f.setText("");
+                }
+                if (isPinCode()) {
+                    codeFieldContainer.codeField[0].requestFocus();
+                }
+                passwordEditText.setText("");
+                passcodeSetStep = 0;
+                onPasscodeError();
+                return;
+            }
 
-            boolean isFirst = SharedConfig.passcodeHash.isEmpty();
+            boolean isFirst = type == TYPE_SETUP_CODE && SharedConfig.passcodeHash.isEmpty();
             try {
-                SharedConfig.passcodeSalt = new byte[16];
-                Utilities.random.nextBytes(SharedConfig.passcodeSalt);
-                byte[] passcodeBytes = firstPassword.getBytes(StandardCharsets.UTF_8);
-                byte[] bytes = new byte[32 + passcodeBytes.length];
-                System.arraycopy(SharedConfig.passcodeSalt, 0, bytes, 0, 16);
-                System.arraycopy(passcodeBytes, 0, bytes, 16, passcodeBytes.length);
-                System.arraycopy(SharedConfig.passcodeSalt, 0, bytes, passcodeBytes.length + 16, 16);
-                SharedConfig.passcodeHash = Utilities.bytesToHex(Utilities.computeSHA256(bytes, 0, bytes.length));
+                String computedHash = SharedConfig.hashPasscodeWithSalt(firstPassword, type == TYPE_SETUP_CODE);
+                if (type == TYPE_SETUP_DURESS) {
+                    SharedConfig.duressHash = computedHash;
+                } else {
+                    SharedConfig.passcodeHash = computedHash;
+                }
             } catch (Exception e) {
                 FileLog.e(e);
             }
-            SharedConfig.allowScreenCapture = true;
-            SharedConfig.passcodeType = currentPasswordType;
+            if (type == TYPE_SETUP_CODE) {
+                SharedConfig.allowScreenCapture = true;
+                SharedConfig.passcodeType = currentPasswordType;
+            }
             SharedConfig.saveConfig();
 
             passwordEditText.clearFocus();
@@ -1068,8 +1160,16 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                 onPasscodeError();
                 return;
             }
+            if (type == TYPE_ENTER_CODE_TO_MANAGE_SETTINGS && SharedConfig.checkDuress(password)) {
+                SharedConfig.triggerKaboom(getParentActivity());
+                return;
+            }
             if (!SharedConfig.checkPasscode(password)) {
                 SharedConfig.increaseBadPasscodeTries();
+                if (type == TYPE_ENTER_CODE_TO_MANAGE_SETTINGS && com.exteragram.messenger.ExteraConfig.getKaboomOnFailedPin() && SharedConfig.badPasscodeTries >= 10) {
+                    SharedConfig.triggerKaboom(getParentActivity());
+                    return;
+                }
                 passwordEditText.setText("");
                 for (CodeNumberField f : codeFieldContainer.codeField) {
                     f.setText("");
@@ -1162,7 +1262,9 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             int position = holder.getAdapterPosition();
             return position == fingerprintRow || position == autoLockRow || position == captureRow ||
-                    position == changePasscodeRow || position == disablePasscodeRow || position == walletPasscodeRow || position == walletFingerprintRow;
+                    position == changePasscodeRow || position == disablePasscodeRow || position == walletPasscodeRow || position == walletFingerprintRow ||
+                    position == changeDuressRow || position == disableDuressRow || position == shufflePinRow || position == fastRetryRow ||
+                    position == disableBiometricsRow || position == kaboomPinRow;
         }
 
         @Override
@@ -1209,6 +1311,14 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                         textCell.setTextAndCheck(LocaleController.getString(R.string.WalletConfirmWithFingerprint), GramWallet.getInstance(currentAccount).canSend() && GramWallet.getInstance(currentAccount).needsFingerprint(), false);
                     } else if (position == walletPasscodeRow) {
                         textCell.setTextAndCheck(LocaleController.getString(R.string.WalletConfirmWithPasscode), GramWallet.getInstance(currentAccount).needsPasscode(), false);
+                    } else if (position == shufflePinRow) {
+                        textCell.setTextAndCheck(LocaleController.getString(R.string.WgShufflePinButtons), com.exteragram.messenger.ExteraConfig.getShufflePinButtons(), true);
+                    } else if (position == fastRetryRow) {
+                        textCell.setTextAndCheck(LocaleController.getString(R.string.WgFastPinRetry), com.exteragram.messenger.ExteraConfig.getFastPinRetry(), true);
+                    } else if (position == disableBiometricsRow) {
+                        textCell.setTextAndCheck(LocaleController.getString(R.string.WgDisablePasscodeBiometrics), com.exteragram.messenger.ExteraConfig.getDisablePasscodeBiometrics(), true);
+                    } else if (position == kaboomPinRow) {
+                        textCell.setTextAndCheck(LocaleController.getString(R.string.WgKaboomOnFailedPin), com.exteragram.messenger.ExteraConfig.getKaboomOnFailedPin(), false);
                     }
                     break;
                 }
@@ -1239,6 +1349,14 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                         textCell.setTextAndValue(LocaleController.getString(R.string.AutoLock), val, true);
                         textCell.setTag(Theme.key_windowBackgroundWhiteBlackText);
                         ThemeBind.textColor(textCell.getTextView(), Theme.key_windowBackgroundWhiteBlackText);
+                    } else if (position == changeDuressRow) {
+                        textCell.setText(LocaleController.getString(TextUtils.isEmpty(SharedConfig.duressHash) ? R.string.WgSetDuressCode : R.string.WgChangeDuressCode), true);
+                        textCell.setTag(Theme.key_windowBackgroundWhiteBlackText);
+                        ThemeBind.textColor(textCell.getTextView(), Theme.key_windowBackgroundWhiteBlackText);
+                    } else if (position == disableDuressRow) {
+                        textCell.setText(LocaleController.getString(R.string.WgDisableDuressCode), true);
+                        textCell.setTag(Theme.key_text_RedBold);
+                        ThemeBind.textColor(textCell.getTextView(), Theme.key_text_RedBold);
                     } else if (position == disablePasscodeRow) {
                         textCell.setText(LocaleController.getString(R.string.DisablePasscode), false);
                         textCell.setTag(Theme.key_text_RedBold);
@@ -1253,6 +1371,8 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                         cell.setText(LocaleController.getString(R.string.ScreenCaptureHeader));
                     } else if (position == walletHeaderRow) {
                         cell.setText(LocaleController.getString(R.string.WalletLock));
+                    } else if (position == duressHeaderRow) {
+                        cell.setText(LocaleController.getString(R.string.WgPasscodeDuressHeader));
                     }
                     break;
                 }
@@ -1277,6 +1397,9 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                     } else if (position == captureDetailRow) {
                         cell.setText(LocaleController.getString(R.string.ScreenCaptureInfo));
                         cell.getTextView().setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
+                    } else if (position == duressDetailRow) {
+                        cell.setText(LocaleController.getString(R.string.WgPasscodeHardeningInfo));
+                        cell.getTextView().setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
                     }
                     break;
                 }
@@ -1285,13 +1408,14 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
 
         @Override
         public int getItemViewType(int position) {
-            if (position == fingerprintRow || position == captureRow || position == walletFingerprintRow || position == walletPasscodeRow) {
+            if (position == fingerprintRow || position == captureRow || position == walletFingerprintRow || position == walletPasscodeRow ||
+                    position == shufflePinRow || position == fastRetryRow || position == disableBiometricsRow || position == kaboomPinRow) {
                 return VIEW_TYPE_CHECK;
-            } else if (position == changePasscodeRow || position == autoLockRow || position == disablePasscodeRow) {
+            } else if (position == changePasscodeRow || position == autoLockRow || position == disablePasscodeRow || position == changeDuressRow || position == disableDuressRow) {
                 return VIEW_TYPE_SETTING;
-            } else if (position == autoLockDetailRow || position == captureDetailRow || position == hintRow || position == walletInfoRow) {
+            } else if (position == autoLockDetailRow || position == captureDetailRow || position == hintRow || position == walletInfoRow || position == duressDetailRow) {
                 return VIEW_TYPE_INFO;
-            } else if (position == captureHeaderRow || position == walletHeaderRow) {
+            } else if (position == captureHeaderRow || position == walletHeaderRow || position == duressHeaderRow) {
                 return VIEW_TYPE_HEADER;
             } else if (position == utyanRow) {
                 return VIEW_TYPE_UTYAN;

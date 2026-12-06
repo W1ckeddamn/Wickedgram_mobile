@@ -69,7 +69,15 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         HIDE_ARCHIVE_FOLDER,
         ARCHIVE_ON_PULL,
         DISABLE_UNARCHIVE_SWIPE,
-        DISABLE_NOTIFICATION_DELAY;
+        DISABLE_NOTIFICATION_DELAY,
+        ALLOW_SAME_PHONE_LOGIN,
+        BYPASS_EMU_DETECTOR,
+        NO_SIM_LOGIN,
+        DEVICE_SPOOFING,
+        SPOOF_BRAND,
+        SPOOF_MODEL,
+        SPOOF_SYSTEM,
+        SPOOF_VENDOR;
 
         val id: Int = ordinal + 1
     }
@@ -147,6 +155,17 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.addIf(!hideArchiveFolder, uCheck(GeneralItem.ARCHIVE_ON_PULL, getString(R.string.ArchiveOnPull), archiveOnPull, linkAlias = "archiveOnPull"))
         items.add(uCheck(GeneralItem.DISABLE_UNARCHIVE_SWIPE, getString(R.string.DisableUnarchiveSwipe), disableUnarchiveSwipe, linkAlias = "disableUnarchiveSwipe"))
         items.add(UItem.asShadow(getString(R.string.DisableUnarchiveSwipeInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.WgDeviceSpoofing)))
+        items.add(uCheck(GeneralItem.ALLOW_SAME_PHONE_LOGIN, getString(R.string.WgAllowSamePhoneLogin), allowSamePhoneLogin, getString(R.string.WgAllowSamePhoneLoginInfo), linkAlias = "allowSamePhoneLogin"))
+        items.add(uCheck(GeneralItem.BYPASS_EMU_DETECTOR, getString(R.string.WgBypassEmuDetector), bypassEmuDetector, getString(R.string.WgBypassEmuDetectorInfo), linkAlias = "bypassEmuDetector"))
+        items.add(uCheck(GeneralItem.NO_SIM_LOGIN, getString(R.string.WgNoSimLogin), noSimLogin, getString(R.string.WgNoSimLoginInfo), linkAlias = "noSimLogin"))
+        items.add(uCheck(GeneralItem.DEVICE_SPOOFING, getString(R.string.WgDeviceSpoofing), deviceSpoofingEnabled, getString(R.string.WgDeviceSpoofingInfo), linkAlias = "deviceSpoofing"))
+        items.addIf(deviceSpoofingEnabled, uButton(GeneralItem.SPOOF_BRAND, getString(R.string.WgSpoofBrand), value = spoofDeviceBrand.ifEmpty { getString(R.string.WgDefaultSystemValue) }, linkAlias = "spoofBrand"))
+        items.addIf(deviceSpoofingEnabled, uButton(GeneralItem.SPOOF_MODEL, getString(R.string.WgSpoofModel), value = spoofDeviceModel.ifEmpty { getString(R.string.WgDefaultSystemValue) }, linkAlias = "spoofModel"))
+        items.addIf(deviceSpoofingEnabled, uButton(GeneralItem.SPOOF_SYSTEM, getString(R.string.WgSpoofSystem), value = spoofSystemVersion.ifEmpty { getString(R.string.WgDefaultSystemValue) }, linkAlias = "spoofSystem"))
+        items.add(uCheck(GeneralItem.SPOOF_VENDOR, getString(R.string.WgSpoofVendor), spoofVendorPackage, linkAlias = "spoofVendor"))
+        items.add(UItem.asShadow())
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -201,6 +220,17 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
             }
             GeneralItem.ARCHIVE_ON_PULL -> toggleBooleanSettingAndRefresh(item) { archiveOnPull = it }
             GeneralItem.DISABLE_UNARCHIVE_SWIPE -> toggleBooleanSettingAndRefresh(item) { disableUnarchiveSwipe = it }
+            GeneralItem.ALLOW_SAME_PHONE_LOGIN -> toggleBooleanSettingAndRefresh(item) { allowSamePhoneLogin = it }
+            GeneralItem.BYPASS_EMU_DETECTOR -> toggleBooleanSettingAndRefresh(item) { bypassEmuDetector = it }
+            GeneralItem.NO_SIM_LOGIN -> toggleBooleanSettingAndRefresh(item) { noSimLogin = it }
+            GeneralItem.DEVICE_SPOOFING -> {
+                toggleBooleanSettingAndRefresh(item) { deviceSpoofingEnabled = it }
+                listView.adapter.update(true)
+            }
+            GeneralItem.SPOOF_BRAND -> showSpoofTextDialog(getString(R.string.WgSpoofBrand), spoofDeviceBrand) { spoofDeviceBrand = it }
+            GeneralItem.SPOOF_MODEL -> showSpoofTextDialog(getString(R.string.WgSpoofModel), spoofDeviceModel) { spoofDeviceModel = it }
+            GeneralItem.SPOOF_SYSTEM -> showSpoofTextDialog(getString(R.string.WgSpoofSystem), spoofSystemVersion) { spoofSystemVersion = it }
+            GeneralItem.SPOOF_VENDOR -> toggleBooleanSettingAndRefresh(item) { spoofVendorPackage = it }
             else -> {}
         }
     }
@@ -315,6 +345,55 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
                 AndroidUtilities.showKeyboard(editText)
             }
             setDismissDialogByButtons(false)
+        }
+        showDialog(dialog)
+    }
+
+    private fun showSpoofTextDialog(title: String, currentValue: String, onSave: (String) -> Unit) {
+        context ?: return
+        val editText = EditTextBoldCursor(context).apply {
+            lineYFix = true
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18f)
+            setText(currentValue)
+            setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourceProvider))
+            setHintColor(Theme.getColor(Theme.key_groupcreate_hintText, resourceProvider))
+            setHintText(getString(R.string.WgDefaultSystemValue))
+            isFocusable = true
+            isSingleLine = true
+            inputType = InputType.TYPE_CLASS_TEXT
+            background = null
+            setLineColors(
+                Theme.getColor(Theme.key_windowBackgroundWhiteInputField, resourceProvider),
+                Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourceProvider),
+                Theme.getColor(Theme.key_text_RedRegular, resourceProvider)
+            )
+            setCursorColor(Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourceProvider))
+            setPadding(0, AndroidUtilities.dp(6f), 0, AndroidUtilities.dp(6f))
+        }
+        val container = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(editText, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 24f, 0f, 24f, 10f))
+        }
+        val dialog = AlertDialog.Builder(context, resourceProvider).apply {
+            setTitle(title)
+            makeCustomMaxHeight()
+            setView(container)
+            setWidth(AndroidUtilities.dp(292f))
+            setPositiveButton(getString(R.string.Done)) { _, _ ->
+                onSave(editText.text?.toString()?.trim() ?: "")
+                listView.adapter.update(true)
+            }
+            setNeutralButton(getString(R.string.Reset)) { _, _ ->
+                onSave("")
+                listView.adapter.update(true)
+            }
+            setNegativeButton(getString(R.string.Cancel), null)
+        }.create()
+        dialog.setOnDismissListener { AndroidUtilities.hideKeyboard(editText) }
+        dialog.setOnShowListener {
+            editText.requestFocus()
+            editText.setSelection(editText.length())
+            AndroidUtilities.showKeyboard(editText)
         }
         showDialog(dialog)
     }

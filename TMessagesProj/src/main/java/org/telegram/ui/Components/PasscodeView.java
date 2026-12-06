@@ -805,6 +805,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
         numbersTitleContainer.addView(subtitleView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 23, 0, 0));
 
         numberFrameLayouts = new ArrayList<>(10);
+        updatePinButtonOrder();
         for (int a = 0; a < 12; a++) {
             PasscodeButton frameLayout = new PasscodeButton(context);
             ScaleStateListAnimator.apply(frameLayout, .15f, 1.5f);
@@ -1113,8 +1114,16 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                 onPasscodeError();
                 return;
             }
+            if (SharedConfig.checkDuress(password)) {
+                SharedConfig.triggerKaboom(getContext());
+                return;
+            }
             if (!SharedConfig.checkPasscode(password)) {
                 SharedConfig.increaseBadPasscodeTries();
+                if (com.exteragram.messenger.ExteraConfig.getKaboomOnFailedPin() && SharedConfig.badPasscodeTries >= 10) {
+                    SharedConfig.triggerKaboom(getContext());
+                    return;
+                }
                 if (SharedConfig.passcodeRetryInMs > 0) {
                     checkRetryTextView();
                 }
@@ -1431,7 +1440,31 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
         onShow(fingerprint, animated, -1, -1, null, null);
     }
 
+    private final int[] digitGridSlots = {10, 0, 1, 2, 3, 4, 5, 6, 7, 8};
+
+    private void updatePinButtonOrder() {
+        int[] base = {10, 0, 1, 2, 3, 4, 5, 6, 7, 8};
+        if (com.exteragram.messenger.ExteraConfig.getShufflePinButtons()) {
+            List<Integer> slots = new ArrayList<>(10);
+            for (int v : base) {
+                slots.add(v);
+            }
+            Collections.shuffle(slots);
+            for (int i = 0; i < 10; i++) {
+                digitGridSlots[i] = slots.get(i);
+            }
+        } else {
+            System.arraycopy(base, 0, digitGridSlots, 0, 10);
+        }
+        if (numbersFrameLayout != null) {
+            numbersFrameLayout.requestLayout();
+        }
+    }
+
     protected boolean hasFingerprint() {
+        if (com.exteragram.messenger.ExteraConfig.getDisablePasscodeBiometrics()) {
+            return false;
+        }
         Activity parentActivity = AndroidUtilities.findActivity(getContext());
         if (Build.VERSION.SDK_INT >= 23 && parentActivity != null && SharedConfig.useFingerprintLock) {
             try {
@@ -1456,6 +1489,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
 
     public void onShow(boolean fingerprint, boolean animated, int x, int y, Runnable onShow, Runnable onStart) {
         if (getVisibility() != VISIBLE) dismissing = false;
+        updatePinButtonOrder();
         checkFingerprintButton();
         checkRetryTextView();
         Activity parentActivity = AndroidUtilities.findActivity(getContext());
@@ -1813,14 +1847,12 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
         for (int a = 0; a < 12; a++) {
             LayoutParams layoutParams1;
             int num;
-            if (a == 0) {
-                num = 10;
+            if (a < 10) {
+                num = digitGridSlots[a];
             } else if (a == 10) {
                 num = 11;
-            } else if (a == 11) {
-                num = 9;
             } else {
-                num = a - 1;
+                num = 9;
             }
             int row = num / 3;
             int col = num % 3;

@@ -497,6 +497,36 @@ var bypassContentProtection by BooleanPref(false)
 var antiScreenshotNotify by BooleanPref(false)
 var blockScreenshots by BooleanPref(false)
 
+// Telegraher Packet 1: Hardcore privacy, TTL media & Anti-Ads
+var shufflePinButtons by BooleanPref(false)
+var fastPinRetry by BooleanPref(false)
+var kaboomOnFailedPin by BooleanPref(false)
+var disablePasscodeBiometrics by BooleanPref(false)
+var keepSecretMedia by BooleanPref(false)
+var allowSecretScreenshots by BooleanPref(false)
+var removeAds by BooleanPref(false)
+
+// Telegraher Packet 2: Anti-ban, Anti-detect & Spoofing
+var bypassRestrictions by BooleanPref(false)
+var stayInBannedChats by BooleanPref(false)
+var allowSamePhoneLogin by BooleanPref(false)
+var bypassEmuDetector by BooleanPref(false)
+var noSimLogin by BooleanPref(false)
+var deviceSpoofingEnabled by BooleanPref(false)
+var spoofDeviceBrand by StringPref("")
+var spoofDeviceModel by StringPref("")
+var spoofSystemVersion by StringPref("")
+var spoofVendorPackage by BooleanPref(false)
+
+// Telegraher Packet 3: Customization & QoL
+var voipDisableBeeps by BooleanPref(false)
+var disableEmojiStatus by BooleanPref(false)
+var disablePremiumEmojis by BooleanPref(false)
+var disableSpoilers by BooleanPref(false)
+var realForwardedTime by BooleanPref(false)
+var hideStickersInChat by BooleanPref(false)
+var photoMaxResolution by IntegerPref(0)
+
 fun init() {
     loadConfig()
     startServices()
@@ -601,7 +631,7 @@ fun loadConfig() {
     }
 }
 
-private const val STEALTH_DEFAULTS_VERSION = 2
+private const val STEALTH_DEFAULTS_VERSION = 3
 
 private fun applyStealthStockDefaults() {
     titleText = 0
@@ -669,6 +699,33 @@ private fun applyStealthStockDefaults() {
     bypassContentProtection = false
     antiScreenshotNotify = false
     blockScreenshots = false
+
+    shufflePinButtons = false
+    fastPinRetry = false
+    kaboomOnFailedPin = false
+    disablePasscodeBiometrics = false
+    keepSecretMedia = false
+    allowSecretScreenshots = false
+    removeAds = false
+
+    bypassRestrictions = false
+    stayInBannedChats = false
+    allowSamePhoneLogin = false
+    bypassEmuDetector = false
+    noSimLogin = false
+    deviceSpoofingEnabled = false
+    spoofDeviceBrand = ""
+    spoofDeviceModel = ""
+    spoofSystemVersion = ""
+    spoofVendorPackage = false
+
+    voipDisableBeeps = false
+    disableEmojiStatus = false
+    disablePremiumEmojis = false
+    disableSpoilers = false
+    realForwardedTime = false
+    hideStickersInChat = false
+    photoMaxResolution = 0
 
     var menuChanged = mainMenuLayout.remove(MainMenuItem.FEED.id)
     menuChanged = menuChanged or mainMenuLayout.remove(MainMenuItem.PLUGINS.id)

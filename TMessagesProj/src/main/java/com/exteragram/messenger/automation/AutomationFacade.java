@@ -23,6 +23,9 @@ public final class AutomationFacade {
         if (ShadowbanController.getInstance(account).isMessageShadowBanned(msg)) {
             return true;
         }
+        if (com.exteragram.messenger.ExteraConfig.getHideStickersInChat() && (msg.isSticker() || msg.isAnimatedSticker())) {
+            return true;
+        }
         return ContentFilterController.getInstance(account).isMessageFiltered(msg);
     }
 

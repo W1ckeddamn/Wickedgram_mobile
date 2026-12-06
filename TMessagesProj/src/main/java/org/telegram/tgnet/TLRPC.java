@@ -22069,7 +22069,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -22283,7 +22283,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -22489,7 +22489,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -22688,7 +22688,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -22878,7 +22878,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -23062,7 +23062,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -23244,7 +23244,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -23420,7 +23420,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -23591,7 +23591,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -23745,7 +23745,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -23885,7 +23885,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -24008,7 +24008,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -24123,7 +24123,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -24234,7 +24234,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             support = hasFlag(flags, FLAG_23);
@@ -24540,7 +24540,7 @@ public class TLRPC {
             bot_chat_history = hasFlag(flags, FLAG_15);
             bot_nochats = hasFlag(flags, FLAG_16);
             verified = hasFlag(flags, FLAG_17);
-            restricted = hasFlag(flags, FLAG_18);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_18);
             min = hasFlag(flags, FLAG_20);
             bot_inline_geo = hasFlag(flags, FLAG_21);
             id = stream.readInt32(exception);
@@ -40052,7 +40052,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             id = stream.readInt32(exception);
             access_hash = stream.readInt64(exception);
@@ -40122,7 +40122,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -40319,7 +40319,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -40508,7 +40508,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -40763,7 +40763,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -40946,7 +40946,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -41117,7 +41117,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -41280,7 +41280,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -41437,7 +41437,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -41586,7 +41586,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -41717,7 +41717,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -41859,7 +41859,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -41997,7 +41997,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -42112,7 +42112,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -42247,7 +42247,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             id = stream.readInt32(exception);
@@ -42378,7 +42378,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -42475,7 +42475,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             scam = hasFlag(flags, FLAG_19);
@@ -42589,7 +42589,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             id = stream.readInt32(exception);
@@ -42666,7 +42666,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             id = stream.readInt32(exception);
@@ -42738,7 +42738,7 @@ public class TLRPC {
             broadcast = hasFlag(flags, FLAG_5);
             verified = hasFlag(flags, FLAG_7);
             megagroup = hasFlag(flags, FLAG_8);
-            restricted = hasFlag(flags, FLAG_9);
+            restricted = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_9);
             signatures = hasFlag(flags, FLAG_11);
             min = hasFlag(flags, FLAG_12);
             id = stream.readInt32(exception);
@@ -60196,7 +60196,7 @@ public class TLRPC {
             post = hasFlag(flags, FLAG_14);
             from_scheduled = hasFlag(flags, FLAG_18);
             legacy = hasFlag(flags, FLAG_19);
-            edit_hide = hasFlag(flags, FLAG_21);
+            edit_hide = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_21);
             pinned = hasFlag(flags, FLAG_24);
             noforwards = hasFlag(flags, FLAG_26);
             invert_media = hasFlag(flags, FLAG_27);
@@ -60440,7 +60440,7 @@ public class TLRPC {
             post = hasFlag(flags, FLAG_14);
             from_scheduled = hasFlag(flags, FLAG_18);
             legacy = hasFlag(flags, FLAG_19);
-            edit_hide = hasFlag(flags, FLAG_21);
+            edit_hide = !com.exteragram.messenger.ExteraConfig.getBypassRestrictions() && hasFlag(flags, FLAG_21);
             id = stream.readInt32(exception);
             if (hasFlag(flags, FLAG_8)) {
                 from_id = new TLRPC.TL_peerUser();

@@ -691,15 +691,31 @@
       "id": "UX18",
       "title": "Исходное время пересланного сообщения",
       "area": "Оформление и жесты",
-      "parity": "needs_review",
-      "parity_note": "Сверить",
+      "parity": "present",
+      "parity_note": "Добавлена опция ExteraConfig.realForwardedTime с отображением исходной даты пересланного сообщения в ChatMessageCell.timeString и переключателем в ChatsPreferencesActivity.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "realForwardedTime",
+          "summary": "Настройка показа исходного времени пересланного сообщения"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java",
+          "symbol": "timeString",
+          "summary": "Вывод fwd_from.date перед временем сообщения"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "ChatsItem.REAL_FORWARDED_TIME",
+          "summary": "UI-переключатель в настройках чатов"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Реализовано поверх Telegraher; требуется проверка отображения на устройстве."
     },
     {
       "id": "UX19",
@@ -1865,6 +1881,16 @@
           "path": "TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java",
           "symbol": "allowScreenshots",
           "summary": "Разрешение сохранения и скриншотов в историях с ограничениями"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerActions.java",
+          "symbol": "isNoForwards",
+          "summary": "Обход noforwards для действий плеера"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/player/playlists/PlaylistRepository.java",
+          "symbol": "PlaylistRepository",
+          "summary": "Обход chat.noforwards при восстановлении треков плейлиста"
         }
       ],
       "acceptance": [],
@@ -1876,43 +1902,91 @@
       "id": "PRIV19",
       "title": "Специальный просмотр TTL-медиа (`secretViewTTL`)",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
+      "parity": "present",
+      "parity_note": "Реализована настройка ExteraConfig.keepSecretMedia для сохранения и повторного просмотра TTL-медиа без локального удаления в ChatActivity и SecretChatHelper.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "keepSecretMedia",
+          "summary": "Флаг отключения локального таймера удаления TTL-медиа"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "sendSecretMessageRead, sendSecretMediaDelete",
+          "summary": "Чтение без локального удаления TTL и пропуск view-once wipe"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SecretChatHelper.java",
+          "symbol": "processDecryptedObject",
+          "summary": "Пропуск создания задачи локального удаления по TL_decryptedMessageActionReadMessages"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Требуется проверка на устройстве для обычных и секретных чатов."
     },
     {
       "id": "PRIV20",
       "title": "Сохранить TTL-медиа в Downloads/Gallery, сохранение preview, скрытый таймер/подсказка, реакция на удаление",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный экспортёр; в старом SecretMediaViewer это отдельные изменения, не только `secretViewTTL`",
+      "parity": "present",
+      "parity_note": "Портирован SecretMediaExport (включая расшифровку .enc/.enc.key AES-CTR) и кнопки сохранения в Downloads/Gallery в SecretMediaViewer с сокрытием таймера/подсказки.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/SecretMediaExport.java",
+          "symbol": "SecretMediaExport.open, decryptCtrCopy",
+          "summary": "Экспорт и AES-CTR расшифровка закэшированных TTL-медиа"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java",
+          "symbol": "saveCurrentMedia, didReceivedNotification",
+          "summary": "Кнопки Save to Downloads / Save to Gallery, отключение автозакрытия и сокрытие таймера"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "ChatsItem.KEEP_SECRET_MEDIA",
+          "summary": "Переключатель в настройках чатов"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Требуется проверка сохранения фото, видео и .enc-кэша на реальном устройстве."
     },
     {
       "id": "PRIV21",
       "title": "Снимки экрана secret viewer и изменение FLAG_SECURE",
       "area": "Приватность и невидимка",
-      "parity": "needs_review",
-      "parity_note": "Сверить; в старом viewer флаг снимается без отдельного HundredGram-переключателя",
+      "parity": "present",
+      "parity_note": "Добавлен флаг ExteraConfig.allowSecretScreenshots, динамически снимающий FLAG_SECURE в SecretMediaViewer при выключенном blockScreenshots.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "allowSecretScreenshots",
+          "summary": "Настройка разрешения скриншотов в SecretMediaViewer"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java",
+          "symbol": "openMedia, windowLayoutParams.flags",
+          "summary": "Динамическое переключение FLAG_SECURE при открытии медиа"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "ChatsItem.ALLOW_SECRET_SCREENSHOTS",
+          "summary": "UI-переключатель в настройках чатов"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Требуется ручная проверка съёмки скриншота в SecretMediaViewer на устройстве."
     },
     {
       "id": "PRIV22",
@@ -5339,15 +5413,21 @@
       "id": "SYS12",
       "title": "Закрыть приложение отдельным debug-действием",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный пользовательский пункт; старый `killThatApp` вызывает finishAndRemoveTask/System.exit",
+      "parity": "present",
+      "parity_note": "Добавлено действие OtherItem.KILL_APP (finishAndRemoveTask + exitProcess) в OtherPreferencesActivity.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/OtherPreferencesActivity.kt",
+          "symbol": "OtherItem.KILL_APP",
+          "summary": "Кнопка принудительной остановки приложения"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Реализовано как изолированное действие в Прочее (скрыто в заблокированном stealth-режиме вместе с меню настроек)."
     },
     {
       "id": "SYS13",
@@ -5462,11 +5542,27 @@
       "id": "SYS19",
       "title": "Повторный вход с тем же номером телефона в несколько слотов (Telegraher 471cac54d/bb8e60c1b)",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "not_found",
-      "parity_note": "В текущей базе нет обхода ограничения на повторный вход тем же номером.",
+      "parity": "present",
+      "parity_note": "Реализован флаг ExteraConfig.allowSamePhoneLogin для пропуска проверки AccountAlreadyLoggedIn в LoginActivity.",
       "target_revision": "f768c81c5d66c3837461945aba081f2de9eed88f",
-      "readiness": "planned",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "allowSamePhoneLogin",
+          "summary": "Настройка повторного входа с тем же номером"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java",
+          "symbol": "onConfirm",
+          "summary": "Пропуск диалога AccountAlreadyLoggedIn при включённом флаге"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/GeneralPreferencesActivity.kt",
+          "symbol": "GeneralItem.ALLOW_SAME_PHONE_LOGIN",
+          "summary": "Переключатель в Общих настройках"
+        }
+      ],
       "acceptance": [
         "Можно войти в дополнительный слот аккаунта тем же номером телефона без блокировки UI."
       ],
@@ -5474,23 +5570,29 @@
       "related_ids": [
         "SYS01"
       ],
-      "notes": "Доопределено из Telegraher (D:/100gram 471cac54d/bb8e60c1b); включено в полный план переноса."
+      "notes": "Требуется проверка входа на дополнительный слот на реальном устройстве."
     },
     {
       "id": "SYS20",
       "title": "Фиксы отправки файлов и совместимости на Android 16/17 и GrapheneOS (Telegraher 39759c97a/cc5de1a9e)",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "needs_review",
-      "parity_note": "Требуется сверка отправки файлов, контактов и интентов на Android 16/17 и GrapheneOS поверх базы exteraGram 13.2.2.",
+      "parity": "present",
+      "parity_note": "В ChatActivity.startDocumentSelectActivity применён ACTION_OPEN_DOCUMENT + FLAG_GRANT_PERSISTABLE_URI_PERMISSION с fallback на ACTION_GET_CONTENT и синхронизация мультиаккаунт-делегатов.",
       "target_revision": "f768c81c5d66c3837461945aba081f2de9eed88f",
-      "readiness": "planned",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "startDocumentSelectActivity",
+          "summary": "SAF document picker с FLAG_GRANT_PERSISTABLE_URI_PERMISSION и fallback для Android 16/17 и GrapheneOS"
+        }
+      ],
       "acceptance": [
         "Отправка файлов, медиа и работа контактов не падают на Android 16/17 и GrapheneOS."
       ],
       "checks": [],
       "related_ids": [],
-      "notes": "Доопределено из Telegraher (D:/100gram 39759c97a/cc5de1a9e); включено в полный план переноса."
+      "notes": "Требуется проверка выбора и отправки документов на Android 16/17 / GrapheneOS."
     },
     {
       "id": "SET01",

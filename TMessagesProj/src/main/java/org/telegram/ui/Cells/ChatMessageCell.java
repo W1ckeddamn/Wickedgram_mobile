@@ -16595,6 +16595,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 date = current.messageOwner.fwd_from.date;
             }
             return LocaleController.formatSeenDate(date);
+        } else if (ExteraConfig.getRealForwardedTime() && current.messageOwner.fwd_from != null && current.messageOwner.fwd_from.date != 0) {
+            return LocaleController.formatSeenDate(current.messageOwner.fwd_from.date) + " → " + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
         }
         return LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
     }

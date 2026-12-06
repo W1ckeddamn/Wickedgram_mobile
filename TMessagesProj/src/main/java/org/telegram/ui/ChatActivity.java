@@ -15453,10 +15453,22 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void startDocumentSelectActivity() {
         try {
-            Intent photoPickerIntent = new Intent(Intent.ACTION_GET_CONTENT);
-            photoPickerIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            Intent photoPickerIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            photoPickerIntent.addCategory(Intent.CATEGORY_OPENABLE);
             photoPickerIntent.setType("*/*");
-            startActivityForResult(photoPickerIntent, 21);
+            photoPickerIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            photoPickerIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            try {
+                startActivityForResult(photoPickerIntent, 21);
+            } catch (Exception e) {
+                FileLog.e(e);
+                Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
+                fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                fallback.setType("*/*");
+                fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivityForResult(fallback, 21);
+            }
         } catch (Exception e) {
             FileLog.e(e);
         }
@@ -17106,6 +17118,27 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private Runnable sendSecretMessageRead(MessageObject messageObject, boolean readNow) {
+        if (ExteraConfig.getKeepSecretMedia()) {
+            if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia()) {
+                return null;
+            }
+            if (!messageObject.messageOwner.media_unread && messageObject.messageOwner.destroyTime != 0) {
+                return null;
+            }
+            final Runnable sendReadOnly = () -> {
+                messageObject.messageOwner.media_unread = false;
+                if (currentEncryptedChat != null) {
+                    getMessagesController().markMessageAsRead(dialog_id, messageObject.messageOwner.random_id, Integer.MIN_VALUE);
+                } else {
+                    getMessagesController().markMessageAsRead2(dialog_id, messageObject.getId(), null, 0, 0, false);
+                }
+            };
+            if (readNow) {
+                sendReadOnly.run();
+                return null;
+            }
+            return sendReadOnly;
+        }
         if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.destroyTime != 0 || messageObject.messageOwner.ttl <= 0) {
             return null;
         }
@@ -17135,6 +17168,9 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private Runnable sendSecretMediaDelete(MessageObject messageObject) {
+        if (ExteraConfig.getKeepSecretMedia()) {
+            return null;
+        }
         if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.ttl != 0x7FFFFFFF) {
             return null;
         }
@@ -25234,7 +25270,7 @@ public class ChatActivity extends BaseFragment implements
                     builder.setMessage(LocaleController.getString(R.string.JoinByPeekChannelText));
                 }
                 builder.setPositiveButton(LocaleController.getString(R.string.Close), null);
-                if (showDialog(closeChatDialog = builder.create()) == null) {
+                if (!ExteraConfig.getStayInBannedChats() && showDialog(closeChatDialog = builder.create()) == null) {
                     showCloseChatDialogLater = true;
                 }
 
@@ -27549,6 +27585,16 @@ public class ChatActivity extends BaseFragment implements
     private MessageObject botSponsoredMessage;
     private void addSponsoredMessages(boolean animated) {
         if (sponsoredMessagesAdded || chatMode != 0 || !ChatObject.isChannel(currentChat) && !UserObject.isBot(currentUser) || !forwardEndReached[0] || getUserConfig().isPremium() && getMessagesController().isSponsoredDisabled() || isReport()) {
+            return;
+        }
+        if (ExteraConfig.getRemoveAds()) {
+            MessagesController.SponsoredMessagesInfo res = getMessagesController().getSponsoredMessages(dialog_id);
+            if (res != null && res.messages != null) {
+                for (int i = 0; i < res.messages.size(); i++) {
+                    markSponsoredAsRead(res.messages.get(i));
+                }
+            }
+            sponsoredMessagesAdded = true;
             return;
         }
         MessagesController.SponsoredMessagesInfo res = getMessagesController().getSponsoredMessages(dialog_id);

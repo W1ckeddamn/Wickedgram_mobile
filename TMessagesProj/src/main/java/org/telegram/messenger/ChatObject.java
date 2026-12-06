@@ -1958,6 +1958,9 @@ public class ChatObject {
     }
 
     public static boolean isKickedFromChat(TLRPC.Chat chat) {
+        if (com.exteragram.messenger.ExteraConfig.getStayInBannedChats()) {
+            return false;
+        }
         return chat == null || chat instanceof TLRPC.TL_chatEmpty || isForbidden(chat) || chat.kicked || chat.deactivated || chat.banned_rights != null && chat.banned_rights.view_messages;
     }
 

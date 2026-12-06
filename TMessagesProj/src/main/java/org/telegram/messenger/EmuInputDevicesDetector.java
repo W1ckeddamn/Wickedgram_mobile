@@ -20,6 +20,9 @@ public final class EmuInputDevicesDetector {
     }
 
     public static boolean detect() {
+        if (com.exteragram.messenger.ExteraConfig.getBypassEmuDetector()) {
+            return false;
+        }
         final List<String> deviceNames = getInputDevicesNames();
 
         if (deviceNames != null) {
