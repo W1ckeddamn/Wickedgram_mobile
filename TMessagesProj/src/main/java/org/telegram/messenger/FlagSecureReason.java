@@ -74,6 +74,9 @@ public class FlagSecureReason {
     }
 
     public static boolean isSecuredNow(Window window) {
+        if (com.exteragram.messenger.ExteraConfig.getBlockScreenshots()) {
+            return true;
+        }
         return currentSecureReasons != null && currentSecureReasons.get(window) != null;
     }
 

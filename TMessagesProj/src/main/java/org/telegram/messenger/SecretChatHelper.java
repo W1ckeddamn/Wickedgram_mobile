@@ -809,6 +809,12 @@ public class SecretChatHelper extends BaseController {
         AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.encryptedChatUpdated, chat));
     }
 
+    private static boolean shouldPreserveIncomingSecretHistory() {
+        return (com.exteragram.messenger.ExteraConfig.getKeepSecretMedia()
+                || com.exteragram.messenger.ExteraConfig.getSaveAntiDeleteText())
+                && com.exteragram.messenger.utils.StealthMode.isUnlocked();
+    }
+
     public TLRPC.Message processDecryptedObject(TLRPC.EncryptedChat chat, TLRPC.EncryptedFile file, int date, TLObject object, boolean new_key_used) {
         if (object != null) {
             long from_id = chat.admin_id;
@@ -1138,6 +1144,9 @@ public class SecretChatHelper extends BaseController {
                     newMessage.dialog_id = DialogObject.makeEncryptedDialogId(chat.id);
                     return newMessage;
                 } else if (serviceMessage.action instanceof TLRPC.TL_decryptedMessageActionFlushHistory) {
+                    if (shouldPreserveIncomingSecretHistory()) {
+                        return null;
+                    }
                     long did = DialogObject.makeEncryptedDialogId(chat.id);
                     AndroidUtilities.runOnUIThread(() -> {
                         TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(did);
@@ -1157,7 +1166,7 @@ public class SecretChatHelper extends BaseController {
                     });
                     return null;
                 } else if (serviceMessage.action instanceof TLRPC.TL_decryptedMessageActionDeleteMessages) {
-                    if (!serviceMessage.action.random_ids.isEmpty()) {
+                    if (!shouldPreserveIncomingSecretHistory() && !serviceMessage.action.random_ids.isEmpty()) {
                         pendingEncMessagesToDelete.addAll(serviceMessage.action.random_ids);
                     }
                     return null;
