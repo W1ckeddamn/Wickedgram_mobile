@@ -363,29 +363,77 @@
       "id": "UI26",
       "title": "Скрыть Stories в профилях",
       "area": "Интерфейс и навигация",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог старого переключателя",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "present",
+      "parity_note": "Портирован переключатель ExteraConfig.hideStoriesProfile (по умолчанию false) в AppearancePreferencesActivity; интегрирован совместно с ExteraConfig.hideStories в ProfileActivity.",
+      "target_revision": "4259c18f17b58b64bcc3dbd4b4e68035807c2b7a+easy-ports",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "hideStoriesProfile",
+          "summary": "BooleanPref(false) с авторегистрацией в backupKeys/reset"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/appearance/AppearancePreferencesActivity.kt",
+          "symbol": "AppearanceItem.HIDE_STORIES_PROFILE",
+          "summary": "Переключатель uCheck и поиск/deeplink в настройках Appearance"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
+          "symbol": "storyView, needInsetForStories, updateSearchViewState",
+          "summary": "Скрытие storyView и отступа аватарки под истории в профиле при hideStories || hideStoriesProfile"
+        }
+      ],
+      "acceptance": [
+        "При включённой опции hideStoriesProfile индикатор и кольцо историй в профиле скрыты, не конфликтуя с hideStories.",
+        "При отключённых hideStories и hideStoriesProfile отображение историй в профиле работает как в базовом клиенте."
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись."
     },
     {
       "id": "UI27",
       "title": "Скрыть действия публикации Stories",
       "area": "Интерфейс и навигация",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "present",
+      "parity_note": "Портирован переключатель ExteraConfig.hideStoriesPosting (по умолчанию false) в AppearancePreferencesActivity; скрывает FAB публикации историй, подсказки, пункты AddStory и кнопку добавления в профиле.",
+      "target_revision": "4259c18f17b58b64bcc3dbd4b4e68035807c2b7a+easy-ports",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "hideStoriesPosting",
+          "summary": "BooleanPref(false) с авторегистрацией в backupKeys/reset"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/appearance/AppearancePreferencesActivity.kt",
+          "symbol": "AppearanceItem.HIDE_STORIES_POSTING",
+          "summary": "Переключатель uCheck и поиск/deeplink в настройках Appearance"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+          "symbol": "floatingButtonStories, storyHint, updateFloatingButtonVisibility",
+          "summary": "Скрытие плавающей кнопки публикации историй, storyHint и пунктов AddStory"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java",
+          "symbol": "openStoryRecorder",
+          "summary": "Запрет открытия рекордера историй по нажатию на собственный аватар при hideStoriesPosting"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
+          "symbol": "bottomButtonContainer, channel_stories",
+          "summary": "Скрытие кнопки публикации историй в профиле и пункта меню в канале"
+        }
+      ],
+      "acceptance": [
+        "При включённой опции hideStoriesPosting скрыты кнопка floatingButtonStories, подсказки публикации, пункты AddStory и нижняя кнопка публикации в своём профиле.",
+        "При отключённой опции публикация историй доступна как в базовом клиенте."
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись."
     },
     {
       "id": "UI28",
@@ -965,15 +1013,39 @@
       "id": "MSG07",
       "title": "Всегда пересылать без автора",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный глобальный флаг",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "present",
+      "parity_note": "Портирован переключатель ExteraConfig.alwaysForwardWithoutAuthor (по умолчанию false) в ChatsPreferencesActivity; форсирует hideForwardSendersName/dropAuthor в ChatActivity и ShareAlert.",
+      "target_revision": "4259c18f17b58b64bcc3dbd4b4e68035807c2b7a+easy-ports",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "alwaysForwardWithoutAuthor",
+          "summary": "BooleanPref(false) с авторегистрацией в backupKeys/reset"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "ChatsItem.ALWAYS_FORWARD_WITHOUT_AUTHOR",
+          "summary": "Переключатель uCheck и поиск/deeplink в настройках Chats"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "didSelectDialogs, showFieldPanelForForward, sendMessage",
+          "summary": "Принудительное скрытие автора пересылки при включённом alwaysForwardWithoutAuthor"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java",
+          "symbol": "hideSendersName",
+          "summary": "Инициализация hideSendersName в ShareAlert при включённом alwaysForwardWithoutAuthor"
+        }
+      ],
+      "acceptance": [
+        "При отключённой опции пересылка использует явный выбор пользователя (с автором или без).",
+        "При включённой опции пересылка из чата и ShareAlert по умолчанию скрывает отправителя."
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись."
     },
     {
       "id": "MSG08",
@@ -993,29 +1065,67 @@
       "id": "MSG09",
       "title": "Подтверждать отправку стикеров",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "present",
+      "parity_note": "Портирован переключатель ExteraConfig.confirmSendStickers (по умолчанию false) в ChatsPreferencesActivity и диалог подтверждения в ChatActivityEnterView.onStickerSelected.",
+      "target_revision": "4259c18f17b58b64bcc3dbd4b4e68035807c2b7a+easy-ports",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "confirmSendStickers",
+          "summary": "BooleanPref(false) с авторегистрацией в backupKeys/reset"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "ChatsItem.CONFIRM_SEND_STICKERS",
+          "summary": "Переключатель uCheck и поиск/deeplink в настройках Chats"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java",
+          "symbol": "onStickerSelected",
+          "summary": "Показ AlertDialog подтверждения перед отправкой стикера при включённом confirmSendStickers"
+        }
+      ],
+      "acceptance": [
+        "При отключённой опции стикер отправляется сразу по нажатию.",
+        "При включённой опции перед отправкой стикера показывается диалог подтверждения; отмена отменяет отправку."
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись."
     },
     {
       "id": "MSG10",
       "title": "Подтверждать отправку GIF",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "present",
+      "parity_note": "Портирован переключатель ExteraConfig.confirmSendGifs (по умолчанию false) в ChatsPreferencesActivity и диалог подтверждения в ChatActivityEnterView.onGifSelected.",
+      "target_revision": "4259c18f17b58b64bcc3dbd4b4e68035807c2b7a+easy-ports",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "confirmSendGifs",
+          "summary": "BooleanPref(false) с авторегистрацией в backupKeys/reset"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "ChatsItem.CONFIRM_SEND_GIFS",
+          "summary": "Переключатель uCheck и поиск/deeplink в настройках Chats"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java",
+          "symbol": "onGifSelected",
+          "summary": "Показ AlertDialog подтверждения перед отправкой GIF при включённом confirmSendGifs"
+        }
+      ],
+      "acceptance": [
+        "При отключённой опции GIF отправляется сразу по нажатию.",
+        "При включённой опции перед отправкой GIF показывается диалог подтверждения; отмена отменяет отправку."
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись."
     },
     {
       "id": "MSG11",
@@ -1231,15 +1341,46 @@
       "id": "MSG26",
       "title": "Удаление tracking-параметров из копируемых URL",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный список правил; не путать с AdBlock",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Портирован переключатель ExteraConfig.cleanUrls (по умолчанию false) в GeneralPreferencesActivity, чистая логика вынесена в UrlCleaner и подключена в AndroidUtilities.addToClipboard.",
+      "target_revision": "4259c18f17b58b64bcc3dbd4b4e68035807c2b7a+easy-ports",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "cleanUrls",
+          "summary": "BooleanPref(false) с авторегистрацией в backupKeys/reset"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/GeneralPreferencesActivity.kt",
+          "symbol": "GeneralItem.CLEAN_URLS",
+          "summary": "Переключатель uCheck и поиск/deeplink в настройках General"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/text/UrlCleaner.java",
+          "symbol": "UrlCleaner.cleanUrl, UrlCleaner.cleanUrls",
+          "summary": "Удаление tracking-параметров (utm_*, fbclid, gclid, si, igshid и др.) из URL и текста без Android-зависимостей"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java",
+          "symbol": "addToClipboard",
+          "summary": "Очистка URL в буфере обмена при включённом ExteraConfig.getCleanUrls()"
+        }
+      ],
+      "acceptance": [
+        "cleanUrl и cleanUrls удаляют известные tracking-параметры (utm_*, fbclid, gclid, si, igshid и др.), сохраняя остальные параметры, фрагмент # и HTML-атрибуты.",
+        "При отключённой опции cleanUrls буфер обмена получает исходный текст без изменений."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "4259c18f17b58b64bcc3dbd4b4e68035807c2b7a+easy-ports",
+          "detail": "Tools/test-url-cleaner.sh (JDK 17.0.21.1+2): UrlCleaner: 12 assertions passed"
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Host unit-тест UrlCleanerTest на JDK 17 пройден (12 assertions). Android Gradle сборка и проверка буфера обмена на устройстве ещё не выполнялись."
     },
     {
       "id": "MSG27",
@@ -1623,15 +1764,34 @@
       "id": "PRIV16",
       "title": "Подтверждение голосового и видеозвонка",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный отдельный флаг",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "present",
+      "parity_note": "Портирован переключатель ExteraConfig.confirmCalls (по умолчанию false) в GeneralPreferencesActivity; VoIPHelper.startCall управляет диалогом подтверждения голосового и видеозвонка через AlertsCreator.createCallDialogAlert с fallback на AlertDialog.Builder.",
+      "target_revision": "4259c18f17b58b64bcc3dbd4b4e68035807c2b7a+easy-ports",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "confirmCalls",
+          "summary": "BooleanPref(false) с авторегистрацией в backupKeys/reset"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/GeneralPreferencesActivity.kt",
+          "symbol": "GeneralItem.CONFIRM_CALLS",
+          "summary": "Переключатель uCheck и поиск/deeplink в настройках General"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java",
+          "symbol": "startCall",
+          "summary": "Гейт подтверждения голосовых и видеозвонков по ExteraConfig.getConfirmCalls()"
+        }
+      ],
+      "acceptance": [
+        "При отключённой опции confirmCalls голосовой и видеозвонок запускаются без окна подтверждения.",
+        "При включённой опции confirmCalls перед голосовым и видеозвонком показывается диалог подтверждения; отмена не начинает вызов."
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись. Зависимость от отсутствующего Streamer mode исключена."
     },
     {
       "id": "PRIV17",

@@ -4951,7 +4951,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         });
 
-        if (!isArchive() && initialDialogsType == DIALOGS_TYPE_DEFAULT && !shouldHideDialogsFabBySetting() && !ExteraConfig.getHideStories()) {
+        if (!isArchive() && initialDialogsType == DIALOGS_TYPE_DEFAULT && !shouldHideDialogsFabBySetting() && !ExteraConfig.getHideStories() && !ExteraConfig.getHideStoriesPosting()) {
             if (MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("storyhint", true)) {
                 storyHint = new HintView2(context, HintView2.DIRECTION_RIGHT)
                         .setRounding(8)
@@ -5382,9 +5382,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         }
                         return;
                     }
-                    filterOptions.add(R.drawable.msg_stories_add, LocaleController.getString(R.string.AddStory), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
-                        dialogStoriesCell.openStoryRecorder();
-                    });
+                    if (!ExteraConfig.getHideStoriesPosting()) {
+                        filterOptions.add(R.drawable.msg_stories_add, LocaleController.getString(R.string.AddStory), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
+                            dialogStoriesCell.openStoryRecorder();
+                        });
+                    }
                     filterOptions.add(R.drawable.msg_stories_archive, LocaleController.getString(R.string.ArchivedStories), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
                         Bundle args = new Bundle();
                         args.putLong("dialog_id", UserConfig.getInstance(currentAccount).getClientUserId());
@@ -5421,7 +5423,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                             stealthModeLockedDrawable = new CombinedDrawable(stealthDrawable, lockIcon);
                         }
                     }
-                    if (dialogId < 0 && getStoriesController().canPostStories(dialogId)) {
+                    if (!ExteraConfig.getHideStoriesPosting() && dialogId < 0 && getStoriesController().canPostStories(dialogId)) {
                         filterOptions.add(R.drawable.msg_stories_add, LocaleController.getString(R.string.AddStory), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
                             dialogStoriesCell.openStoryRecorder(dialogId);
                         });
@@ -7721,7 +7723,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 showArchiveHelp();
             }
         }
-        if (canShowStoryHint && !storyHintShown && storyHint != null && storiesEnabled) {
+        if (!ExteraConfig.getHideStoriesPosting() && canShowStoryHint && !storyHintShown && storyHint != null && storiesEnabled) {
             storyHintShown = true;
             canShowStoryHint = false;
             storyHint.show();
@@ -9318,7 +9320,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             floatingButton3.setButtonVisible(isVisible, animated);
         }
         if (floatingButtonStories != null) {
-            boolean storiesVisible = isVisible && !ExteraConfig.getHideStories();
+            boolean storiesVisible = isVisible && !ExteraConfig.getHideStories() && !ExteraConfig.getHideStoriesPosting();
             floatingButtonStories.setButtonVisible(storiesVisible, animated);
             if (!storiesVisible) {
                 if (storyHint != null) {
@@ -9352,7 +9354,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final boolean storiesEnabled = getMessagesController().storiesEnabled();
         if (this.storiesEnabled != storiesEnabled) {
             updateFloatingButtonOffset();
-            if (!this.storiesEnabled && storiesEnabled && storyHint != null && !ExteraConfig.getHideStories()) {
+            if (!this.storiesEnabled && storiesEnabled && storyHint != null && !ExteraConfig.getHideStories() && !ExteraConfig.getHideStoriesPosting()) {
                 storyHint.show();
             }
             this.storiesEnabled = storiesEnabled;
@@ -11340,6 +11342,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             updateVisibleRows(0);
         } else if (id == NotificationCenter.storiesEnabledUpdate) {
             updateStoriesPosting();
+            updateFloatingButtonVisibility(false);
         } else if (id == NotificationCenter.unconfirmedAuthUpdate) {
             updateDialogsHint();
         } else if (id == NotificationCenter.premiumPromoUpdated) {

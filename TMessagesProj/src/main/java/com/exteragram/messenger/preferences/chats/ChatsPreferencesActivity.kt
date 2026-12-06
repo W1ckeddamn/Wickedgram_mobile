@@ -72,6 +72,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         AI,
         CHAT_SETTINGS,
         UNLIMITED_RECENT_STICKERS,
+        CONFIRM_SEND_STICKERS,
+        CONFIRM_SEND_GIFS,
         HIDE_REACTIONS,
         DOUBLE_TAP,
         DOUBLE_TAP_ACTION,
@@ -93,6 +95,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         AUTO_RUN_WIDGETS,
         HIDE_KEYBOARD_ON_SCROLL,
         ADD_COMMA_AFTER_MENTION,
+        ALWAYS_FORWARD_WITHOUT_AUTHOR,
         INLINE_MATH_RESULT,
         HIDE_SEND_AS_PEER,
         MESSAGES_PREVIEW,
@@ -357,6 +360,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.StickersName)))
         items.add(uCheck(ChatsItem.UNLIMITED_RECENT_STICKERS, getString(R.string.UnlimitedRecentStickers), unlimitedRecentStickers, linkAlias = "unlimitedRecentStickers"))
+        items.add(uCheck(ChatsItem.CONFIRM_SEND_STICKERS, getString(R.string.ConfirmSendStickers), confirmSendStickers, getString(R.string.ConfirmSendStickersInfo), linkAlias = "confirmSendStickers"))
+        items.add(uCheck(ChatsItem.CONFIRM_SEND_GIFS, getString(R.string.ConfirmSendGifs), confirmSendGifs, getString(R.string.ConfirmSendGifsInfo), linkAlias = "confirmSendGifs"))
         hideReactions.fill(items)
         items.add(UItem.asShadow(getString(R.string.HideReactionsInfo)))
 
@@ -377,6 +382,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.AUTO_RUN_WIDGETS, getString(R.string.AutoRunWidgets), autoRunWidgets, getString(R.string.AutoRunWidgetsInfo), linkAlias = "autoRunWidgets"))
         items.add(uCheck(ChatsItem.HIDE_KEYBOARD_ON_SCROLL, getString(R.string.HideKeyboardOnScroll), hideKeyboardOnScroll, linkAlias = "hideKeyboardOnScroll"))
         items.add(uCheck(ChatsItem.ADD_COMMA_AFTER_MENTION, getString(R.string.AddCommaAfterMention), addCommaAfterMention, linkAlias = "addCommaAfterMention"))
+        items.add(uCheck(ChatsItem.ALWAYS_FORWARD_WITHOUT_AUTHOR, getString(R.string.AlwaysForwardWithoutAuthor), alwaysForwardWithoutAuthor, getString(R.string.AlwaysForwardWithoutAuthorInfo), linkAlias = "alwaysForwardWithoutAuthor"))
         items.add(uCheck(ChatsItem.HIDE_SEND_AS_PEER, getString(R.string.HideSendAsPeer), hideSendAsPeer, linkAlias = "hideSendAsPeer"))
         items.add(UItem.asShadow(getString(R.string.HideSendAsPeerInfo)))
 
@@ -441,6 +447,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.CHAT_SETTINGS -> presentFragment(ThemeActivity(ThemeActivity.THEME_TYPE_BASIC))
             ChatsItem.UNLIMITED_RECENT_STICKERS ->
                 toggleBooleanSettingAndRefresh(item) { unlimitedRecentStickers = it }
+            ChatsItem.CONFIRM_SEND_STICKERS ->
+                toggleBooleanSettingAndRefresh(item) { confirmSendStickers = it }
+            ChatsItem.CONFIRM_SEND_GIFS ->
+                toggleBooleanSettingAndRefresh(item) { confirmSendGifs = it }
             ChatsItem.HIDE_REACTIONS, ChatsItem.CHANNELS, ChatsItem.GROUPS, ChatsItem.PRIVATE_CHATS -> hideReactions.onClick(item)
             ChatsItem.DOUBLE_TAP_ACTION ->
                 showListDialog(item, doubleTapActions, DoubleTapUtils.getDoubleTapIcons(false), getString(R.string.DoubleTapIncoming), doubleTapAction,
@@ -468,6 +478,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.AUTO_RUN_WIDGETS -> toggleBooleanSettingAndRefresh(item) { autoRunWidgets = it }
             ChatsItem.HIDE_KEYBOARD_ON_SCROLL -> toggleBooleanSettingAndRefresh(item) { hideKeyboardOnScroll = it }
             ChatsItem.ADD_COMMA_AFTER_MENTION -> toggleBooleanSettingAndRefresh(item) { addCommaAfterMention = it }
+            ChatsItem.ALWAYS_FORWARD_WITHOUT_AUTHOR -> toggleBooleanSettingAndRefresh(item) { alwaysForwardWithoutAuthor = it }
             ChatsItem.HIDE_SEND_AS_PEER -> toggleBooleanSettingAndRefresh(item) { hideSendAsPeer = it }
             ChatsItem.REPLACE_EDITED_WITH_ICON -> {
                 toggleBooleanSettingAndRefresh(item) { replaceEditedWithIcon = it }

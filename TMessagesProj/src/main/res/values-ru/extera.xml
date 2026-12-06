@@ -1437,4 +1437,21 @@
     <string name="WgPlaylistRemoved">Убрано из плейлиста</string>
     <string name="WgPlaylistDeleted">Плейлист удалён</string>
     <string name="WgPlaylistBackupTooLarge">Резервная копия слишком большая или библиотека плейлистов повреждена. Неполная копия не экспортирована. Уменьшите библиотеку или сохраните её данные отдельно.</string>
+
+    <!-- Ported 100gram QoL & privacy toggles -->
+    <string name="ConfirmCalls">Подтверждение перед звонком</string>
+    <string name="ConfirmCallsInfo">Показывает диалоговое окно подтверждения перед началом голосового или видеовызова.</string>
+    <string name="CleanUrls">Очистка ссылок от трекеров</string>
+    <string name="CleanUrlsInfo">Автоматически удаляет параметры отслеживания (utm_*, fbclid, gclid, si, igshid и др.) при копировании ссылок.</string>
+    <string name="ConfirmSendStickers">Подтверждать отправку стикеров</string>
+    <string name="ConfirmSendStickersInfo">Показывает окно подтверждения перед отправкой стикера, предотвращая случайные нажатия.</string>
+    <string name="ConfirmSendGifs">Подтверждать отправку GIF</string>
+    <string name="ConfirmSendGifsInfo">Показывает окно подтверждения перед отправкой анимации GIF.</string>
+    <string name="ConfirmSendStickerTitle">Отправить стикер?</string>
+    <string name="ConfirmSendGifTitle">Отправить GIF?</string>
+    <string name="ConfirmSendPrompt">Вы уверены, что хотите отправить это сообщение в чат?</string>
+    <string name="AlwaysForwardWithoutAuthor">Всегда пересылать без автора</string>
+    <string name="AlwaysForwardWithoutAuthorInfo">Автоматически удаляет имя первоначального отправителя и ссылку на источник при пересылке сообщений.</string>
+    <string name="HideStoriesProfile">Скрыть истории в профилях</string>
+    <string name="HideStoriesPosting">Скрыть публикацию историй</string>
 </resources>

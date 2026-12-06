@@ -3939,7 +3939,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 button2.addView(bottomButton[a], LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER));
                 bottomButtonContainer[a].addView(button2, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 60, Gravity.CENTER_HORIZONTAL));
                 bottomButtonsContainer.addView(bottomButtonContainer[a], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL));
-                if (a == 1 || !getMessagesController().storiesEnabled()) {
+                if (a == 1 || !getMessagesController().storiesEnabled() || (a == 0 && ExteraConfig.getHideStoriesPosting())) {
                     setBottomButtonHidden(bottomButtonContainer[a], 1f);
                 }
             }
@@ -4020,7 +4020,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     int a = getSelectedTab() - SharedMediaLayout.TAB_STORIES;
                     if (a < 0 || a > 1) return;
                     final FrameLayout container = bottomButtonContainer[a];
-                    final boolean hidden = !(show || a == 0 && MessagesController.getInstance(currentAccount).storiesEnabled());
+                    final boolean hidden = !(show || a == 0 && MessagesController.getInstance(currentAccount).storiesEnabled() && !ExteraConfig.getHideStoriesPosting());
                     container.setVisibility(View.VISIBLE);
                     container
                             .animate()
@@ -4059,7 +4059,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             protected void onBottomButtonVisibilityChange() {
                 super.onBottomButtonVisibilityChange();
                 if (myProfile && bottomButtonContainer[0] != null && sharedMediaLayout != null) {
-                    setBottomButtonHidden(bottomButtonContainer[0], 1f - sharedMediaLayout.getBottomButtonStoriesVisibility());
+                    setBottomButtonHidden(bottomButtonContainer[0], ExteraConfig.getHideStoriesPosting() ? 1f : (1f - sharedMediaLayout.getBottomButtonStoriesVisibility()));
                 }
             }
 
@@ -6031,7 +6031,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 openAvatar(false);
             }
         };
-        storyView.setVisibility(ExteraConfig.getHideStories() ? View.GONE : View.VISIBLE);
+        storyView.setVisibility((ExteraConfig.getHideStories() || ExteraConfig.getHideStoriesProfile()) ? View.GONE : View.VISIBLE);
         updateStoriesViewBounds(false);
         if (userInfo != null) {
             storyView.setStories(userInfo.stories);
@@ -11241,7 +11241,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     }
 
     private boolean needInsetForStories() {
-        return getMessagesController().getStoriesController().hasStories(getDialogId()) && !isTopic;
+        return !ExteraConfig.getHideStoriesProfile() && getMessagesController().getStoriesController().hasStories(getDialogId()) && !isTopic;
     }
 
     public void setUserInfo(
@@ -13182,7 +13182,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     callItemVisible = call != null;
                     voiceChatAction = call != null || voiceChatAction;
                 }
-                if (getMessagesController().getStoriesController().canPostStories(chat)) {
+                if (!ExteraConfig.getHideStoriesPosting() && getMessagesController().getStoriesController().canPostStories(chat)) {
                     otherItem.addSubItem(channel_stories, R.drawable.msg_archive, LocaleController.getString(R.string.OpenChannelArchiveStories));
                     addStoryAction = true;
                 } else if (getMessagesController().getStoriesController().canEditStories(chat)) {
@@ -13676,7 +13676,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         avatarContainer.setVisibility(hide);
         if (storyView != null) {
-            storyView.setVisibility(hide);
+            storyView.setVisibility((enter || ExteraConfig.getHideStories() || ExteraConfig.getHideStoriesProfile()) ? View.GONE : View.VISIBLE);
         }
         nameTextView.setVisibility(hide);
         onlineTextView.setVisibility(hide);

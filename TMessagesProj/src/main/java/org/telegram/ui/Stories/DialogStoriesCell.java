@@ -471,7 +471,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         if (cell.isSelf && !storiesController.hasSelfStories()) {
             if (!MessagesController.getInstance(currentAccount).storiesEnabled()) {
                 showPremiumHint();
-            } else {
+            } else if (!ExteraConfig.getHideStoriesPosting()) {
                 openStoryRecorder();
             }
             return;

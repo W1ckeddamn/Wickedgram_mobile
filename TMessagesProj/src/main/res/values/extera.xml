@@ -1483,4 +1483,21 @@
     <string name="WgPlaylistRemoved">Removed from playlist</string>
     <string name="WgPlaylistDeleted">Playlist deleted</string>
     <string name="WgPlaylistBackupTooLarge">The backup is too large or contains an unreadable playlist library. No incomplete backup was exported. Reduce the library or export its data separately.</string>
+
+    <!-- Ported 100gram QoL & privacy toggles -->
+    <string name="ConfirmCalls">Confirm before call</string>
+    <string name="ConfirmCallsInfo">Shows a confirmation dialog before starting voice or video calls.</string>
+    <string name="CleanUrls">Clean URLs from trackers</string>
+    <string name="CleanUrlsInfo">Automatically strips tracking parameters (utm_*, fbclid, gclid, si, igshid, etc.) when copying links.</string>
+    <string name="ConfirmSendStickers">Confirm before sending stickers</string>
+    <string name="ConfirmSendStickersInfo">Shows a confirmation dialog before sending a sticker to avoid accidental taps.</string>
+    <string name="ConfirmSendGifs">Confirm before sending GIFs</string>
+    <string name="ConfirmSendGifsInfo">Shows a confirmation dialog before sending a GIF animation.</string>
+    <string name="ConfirmSendStickerTitle">Send sticker?</string>
+    <string name="ConfirmSendGifTitle">Send GIF?</string>
+    <string name="ConfirmSendPrompt">Are you sure you want to send this to the chat?</string>
+    <string name="AlwaysForwardWithoutAuthor">Always forward without author</string>
+    <string name="AlwaysForwardWithoutAuthorInfo">Automatically strips the original sender name and source header when forwarding messages.</string>
+    <string name="HideStoriesProfile">Hide stories in profiles</string>
+    <string name="HideStoriesPosting">Hide story posting</string>
 </resources>

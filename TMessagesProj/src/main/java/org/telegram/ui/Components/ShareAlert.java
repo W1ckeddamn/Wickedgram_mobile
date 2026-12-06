@@ -66,6 +66,8 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
@@ -458,7 +460,9 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
 
         parentFragment = fragment;
         if (fragment instanceof ForwardContext) {
-            hideSendersName = ((ForwardContext) fragment).isForwardNoQuote();
+            hideSendersName = ((ForwardContext) fragment).isForwardNoQuote() || ExteraConfig.getAlwaysForwardWithoutAuthor();
+        } else if (ExteraConfig.getAlwaysForwardWithoutAuthor()) {
+            hideSendersName = true;
         }
         shadowDrawable = context.getResources().getDrawable(R.drawable.sheet_shadow_round).mutate();
         int backgroundColor = getThemedColor(behindKeyboardColorKey = Theme.key_dialogBackground);

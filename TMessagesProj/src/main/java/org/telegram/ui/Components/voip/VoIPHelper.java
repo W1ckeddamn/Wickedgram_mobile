@@ -22,6 +22,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -37,6 +39,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.UserObject;
 import org.telegram.messenger.voip.Instance;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.ConnectionsManager;
@@ -88,12 +91,27 @@ public class VoIPHelper {
 			return;
 		}
 
-		if (!confirmed) {
+		if (!confirmed && ExteraConfig.getConfirmCalls()) {
 			final BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
-			if (lastFragment != null) {
-				AlertsCreator.createCallDialogAlert(lastFragment, lastFragment.getMessagesController().getUser(user.id), videoCall);
+			TLRPC.User resolvedUser = user != null && lastFragment != null ? lastFragment.getMessagesController().getUser(user.id) : user;
+			if (lastFragment != null && lastFragment.getParentActivity() != null && resolvedUser != null && !UserObject.isDeleted(resolvedUser) && UserConfig.getInstance(lastFragment.getCurrentAccount()).getClientUserId() != resolvedUser.id) {
+				AlertsCreator.createCallDialogAlert(lastFragment, resolvedUser, videoCall);
+				return;
 			}
-			return;
+			if (activity != null && user != null) {
+				try {
+					new AlertDialog.Builder(activity)
+							.setTitle(LocaleController.getString(videoCall ? R.string.VideoCallAlertTitle : R.string.CallAlertTitle))
+							.setMessage(AndroidUtilities.replaceTags(LocaleController.formatString(videoCall ? R.string.VideoCallAlert : R.string.CallAlert, UserObject.getUserName(user))))
+							.setPositiveButton(LocaleController.getString(R.string.Call), (dialog, which) ->
+									startCall(user, videoCall, canVideoCall, activity, userFull, accountInstance, true))
+							.setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+							.show();
+				} catch (Exception e) {
+					FileLog.e(e);
+				}
+				return;
+			}
 		}
 
 		if (ConnectionsManager.getInstance(UserConfig.selectedAccount).getConnectionState() != ConnectionsManager.ConnectionStateConnected) {

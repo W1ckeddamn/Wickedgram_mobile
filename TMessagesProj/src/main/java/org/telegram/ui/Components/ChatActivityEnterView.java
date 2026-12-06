@@ -13174,7 +13174,18 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 delegate.onMessageSend(null, notify, scheduleDate, 0, 0);
                             }
                         };
-                        if (!showConfirmAlert(runnable)) {
+                        if (ExteraConfig.getConfirmSendGifs() && parentFragment != null && parentActivity != null) {
+                            AlertDialog.Builder builder = new AlertDialog.Builder(parentActivity, resourcesProvider);
+                            builder.setTitle(LocaleController.getString(R.string.ConfirmSendGifTitle));
+                            builder.setMessage(LocaleController.getString(R.string.ConfirmSendPrompt));
+                            builder.setPositiveButton(LocaleController.getString(R.string.Send), (dialogInterface, i) -> {
+                                if (!showConfirmAlert(runnable)) {
+                                    runnable.run();
+                                }
+                            });
+                            builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+                            parentFragment.showDialog(builder.create());
+                        } else if (!showConfirmAlert(runnable)) {
                             runnable.run();
                         }
                     });
@@ -13450,7 +13461,18 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                     MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, parent, sticker, (int) (System.currentTimeMillis() / 1000), false);
                 };
-                if (!showConfirmAlert(runnable)) {
+                if (ExteraConfig.getConfirmSendStickers() && parentFragment != null && parentActivity != null) {
+                    AlertDialog.Builder builder = new AlertDialog.Builder(parentActivity, resourcesProvider);
+                    builder.setTitle(LocaleController.getString(R.string.ConfirmSendStickerTitle));
+                    builder.setMessage(LocaleController.getString(R.string.ConfirmSendPrompt));
+                    builder.setPositiveButton(LocaleController.getString(R.string.Send), (dialogInterface, i) -> {
+                        if (!showConfirmAlert(runnable)) {
+                            runnable.run();
+                        }
+                    });
+                    builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+                    parentFragment.showDialog(builder.create());
+                } else if (!showConfirmAlert(runnable)) {
                     runnable.run();
                 }
             });

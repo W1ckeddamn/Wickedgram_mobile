@@ -152,6 +152,7 @@ import com.google.android.gms.tasks.Task;
 
 import com.exteragram.messenger.DividerStyle;
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.utils.text.UrlCleaner;
 import com.exteragram.messenger.pdf.ui.PdfViewerActivity;
 import com.exteragram.messenger.proxy.ProxyController;
 import com.exteragram.messenger.utils.ui.FontUtils;
@@ -3721,6 +3722,13 @@ public class AndroidUtilities {
     }
 
     public static boolean addToClipboard(CharSequence plain, String html) {
+        if (ExteraConfig.getCleanUrls()) {
+            plain = UrlCleaner.cleanUrls(plain);
+            if (html != null) {
+                CharSequence cleanedHtml = UrlCleaner.cleanUrls(html);
+                html = cleanedHtml != null ? cleanedHtml.toString() : null;
+            }
+        }
         if (html == null) return addToClipboard(plain);
         try {
             android.content.ClipboardManager clipboard = (android.content.ClipboardManager) ApplicationLoader.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -3734,6 +3742,9 @@ public class AndroidUtilities {
     }
 
     public static boolean addToClipboard(CharSequence str) {
+        if (ExteraConfig.getCleanUrls()) {
+            str = UrlCleaner.cleanUrls(str);
+        }
         try {
             android.content.ClipboardManager clipboard = (android.content.ClipboardManager) ApplicationLoader.applicationContext.getSystemService(Context.CLIPBOARD_SERVICE);
 

@@ -16660,7 +16660,7 @@ public class ChatActivity extends BaseFragment implements
                 if (messagePreviewParams.isEmpty() && editingMessageObject == null) {
                     messagePreviewParams = null;
                 }
-                if (messagePreviewParams != null && isForwardNoQuote()) {
+                if (messagePreviewParams != null && (isForwardNoQuote() || ExteraConfig.getAlwaysForwardWithoutAuthor())) {
                     messagePreviewParams.hideForwardSendersName = true;
                     setForwardParams(false);
                 }
@@ -17029,7 +17029,8 @@ public class ChatActivity extends BaseFragment implements
                 if (messagePreviewParams.forwardMessages != null) {
                     messagePreviewParams.forwardMessages.getSelectedMessages(messagesToForward);
                 }
-                forwardMessages(messagesToForward, messagePreviewParams.hideForwardSendersName, messagePreviewParams.hideCaption, notify, scheduleDate != 0 && scheduleDate != 0x7ffffffe ? scheduleDate + 1 : scheduleDate, payStars);
+                boolean dropAuthor = messagePreviewParams.hideForwardSendersName || ExteraConfig.getAlwaysForwardWithoutAuthor();
+                forwardMessages(messagesToForward, dropAuthor, messagePreviewParams.hideCaption, notify, scheduleDate != 0 && scheduleDate != 0x7ffffffe ? scheduleDate + 1 : scheduleDate, payStars);
 //                }
             }
             if (forwardingPreviewView == null) {
@@ -37797,7 +37798,7 @@ public class ChatActivity extends BaseFragment implements
         if ((messagePreviewParams == null && (!fragment.isQuote || replyingMessageObject == null) || fragment.isQuote && replyingMessageObject == null) && forwardingMessage == null && selectedMessagesIds[0].size() == 0 && selectedMessagesIds[1].size() == 0) {
             return false;
         }
-        final boolean forwardNoQuote = isForwardNoQuote();
+        final boolean forwardNoQuote = isForwardNoQuote() || ExteraConfig.getAlwaysForwardWithoutAuthor();
         ArrayList<MessageObject> fmessages = getForwardingMessages();
         for (int j = 0; j < dids.size(); j++) {
             TLRPC.Chat chat = getMessagesController().getChat(-dids.get(j).dialogId);

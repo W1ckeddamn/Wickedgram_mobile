@@ -63,6 +63,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         HIDE_ACTION_BAR_STATUS,
         CENTER_TITLE,
         HIDE_STORIES,
+        HIDE_STORIES_PROFILE,
+        HIDE_STORIES_POSTING,
         HIDE_FLOATING_BUTTON,
         HIDE_DIALOGS_SEARCH_BAR,
         SENDER_MINI_AVATARS,
@@ -186,6 +188,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.addIf(userConfig.isPremium, uCheck(AppearanceItem.HIDE_ACTION_BAR_STATUS, getString(R.string.HideActionBarStatus), hideActionBarStatus, linkAlias = "hideActionBarStatus"))
         items.add(uCheck(AppearanceItem.CENTER_TITLE, getString(R.string.CenterTitle), centerTitle, linkAlias = "centerTitle"))
         items.add(uCheck(AppearanceItem.HIDE_STORIES, getString(R.string.HideStories), hideStories, linkAlias = "hideStories"))
+        items.add(uCheck(AppearanceItem.HIDE_STORIES_PROFILE, getString(R.string.HideStoriesProfile), hideStoriesProfile, linkAlias = "hideStoriesProfile"))
+        items.add(uCheck(AppearanceItem.HIDE_STORIES_POSTING, getString(R.string.HideStoriesPosting), hideStoriesPosting, linkAlias = "hideStoriesPosting"))
         items.add(uCheck(AppearanceItem.HIDE_FLOATING_BUTTON, getString(R.string.HideFloatingButton), hideFloatingButton, linkAlias = "hideFloatingButton"))
         items.add(uCheck(AppearanceItem.HIDE_DIALOGS_SEARCH_BAR, getString(R.string.HideDialogsSearchBar), hideDialogsSearchBar, linkAlias = "hideDialogsSearchBar"))
         items.add(uCheck(AppearanceItem.SENDER_MINI_AVATARS, getString(R.string.SenderMiniAvatars), senderMiniAvatars, linkAlias = "senderMiniAvatars"))
@@ -260,6 +264,16 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.HIDE_STORIES -> {
                 toggleBooleanSettingAndRefresh(item) { hideStories = it }
                 notificationCenter.postNotificationName(NotificationCenter.storiesEnabledUpdate)
+            }
+            AppearanceItem.HIDE_STORIES_PROFILE -> {
+                toggleBooleanSettingAndRefresh(item) { hideStoriesProfile = it }
+                notificationCenter.postNotificationName(NotificationCenter.storiesEnabledUpdate)
+                parentLayout.rebuildFragments(0)
+            }
+            AppearanceItem.HIDE_STORIES_POSTING -> {
+                toggleBooleanSettingAndRefresh(item) { hideStoriesPosting = it }
+                notificationCenter.postNotificationName(NotificationCenter.storiesEnabledUpdate)
+                parentLayout.rebuildFragments(0)
             }
             AppearanceItem.HIDE_ACTION_BAR_STATUS -> {
                 toggleBooleanSettingAndRefresh(item) { hideActionBarStatus = it }
