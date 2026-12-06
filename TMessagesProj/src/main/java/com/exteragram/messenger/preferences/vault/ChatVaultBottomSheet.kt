@@ -49,6 +49,8 @@ class ChatVaultBottomSheet(
         setBackgroundColor(Theme.getColor(Theme.key_dialogBackgroundGray, resourcesProvider))
         setSlidingActionBar()
         setShowHandle(true)
+        updateTitle()
+        adapter?.update(false)
 
         recyclerListView.setOnItemClickListener { _, position ->
             val u = adapter ?: return@setOnItemClickListener
@@ -58,6 +60,7 @@ class ChatVaultBottomSheet(
     }
 
     override fun getTitle(): CharSequence {
+        if (dialogId == 0L) return getString(R.string.WgChatVaultTitle)
         val mc = MessagesController.getInstance(currentAccount)
         val name = if (dialogId > 0L) {
             val user = mc.getUser(dialogId)
@@ -73,7 +76,7 @@ class ChatVaultBottomSheet(
             listView,
             context,
             currentAccount,
-            fragment.classGuid,
+            baseFragment.classGuid,
             false,
             this::fillItems,
             resourcesProvider,
@@ -81,6 +84,7 @@ class ChatVaultBottomSheet(
     }
 
     private fun fillItems(items: ArrayList<UItem>, universalAdapter: UniversalAdapter) {
+        if (dialogId == 0L) return
         val prefs = VaultPreferences.getInstance(currentAccount)
         val o = prefs.getChatOverride(dialogId)
         val modeLabel = when (o.mode) {

@@ -73,7 +73,9 @@ class EditHistoryBottomSheet(
     }
 
     private var listAdapter: RevisionAdapter? = null
-    private val revisions = ArrayList<RevisionItem>()
+    private var _revisions: ArrayList<RevisionItem>? = null
+    private val revisions: ArrayList<RevisionItem>
+        get() = _revisions ?: ArrayList<RevisionItem>().also { _revisions = it }
     private var loaded = false
 
     init {

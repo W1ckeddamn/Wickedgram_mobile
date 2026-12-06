@@ -68,6 +68,7 @@ class UserActivityBottomSheet(
         setShowHandle(true)
 
         NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.updateInterfaces)
+        updateTitle()
         loadData()
         AndroidUtilities.runOnUIThread(tickerRunnable, 1000L)
 
@@ -134,7 +135,7 @@ class UserActivityBottomSheet(
 
     override fun getTitle(): CharSequence {
         val selfId = UserConfig.getInstance(currentAccount).clientUserId
-        if (userId == selfId) {
+        if (userId == 0L || userId == selfId) {
             return getString(R.string.WgMyActivityLog)
         }
         val user = MessagesController.getInstance(currentAccount).getUser(userId)
@@ -151,7 +152,7 @@ class UserActivityBottomSheet(
             listView,
             context,
             currentAccount,
-            fragment.classGuid,
+            baseFragment.classGuid,
             false,
             this::fillItems,
             resourcesProvider,
@@ -290,7 +291,7 @@ class UserActivityBottomSheet(
                 ActivityLogModel.TRIGGER_REACTION -> getString(R.string.WgActivityTriggerReaction)
                 else -> getString(R.string.WgActivityTriggerOnline)
             }
-            val timeFormatted = LocaleController.getInstance().getFormatterDay().format(entry.timeStart * 1000L)
+            val timeFormatted = LocaleController.getInstance().getFormatterDay().format(java.util.Date(entry.timeStart * 1000L))
             val title = "$timeFormatted • $triggerLabel"
             val entryActive = idx == 0 && filterTriggerType == FILTER_ALL && isActiveNow && entry.triggerType != ActivityLogModel.TRIGGER_REACTION
             val durSec = ActivityLogModel.computeEntryDurationSeconds(entry, entryActive, nowSec)
