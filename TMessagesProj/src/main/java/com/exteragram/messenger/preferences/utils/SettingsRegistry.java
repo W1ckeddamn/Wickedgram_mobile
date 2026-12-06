@@ -75,7 +75,9 @@ public class SettingsRegistry {
             Map.entry(com.exteragram.messenger.preferences.automation.AutomationPreferencesActivity.class, R.drawable.msg_bot),
             Map.entry(com.exteragram.messenger.preferences.automation.ContentFilterActivity.class, R.drawable.msg_clear),
             Map.entry(com.exteragram.messenger.preferences.automation.ShadowbanActivity.class, R.drawable.msg_block2),
-            Map.entry(com.exteragram.messenger.preferences.automation.AutomationRulesActivity.class, R.drawable.msg_bot)
+            Map.entry(com.exteragram.messenger.preferences.automation.AutomationRulesActivity.class, R.drawable.msg_bot),
+            Map.entry(com.exteragram.messenger.preferences.logs.LogsPreferencesActivity.class, R.drawable.msg_calendar2),
+            Map.entry(com.exteragram.messenger.preferences.logs.TrackedUsersActivity.class, R.drawable.msg_usersearch)
     );
 
     public static List<String> newFeatures = List.of(
@@ -86,6 +88,7 @@ public class SettingsRegistry {
 
             // Chats
             "filtersAndAutomation",
+            "logsAndHistory",
             "Camera-ExtendedSettings-StartWithWideAngle",
             "zoomSlider",
             "widePosts",

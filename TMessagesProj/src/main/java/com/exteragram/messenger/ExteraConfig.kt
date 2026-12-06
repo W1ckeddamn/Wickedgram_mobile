@@ -449,6 +449,16 @@ var pluginsStaticAnalysis by BooleanPref(true)
 var pinnedPlugins by StringSetPref(emptySet())
 var useSystemIconShape by BooleanPref(true)
 
+// Activity logs, read dates, profile & avatar history (8B)
+var trackOnlineStatus by BooleanPref(false)
+var trackSelfActivity by BooleanPref(false)
+var notifyOnUserOnline by BooleanPref(false)
+var notifyAllContactsOnline by BooleanPref(false)
+var trackReadDate by BooleanPref(false)
+var profileHistoryEnabled by BooleanPref(false)
+var avatarHistoryEnabled by BooleanPref(false)
+var showRealName by BooleanPref(false)
+
 fun init() {
     loadConfig()
     startServices()

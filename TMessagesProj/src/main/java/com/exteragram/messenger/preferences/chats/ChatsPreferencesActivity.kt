@@ -71,6 +71,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         STICKER_SHAPE,
         AI,
         FILTERS_AND_AUTOMATION,
+        LOGS_AND_HISTORY,
         CHAT_SETTINGS,
         UNLIMITED_RECENT_STICKERS,
         CONFIRM_SEND_STICKERS,
@@ -357,6 +358,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(ChatsItem.AI, getString(R.string.AIChat), R.drawable.ai_chat, subtext = getString(R.string.AIChatInfo), linkAlias = "aiChat"))
         items.add(uButton(ChatsItem.INLINE_MATH_RESULT, getString(R.string.InlineMathResult), R.drawable.msg_calculator, subtext = getString(R.string.InlineMathResultInfo), linkAlias = "inlineMathResult"))
         items.add(uButton(ChatsItem.FILTERS_AND_AUTOMATION, getString(R.string.WgFiltersAndAutomation), R.drawable.msg_bot, subtext = getString(R.string.WgFiltersAndAutomationInfo), linkAlias = "filtersAndAutomation"))
+        items.add(uButton(ChatsItem.LOGS_AND_HISTORY, getString(R.string.WgLogsTitle), R.drawable.msg_calendar2, subtext = getString(R.string.WgLogsInfo), linkAlias = "logsAndHistory"))
         items.add(uButton(ChatsItem.CHAT_SETTINGS, getString(R.string.ChatSettings), R.drawable.msg_discussion, subtext = getString(R.string.ChatSettingsInfo), searchable = false, linkAlias = "chatSettings"))
         items.add(UItem.asShadow())
 
@@ -447,6 +449,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.AI -> presentFragment(AiPreferencesActivity())
             ChatsItem.INLINE_MATH_RESULT -> presentFragment(InlineResultsPreferencesActivity())
             ChatsItem.FILTERS_AND_AUTOMATION -> presentFragment(com.exteragram.messenger.preferences.automation.AutomationPreferencesActivity())
+            ChatsItem.LOGS_AND_HISTORY -> presentFragment(com.exteragram.messenger.preferences.logs.LogsPreferencesActivity())
             ChatsItem.CHAT_SETTINGS -> presentFragment(ThemeActivity(ThemeActivity.THEME_TYPE_BASIC))
             ChatsItem.UNLIMITED_RECENT_STICKERS ->
                 toggleBooleanSettingAndRefresh(item) { unlimitedRecentStickers = it }

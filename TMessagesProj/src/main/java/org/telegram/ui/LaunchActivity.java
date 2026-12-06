@@ -7149,6 +7149,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         PluginsController.getInstance().executeOnAppEvent(PluginsConstants.APP_PAUSE);
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.stopAllHeavyOperations, 4096);
         ApplicationLoader.mainInterfacePaused = true;
+        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onSelfAppPause();
         Choreographer60FpsContent.onApplicationStateChanged();
         int account = currentAccount;
         Utilities.stageQueue.postRunnable(() -> {
@@ -7556,6 +7557,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (ApplicationLoader.applicationLoaderInstance != null) {
             ApplicationLoader.applicationLoaderInstance.onResume();
         }
+        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onSelfAppResume();
         PluginsController.getInstance().executeOnAppEvent(PluginsConstants.APP_RESUME);
         if (whenResumed != null) {
             whenResumed.run();

@@ -53,6 +53,9 @@ jobs:
       - name: Automation core tests
         run: |
           bash Tools/test-automation.sh
+      - name: Logs core tests
+        run: |
+          bash Tools/test-logs.sh
 
   apk:
     needs: host-checks

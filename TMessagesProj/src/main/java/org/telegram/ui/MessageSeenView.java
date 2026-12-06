@@ -157,6 +157,23 @@ public class MessageSeenView extends FrameLayout implements Theme.Colorable {
                     }
                 }
 
+                if (!allPeers.isEmpty()) {
+                    com.exteragram.messenger.logs.ReadHistoryManager.getInstance(currentAccount).saveGroupReadDates(messageObject.getDialogId(), messageObject.getId(), allPeers);
+                } else {
+                    ArrayList<Pair<Long, Integer>> cached = com.exteragram.messenger.logs.ReadHistoryManager.getInstance(currentAccount).getGroupReadDates(messageObject.getDialogId(), messageObject.getId());
+                    if (cached != null && !cached.isEmpty()) {
+                        for (Pair<Long, Integer> pair : cached) {
+                            if (finalFromId == pair.first) continue;
+                            allPeers.add(pair);
+                            TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(pair.first);
+                            if (user != null) {
+                                usersLocal.put(pair.first, user);
+                            } else {
+                                unknownUsers.add(pair.first);
+                            }
+                        }
+                    }
+                }
                 if (unknownUsers.isEmpty()) {
                     for (int i = 0; i < allPeers.size(); i++) {
                         Pair<Long, Integer> pair = allPeers.get(i);
@@ -212,6 +229,15 @@ public class MessageSeenView extends FrameLayout implements Theme.Colorable {
                     }
                 }
             } else {
+                ArrayList<Pair<Long, Integer>> cached = com.exteragram.messenger.logs.ReadHistoryManager.getInstance(currentAccount).getGroupReadDates(messageObject.getDialogId(), messageObject.getId());
+                if (cached != null && !cached.isEmpty()) {
+                    for (Pair<Long, Integer> pair : cached) {
+                        if (finalFromId == pair.first) continue;
+                        peerIds.add(pair.first);
+                        dates.add(pair.second);
+                        users.add(MessagesController.getInstance(currentAccount).getUser(pair.first));
+                    }
+                }
                 updateView();
             }
         }));

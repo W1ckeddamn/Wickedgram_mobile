@@ -2530,183 +2530,378 @@
       "id": "LOG01",
       "title": "Журнал наблюдаемых online/offline событий",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8B (журналы активности, read dates, история профилей/аватаров, реальные имена) перенесена и улучшена с owner-изоляцией и параметризованным SQLite.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/logs/ActivityTracker.java",
+          "symbol": "onUserStatusUpdate",
+          "summary": "Фиксация переходов TL_userStatusOnline/Offline в owner-изолированную таблицу wg_user_activity_log."
+        }
+      ],
+      "acceptance": [
+        "Включить отслеживание онлайна, дождаться смены статуса собеседника и проверить запись сессии."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest: 25 behavioral assertions on ActivityLogModel/ProfileChangeModel/LogsCodec passed on JDK 17."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG02",
       "title": "Наблюдение typing, сообщений и реакций для оценки активности",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Отслеживание typing (таймаут 6с), входящих сообщений и реакций подключено через MessagesController и ActivityTracker.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/logs/ActivityTracker.java",
+          "symbol": "onUserTyping, onUserMessage, onUserReaction",
+          "summary": "Старт/продление сессий активности по typing, новым сообщениям и реакциям."
+        }
+      ],
+      "acceptance": [
+        "Убедиться, что typing/message/reaction собеседника фиксируются в журнале активности с соответствующим типом триггера."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest: typing 6s window & reaction single-event rules passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG03",
       "title": "Локальная оценка последней активности и длительности",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено; это наблюдение клиента, не восстановление скрытых серверных данных",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Это локальное наблюдение клиента, не восстановление скрытых серверных данных; учтены клиппинг полуночи и live-таймер без двойного счёта.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/logs/ActivityLogModel.java",
+          "symbol": "computeTodayTotalSeconds, countTodaySessions",
+          "summary": "Расчёт суммарного времени за сутки и длительности каждой сессии."
+        }
+      ],
+      "acceptance": [
+        "Открыть журнал пользователя с несколькими сессиями и проверить корректный суммарный счётчик за сегодня и fallback last seen в профиле."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest: midnight clipping & no double-count verified."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG04",
       "title": "Журнал собственной активности приложения",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано через LaunchActivity.onResume/onPause и ActivityTracker.onSelfAppResume/onSelfAppPause по владельцу аккаунта.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/logs/ActivityTracker.java",
+          "symbol": "onSelfAppResume, onSelfAppPause",
+          "summary": "Фиксация сессий открытия/сворачивания приложения для активного аккаунта."
+        }
+      ],
+      "acceptance": [
+        "Включить журнал моей активности, свернуть/открыть приложение и проверить запись в экране Моя активность."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest: session duration and today tally assertions passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG05",
       "title": "Выбор отслеживаемых пользователей и массовый выбор",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализован экран TrackedUsersActivity с мультивыбором через DialogsActivity и переключением прямо из профиля.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/logs/TrackedUsersActivity.kt",
+          "symbol": "openUserPicker",
+          "summary": "Мультивыбор контактов/пользователей и управление списком с owner-изоляцией."
+        }
+      ],
+      "acceptance": [
+        "Выбрать нескольких пользователей через DialogsActivity и проверить отображение их статусов и удаление по нажатию."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest passed; UI verification awaits APK build."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG06",
       "title": "Уведомлять о появлении выбранного пользователя или всех контактов online",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализованы внутренний Bulletin и системное уведомление с deep-link в чат и антиспам-кулдауном 120с.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/logs/ActivityTracker.java",
+          "symbol": "checkAndNotifyOnline, postSystemOnlineNotification",
+          "summary": "Оповещения по списку отслеживаемых или всем контактам при появлении в сети."
+        }
+      ],
+      "acceptance": [
+        "Включить уведомления об онлайне для отслеживаемого пользователя и убедиться в переходе в чат по нажатию на уведомление."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest passed; notification delivery awaits device verification."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG07",
       "title": "Отдельный экран журнала пользователя и собственного журнала",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализованы LogsPreferencesActivity, TrackedUsersActivity и UserActivityBottomSheet с живым таймером и очисткой.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/logs/UserActivityBottomSheet.kt",
+          "symbol": "UserActivityBottomSheet",
+          "summary": "Лист истории сессий пользователя/аккаунта с копированием и подтверждённой очисткой."
+        }
+      ],
+      "acceptance": [
+        "Открыть Моя активность из настроек и Журнал активности из меню профиля, проверить живое обновление и очистку."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest passed; UI verification awaits APK build."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG08",
       "title": "Локальное время outbox-read и его просмотр",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в ReadHistoryManager и MessagesStorage (wg_read_dates) с асинхронным прогревом RAM-кэша и интеграцией в ChatActivity/MessagePrivateSeenView.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/logs/ReadHistoryManager.java",
+          "symbol": "onOutboxRead, getCachedMessageReadDate",
+          "summary": "Сохранение времени прочтения исходящих ЛС и отображение в меню сообщения после истечения окна Telegram."
+        }
+      ],
+      "acceptance": [
+        "Отправить ЛС, дождаться прочтения при включённом Сохранять время прочтения и проверить отображение в контекстном меню."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest passed; read-date runtime behavior awaits device check."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG09",
       "title": "Кэш известных групповых read dates и fallback просмотра",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в ReadHistoryManager и MessageSeenView/ChatActivity с owner-изолированным JSON-кэшем до 400 сообщений.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/logs/ReadHistoryManager.java",
+          "symbol": "saveGroupReadDates, getGroupReadDates",
+          "summary": "Сохранение и локальный fallback списка прочитавших участников в MessageSeenView."
+        }
+      ],
+      "acceptance": [
+        "Открыть список прочитавших в группе и убедиться в сохранении и повторном показе при недоступности ответа сервера."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest: JSON roundtrip for group read dates passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG10",
       "title": "История изменений имени/username/bio и других доступных полей профиля",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в ProfileLogger и ProfileChangeModel (имя, username, телефон, bio, день рождения, подарки) через параметризованный SQLite.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/logs/ProfileLogger.java",
+          "symbol": "checkAndLogProfileChanges, checkAndLogUserFull",
+          "summary": "Дедуплицированное логирование изменений полей профиля с привязкой к owner_id."
+        }
+      ],
+      "acceptance": [
+        "Дождаться смены имени/описания/username собеседника и проверить запись в ProfileLogActivity."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest: ProfileChangeModel normalization & diff assertions passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG11",
       "title": "Сохранение истории аватаров пользователей и чатов",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в AvatarHistory с фоновой очередью, кэшем счётчика без блокировки UI, лимитом 40 записей на диалог и scoped Gallery API.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/logs/AvatarHistory.java",
+          "symbol": "checkAndRecordAvatar, saveToGallery",
+          "summary": "Фоновая архивация аватаров пользователей, групп и каналов в каталог владельца."
+        }
+      ],
+      "acceptance": [
+        "Открыть профиль пользователя/группы при включённой опции и проверить сохранение аватара в wg_avatar_history."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest passed; file capture awaits device verification."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG12",
       "title": "Экраны истории профиля/аватаров и очистка",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализованы ProfileLogActivity (копирование, иконки полей, очистка) и AvatarHistoryActivity (сетка, полноэкранный просмотр, сохранение в галерею, шаринг, удаление).",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/logs/AvatarHistoryActivity.kt",
+          "symbol": "AvatarHistoryActivity",
+          "summary": "Галерея архивных аватаров и экран изменений профиля ProfileLogActivity с очисткой."
+        }
+      ],
+      "acceptance": [
+        "Открыть История профиля и История аватаров из профиля, проверить полноэкранный просмотр, сохранение и очистку."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest passed; UI verification awaits APK build."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG13",
       "title": "Кэш реальных Telegram-имён отдельно от имени контакта, переключение в профиле",
       "area": "Журналы активности и профиля",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализован RealNameCache (UserConfig.MAX_ACCOUNT_COUNT, owner_id, LRU 5000) с перехватом в MessagesController/ContactAddActivity и показом в ProfileActivity.",
+      "target_revision": "9c0fd6cec",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/logs/RealNameCache.java",
+          "symbol": "putIfStranger, put, getRealName",
+          "summary": "Хранение исходного Telegram-имени отдельно от локального имени контакта."
+        }
+      ],
+      "acceptance": [
+        "Сохранить или переименовать контакт, включить Показывать реальное имя и проверить отображение исходного имени в профиле."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "9c0fd6cec",
+          "detail": "LogsCoreTest: LRU eviction & serialization roundtrip passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG14",

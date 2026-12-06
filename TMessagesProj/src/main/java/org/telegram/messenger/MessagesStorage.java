@@ -402,6 +402,7 @@ public class MessagesStorage extends BaseController {
                     }
                 }
             }
+            ensureWickedgramLogsTables();
             databaseCreated = true;
         } catch (Exception e) {
             FileLog.e(e);
@@ -14585,16 +14586,30 @@ public class MessagesStorage extends BaseController {
                 state = null;
             }
             if (!isEmpty(outbox)) {
+                int nowRead = getConnectionsManager().getCurrentTime();
+                boolean trackRead = com.exteragram.messenger.ExteraConfig.getTrackReadDate();
                 for (int b = 0; b < outbox.size(); b++) {
                     long key = outbox.keyAt(b);
                     int messageId = outbox.get(key);
+                    if (trackRead) {
+                        recordOutboxReadDatesFromCursor(
+                                "SELECT mid FROM messages_v2 WHERE uid = ? AND mid > 0 AND mid <= ? AND read_state IN(0,2) AND out = 1",
+                                key, messageId, nowRead);
+                    }
                     database.executeFast(String.format(Locale.US, "UPDATE messages_v2 INDEXED BY task_idx_messages_v2 SET read_state = read_state | 1 WHERE uid = %d AND mid > 0 AND mid <= %d AND read_state IN(0,2) AND out = 1", key, messageId)).stepThis().dispose();
                 }
             }
             if (encryptedMessages != null && !isEmpty(encryptedMessages)) {
+                int nowRead = getConnectionsManager().getCurrentTime();
+                boolean trackRead = com.exteragram.messenger.ExteraConfig.getTrackReadDate();
                 for (int a = 0; a < encryptedMessages.size(); a++) {
                     long dialogId = DialogObject.makeEncryptedDialogId(encryptedMessages.keyAt(a));
                     int max_date = encryptedMessages.valueAt(a);
+                    if (trackRead) {
+                        recordOutboxReadDatesFromCursor(
+                                "SELECT mid FROM messages_v2 WHERE uid = ? AND date <= ? AND read_state IN(0,2) AND out = 1",
+                                dialogId, max_date, nowRead);
+                    }
                     state = database.executeFast("UPDATE messages_v2 SET read_state = read_state | 1 WHERE uid = ? AND +date <= ? AND read_state IN(0,2) AND out = 1");
                     state.requery();
                     state.bindLong(1, dialogId);
@@ -14616,6 +14631,9 @@ public class MessagesStorage extends BaseController {
     private void markMessagesContentAsReadInternal(long dialogId, ArrayList<Integer> mids, int date) {
         SQLiteCursor cursor = null;
         try {
+            if (com.exteragram.messenger.ExteraConfig.getTrackReadDate() && mids != null && !mids.isEmpty()) {
+                recordContentReadDates(dialogId, mids, getConnectionsManager().getCurrentTime());
+            }
             String midsStr = TextUtils.join(",", mids);
             database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = read_state | 2 WHERE mid IN (%s) AND uid = %d", midsStr, dialogId)).stepThis().dispose();
             if (date != 0) {
@@ -19367,6 +19385,521 @@ public class MessagesStorage extends BaseController {
 
     public interface BooleanCallback {
         void run(boolean param);
+    }
+
+    private long getWickedgramOwnerId() {
+        long id = getUserConfig().getClientUserId();
+        return id != 0L ? id : (long) currentAccount;
+    }
+
+    private void ensureWickedgramLogsTables() {
+        if (database == null) {
+            return;
+        }
+        SQLitePreparedStatement closeStmt = null;
+        try {
+            database.executeFast("CREATE TABLE IF NOT EXISTS wg_user_activity_log(owner_id INTEGER, user_id INTEGER, time_start INTEGER, time_end INTEGER, trigger_type INTEGER, PRIMARY KEY(owner_id, user_id, time_start));").stepThis().dispose();
+            database.executeFast("CREATE INDEX IF NOT EXISTS idx_wg_user_activity ON wg_user_activity_log(owner_id, user_id, time_start);").stepThis().dispose();
+            database.executeFast("CREATE TABLE IF NOT EXISTS wg_read_dates(owner_id INTEGER, mid INTEGER, uid INTEGER, read_date INTEGER, PRIMARY KEY(owner_id, mid, uid));").stepThis().dispose();
+            database.executeFast("CREATE INDEX IF NOT EXISTS idx_wg_read_dates ON wg_read_dates(owner_id, uid, mid);").stepThis().dispose();
+            database.executeFast("CREATE TABLE IF NOT EXISTS wg_profile_changes_log(owner_id INTEGER, user_id INTEGER, field_name TEXT, old_value TEXT, new_value TEXT, date INTEGER);").stepThis().dispose();
+            database.executeFast("CREATE INDEX IF NOT EXISTS idx_wg_profile_changes ON wg_profile_changes_log(owner_id, user_id, date);").stepThis().dispose();
+            long cutoff = (System.currentTimeMillis() / 1000L) - com.exteragram.messenger.logs.ActivityLogModel.SESSION_STALE_SEC;
+            closeStmt = database.executeFast("UPDATE wg_user_activity_log SET time_end = time_start + 30 WHERE (time_end IS NULL OR time_end <= time_start) AND time_start < ?;");
+            closeStmt.bindLong(1, cutoff);
+            closeStmt.step();
+        } catch (Exception e) {
+            FileLog.e(e);
+        } finally {
+            if (closeStmt != null) {
+                closeStmt.dispose();
+            }
+        }
+    }
+
+    private void closeStaleWickedgramActivitySessionsLocked() throws Exception {
+        if (database == null) {
+            return;
+        }
+        long cutoff = (System.currentTimeMillis() / 1000L) - com.exteragram.messenger.logs.ActivityLogModel.SESSION_STALE_SEC;
+        SQLitePreparedStatement stmt = null;
+        try {
+            stmt = database.executeFast("UPDATE wg_user_activity_log SET time_end = time_start + ? WHERE owner_id = ? AND (time_end IS NULL OR time_end <= time_start) AND time_start < ?;");
+            stmt.bindLong(1, com.exteragram.messenger.logs.ActivityLogModel.FALLBACK_DURATION_SEC);
+            stmt.bindLong(2, getWickedgramOwnerId());
+            stmt.bindLong(3, cutoff);
+            stmt.step();
+        } finally {
+            if (stmt != null) {
+                stmt.dispose();
+            }
+        }
+    }
+
+    public void saveWickedgramUserActivityStart(long userId, long timeStart, int triggerType) {
+        if (userId <= 0L || timeStart <= 0L) {
+            return;
+        }
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            if (database == null) return;
+            SQLitePreparedStatement stmt = null;
+            try {
+                stmt = database.executeFast("INSERT OR REPLACE INTO wg_user_activity_log VALUES(?, ?, ?, 0, ?);");
+                stmt.bindLong(1, owner);
+                stmt.bindLong(2, userId);
+                stmt.bindLong(3, timeStart);
+                stmt.bindInteger(4, triggerType);
+                stmt.step();
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (stmt != null) {
+                    stmt.dispose();
+                }
+            }
+        });
+    }
+
+    public void saveWickedgramUserActivityEnd(long userId, long timeStart, long timeEnd) {
+        if (userId <= 0L || timeStart <= 0L) {
+            return;
+        }
+        long owner = getWickedgramOwnerId();
+        long safeEnd = timeEnd > timeStart ? timeEnd : (timeStart + 30L);
+        storageQueue.postRunnable(() -> {
+            if (database == null) return;
+            SQLitePreparedStatement stmt = null;
+            try {
+                stmt = database.executeFast("UPDATE wg_user_activity_log SET time_end = ? WHERE owner_id = ? AND user_id = ? AND time_start = ?;");
+                stmt.bindLong(1, safeEnd);
+                stmt.bindLong(2, owner);
+                stmt.bindLong(3, userId);
+                stmt.bindLong(4, timeStart);
+                stmt.step();
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (stmt != null) {
+                    stmt.dispose();
+                }
+            }
+        });
+    }
+
+    public void getWickedgramLastSeenAsync(long userId, Utilities.Callback<Long> callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            long lastSeen = 0L;
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    cursor = database.queryFinalized(
+                            "SELECT MAX(CASE WHEN time_end > 0 THEN time_end ELSE time_start END) FROM wg_user_activity_log WHERE owner_id = ? AND user_id = ?",
+                            owner, userId);
+                    if (cursor.next()) {
+                        lastSeen = cursor.longValue(0);
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            long result = lastSeen;
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(result));
+            }
+        });
+    }
+
+    public void getWickedgramUserActivityLogs(long userId, int limit, Utilities.Callback<ArrayList<com.exteragram.messenger.logs.ActivityLogModel.ActivityEntry>> callback) {
+        long owner = getWickedgramOwnerId();
+        int safeLimit = Math.max(1, limit);
+        storageQueue.postRunnable(() -> {
+            ArrayList<com.exteragram.messenger.logs.ActivityLogModel.ActivityEntry> entries = new ArrayList<>();
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    closeStaleWickedgramActivitySessionsLocked();
+                    cursor = database.queryFinalized(
+                            "SELECT time_start, time_end, trigger_type FROM wg_user_activity_log WHERE owner_id = ? AND user_id = ? ORDER BY time_start DESC LIMIT ?",
+                            owner, userId, safeLimit);
+                    while (cursor.next()) {
+                        entries.add(new com.exteragram.messenger.logs.ActivityLogModel.ActivityEntry(
+                                cursor.longValue(0),
+                                cursor.longValue(1),
+                                cursor.intValue(2)));
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(entries));
+            }
+        });
+    }
+
+    public void getWickedgramTodayTotalOnlineTime(long userId, long dayStart, long activeStartSec, int activeTriggerType, boolean activeNow, Utilities.Callback<Long> callback) {
+        long owner = getWickedgramOwnerId();
+        long nowSec = System.currentTimeMillis() / 1000L;
+        storageQueue.postRunnable(() -> {
+            ArrayList<com.exteragram.messenger.logs.ActivityLogModel.ActivityEntry> todayEntries = new ArrayList<>();
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    closeStaleWickedgramActivitySessionsLocked();
+                    cursor = database.queryFinalized(
+                            "SELECT time_start, time_end, trigger_type FROM wg_user_activity_log WHERE owner_id = ? AND user_id = ? AND (time_start >= ? OR time_end >= ?)",
+                            owner, userId, dayStart, dayStart);
+                    while (cursor.next()) {
+                        todayEntries.add(new com.exteragram.messenger.logs.ActivityLogModel.ActivityEntry(
+                                cursor.longValue(0),
+                                cursor.longValue(1),
+                                cursor.intValue(2)));
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            long total = com.exteragram.messenger.logs.ActivityLogModel.computeTodayTotalSeconds(
+                    todayEntries, dayStart, activeStartSec, activeTriggerType, activeNow, nowSec);
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(total));
+            }
+        });
+    }
+
+    public void clearWickedgramUserActivityLogs(long userId, Runnable callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            SQLitePreparedStatement stmt = null;
+            try {
+                if (database != null) {
+                    stmt = database.executeFast("DELETE FROM wg_user_activity_log WHERE owner_id = ? AND user_id = ?;");
+                    stmt.bindLong(1, owner);
+                    stmt.bindLong(2, userId);
+                    stmt.step();
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (stmt != null) {
+                    stmt.dispose();
+                }
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(callback);
+            }
+        });
+    }
+
+    public void clearAllWickedgramUserActivityLogs(Runnable callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            SQLitePreparedStatement stmt = null;
+            try {
+                if (database != null) {
+                    stmt = database.executeFast("DELETE FROM wg_user_activity_log WHERE owner_id = ?;");
+                    stmt.bindLong(1, owner);
+                    stmt.step();
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (stmt != null) {
+                    stmt.dispose();
+                }
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(callback);
+            }
+        });
+    }
+
+    private void recordOutboxReadDatesFromCursor(String sql, long dialogId, int upperBound, int readDate) {
+        if (database == null) return;
+        long owner = getWickedgramOwnerId();
+        SQLiteCursor cursor = null;
+        SQLitePreparedStatement insert = null;
+        try {
+            cursor = database.queryFinalized(sql, dialogId, upperBound);
+            insert = database.executeFast("INSERT OR IGNORE INTO wg_read_dates VALUES(?, ?, ?, ?);");
+            com.exteragram.messenger.logs.ReadHistoryManager mgr = com.exteragram.messenger.logs.ReadHistoryManager.getInstance(currentAccount);
+            while (cursor.next()) {
+                int mid = cursor.intValue(0);
+                insert.requery();
+                insert.bindLong(1, owner);
+                insert.bindInteger(2, mid);
+                insert.bindLong(3, dialogId);
+                insert.bindInteger(4, readDate);
+                insert.step();
+                mgr.putCachedReadDate(dialogId, mid, readDate);
+            }
+        } catch (Exception ignore) {
+        } finally {
+            if (insert != null) {
+                insert.dispose();
+            }
+            if (cursor != null) {
+                cursor.dispose();
+            }
+        }
+    }
+
+    private void recordContentReadDates(long dialogId, ArrayList<Integer> mids, int readDate) {
+        if (database == null || mids == null || mids.isEmpty()) return;
+        long owner = getWickedgramOwnerId();
+        SQLitePreparedStatement insert = null;
+        try {
+            insert = database.executeFast("INSERT OR IGNORE INTO wg_read_dates VALUES(?, ?, ?, ?);");
+            com.exteragram.messenger.logs.ReadHistoryManager mgr = com.exteragram.messenger.logs.ReadHistoryManager.getInstance(currentAccount);
+            for (int i = 0; i < mids.size(); i++) {
+                int mid = mids.get(i);
+                insert.requery();
+                insert.bindLong(1, owner);
+                insert.bindInteger(2, mid);
+                insert.bindLong(3, dialogId);
+                insert.bindInteger(4, readDate);
+                insert.step();
+                mgr.putCachedReadDate(dialogId, mid, readDate);
+            }
+        } catch (Exception ignore) {
+        } finally {
+            if (insert != null) {
+                insert.dispose();
+            }
+        }
+    }
+
+    public void preloadWickedgramReadDates(Utilities.Callback<java.util.HashMap<String, Integer>> callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            java.util.HashMap<String, Integer> map = new java.util.HashMap<>();
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    cursor = database.queryFinalized(
+                            "SELECT uid, mid, read_date FROM wg_read_dates WHERE owner_id = ? ORDER BY rowid DESC LIMIT 1500",
+                            owner);
+                    while (cursor.next()) {
+                        long uid = cursor.longValue(0);
+                        int mid = cursor.intValue(1);
+                        int date = cursor.intValue(2);
+                        if (date > 0) {
+                            map.put(uid + "_" + mid, date);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            if (callback != null) {
+                callback.run(map);
+            }
+        });
+    }
+
+    public void saveWickedgramReadDate(long dialogId, int messageId, int readDate) {
+        if (dialogId == 0L || messageId <= 0 || readDate <= 0) {
+            return;
+        }
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            if (database == null) return;
+            SQLitePreparedStatement stmt = null;
+            try {
+                stmt = database.executeFast("INSERT OR IGNORE INTO wg_read_dates VALUES(?, ?, ?, ?);");
+                stmt.bindLong(1, owner);
+                stmt.bindInteger(2, messageId);
+                stmt.bindLong(3, dialogId);
+                stmt.bindInteger(4, readDate);
+                stmt.step();
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (stmt != null) {
+                    stmt.dispose();
+                }
+            }
+        });
+    }
+
+    public void getWickedgramReadDate(long dialogId, int messageId, Utilities.Callback<Integer> callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            int date = 0;
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    cursor = database.queryFinalized(
+                            "SELECT read_date FROM wg_read_dates WHERE owner_id = ? AND uid = ? AND mid = ?",
+                            owner, dialogId, messageId);
+                    if (cursor.next()) {
+                        date = cursor.intValue(0);
+                    }
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            int result = date;
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(result));
+            }
+        });
+    }
+
+    public void clearWickedgramReadDates(Runnable callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            SQLitePreparedStatement stmt = null;
+            try {
+                if (database != null) {
+                    stmt = database.executeFast("DELETE FROM wg_read_dates WHERE owner_id = ?;");
+                    stmt.bindLong(1, owner);
+                    stmt.step();
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (stmt != null) {
+                    stmt.dispose();
+                }
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(callback);
+            }
+        });
+    }
+
+    public void saveWickedgramProfileChanges(long userId, java.util.List<com.exteragram.messenger.logs.ProfileChangeModel.ProfileChangeEntry> changes) {
+        if (userId == 0L || changes == null || changes.isEmpty()) {
+            return;
+        }
+        long owner = getWickedgramOwnerId();
+        ArrayList<com.exteragram.messenger.logs.ProfileChangeModel.ProfileChangeEntry> copy = new ArrayList<>(changes);
+        storageQueue.postRunnable(() -> {
+            if (database == null) return;
+            SQLitePreparedStatement stmt = null;
+            try {
+                stmt = database.executeFast("INSERT INTO wg_profile_changes_log VALUES(?, ?, ?, ?, ?, ?);");
+                for (int i = 0; i < copy.size(); i++) {
+                    com.exteragram.messenger.logs.ProfileChangeModel.ProfileChangeEntry entry = copy.get(i);
+                    stmt.requery();
+                    stmt.bindLong(1, owner);
+                    stmt.bindLong(2, userId);
+                    stmt.bindString(3, entry.field);
+                    stmt.bindString(4, entry.oldValue);
+                    stmt.bindString(5, entry.newValue);
+                    stmt.bindLong(6, entry.dateSeconds);
+                    stmt.step();
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (stmt != null) {
+                    stmt.dispose();
+                }
+            }
+        });
+    }
+
+    public void getWickedgramProfileChanges(long userId, int limit, Utilities.Callback<ArrayList<com.exteragram.messenger.logs.ProfileChangeModel.ProfileChangeEntry>> callback) {
+        long owner = getWickedgramOwnerId();
+        int safeLimit = Math.max(1, limit);
+        storageQueue.postRunnable(() -> {
+            ArrayList<com.exteragram.messenger.logs.ProfileChangeModel.ProfileChangeEntry> list = new ArrayList<>();
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    cursor = database.queryFinalized(
+                            "SELECT field_name, old_value, new_value, date FROM wg_profile_changes_log WHERE owner_id = ? AND user_id = ? ORDER BY date DESC, rowid DESC LIMIT ?",
+                            owner, userId, safeLimit);
+                    while (cursor.next()) {
+                        list.add(new com.exteragram.messenger.logs.ProfileChangeModel.ProfileChangeEntry(
+                                cursor.stringValue(0),
+                                cursor.stringValue(1),
+                                cursor.stringValue(2),
+                                cursor.longValue(3)));
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(list));
+            }
+        });
+    }
+
+    public void clearWickedgramProfileChanges(long userId, Runnable callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            SQLitePreparedStatement stmt = null;
+            try {
+                if (database != null) {
+                    stmt = database.executeFast("DELETE FROM wg_profile_changes_log WHERE owner_id = ? AND user_id = ?;");
+                    stmt.bindLong(1, owner);
+                    stmt.bindLong(2, userId);
+                    stmt.step();
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (stmt != null) {
+                    stmt.dispose();
+                }
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(callback);
+            }
+        });
+    }
+
+    public void clearAllWickedgramProfileChanges(Runnable callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            SQLitePreparedStatement stmt = null;
+            try {
+                if (database != null) {
+                    stmt = database.executeFast("DELETE FROM wg_profile_changes_log WHERE owner_id = ?;");
+                    stmt.bindLong(1, owner);
+                    stmt.step();
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (stmt != null) {
+                    stmt.dispose();
+                }
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(callback);
+            }
+        });
     }
 
     public static class TopicKey {

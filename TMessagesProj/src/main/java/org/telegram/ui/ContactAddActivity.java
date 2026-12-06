@@ -207,6 +207,9 @@ public class ContactAddActivity extends BaseFragment implements NotificationCent
                     if (firstNameField.getText().length() != 0) {
                         final TLRPC.User user = getMessagesController().getUser(user_id);
                         final TLRPC.UserFull userInfo = getMessagesController().getUserFull(user_id);
+                        if (user != null && !user.contact) {
+                            com.exteragram.messenger.logs.RealNameCache.getInstance(currentAccount).put(user.id, user.first_name, user.last_name);
+                        }
                         user.first_name = firstNameField.getText().toString();
                         user.last_name = lastNameField.getText().toString();
                         user.contact = true;

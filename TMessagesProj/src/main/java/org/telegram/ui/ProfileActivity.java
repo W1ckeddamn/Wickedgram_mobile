@@ -689,6 +689,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int export_history = 49;
     private final static int wg_shadowban_add = 50;
     private final static int wg_shadowban_remove = 51;
+    private final static int wg_activity_log = 52;
+    private final static int wg_profile_history = 53;
+    private final static int wg_avatar_history = 54;
+    private final static int wg_track_add = 55;
+    private final static int wg_track_remove = 56;
 
     private final static int add_to_folder = 99;
 
@@ -3092,6 +3097,34 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         String msg = LocaleController.formatString(added ? R.string.WgShadowbanAdded : R.string.WgShadowbanRemoved, name);
                         BulletinFactory.of(ProfileActivity.this).createSimpleBulletin(added ? R.raw.chats_infotip : R.raw.ic_delete, AndroidUtilities.replaceTags(msg)).show();
                     }
+                } else if (id == wg_activity_log) {
+                    long targetUid = userId != 0 ? userId : getUserConfig().getClientUserId();
+                    if (targetUid > 0) {
+                        new com.exteragram.messenger.preferences.logs.UserActivityBottomSheet(ProfileActivity.this, targetUid).show();
+                    }
+                } else if (id == wg_track_add || id == wg_track_remove) {
+                    if (userId > 0) {
+                        boolean enable = id == wg_track_add;
+                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).setUserTracked(userId, enable);
+                        if (otherItem != null) {
+                            otherItem.setSubItemShown(wg_track_add, !enable);
+                            otherItem.setSubItemShown(wg_track_remove, enable);
+                        }
+                        TLRPC.User u = getMessagesController().getUser(userId);
+                        String name = u != null ? ContactsController.formatName(u.first_name, u.last_name) : String.valueOf(userId);
+                        if (TextUtils.isEmpty(name)) name = String.valueOf(userId);
+                        String msg = LocaleController.formatString(enable ? R.string.WgTrackUserAdded : R.string.WgTrackUserRemoved, name);
+                        BulletinFactory.of(ProfileActivity.this).createSimpleBulletin(enable ? R.raw.chats_infotip : R.raw.ic_delete, AndroidUtilities.replaceTags(msg)).show();
+                    }
+                } else if (id == wg_profile_history) {
+                    if (userId > 0) {
+                        presentFragment(new com.exteragram.messenger.preferences.logs.ProfileLogActivity(userId));
+                    }
+                } else if (id == wg_avatar_history) {
+                    long targetDialogId = dialogId != 0 ? dialogId : (userId != 0 ? userId : -chatId);
+                    if (targetDialogId != 0) {
+                        presentFragment(new com.exteragram.messenger.preferences.logs.AvatarHistoryActivity(targetDialogId));
+                    }
                 } else if (id == gallery_menu_save) {
                     if (getParentActivity() == null) {
                         return;
@@ -3177,6 +3210,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         userConfig.saveConfig(true);
                         NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
                         updateProfileData(true);
+        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).requestTrackedUserStatuses(false);
                     }
                     avatarsViewPager.commitMoveToBegin();
                 } else if (id == edit_avatar) {
@@ -3229,6 +3263,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             avatarsViewPager.removeUploadingImage(uploadingImageLocation);
                             avatarsViewPager.setCreateThumbFromParent(false);
                             updateProfileData(true);
+        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).requestTrackedUserStatuses(false);
                             showAvatarProgress(false, true);
                             getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
                             getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);
@@ -6069,6 +6104,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         giftsView = new ProfileGiftsView(context, currentAccount, getDialogId(), avatarContainer, avatarImage, resourcesProvider);
         avatarContainer2.addView(giftsView, 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         updateProfileData(true);
+        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).requestTrackedUserStatuses(false);
 
         writeButton = new RLottieImageView(context);
 
@@ -9811,6 +9847,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (userId != 0) {
                 if (infoChanged) {
                     updateProfileData(true);
+        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).requestTrackedUserStatuses(false);
                 }
                 if ((mask & MessagesController.UPDATE_MASK_PHONE) != 0) {
                     if (listView != null) {
@@ -9828,6 +9865,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         updateOnlineCount(true);
                     }
                     updateProfileData(true);
+        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).requestTrackedUserStatuses(false);
                 }
                 if (infoChanged) {
                     if (listView != null) {
@@ -10354,6 +10392,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
 
         updateProfileData(true);
+        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).requestTrackedUserStatuses(false);
 
         nowPlayingHandler.postDelayed(nowPlayingRunnable, NOW_PLAYING_THRESHOLD);
 
@@ -12310,8 +12349,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 prevLoadedImageLocation = imageLocation;
                 getFileLoader().loadFile(imageLocation, user, null, FileLoader.PRIORITY_LOW, 1);
             }
+            com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).checkAndRecordAvatar(user);
 
             CharSequence newString = UserObject.getUserName(user);
+            if (com.exteragram.messenger.ExteraConfig.getShowRealName() && user.contact && !user.self) {
+                String cachedRealName = com.exteragram.messenger.logs.RealNameCache.getInstance(currentAccount).getRealName(user.id);
+                if (!TextUtils.isEmpty(cachedRealName) && !TextUtils.equals(cachedRealName, newString)) {
+                    newString = cachedRealName;
+                }
+            }
             String newString2;
             boolean hiddenStatusButton = false;
             if (user.id == getUserConfig().getClientUserId()) {
@@ -12344,6 +12390,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else {
                 isOnline[0] = false;
                 newString2 = LocaleController.formatUserStatus(currentAccount, user, isOnline, shortStatus ? new boolean[1] : null);
+                if (com.exteragram.messenger.ExteraConfig.getTrackOnlineStatus() && user != null && !isOnline[0] && user.status != null && (user.status instanceof TLRPC.TL_userStatusRecently || user.status instanceof TLRPC.TL_userStatusLastMonth || user.status instanceof TLRPC.TL_userStatusLastWeek)) {
+                    long lastSeen = com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).getLastSeenCached(user.id);
+                    if (lastSeen > 0) {
+                        String seenFormatted = LocaleController.formatString(R.string.WgUserActivityLastSeen, LocaleController.formatDateTime(lastSeen, false));
+                        newString2 = newString2 + " (" + seenFormatted + ")";
+                    }
+                }
                 hiddenStatusButton = user != null && !isOnline[0] && !getUserConfig().isPremium() && user.status != null && (user.status instanceof TLRPC.TL_userStatusRecently || user.status instanceof TLRPC.TL_userStatusLastMonth || user.status instanceof TLRPC.TL_userStatusLastWeek) && user.status.by_me;
                 if (onlineTextView != null && !mediaHeaderVisible) {
                     int key = isOnline[0] && peerColor == null ? Theme.key_profile_status : Theme.key_actionBarDefaultSubtitle;
@@ -12851,6 +12904,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 prevLoadedImageLocation = imageLocation;
                 getFileLoader().loadFile(imageLocation, chat, null, FileLoader.PRIORITY_LOW, 1);
             }
+            com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).checkAndRecordAvatar(chat);
             avatarImage.getImageReceiver().setVisible(!PhotoViewer.isShowingImage(photoBig) && (getLastStoryViewer() == null || getLastStoryViewer().transitionViewHolder.view != avatarImage), storyView != null);
         }
 
@@ -13070,6 +13124,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     linkItem = otherItem.addSubItem(copy_link_profile, R.drawable.msg_link2, getString(R.string.ProfileCopyLink));
                     updateItemsUsername();
                 }
+                otherItem.addSubItem(wg_activity_log, R.drawable.msg_calendar2, LocaleController.getString(R.string.WgMyActivityLog));
                 selfUser = true;
             } else {
                 if (user.bot && user.bot_can_edit) {
@@ -13137,6 +13192,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     otherItem.addSubItem(delete_contact, R.drawable.msg_delete, LocaleController.getString(R.string.DeleteContact));
                 }
                 if (!user.self && !MessagesController.isSupportUser(user) && userId != 333000 && userId != 777000 && userId != 42777) {
+                    if (!isBot && !UserObject.isDeleted(user)) {
+                        otherItem.addSubItem(wg_activity_log, R.drawable.msg_calendar2, LocaleController.getString(R.string.WgUserActivityLog));
+                        boolean tracked = com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).isUserTracked(userId);
+                        otherItem.addSubItem(wg_track_add, R.drawable.msg_add, LocaleController.getString(R.string.WgTrackUserEnable));
+                        otherItem.addSubItem(wg_track_remove, R.drawable.msg_notifications, LocaleController.getString(R.string.WgTrackUserDisable));
+                        otherItem.setSubItemShown(wg_track_add, !tracked);
+                        otherItem.setSubItemShown(wg_track_remove, tracked);
+                        otherItem.addSubItem(wg_profile_history, R.drawable.msg_contacts, LocaleController.getString(R.string.WgProfileChangeLogTitle));
+                    }
+                    int avatarCount = com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).getAvatarHistoryCountCached(userId);
+                    String avatarTitle = avatarCount > 0 ? LocaleController.formatString(R.string.WgAvatarHistoryCount, avatarCount) : LocaleController.getString(R.string.WgAvatarHistoryTitle);
+                    otherItem.addSubItem(wg_avatar_history, R.drawable.msg_photos, avatarTitle);
                     boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(userId);
                     otherItem.addSubItem(wg_shadowban_add, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanAdd));
                     otherItem.addSubItem(wg_shadowban_remove, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanRemove));
@@ -13238,11 +13305,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                     if (!chat.creator) {
                         long targetGroupId = -chat.id;
+                        int groupAvatarCount = com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).getAvatarHistoryCountCached(targetGroupId);
+                        String groupAvatarTitle = groupAvatarCount > 0 ? LocaleController.formatString(R.string.WgAvatarHistoryCount, groupAvatarCount) : LocaleController.getString(R.string.WgAvatarHistoryTitle);
+                        otherItem.addSubItem(wg_avatar_history, R.drawable.msg_photos, groupAvatarTitle);
                         boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(targetGroupId);
                         otherItem.addSubItem(wg_shadowban_add, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanAdd));
                         otherItem.addSubItem(wg_shadowban_remove, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanRemove));
                         otherItem.setSubItemShown(wg_shadowban_add, !banned);
                         otherItem.setSubItemShown(wg_shadowban_remove, banned);
+                    } else {
+                        long targetGroupId = -chat.id;
+                        int groupAvatarCount = com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).getAvatarHistoryCountCached(targetGroupId);
+                        String groupAvatarTitle = groupAvatarCount > 0 ? LocaleController.formatString(R.string.WgAvatarHistoryCount, groupAvatarCount) : LocaleController.getString(R.string.WgAvatarHistoryTitle);
+                        otherItem.addSubItem(wg_avatar_history, R.drawable.msg_photos, groupAvatarTitle);
                     }
                     if (chat.creator) {
                         otherItem.addColoredGap();
@@ -13279,11 +13354,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                     if (!currentChat.creator) {
                         long targetChanId = -currentChat.id;
+                        int chanAvatarCount = com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).getAvatarHistoryCountCached(targetChanId);
+                        String chanAvatarTitle = chanAvatarCount > 0 ? LocaleController.formatString(R.string.WgAvatarHistoryCount, chanAvatarCount) : LocaleController.getString(R.string.WgAvatarHistoryTitle);
+                        otherItem.addSubItem(wg_avatar_history, R.drawable.msg_photos, chanAvatarTitle);
                         boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(targetChanId);
                         otherItem.addSubItem(wg_shadowban_add, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanAdd));
                         otherItem.addSubItem(wg_shadowban_remove, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanRemove));
                         otherItem.setSubItemShown(wg_shadowban_add, !banned);
                         otherItem.setSubItemShown(wg_shadowban_remove, banned);
+                    } else {
+                        long targetChanId = -currentChat.id;
+                        int chanAvatarCount = com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).getAvatarHistoryCountCached(targetChanId);
+                        String chanAvatarTitle = chanAvatarCount > 0 ? LocaleController.formatString(R.string.WgAvatarHistoryCount, chanAvatarCount) : LocaleController.getString(R.string.WgAvatarHistoryTitle);
+                        otherItem.addSubItem(wg_avatar_history, R.drawable.msg_photos, chanAvatarTitle);
                     }
                     if (currentChat.creator) {
                         otherItem.addColoredGap();
@@ -13859,6 +13942,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     avatarsViewPager.removeUploadingImage(uploadingImageLocation);
                     avatarsViewPager.setCreateThumbFromParent(false);
                     updateProfileData(true);
+        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).requestTrackedUserStatuses(false);
                     showAvatarProgress(false, true);
                     getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
                     getNotificationCenter().postNotificationName(NotificationCenter.mainUserInfoChanged);

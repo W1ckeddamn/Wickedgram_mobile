@@ -1581,6 +1581,9 @@ public class MessagesController extends BaseController implements NotificationCe
             getNotificationCenter().addObserver(messagesController, NotificationCenter.updateMessageMedia);
             com.exteragram.messenger.automation.AutomationController.getInstance(currentAccount).start();
             com.exteragram.messenger.automation.AntiSpamController.getInstance(currentAccount).start();
+            com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).start();
+            com.exteragram.messenger.logs.ReadHistoryManager.getInstance(currentAccount).start();
+            com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).start();
         });
         addSupportUser();
         if (currentAccount == 0) {
@@ -6935,6 +6938,9 @@ public class MessagesController extends BaseController implements NotificationCe
         if (oldUser == user && !force) {
             return false;
         }
+        if (oldUser != null && !fromCache && !user.min) {
+            com.exteragram.messenger.logs.ProfileLogger.getInstance(currentAccount).checkAndLogProfileChanges(oldUser, user);
+        }
         if (oldUser != null && !TextUtils.isEmpty(oldUser.username)) {
             objectsByUsernames.remove(oldUser.username.toLowerCase());
         }
@@ -6995,12 +7001,14 @@ public class MessagesController extends BaseController implements NotificationCe
                     getUserConfig().setCurrentUser(user);
                     getUserConfig().saveConfig(true);
                 }
+                com.exteragram.messenger.logs.RealNameCache.getInstance(currentAccount).putIfStranger(user);
                 getUserNameResolver().update(oldUser, user);
                 if (oldUser != null && user.status != null && oldUser.status != null && user.status.expires != oldUser.status.expires) {
                     return true;
                 }
             } else if (oldUser == null) {
                 users.put(user.id, user);
+                com.exteragram.messenger.logs.RealNameCache.getInstance(currentAccount).putIfStranger(user);
             } else if (oldUser.min) {
                 if (oldUser.bot) {
                     if (oldUser.username != null) {
@@ -7021,6 +7029,9 @@ public class MessagesController extends BaseController implements NotificationCe
                     }
                 }
                 users.put(user.id, user);
+                if (oldUser.contact && (!TextUtils.equals(user.first_name, oldUser.first_name) || !TextUtils.equals(user.last_name, oldUser.last_name))) {
+                    com.exteragram.messenger.logs.RealNameCache.getInstance(currentAccount).put(user.id, user.first_name, user.last_name);
+                }
             }
         }
         return false;
@@ -7905,6 +7916,10 @@ public class MessagesController extends BaseController implements NotificationCe
                             blockePeers.removeAt(index);
                             getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
                         }
+                    }
+                    TLRPC.UserFull oldUserFull = fullUsers.get(user.id);
+                    if (oldUserFull != null) {
+                        com.exteragram.messenger.logs.ProfileLogger.getInstance(currentAccount).checkAndLogUserFull(oldUserFull, userFull);
                     }
                     fullUsers.put(user.id, userFull);
                     final boolean contactBlockedChanged = syncUserContactBlocked(user.id, userFull);
@@ -18802,6 +18817,12 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (message instanceof TLRPC.TL_messageEmpty) {
                     continue;
                 }
+                if (!message.out && message.from_id instanceof TLRPC.TL_peerUser && message.from_id.user_id > 0) {
+                    long senderUserId = message.from_id.user_id;
+                    if (senderUserId != getUserConfig().getClientUserId()) {
+                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserMessage(senderUserId);
+                    }
+                }
                 if (newMessageCallback != null && newMessageCallback.onMessageReceived(message)) {
                     newMessageCallback = null;
                 }
@@ -19112,6 +19133,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         interfaceUpdateMask |= UPDATE_MASK_STATUS;
                     }
                 }
+                com.exteragram.messenger.logs.ReadHistoryManager.getInstance(currentAccount).onOutboxRead(dialogId, update.max_id, date);
                 Integer value = dialogs_read_outbox_max.get(dialogId);
                 if (value == null) {
                     value = getMessagesStorage().getDialogReadMax(true, dialogId);
@@ -19230,6 +19252,9 @@ public class MessagesController extends BaseController implements NotificationCe
                     TLRPC.TL_sendMessageHistoryImportAction importAction = (TLRPC.TL_sendMessageHistoryImportAction) action;
                     importingActions.put(uid, importAction.progress);
                 } else if (userId != getUserConfig().getClientUserId()) {
+                    if (userId > 0) {
+                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserTyping(userId);
+                    }
                     if (action instanceof TLRPC.TL_speakingInGroupCallAction) {
                         if (chatId != 0) {
                             if (groupSpeakingActions == null) {
@@ -19638,6 +19663,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
                 long dialogId = -update.channel_id;
                 markAsReadMessagesOutbox.put(dialogId, update.max_id);
+                com.exteragram.messenger.logs.ReadHistoryManager.getInstance(currentAccount).onOutboxRead(dialogId, update.max_id, date);
                 Integer value = dialogs_read_outbox_max.get(dialogId);
                 if (value == null) {
                     value = getMessagesStorage().getDialogReadMax(true, dialogId);
@@ -20243,6 +20269,9 @@ public class MessagesController extends BaseController implements NotificationCe
                         BotStarsController.getInstance(currentAccount).onUpdate((TL_update.TL_updateStarsRevenueStatus) baseUpdate);
                     } else if (baseUpdate instanceof TL_update.TL_updateUserStatus) {
                         TL_update.TL_updateUserStatus update = (TL_update.TL_updateUserStatus) baseUpdate;
+                        if (update != null && update.status != null) {
+                            com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserStatusUpdate(update.user_id, update.status);
+                        }
                         TLRPC.User currentUser = getUser(update.user_id);
 
                         if (update.status instanceof TLRPC.TL_userStatusRecently) {
@@ -20921,6 +20950,17 @@ public class MessagesController extends BaseController implements NotificationCe
                     } else if (baseUpdate instanceof TL_update.TL_updateMessageReactions) {
                         TL_update.TL_updateMessageReactions update = (TL_update.TL_updateMessageReactions) baseUpdate;
                         long dialogId = MessageObject.getPeerId(update.peer);
+                        if (update.reactions != null && update.reactions.recent_reactions != null) {
+                            for (int rIdx = 0; rIdx < update.reactions.recent_reactions.size(); rIdx++) {
+                                TLRPC.MessagePeerReaction mpr = update.reactions.recent_reactions.get(rIdx);
+                                if (mpr != null && mpr.peer_id instanceof TLRPC.TL_peerUser) {
+                                    long reactorUserId = mpr.peer_id.user_id;
+                                    if (reactorUserId > 0 && reactorUserId != getUserConfig().getClientUserId()) {
+                                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserReaction(reactorUserId);
+                                    }
+                                }
+                            }
+                        }
                         long pendingPaid = StarsController.getInstance(currentAccount).getPendingPaidReactions(dialogId, update.msg_id);
                         if (pendingPaid != 0) {
                             final StarsController starsController = StarsController.getInstance(currentAccount);
@@ -22235,6 +22275,12 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
                 if (!hasNotOutMessage && !message.isOut()) {
                     hasNotOutMessage = true;
+                }
+                if (message != null && !message.isOut()) {
+                    long senderId = message.getFromChatId();
+                    if (senderId > 0 && senderId != getUserConfig().getClientUserId()) {
+                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserMessage(senderId);
+                    }
                 }
                 if (message.isOut() && !message.isSending() && !message.isForwarded()) {
                     if (message.isNewGif()) {
