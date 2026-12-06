@@ -282,7 +282,7 @@ class VaultViewerActivity @JvmOverloads constructor(
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
             gravity = Gravity.CENTER
         }
-        container.addView(header, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48f, Gravity.TOP))
+        container.addView(header, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP))
         dialog.setContentView(container)
         dialog.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
         dialog.show()

@@ -230,7 +230,7 @@ class EditHistoryBottomSheet(
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
         }
-        root.addView(tv, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48f, Gravity.TOP))
+        root.addView(tv, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP))
         dialog.setContentView(root)
         dialog.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
         dialog.show()
