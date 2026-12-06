@@ -17,6 +17,8 @@ Read the relevant SKILL.md when the task matches; do not load all workflows for 
 
 Explicit user scope and authorization take precedence. If the user defers part of a feature contract, record the resulting limitation rather than silently treating that part as complete.
 
+Approach product blockers pragmatically: never stop at a single "by-the-book" refusal or claim a task cannot be solved in code without tracing how `D:\100gram`/Telegraher or alternative app-level approaches handle it. Present all viable technical paths (both standard fixes and practical workarounds with their trade-offs) so the user can choose.
+
 ## Feature records
 
 - `docs/features/registry.json`: working ledger of feature parity, implementation readiness and evidence. Contract: `docs/features/WORKFLOW.md`.
