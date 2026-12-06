@@ -1493,6 +1493,7 @@
     <string name="WgAntiSpamBlockedCount">Заблокировано сообщений</string>
     <string name="WgAntiSpamResetTitle">Сбросить счётчик антиспама</string>
     <string name="WgAntiSpamResetConfirm">Сбросить счётчик срабатываний антиспама на ноль?</string>
+    <string name="WgAntiSpamFooterInfo">Проверка выполняется локально для входящих от не-контактов. Нажмите на счётчик для сброса.</string>
     <string name="WgAntiSpamBlockedAlert">Антиспам скрыл сообщение от **%1$s**</string>
     <string name="WgShadowbanTitle">Shadowban</string>
     <string name="WgShadowbanInfo">Сообщения и уведомления от пользователей и каналов в shadowban скрываются локально для текущего аккаунта.</string>

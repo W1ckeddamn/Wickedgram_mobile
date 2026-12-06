@@ -126,6 +126,7 @@ class ShadowbanActivity : BasePreferencesActivity() {
                         }
                     }
                     fragment.finishFragment()
+                    true
                 }
                 presentFragment(picker)
             }

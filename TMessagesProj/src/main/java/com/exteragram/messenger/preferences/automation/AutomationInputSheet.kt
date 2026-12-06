@@ -96,13 +96,13 @@ internal object AutomationInputSheet {
         }
         outline.attachEditText(editText)
         outline.addView(editText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
-        contentLayout.addView(outline, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 0, 8, 0, 0))
+        contentLayout.addView(outline, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 0f, 8f, 0f, 0f))
 
         val submitButton = ButtonWithCounterView(context, resourcesProvider).setRound().apply {
             setText(buttonText, false)
             setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider))
         }
-        contentLayout.addView(submitButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 16, 0, 16))
+        contentLayout.addView(submitButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0f, 16f, 0f, 16f))
 
         fun trySubmit() {
             val value = editText.text.toString().trim()

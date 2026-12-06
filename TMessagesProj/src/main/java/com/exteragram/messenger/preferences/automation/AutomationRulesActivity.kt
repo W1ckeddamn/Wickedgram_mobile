@@ -228,10 +228,10 @@ class AutomationRulesActivity : BasePreferencesActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) { nameOutline.animateError(0f) }
         })
-        root.addView(nameOutline, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 56, 4, 8, 4, 8))
+        root.addView(nameOutline, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 56, 4f, 8f, 4f, 8f))
 
         val (kwOutline, kwEdit) = makeOutlinedInput(getString(R.string.WgAutomationRuleKeyword), draft.keyword ?: "")
-        root.addView(kwOutline, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 56, 4, 0, 4, 8))
+        root.addView(kwOutline, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 56, 4f, 0f, 4f, 8f))
 
         val chatCell = TextCell(activity, resourceProvider).apply {
             background = Theme.getSelectorDrawable(false)
@@ -258,10 +258,9 @@ class AutomationRulesActivity : BasePreferencesActivity() {
         mediaCell.setOnClickListener {
             AlertDialog.Builder(activity, resourceProvider)
                 .setTitle(getString(R.string.WgAutomationMediaType))
-                .setSingleChoiceItems(mediaTypeLabels, draft.mediaType.code) { d, which ->
+                .setItems(mediaTypeLabels) { _, which ->
                     draft.mediaType = AutomationRuleModel.MediaType.fromCode(which)
                     refreshMediaCell()
-                    d.dismiss()
                 }
                 .setNegativeButton(getString(R.string.Cancel), null)
                 .show()
@@ -324,7 +323,7 @@ class AutomationRulesActivity : BasePreferencesActivity() {
             listView.adapter?.update(true)
             sheet.dismiss()
         }
-        root.addView(saveBtn, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 4, 16, 4, 12))
+        root.addView(saveBtn, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 4f, 16f, 4f, 12f))
 
         sheet.setCustomView(scroll)
         showDialog(sheet)
@@ -343,6 +342,7 @@ class AutomationRulesActivity : BasePreferencesActivity() {
                     onPicked(dids[0].dialogId)
                 }
                 fragment.finishFragment()
+                true
             }
             pendingSheet = sheet
             sheet.hide()

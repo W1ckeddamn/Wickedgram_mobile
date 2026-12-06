@@ -49,7 +49,7 @@ class AutomationPreferencesActivity : BasePreferencesActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::listView.isInitialized) {
+        if (fragmentView != null) {
             listView.adapter?.update(true)
         }
     }
