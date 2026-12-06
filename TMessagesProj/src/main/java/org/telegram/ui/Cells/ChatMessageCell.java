@@ -1789,8 +1789,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     private float drawTimeX;
     private float drawTimeY;
-    private Drawable wgDeletedBadgeDrawable;
-    private int wgLastDeletedIconType = -1;
+    private boolean lastWgDeleted;
     public StaticLayout timeLayout;
     public int timeWidth;
     int timeTextWidth;
@@ -6104,6 +6103,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             return false;
         }
         if (forwardsCountUiHelper.isChanged(currentMessageObject, currentMessagesGroup)) {
+            return true;
+        }
+        if (lastWgDeleted != (currentMessageObject.isWgDeleted() && ExteraConfig.getHighlightDeletedMessages())) {
             return true;
         }
         if (currentUser == null && currentChat == null) {
@@ -16707,6 +16709,27 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
 
         currentTimeString = new SpannableStringBuilder(timeString);
+        lastWgDeleted = messageObject != null && messageObject.isWgDeleted() && ExteraConfig.getHighlightDeletedMessages();
+        if (lastWgDeleted && !TextUtils.isEmpty(currentTimeString)) {
+            int iconType = ExteraConfig.getDeletedMarkIcon();
+            int resId = R.drawable.msg_delete;
+            if (iconType == com.exteragram.messenger.vault.VaultPolicy.MARK_CROSS) {
+                resId = R.drawable.msg_clear_input;
+            } else if (iconType == com.exteragram.messenger.vault.VaultPolicy.MARK_EYE) {
+                resId = R.drawable.msg_archive_hide;
+            }
+            ColoredImageSpan wgSpan = new ColoredImageSpan(resId, ColoredImageSpan.ALIGN_CENTER);
+            int iconSize = dp(12);
+            wgSpan.setSize(iconSize);
+            wgSpan.setAlpha(Math.max(0f, Math.min(1f, ExteraConfig.getDeletedMarkAlpha() / 255f)));
+            if (ExteraConfig.getDeletedMarkColor() == com.exteragram.messenger.vault.VaultPolicy.MARK_COLOR_RED) {
+                wgSpan.setOverrideColor(0xFFE53935);
+            }
+            SpannableStringBuilder deletedPrefix = new SpannableStringBuilder("\u200D ");
+            deletedPrefix.setSpan(wgSpan, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            currentTimeString.insert(0, deletedPrefix);
+            additionalDrawableWidth += iconSize;
+        }
         if (currentMessageObject.isStakedDice()) {
             currentTimeString = SpannableStringBuilder.valueOf(TextUtils.concat("💎", StarsIntroActivity.formatTON(currentMessageObject.getStakedDiceAmount()), "  ", currentTimeString));
             currentTimeString = StarsIntroActivity.replaceDiamond(currentTimeString, 0.55f, null, 0, dp(-.33f), 1.05f);
@@ -23567,45 +23590,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
         }
         canvas.restore();
-
-        if (currentMessageObject != null && currentMessageObject.isWgDeleted() && com.exteragram.messenger.ExteraConfig.getHighlightDeletedMessages()) {
-            int iconType = com.exteragram.messenger.ExteraConfig.getDeletedMarkIcon();
-            if (wgDeletedBadgeDrawable == null || wgLastDeletedIconType != iconType) {
-                wgLastDeletedIconType = iconType;
-                int resId = R.drawable.msg_delete;
-                if (iconType == com.exteragram.messenger.vault.VaultPolicy.MARK_CROSS) {
-                    resId = R.drawable.msg_clear_input;
-                } else if (iconType == com.exteragram.messenger.vault.VaultPolicy.MARK_EYE) {
-                    resId = R.drawable.msg_archive_hide;
-                }
-                wgDeletedBadgeDrawable = getContext().getDrawable(resId);
-                if (wgDeletedBadgeDrawable != null) {
-                    wgDeletedBadgeDrawable = wgDeletedBadgeDrawable.mutate();
-                }
-            }
-            if (wgDeletedBadgeDrawable != null) {
-                int badgeColor;
-                if (com.exteragram.messenger.ExteraConfig.getDeletedMarkColor() == com.exteragram.messenger.vault.VaultPolicy.MARK_COLOR_RED) {
-                    badgeColor = 0xFFE53935;
-                } else if (shouldDrawTimeOnMedia()) {
-                    badgeColor = getThemedColor(Theme.key_chat_mediaTimeText);
-                } else if (currentMessageObject.isOutOwner()) {
-                    badgeColor = getThemedColor(drawSelectionBackground ? Theme.key_chat_outTimeSelectedText : Theme.key_chat_outTimeText);
-                } else {
-                    badgeColor = getThemedColor(drawSelectionBackground ? Theme.key_chat_inTimeSelectedText : Theme.key_chat_inTimeText);
-                }
-                wgDeletedBadgeDrawable.setColorFilter(new PorterDuffColorFilter(badgeColor, PorterDuff.Mode.SRC_IN));
-                int w = dp(12);
-                int h = dp(12);
-                int x = (int) (drawTimeX + timeTextWidth + dp(3));
-                int y = (int) (drawTimeY + (dp(14) - h) / 2f);
-                wgDeletedBadgeDrawable.setBounds(x, y, x + w, y + h);
-                int customAlpha = com.exteragram.messenger.ExteraConfig.getDeletedMarkAlpha();
-                int resolvedAlpha = Math.max(0, Math.min(255, (int) (customAlpha * alpha)));
-                wgDeletedBadgeDrawable.setAlpha(resolvedAlpha);
-                wgDeletedBadgeDrawable.draw(canvas);
-            }
-        }
 
         if (unlockLayout != null) {
             if (unlockX == 0 || unlockY == 0) {
