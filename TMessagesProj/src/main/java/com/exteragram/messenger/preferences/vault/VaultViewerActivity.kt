@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.exteragram.messenger.utils.StealthMode
 import com.exteragram.messenger.vault.VaultManager
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
@@ -35,6 +36,7 @@ import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController.formatString
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MediaController
+import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.ActionBarMenuItem
@@ -56,7 +58,7 @@ import java.util.Locale
 /** Upgraded Vault Gallery with search, sort/chat filter, count badges, file cards, and swipeable media viewer. */
 class VaultViewerActivity @JvmOverloads constructor(
     private val initialFilterDialogId: Long = 0L,
-) : BaseFragment() {
+) : BaseFragment(), NotificationCenter.NotificationCenterDelegate {
 
     companion object {
         private const val TAB_ALL = 0
@@ -89,6 +91,29 @@ class VaultViewerActivity @JvmOverloads constructor(
     private var adapter: VaultGridAdapter? = null
     private var emptyView: LinearLayout? = null
     private val tabButtons = ArrayList<TextView>()
+
+    override fun onFragmentCreate(): Boolean {
+        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.wgStealthModeChanged)
+        return super.onFragmentCreate()
+    }
+
+    override fun onFragmentDestroy() {
+        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.wgStealthModeChanged)
+        super.onFragmentDestroy()
+    }
+
+    override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
+        if (id == NotificationCenter.wgStealthModeChanged && !StealthMode.isUnlocked()) {
+            finishFragment(false)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!StealthMode.isUnlocked()) {
+            finishFragment(false)
+        }
+    }
 
     override fun createView(context: Context): View {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back)

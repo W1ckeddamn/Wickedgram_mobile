@@ -488,7 +488,10 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
         if (id == NotificationCenter.messagesDeleted) {
-            if (ExteraConfig.getKeepSecretMedia()) {
+            if (com.exteragram.messenger.vault.StealthPolicy.shouldKeepSecretMediaInUi(
+                    com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                    com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                    ExteraConfig.getKeepSecretMedia())) {
                 return;
             }
             boolean scheduled = (Boolean) args[2];
@@ -534,7 +537,10 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
                 }
             }
         } else if (id == NotificationCenter.updateMessageMedia) {
-            if (ExteraConfig.getKeepSecretMedia()) {
+            if (com.exteragram.messenger.vault.StealthPolicy.shouldKeepSecretMediaInUi(
+                    com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                    com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                    ExteraConfig.getKeepSecretMedia())) {
                 return;
             }
             TLRPC.Message message = (TLRPC.Message) args[0];
@@ -1573,8 +1579,14 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
 
         //messageObject.messageOwner.destroyTime = (int) (System.currentTimeMillis() / 1000 + ConnectionsManager.getInstance().getTimeDifference()) + 4;
 
-        ignoreDelete = messageObject.messageOwner.ttl == 0x7FFFFFFF || ExteraConfig.getKeepSecretMedia();
-        this.onClose = ExteraConfig.getKeepSecretMedia() ? null : onClose;
+        com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).archiveSecretMedia(messageObject);
+
+        final boolean keepSecretUi = com.exteragram.messenger.vault.StealthPolicy.shouldKeepSecretMediaInUi(
+                com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                ExteraConfig.getKeepSecretMedia());
+        ignoreDelete = messageObject.messageOwner.ttl == 0x7FFFFFFF || keepSecretUi;
+        this.onClose = keepSecretUi ? null : onClose;
         if (windowLayoutParams != null) {
             if (ExteraConfig.getBlockScreenshots() || !ExteraConfig.getAllowSecretScreenshots()) {
                 windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
@@ -1583,7 +1595,7 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
             }
             AndroidUtilities.logFlagSecure();
         }
-        boolean showSaveMenu = ExteraConfig.getKeepSecretMedia();
+        boolean showSaveMenu = keepSecretUi;
         if (saveDownloadsItem != null) {
             saveDownloadsItem.setVisibility(showSaveMenu ? View.VISIBLE : View.GONE);
         }
@@ -1825,7 +1837,7 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
             if (closeAfterAnimation) {
                 closePhoto(true, true);
             } else {
-                if (ignoreDelete && !ExteraConfig.getKeepSecretMedia() && MessagesController.getGlobalMainSettings().getInt("viewoncehint", 0) < 3) {
+                if (ignoreDelete && !keepSecretUi && MessagesController.getGlobalMainSettings().getInt("viewoncehint", 0) < 3) {
                     showSecretHint();
                 }
             }

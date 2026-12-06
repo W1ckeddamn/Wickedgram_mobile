@@ -26,6 +26,7 @@ import androidx.collection.LongSparseArray
 import androidx.core.util.Consumer
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.exteragram.messenger.preferences.utils.SettingsRegistry
+import com.exteragram.messenger.utils.StealthMode
 import com.exteragram.messenger.utils.ui.ChatHeaderUiHelper
 import com.exteragram.messenger.utils.ui.PopupUtils
 import org.telegram.messenger.AndroidUtilities
@@ -33,6 +34,7 @@ import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.formatString
 import org.telegram.messenger.LocaleController.getString
+import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.SavedMessagesController
 import org.telegram.tgnet.TLRPC
@@ -57,7 +59,7 @@ import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundPro
 import java.util.ArrayList
 import kotlin.math.roundToInt
 
-abstract class BasePreferencesActivity : BaseFragment() {
+abstract class BasePreferencesActivity : BaseFragment(), NotificationCenter.NotificationCenterDelegate {
 
     internal lateinit var listView: UniversalRecyclerView
     private var pinnedHeader: View? = null
@@ -181,8 +183,28 @@ abstract class BasePreferencesActivity : BaseFragment() {
         }
     }
 
+    override fun onFragmentCreate(): Boolean {
+        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.wgStealthModeChanged)
+        return super.onFragmentCreate()
+    }
+
+    override fun onFragmentDestroy() {
+        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.wgStealthModeChanged)
+        super.onFragmentDestroy()
+    }
+
+    override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
+        if (id == NotificationCenter.wgStealthModeChanged && !StealthMode.isUnlocked()) {
+            finishFragment(false)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        if (!StealthMode.isUnlocked()) {
+            finishFragment(false)
+            return
+        }
         listView.adapter?.update(false)
         Bulletin.addDelegate(this, object : Bulletin.Delegate {
             override fun getTopOffset(tag: Int): Int =

@@ -3317,6 +3317,7 @@ public class ChatActivity extends BaseFragment implements
             .add(NotificationCenter.botForumDraftUpdate)
             .add(NotificationCenter.botForumDraftDelete)
             .add(NotificationCenter.joinedGroup)
+            .add(NotificationCenter.wgStealthModeChanged)
             .addGlobal(NotificationCenter.emojiLoaded)
             .addGlobal(NotificationCenter.invalidateMotionBackground)
             .addGlobal(NotificationCenter.didSetNewWallpapper)
@@ -17118,7 +17119,10 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private Runnable sendSecretMessageRead(MessageObject messageObject, boolean readNow) {
-        if (ExteraConfig.getKeepSecretMedia()) {
+        if (com.exteragram.messenger.vault.StealthPolicy.shouldKeepSecretMediaInUi(
+                com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                ExteraConfig.getKeepSecretMedia())) {
             if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia()) {
                 return null;
             }
@@ -17168,7 +17172,10 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private Runnable sendSecretMediaDelete(MessageObject messageObject) {
-        if (ExteraConfig.getKeepSecretMedia()) {
+        if (com.exteragram.messenger.vault.StealthPolicy.shouldKeepSecretMediaInUi(
+                com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                ExteraConfig.getKeepSecretMedia())) {
             return null;
         }
         if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.ttl != 0x7FFFFFFF) {
@@ -27205,6 +27212,29 @@ public class ChatActivity extends BaseFragment implements
                     pluginsMenuItem.setVisibility(View.GONE);
                 }
             }
+        } else if (id == NotificationCenter.wgStealthModeChanged) {
+            if (!com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+                ArrayList<Integer> hiddenDeletedIds = new ArrayList<>();
+                com.exteragram.messenger.vault.VaultManager vm = com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount);
+                for (int i = 0, n = messages.size(); i < n; i++) {
+                    MessageObject m = messages.get(i);
+                    if (m != null && vm.isMessageDeletedRaw(dialog_id, m.getId())) {
+                        hiddenDeletedIds.add(m.getId());
+                        m.deleted = true;
+                    }
+                }
+                if (!hiddenDeletedIds.isEmpty()) {
+                    long chId = currentChat != null && ChatObject.isChannel(currentChat) ? currentChat.id : 0L;
+                    processDeletedMessages(hiddenDeletedIds, chId, false);
+                }
+                if (SecretMediaViewer.hasInstance() && SecretMediaViewer.getInstance().isVisible()) {
+                    SecretMediaViewer.getInstance().closePhoto(false, false);
+                }
+            }
+            if (chatAdapter != null) {
+                chatAdapter.notifyDataSetChanged();
+            }
+            updateVisibleRows();
         } else if (id == NotificationCenter.joinedGroup) {
             final long chatId = (long) args[0];
             if (getDialogId() != -chatId || currentChat == null) return;
@@ -43198,6 +43228,7 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                 } catch (Exception ignore) {}
+                com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).archiveSecretMedia(messageObject);
                 secretVoicePlayer = new SecretVoicePlayer(getContext());
                 secretVoicePlayer.setCell(
                         cell,
@@ -45458,6 +45489,7 @@ public class ChatActivity extends BaseFragment implements
                 emojiAnimationsOverlay.onTapItem(cell, ChatActivity.this, true);
                 chatListView.cancelClickRunnables(false);
             } else if (message.needDrawBluredPreview()) {
+                com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).archiveSecretMedia(message);
                 Runnable openAction = sendSecretMessageRead(message, false);
                 Runnable closeAction = sendSecretMediaDelete(message);
                 cell.invalidate();

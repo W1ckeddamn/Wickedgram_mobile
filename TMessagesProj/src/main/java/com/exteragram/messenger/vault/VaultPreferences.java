@@ -232,15 +232,24 @@ public final class VaultPreferences {
         if (dialogId == 0L) {
             return false;
         }
-        if (com.exteragram.messenger.utils.StealthMode.isStealthBuild()
-                && !com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
-            return false;
-        }
         VaultPolicy.PolicyConfig cfg = buildGlobalPolicy();
         VaultPolicy.ChatOverride override = getChatOverride(dialogId);
         VaultPolicy.ChatKind kind = resolveChatKind(dialogId, null);
         boolean archived = isDialogArchived(dialogId);
         return VaultPolicy.isAntiDeleteActive(cfg, override, kind, archived, false);
+    }
+
+    public boolean shouldKeepDeletedVisibleInChat(long dialogId) {
+        return StealthPolicy.shouldKeepDeletedVisibleInChat(
+                com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                isChatAntiDelete(dialogId));
+    }
+
+    public boolean shouldArchiveSecretMedia(long dialogId) {
+        return dialogId != 0L && StealthPolicy.shouldArchiveSecretMediaSilently(
+                ExteraConfig.getKeepSecretMedia(),
+                isChatAntiDelete(dialogId));
     }
 
     public boolean canVaultDownload(long dialogId, TLRPC.Message message) {

@@ -256,6 +256,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             .add(NotificationCenter.updateInterfaces)
             .add(NotificationCenter.starBalanceUpdated)
             .add(NotificationCenter.newSuggestionsAvailable);
+        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.wgStealthModeChanged);
 
         if (arguments != null) {
             hasMainTabs = arguments.getBoolean("hasMainTabs", false);
@@ -586,6 +587,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     @Override
     public void onFragmentDestroy() {
         super.onFragmentDestroy();
+        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.wgStealthModeChanged);
         if (observersGroup != null) {
             observersGroup.removeAllObservers();
             observersGroup = null;
@@ -606,6 +608,17 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             setInfo();
         } else if (id == NotificationCenter.newSuggestionsAvailable) {
             if (listView != null) {
+                listView.adapter.update(true);
+            }
+        } else if (id == NotificationCenter.wgStealthModeChanged) {
+            if (search != null) {
+                search.refreshForStealthChange();
+                if (!TextUtils.isEmpty(query)) {
+                    search.search(query);
+                }
+            }
+            setInfo();
+            if (listView != null && listView.adapter != null) {
                 listView.adapter.update(true);
             }
         }

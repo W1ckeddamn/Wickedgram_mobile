@@ -207,6 +207,10 @@ public class SettingsRegistry {
     }
 
     public void handleLink(String alias, String pluginId) {
+        if (!com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+            onSettingNotFound();
+            return;
+        }
         FileLog.d("[Extera] Setting link handler called with alias " + alias);
         if (pluginId != null && !TextUtils.isEmpty(pluginId)) {
             PluginsController.openPluginSettings(pluginId, alias);
@@ -242,6 +246,9 @@ public class SettingsRegistry {
     }
 
     public SearchAdapter.SearchResult[] getSearchResults(SearchAdapter searchAdapter) {
+        if (!com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+            return new SearchAdapter.SearchResult[0];
+        }
         createEntriesIfNeeded();
         return preparedEntries.values().stream()
                 .map(e -> e.toSearchResult(searchAdapter))

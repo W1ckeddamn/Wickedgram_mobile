@@ -11609,7 +11609,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
 
                 settingsSectionRow2 = rowCount++;
-                exteraRow = rowCount++;
+                if (com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+                    exteraRow = rowCount++;
+                }
                 chatRow = rowCount++;
                 privacyRow = rowCount++;
                 notificationRow = rowCount++;
@@ -15648,10 +15650,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
 
         public void prepareExteraItems() {
-            if (exteraItemsIncluded) {
+            if (exteraItemsIncluded || !com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
                 return;
             }
             SettingsRegistry.getInstance().getSearchResults(this);
+            searchArray = onCreateSearchArray(fragment);
+            recentSearches.clear();
+            updateSearchArray();
+        }
+
+        public void refreshForStealthChange() {
+            exteraItemsIncluded = false;
             searchArray = onCreateSearchArray(fragment);
             recentSearches.clear();
             updateSearchArray();
@@ -15713,7 +15722,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         private SearchResult[] onCreateSearchArray(final BaseFragment f) {
             final int currentAccount = f.getCurrentAccount();
             final Theme.ResourcesProvider resourcesProvider = f.getResourceProvider();
-            exteraItemsIncluded = SettingsRegistry.getInstance().isSearchIndexReady();
+            exteraItemsIncluded = com.exteragram.messenger.utils.StealthMode.isUnlocked() && SettingsRegistry.getInstance().isSearchIndexReady();
             var exteraItems = exteraItemsIncluded ? SettingsRegistry.getInstance().getSearchResults(SearchAdapter.this) : new SearchResult[0];
             var telegramItems = new SearchResult[]{
                     new SearchResult(500, getString(R.string.EditName), 0, () -> f.presentFragment(new ChangeNameActivity(resourcesProvider))),

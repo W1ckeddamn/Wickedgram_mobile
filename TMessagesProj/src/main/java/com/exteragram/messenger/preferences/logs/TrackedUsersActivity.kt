@@ -169,6 +169,7 @@ class TrackedUsersActivity : BasePreferencesActivity(), NotificationCenter.Notif
     }
 
     override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
+        super.didReceivedNotification(id, account, *args)
         if (id == NotificationCenter.updateInterfaces) {
             val mask = (args.firstOrNull() as? Int) ?: 0
             if (mask == 0 || (mask and MessagesController.UPDATE_MASK_STATUS) != 0) {

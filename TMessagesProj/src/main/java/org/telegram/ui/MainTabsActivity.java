@@ -1255,7 +1255,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 viewPager.rebuild(false);
                 selectTab(newPosition, false);
             }
-        } else if (id == NotificationCenter.feedTabVisibleToggled) {
+        } else if (id == NotificationCenter.feedTabVisibleToggled || id == NotificationCenter.wgStealthModeChanged) {
             checkUi_contactsOrFeedTabVisible(true);
             checkUnreadCount(false);
 
@@ -1315,6 +1315,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             .add(NotificationCenter.callTabsVisibleToggled)
             .add(NotificationCenter.contactsTabVisibleToggled)
             .add(NotificationCenter.feedTabVisibleToggled)
+            .add(NotificationCenter.wgStealthModeChanged)
             .add(NotificationCenter.mainUserInfoChanged)
             .add(NotificationCenter.didUpdateConnectionState)
             .add(NotificationCenter.contactsPermissionBadgeCheck)

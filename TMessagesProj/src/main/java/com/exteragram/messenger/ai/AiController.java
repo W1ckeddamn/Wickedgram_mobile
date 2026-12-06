@@ -248,6 +248,9 @@ public class AiController {
     }
 
     public static boolean canUseAI() {
+        if (!com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+            return false;
+        }
         Service selected = getInstance().getSelected();
         if (selected.isOnDevice()) {
             return OnDeviceAvailability.isReady();

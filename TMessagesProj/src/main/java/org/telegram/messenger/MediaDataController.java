@@ -5189,7 +5189,8 @@ public class MediaDataController extends BaseController {
                     List<ShortcutInfoCompat> currentShortcuts = ShortcutManagerCompat.getDynamicShortcuts(ApplicationLoader.applicationContext);
                     if (currentShortcuts != null && !currentShortcuts.isEmpty()) {
                         newShortcutsIds.add("compose");
-                        if (PluginsController.isPluginEngineSupported()) newShortcutsIds.add("plugins_safemode");
+                        final boolean allowSafeModeShortcut = PluginsController.isPluginEngineSupported() && !com.exteragram.messenger.utils.StealthMode.isStealthBuild();
+                        if (allowSafeModeShortcut) newShortcutsIds.add("plugins_safemode");
                         for (int a = 0; a < hintsFinal.size(); a++) {
                             TLRPC.TL_topPeer hint = hintsFinal.get(a);
                             newShortcutsIds.add("did3_" + MessageObject.getPeerId(hint.peer));
@@ -5221,12 +5222,12 @@ public class MediaDataController extends BaseController {
                                 UIUtil.createFabBackground(56, 0xFF58A3DD, 0xFF58A3DD),
                                 ContextCompat.getDrawable(ApplicationLoader.applicationContext, R.drawable.floating_pencil).mutate()
                         ).setIconSize(dp(24), dp(24)), 192, 192)))
-                        .setRank(PluginsController.isPluginEngineSupported() ? 1 : 0)
+                        .setRank(allowSafeModeShortcut ? 1 : 0)
                         .setIntent(intent)
                         .build();
 
                 ShortcutInfoCompat safeModeShortcut = null;
-                if (PluginsController.isPluginEngineSupported()) {
+                if (allowSafeModeShortcut) {
                     Intent safeModeIntent = new Intent(ApplicationLoader.applicationContext, LaunchActivity.class);
                     safeModeIntent.setAction(IntentsController.SAFE_MODE_INTENT);
                     safeModeShortcut = new ShortcutInfoCompat.Builder(ApplicationLoader.applicationContext, "plugins_safemode")

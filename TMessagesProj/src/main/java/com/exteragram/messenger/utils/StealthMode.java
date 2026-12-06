@@ -2,7 +2,10 @@ package com.exteragram.messenger.utils;
 
 import android.os.SystemClock;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildConfig;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.UserConfig;
 
 /** Coordinates disguise behavior and session-scoped secret unlock for stealth APK builds. */
 public final class StealthMode {
@@ -24,13 +27,27 @@ public final class StealthMode {
         return !isStealthBuild() || sessionUnlocked;
     }
 
+    public static boolean isMasked() {
+        return isStealthBuild() && !sessionUnlocked;
+    }
+
     public static void unlock() {
+        if (!isStealthBuild() || sessionUnlocked) {
+            return;
+        }
         sessionUnlocked = true;
+        tapCount = 0;
+        notifyStateChanged();
     }
 
     public static void lock() {
-        sessionUnlocked = false;
         tapCount = 0;
+        if (!isStealthBuild() || !sessionUnlocked) {
+            sessionUnlocked = false;
+            return;
+        }
+        sessionUnlocked = false;
+        notifyStateChanged();
     }
 
     /** Tracks rapid taps on the Settings version footer to unlock extended preferences in stealth builds. */
@@ -47,8 +64,19 @@ public final class StealthMode {
         if (tapCount >= UNLOCK_TAPS) {
             tapCount = 0;
             sessionUnlocked = true;
+            notifyStateChanged();
             return true;
         }
         return false;
+    }
+
+    private static void notifyStateChanged() {
+        AndroidUtilities.runOnUIThread(() -> {
+            for (int i = 0; i < UserConfig.MAX_ACCOUNT_COUNT; i++) {
+                NotificationCenter nc = NotificationCenter.getInstance(i);
+                nc.postNotificationName(NotificationCenter.wgStealthModeChanged);
+                nc.postNotificationName(NotificationCenter.dialogsNeedReload);
+            }
+        });
     }
 }

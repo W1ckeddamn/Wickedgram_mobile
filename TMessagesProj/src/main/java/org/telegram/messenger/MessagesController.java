@@ -8423,17 +8423,48 @@ public class MessagesController extends BaseController implements NotificationCe
             LongSparseArray<ArrayList<Integer>> taskMedia = currentDeletingTaskMediaMids != null ? currentDeletingTaskMediaMids.clone() : null;
             AndroidUtilities.runOnUIThread(() -> {
                 if (task != null) {
+                    com.exteragram.messenger.vault.VaultPreferences vaultPrefs = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount);
                     for (int a = 0, N = task.size(); a < N; a++) {
+                        long did = task.keyAt(a);
                         ArrayList<Integer> mids = task.valueAt(a);
-                        deleteMessages(mids, null, null, task.keyAt(a), 0, true, 0, !mids.isEmpty() && mids.get(0) > 0);
+                        boolean archiveSecret = vaultPrefs.isChatAntiDelete(did)
+                                || (DialogObject.isEncryptedDialog(did) && com.exteragram.messenger.ExteraConfig.getKeepSecretMedia());
+                        boolean keepVisible = com.exteragram.messenger.vault.StealthPolicy.shouldKeepDeletedVisibleInChat(
+                                com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                                com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                                archiveSecret);
+                        if (archiveSecret) {
+                            getMessagesStorage().markWickedgramMessagesIsDeleted(did, mids, true);
+                            if (!keepVisible) {
+                                getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, mids, 0L, false);
+                                for (int b = 0, size2 = mids.size(); b < size2; b++) {
+                                    MessageObject obj = dialogMessagesByIds.get(mids.get(b));
+                                    if (obj != null) {
+                                        obj.deleted = true;
+                                    }
+                                }
+                                getMessagesStorage().updateDialogsWithDeletedMessages(did, 0, mids, null);
+                            } else {
+                                getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_CHAT);
+                            }
+                        } else {
+                            deleteMessages(mids, null, null, did, 0, true, 0, !mids.isEmpty() && mids.get(0) > 0);
+                        }
                     }
                 }
                 if (taskMedia != null) {
+                    final boolean keepSecretUi = com.exteragram.messenger.vault.StealthPolicy.shouldKeepSecretMediaInUi(
+                            com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                            com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                            com.exteragram.messenger.ExteraConfig.getKeepSecretMedia());
                     final boolean checkViewer = SecretMediaViewer.hasInstance() && SecretMediaViewer.getInstance().isVisible();
                     final MessageObject viewerObject = checkViewer ? SecretMediaViewer.getInstance().getCurrentMessageObject() : null;
                     for (int a = 0, N = taskMedia.size(); a < N; a++) {
                         long dialogId = taskMedia.keyAt(a);
                         ArrayList<Integer> mids = taskMedia.valueAt(a);
+                        if (keepSecretUi) {
+                            continue;
+                        }
                         if (checkViewer && viewerObject != null && viewerObject.currentAccount == currentAccount && viewerObject.getDialogId() == dialogId && mids.contains(viewerObject.getId())) {
                             final int id = viewerObject.getId();
                             mids.remove((Integer) id);
@@ -17855,8 +17886,10 @@ public class MessagesController extends BaseController implements NotificationCe
 
     protected void deleteMessagesByPush(long dialogId, ArrayList<Integer> ids, long channelId) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
-            boolean antiDelete = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount).isChatAntiDelete(dialogId);
-            if (!antiDelete) {
+            com.exteragram.messenger.vault.VaultPreferences prefs = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount);
+            boolean antiDelete = prefs.isChatAntiDelete(dialogId);
+            boolean keepVisible = prefs.shouldKeepDeletedVisibleInChat(dialogId);
+            if (!keepVisible) {
                 AndroidUtilities.runOnUIThread(() -> {
                     getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, ids, channelId, false);
                     if (channelId == 0) {
@@ -17882,13 +17915,19 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
                     }
                 });
+            }
+            if (antiDelete) {
+                getMessagesStorage().markWickedgramMessagesIsDeleted(dialogId, ids, false);
+                if (!keepVisible) {
+                    getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, ids, null);
+                } else {
+                    AndroidUtilities.runOnUIThread(() ->
+                            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_CHAT));
+                }
+            } else {
                 getMessagesStorage().deletePushMessages(dialogId, ids);
                 ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(dialogId, ids, false, true, 0, 0);
                 getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, ids, dialogIds);
-            } else {
-                getMessagesStorage().markWickedgramMessagesIsDeleted(dialogId, ids, false);
-                AndroidUtilities.runOnUIThread(() ->
-                        getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_CHAT));
             }
         });
     }
@@ -21512,7 +21551,14 @@ public class MessagesController extends BaseController implements NotificationCe
                             if (objDid != 0L && vaultPrefs.isChatAntiDelete(objDid)) {
                                 vaultMgr.markDeletedInCache(objDid, id, nowSec);
                                 vaultMgr.isolateMediaForMessage(obj);
-                                updateMask |= UPDATE_MASK_CHAT;
+                                if (vaultPrefs.shouldKeepDeletedVisibleInChat(objDid)) {
+                                    updateMask |= UPDATE_MASK_CHAT;
+                                } else {
+                                    regularIds.add(id);
+                                    if (obj != null) {
+                                        obj.deleted = true;
+                                    }
+                                }
                             } else {
                                 regularIds.add(id);
                                 if (obj != null) {
@@ -21540,7 +21586,25 @@ public class MessagesController extends BaseController implements NotificationCe
                                 }
                             }
                         }
-                        updateMask |= UPDATE_MASK_CHAT;
+                        if (vaultPrefs.shouldKeepDeletedVisibleInChat(dialogId)) {
+                            updateMask |= UPDATE_MASK_CHAT;
+                        } else {
+                            regularDeletedForNotifs.put(dialogId, arrayList);
+                            getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, arrayList, -dialogId, false);
+                            if (objs != null) {
+                                for (int i = 0; i < objs.size(); ++i) {
+                                    MessageObject obj = objs.get(i);
+                                    if (obj != null) {
+                                        for (int b = 0, size2 = arrayList.size(); b < size2; b++) {
+                                            if (obj.getId() == arrayList.get(b)) {
+                                                obj.deleted = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     } else {
                         regularDeletedForNotifs.put(dialogId, arrayList);
                         getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, arrayList, -dialogId, false);
@@ -23572,7 +23636,9 @@ public class MessagesController extends BaseController implements NotificationCe
                 processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
                     ArrayList<Integer> dbMessages = getMessagesStorage().getCachedMessagesInRange(dialogId, minDate, maxDate);
-                    boolean antiDel = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount).isChatAntiDelete(dialogId);
+                    com.exteragram.messenger.vault.VaultPreferences prefs = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount);
+                    boolean antiDel = prefs.isChatAntiDelete(dialogId);
+                    boolean keepVisible = prefs.shouldKeepDeletedVisibleInChat(dialogId);
                     if (antiDel) {
                         getMessagesStorage().markWickedgramMessagesIsDeleted(dialogId, dbMessages, false);
                     } else {
@@ -23580,7 +23646,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     }
                     getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, 0, dbMessages, null);
                     AndroidUtilities.runOnUIThread(() -> {
-                        if (!antiDel) {
+                        if (!keepVisible) {
                             getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, dbMessages, channelId, false);
                         } else {
                             getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_CHAT);

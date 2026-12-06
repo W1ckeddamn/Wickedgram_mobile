@@ -2951,6 +2951,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
             observersGroup
                 .add(NotificationCenter.dialogsNeedReload)
+                .add(NotificationCenter.wgStealthModeChanged)
                 .add(NotificationCenter.dialogFiltersUpdated)
                 .add(NotificationCenter.updateInterfaces)
                 .add(NotificationCenter.encryptedChatUpdated)
@@ -4139,6 +4140,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         return;
                     }
                     SharedConfig.appLocked = true;
+                    com.exteragram.messenger.utils.StealthMode.lock();
                     SharedConfig.saveConfig();
                     int[] position = new int[2];
                     passcodeItem.getLocationInWindow(position);
@@ -11017,6 +11019,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 filterTabsView.checkTabsCounter();
             }
             slowedReloadAfterDialogClick = false;
+        } else if (id == NotificationCenter.wgStealthModeChanged) {
+            getMessagesStorage().refreshWickedgramStealthDialogs();
+            if (viewPages != null && !dialogsListFrozen) {
+                for (final ViewPage viewPage : viewPages) {
+                    reloadViewPageDialogs(viewPage, true);
+                }
+            }
         } else if (id == NotificationCenter.topicsDidLoaded) {
             updateVisibleRows(0);
         } else if (id == NotificationCenter.chatInfoDidLoad) {

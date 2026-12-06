@@ -810,9 +810,11 @@ public class SecretChatHelper extends BaseController {
     }
 
     private static boolean shouldPreserveIncomingSecretHistory() {
-        return (com.exteragram.messenger.ExteraConfig.getKeepSecretMedia()
-                || com.exteragram.messenger.ExteraConfig.getSaveAntiDeleteText())
-                && com.exteragram.messenger.utils.StealthMode.isUnlocked();
+        return com.exteragram.messenger.vault.StealthPolicy.shouldKeepDeletedVisibleInChat(
+                com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                com.exteragram.messenger.ExteraConfig.getKeepSecretMedia()
+                        || com.exteragram.messenger.ExteraConfig.getSaveAntiDeleteText());
     }
 
     public TLRPC.Message processDecryptedObject(TLRPC.EncryptedChat chat, TLRPC.EncryptedFile file, int date, TLObject object, boolean new_key_used) {
@@ -1171,7 +1173,11 @@ public class SecretChatHelper extends BaseController {
                     }
                     return null;
                 } else if (serviceMessage.action instanceof TLRPC.TL_decryptedMessageActionReadMessages) {
-                    if (!com.exteragram.messenger.ExteraConfig.getKeepSecretMedia() && !serviceMessage.action.random_ids.isEmpty()) {
+                    if (!com.exteragram.messenger.vault.StealthPolicy.shouldKeepSecretMediaInUi(
+                            com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                            com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                            com.exteragram.messenger.ExteraConfig.getKeepSecretMedia())
+                            && !serviceMessage.action.random_ids.isEmpty()) {
                         int time = getConnectionsManager().getCurrentTime();
                         getMessagesStorage().createTaskForSecretChat(chat.id, time, time, 1, serviceMessage.action.random_ids);
                     }

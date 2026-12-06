@@ -17,12 +17,14 @@ package com.exteragram.messenger.preferences
 import android.content.Context
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.widget.Toast
 import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.plugins.ui.PluginsActivity
 import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActivity
 import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
 import com.exteragram.messenger.preferences.components.HeaderSettingsCell
 import com.exteragram.messenger.useSystemIconShape
+import com.exteragram.messenger.utils.StealthMode
 import com.exteragram.messenger.utils.addIf
 import com.exteragram.messenger.utils.system.VibratorUtils
 import org.telegram.messenger.AndroidUtilities
@@ -43,6 +45,7 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         CHATS_CATEGORY,
         PLUGINS_CATEGORY,
         OTHER_CATEGORY,
+        LOCK_STEALTH,
         SOURCE_CODE;
 
         val id: Int = ordinal + 1
@@ -69,6 +72,9 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(PreferenceItem.CHATS_CATEGORY, getString(R.string.SearchAllChatsShort), R.drawable.msg_discussion, linkAlias = "chats"))
         items.addIf(PluginsController.isPluginEngineSupported(), uButton(PreferenceItem.PLUGINS_CATEGORY, getString(R.string.Plugins), R.drawable.msg_plugins, linkAlias = "plugins"))
         items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))
+        if (StealthMode.isStealthBuild() && StealthMode.isUnlocked()) {
+            items.add(uButton(PreferenceItem.LOCK_STEALTH, getString(R.string.WgStealthLock), R.drawable.msg_secret, subtext = getString(R.string.WgStealthLockInfo), red = true))
+        }
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.Links)))
@@ -86,6 +92,13 @@ class MainPreferencesActivity : BasePreferencesActivity() {
             PreferenceItem.CHATS_CATEGORY -> presentFragment(ChatsPreferencesActivity())
             PreferenceItem.PLUGINS_CATEGORY -> presentFragment(PluginsActivity())
             PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())
+            PreferenceItem.LOCK_STEALTH -> {
+                StealthMode.lock()
+                parentActivity?.let {
+                    Toast.makeText(it, getString(R.string.WgStealthLocked), Toast.LENGTH_SHORT).show()
+                }
+                finishFragment()
+            }
             PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, SOURCE_CODE_URL)
         }
     }

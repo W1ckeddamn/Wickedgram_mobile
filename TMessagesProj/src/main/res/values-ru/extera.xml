@@ -1690,6 +1690,9 @@
     <string name="WgVaultDashboardCleanupBtn">Очистка</string>
     <string name="WgVaultDashboardUsed">Занято: %1$s</string>
     <string name="WgStealthUnlocked">Расширенные функции открыты на эту сессию</string>
+    <string name="WgStealthLock">Скрыть расширенный режим</string>
+    <string name="WgStealthLockInfo">Мгновенно скрывает расширенные настройки, метки и сохранённые сообщения без закрытия приложения.</string>
+    <string name="WgStealthLocked">Расширенный режим скрыт</string>
     <string name="WgBypassContentProtection">Обход запрета копирования и сохранения</string>
     <string name="WgBypassContentProtectionInfo">Разрешает копирование текста/кода, пересылку, сохранение медиа и скриншоты в закрытых каналах, чатах и историях.</string>
     <string name="WgAntiScreenshotNotify">Скрывать уведомления о скриншоте</string>

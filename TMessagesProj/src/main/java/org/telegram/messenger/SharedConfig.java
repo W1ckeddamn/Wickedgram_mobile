@@ -874,6 +874,12 @@ public class SharedConfig {
     }
 
     public static void showBadPinToast(Context context, int tries, boolean kaboomEnabled) {
+        if (!com.exteragram.messenger.vault.StealthPolicy.shouldShowBadPinToast(
+                com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                true)) {
+            return;
+        }
         if (context == null || tries <= 0) {
             return;
         }

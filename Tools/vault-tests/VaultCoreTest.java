@@ -1,4 +1,5 @@
 import com.exteragram.messenger.vault.EditDiffModel;
+import com.exteragram.messenger.vault.StealthPolicy;
 import com.exteragram.messenger.vault.VaultPolicy;
 import com.exteragram.messenger.vault.VaultPolicy.ChatKind;
 import com.exteragram.messenger.vault.VaultPolicy.ChatOverride;
@@ -18,6 +19,7 @@ public final class VaultCoreTest {
         testOverridesAndWifiAndSize();
         testRotationTtlAndQuota();
         testEditDiffModel();
+        testStealthPolicy();
         System.out.println("Vault core: " + checks + " behavioral assertions passed");
     }
 
@@ -101,6 +103,36 @@ public final class VaultCoreTest {
         check(reconstructedOld.toString(), "hello old world", "Word diff preserves old string");
         check(reconstructedNew.toString(), "hello new bright world", "Word diff preserves new string");
         check(deletes > 0 && inserts > 0, true, "Word diff emits delete & insert segments");
+    }
+
+    private static void testStealthPolicy() {
+        // Locked Stealth build (stealthBuild=true, stealthUnlocked=false)
+        check(StealthPolicy.isMasked(true, false), true, "Locked stealth build is masked");
+        check(StealthPolicy.isMasked(true, true), false, "Unlocked stealth build is not masked");
+        check(StealthPolicy.isMasked(false, false), false, "Non-stealth build is never masked");
+
+        // Anti-delete: captures silently when locked, hidden from chat UI until unlocked
+        check(StealthPolicy.shouldCaptureAntiDelete(true), true, "Anti-delete captures silently while locked");
+        check(StealthPolicy.shouldCaptureAntiDelete(false), false, "Anti-delete respects disabled chat");
+        check(StealthPolicy.shouldKeepDeletedVisibleInChat(true, false, true), false, "Locked stealth hides deleted msgs in chat");
+        check(StealthPolicy.shouldKeepDeletedVisibleInChat(true, true, true), true, "Unlocked stealth shows deleted msgs in chat");
+        check(StealthPolicy.shouldShowDeletedHighlight(true, false, true), false, "Locked stealth hides deleted badge");
+        check(StealthPolicy.shouldShowDeletedHighlight(true, true, true), true, "Unlocked stealth shows deleted badge");
+
+        // View-once / TTL media: visually burns in locked stealth while silently archiving into Vault
+        check(StealthPolicy.shouldKeepSecretMediaInUi(true, false, true), false, "Locked stealth burns TTL visually");
+        check(StealthPolicy.shouldArchiveSecretMediaSilently(true, false), true, "Locked stealth still archives TTL via keepSecretMedia");
+        check(StealthPolicy.shouldArchiveSecretMediaSilently(false, true), true, "Locked stealth still archives TTL via antiDelete");
+        check(StealthPolicy.shouldArchiveSecretMediaSilently(false, false), false, "Disabled capture does not archive TTL");
+        check(StealthPolicy.shouldKeepSecretMediaInUi(true, true, true), true, "Unlocked stealth keeps TTL alive visually");
+
+        // Hardening vs visual giveaways on lock screen / viewers
+        check(StealthPolicy.shouldAllowSecretScreenshots(true, false, true), false, "Locked stealth restores FLAG_SECURE");
+        check(StealthPolicy.shouldBypassContentProtection(true, false, true), false, "Locked stealth enforces noforwards");
+        check(StealthPolicy.shouldShufflePinButtons(true, false, true), false, "Locked stealth keeps standard keypad");
+        check(StealthPolicy.shouldShowBadPinToast(true, false, true), false, "Locked stealth suppresses custom PIN toasts");
+        check(StealthPolicy.shouldKeepDuressArmed(true, false), true, "Duress PIN remains armed while stealth locked");
+        check(StealthPolicy.shouldKeepDuressArmed(false, true), true, "Kaboom wipe remains armed while stealth locked");
     }
 
     private static void check(Object actual, Object expected, String msg) {

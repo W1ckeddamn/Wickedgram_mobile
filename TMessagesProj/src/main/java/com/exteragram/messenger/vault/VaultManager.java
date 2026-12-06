@@ -8,10 +8,12 @@ import android.system.Os;
 import android.text.TextUtils;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.utils.SecretMediaExport;
 import com.exteragram.messenger.utils.StealthMode;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DispatchQueue;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
@@ -173,7 +175,16 @@ public final class VaultManager implements NotificationCenter.NotificationCenter
         if (dialogId == 0L || mid == 0) {
             return false;
         }
-        if (StealthMode.isStealthBuild() && !StealthMode.isUnlocked()) {
+        if (StealthPolicy.isMasked(StealthMode.isStealthBuild(), StealthMode.isUnlocked())) {
+            return false;
+        }
+        start();
+        return deletedCache.containsKey(delKey(currentOwnerId(), dialogId, mid));
+    }
+
+    /** Internal cache lookup ignoring Stealth UI masking, used when hiding deleted rows on lock. */
+    public boolean isMessageDeletedRaw(long dialogId, int mid) {
+        if (dialogId == 0L || mid == 0) {
             return false;
         }
         start();
@@ -184,7 +195,7 @@ public final class VaultManager implements NotificationCenter.NotificationCenter
         if (dialogId == 0L || mid == 0) {
             return 0L;
         }
-        if (StealthMode.isStealthBuild() && !StealthMode.isUnlocked()) {
+        if (StealthPolicy.isMasked(StealthMode.isStealthBuild(), StealthMode.isUnlocked())) {
             return 0L;
         }
         start();
@@ -239,9 +250,6 @@ public final class VaultManager implements NotificationCenter.NotificationCenter
         if (message == null) {
             return false;
         }
-        if (StealthMode.isStealthBuild() && !StealthMode.isUnlocked()) {
-            return false;
-        }
         long did = message.dialog_id != 0L ? message.dialog_id : MessageObject.getDialogId(message);
         VaultPreferences prefs = VaultPreferences.getInstance(currentAccount);
         return prefs.isChatAntiDelete(did) || prefs.canVaultDownload(did, message);
@@ -269,11 +277,105 @@ public final class VaultManager implements NotificationCenter.NotificationCenter
                 storeFileInVaultSync(owner, message.id, dialogId, fileName, localFile, 0);
                 return;
             }
+            if ((message.ttl > 0 || DialogObject.isEncryptedDialog(dialogId)) && archiveSecretMediaSync(message)) {
+                return;
+            }
             if (!prefs.canVaultDownload(dialogId, message)) {
                 return;
             }
             scheduleMediaDownload(owner, messageObject, dialogId, 0);
         });
+    }
+
+    /**
+     * Silently captures view-once / TTL / encrypted secret media into Vault asynchronously,
+     * decrypting .enc payloads when needed before local cleanup can remove them.
+     */
+    public void archiveSecretMedia(MessageObject messageObject) {
+        if (messageObject == null || messageObject.messageOwner == null) {
+            return;
+        }
+        TLRPC.Message msg = messageObject.messageOwner;
+        long dialogId = messageObject.getDialogId();
+        if (!VaultPreferences.getInstance(currentAccount).shouldArchiveSecretMedia(dialogId)) {
+            return;
+        }
+        start();
+        vaultQueue.postRunnable(() -> archiveSecretMediaSync(msg));
+    }
+
+    /** Synchronously copies or decrypts TTL / secret media into Vault before local wipe deletes it. */
+    public boolean archiveSecretMediaSync(TLRPC.Message message) {
+        if (message == null || message.media == null || message.media instanceof TLRPC.TL_messageMediaEmpty) {
+            return false;
+        }
+        long dialogId = message.dialog_id != 0L ? message.dialog_id : MessageObject.getDialogId(message);
+        if (dialogId == 0L) {
+            return false;
+        }
+        start();
+        long owner = currentOwnerId();
+        String existingKey = owner + "_" + dialogId + "_" + message.id;
+        if (checkExisting(vaultCache.get(existingKey)) != null) {
+            return true;
+        }
+        MessageObject obj = new MessageObject(currentAccount, message, false, false);
+        try (SecretMediaExport export = SecretMediaExport.open(currentAccount, obj)) {
+            File source = export != null ? export.getFile() : null;
+            if (source == null || !source.isFile() || source.length() <= 0L) {
+                return false;
+            }
+            String attachName = getAttachFileName(message);
+            String targetName;
+            if (!TextUtils.isEmpty(attachName)) {
+                targetName = attachName;
+            } else {
+                String srcName = source.getName();
+                int dot = srcName.lastIndexOf('.');
+                String ext = (dot >= 0 && dot < srcName.length() - 1) ? srcName.substring(dot) : ".dat";
+                targetName = "ttl_" + dialogId + "_" + message.id + ext;
+            }
+            File dest = new File(getVaultDirForOwner(owner), targetName);
+            boolean stored = source.equals(resolveLocalMessageFile(message))
+                    ? linkOrCopyFile(source, dest)
+                    : copyFileStrict(source, dest);
+            if (!stored) {
+                return false;
+            }
+            String path = dest.getAbsolutePath();
+            String cachePrefix = owner + "_";
+            vaultCache.put(cachePrefix + targetName, path);
+            vaultCache.put(existingKey, path);
+            cachedTotalBytes = computeDirSizeSync(getVaultDirForOwner(owner));
+            MessagesStorage.getInstance(currentAccount).putWickedgramVaultFile(message.id, dialogId, targetName, path);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean copyFileStrict(File source, File dest) {
+        if (source == null || !source.exists() || source.length() == 0L || dest == null) {
+            return false;
+        }
+        File parent = dest.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+        try (FileInputStream in = new FileInputStream(source);
+             FileOutputStream out = new FileOutputStream(dest);
+             FileChannel inChannel = in.getChannel();
+             FileChannel outChannel = out.getChannel()) {
+            long pos = 0L;
+            long size = inChannel.size();
+            while (pos < size) {
+                pos += inChannel.transferTo(pos, size - pos, outChannel);
+            }
+            return dest.exists() && dest.length() > 0L;
+        } catch (Throwable t) {
+            FileLog.e(t);
+            return false;
+        }
     }
 
     public void isolateMediaForMessage(TLRPC.Message message, String filePath) {

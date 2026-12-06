@@ -4578,7 +4578,8 @@ public class MessagesStorage extends BaseController {
                         return;
                     }
                 }
-                boolean isAntiDelete = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount).isChatAntiDelete(did);
+                boolean isAntiDelete = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount).isChatAntiDelete(did)
+                        || (DialogObject.isEncryptedDialog(did) && com.exteragram.messenger.ExteraConfig.getKeepSecretMedia());
                 if ((DialogObject.isEncryptedDialog(did) || messagesOnly == 2) && !isAntiDelete) {
                     cursor = database.queryFinalized("SELECT data FROM messages_v2 WHERE uid = " + did);
                     ArrayList<File> filesToDelete = new ArrayList<>();
@@ -4928,6 +4929,9 @@ public class MessagesStorage extends BaseController {
                         message.readAttachPath(data, getUserConfig().clientUserId);
                         data.reuse();
                         if (message.media != null) {
+                            if (com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount).shouldArchiveSecretMedia(dialogId)) {
+                                com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).archiveSecretMediaSync(message);
+                            }
                             if (!addFilesToDelete(message, filesToDelete, idsToDelete, namesToDelete, true)) {
                                 continue;
                             } else {
@@ -9893,6 +9897,12 @@ public class MessagesStorage extends BaseController {
                 int minId = Integer.MAX_VALUE;
                 int maxId = Integer.MIN_VALUE;
                 ArrayList<Long> messageIdsToFix = null;
+                java.util.HashSet<Integer> stealthHiddenDeletedMids = (!scheduled && !welcomeMessages && !quickReplies
+                        && com.exteragram.messenger.vault.StealthPolicy.isMasked(
+                        com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                        com.exteragram.messenger.utils.StealthMode.isUnlocked()))
+                        ? getStealthHiddenDeletedMidsSync(dialogId)
+                        : null;
 
                 if (cursor != null) {
                     while (cursor.next()) {
@@ -9905,10 +9915,16 @@ public class MessagesStorage extends BaseController {
                             continue;
                         }
 
+                        long fullMid = cursor.longValue(3);
+                        int rowMid = (int) fullMid;
+                        if (stealthHiddenDeletedMids != null && stealthHiddenDeletedMids.contains(rowMid)) {
+                            data.reuse();
+                            continue;
+                        }
+
                         TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                         message.send_state = cursor.intValue(2);
-                        long fullMid = cursor.longValue(3);
-                        message.id = (int) fullMid;
+                        message.id = rowMid;
                         if ((fullMid & 0xffffffff00000000L) == 0xffffffff00000000L && message.id > 0) {
                             if (messageIdsToFix == null) {
                                 messageIdsToFix = new ArrayList<>();
@@ -14798,13 +14814,29 @@ public class MessagesStorage extends BaseController {
                 cursor.dispose();
                 cursor = null;
                 if (!dialogs.isEmpty()) {
+                    com.exteragram.messenger.vault.VaultPreferences prefs = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount);
                     for (int a = 0, N = dialogs.size(); a < N; a++) {
                         long dialogId = dialogs.keyAt(a);
                         ArrayList<Integer> mids = dialogs.valueAt(a);
-                        AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, mids, 0L, false));
-                        updateDialogsWithReadMessagesInternal(mids, null, null, null, null);
-                        markMessagesAsDeletedInternal(dialogId, mids, true, 0, 0);
-                        updateDialogsWithDeletedMessagesInternal(dialogId, 0, mids, null);
+                        boolean archiveSecret = prefs.isChatAntiDelete(dialogId)
+                                || (DialogObject.isEncryptedDialog(dialogId) && com.exteragram.messenger.ExteraConfig.getKeepSecretMedia());
+                        boolean keepVisible = com.exteragram.messenger.vault.StealthPolicy.shouldKeepDeletedVisibleInChat(
+                                com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                                com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                                archiveSecret);
+                        if (archiveSecret) {
+                            markWickedgramMessagesIsDeletedInternal(dialogId, mids);
+                            if (!keepVisible) {
+                                AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, mids, 0L, false));
+                                updateDialogsWithReadMessagesInternal(mids, null, null, null, null);
+                                updateDialogsWithDeletedMessagesInternal(dialogId, 0, mids, null);
+                            }
+                        } else {
+                            AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, mids, 0L, false));
+                            updateDialogsWithReadMessagesInternal(mids, null, null, null, null);
+                            markMessagesAsDeletedInternal(dialogId, mids, true, 0, 0);
+                            updateDialogsWithDeletedMessagesInternal(dialogId, 0, mids, null);
+                        }
                     }
                 }
             } catch (Exception e) {
@@ -15437,10 +15469,16 @@ public class MessagesStorage extends BaseController {
         SQLiteCursor cursor = null;
         try {
             ArrayList<Long> dialogsToUpdate = new ArrayList<>();
+            final boolean stealthMasked = com.exteragram.messenger.vault.StealthPolicy.isMasked(
+                    com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                    com.exteragram.messenger.utils.StealthMode.isUnlocked());
+            final String stealthDeletedFilter = stealthMasked
+                    ? " AND NOT EXISTS (SELECT 1 FROM wg_message_deletions d WHERE d.owner_id = " + getWickedgramOwnerId() + " AND d.uid = messages_v2.uid AND d.mid = messages_v2.mid)"
+                    : "";
             if (!messages.isEmpty()) {
                 if (channelId != 0) {
                     dialogsToUpdate.add(-channelId);
-                    state = database.executeFast("UPDATE dialogs SET (last_mid, last_mid_group) = (SELECT mid, group_id FROM messages_v2 WHERE uid = ? AND date = (SELECT MAX(date) FROM messages_v2 WHERE uid = ?)) WHERE did = ?");
+                    state = database.executeFast("UPDATE dialogs SET (last_mid, last_mid_group) = (SELECT mid, group_id FROM messages_v2 WHERE uid = ? AND date = (SELECT MAX(date) FROM messages_v2 WHERE uid = ?" + stealthDeletedFilter + ")" + stealthDeletedFilter + ") WHERE did = ?");
                 } else {
                     if (originalDialogId == 0) {
                         String ids = TextUtils.join(",", messages);
@@ -15453,7 +15491,7 @@ public class MessagesStorage extends BaseController {
                     } else {
                         dialogsToUpdate.add(originalDialogId);
                     }
-                    state = database.executeFast("UPDATE dialogs SET (last_mid, last_mid_group) = (SELECT mid, group_id FROM messages_v2 WHERE uid = ? AND date = (SELECT MAX(date) FROM messages_v2 WHERE uid = ? AND date != 0)) WHERE did = ?");
+                    state = database.executeFast("UPDATE dialogs SET (last_mid, last_mid_group) = (SELECT mid, group_id FROM messages_v2 WHERE uid = ? AND date = (SELECT MAX(date) FROM messages_v2 WHERE uid = ? AND date != 0" + stealthDeletedFilter + ")" + stealthDeletedFilter + ") WHERE did = ?");
                 }
                 database.beginTransaction();
                 for (int a = 0; a < dialogsToUpdate.size(); a++) {
@@ -19967,6 +20005,9 @@ public class MessagesStorage extends BaseController {
                         TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                         if (message != null) {
                             message.readAttachPath(data, getUserConfig().clientUserId);
+                            if (message.ttl > 0 || DialogObject.isEncryptedDialog(did)) {
+                                vault.archiveSecretMediaSync(message);
+                            }
                             vault.isolateMediaForMessage(new MessageObject(currentAccount, message, false, false));
                         }
                     } catch (Exception ignore) {
@@ -20018,7 +20059,9 @@ public class MessagesStorage extends BaseController {
                 while (cursor.next()) {
                     foundInCursor = true;
                     long did = cursor.longValue(0);
-                    if (!vault.isUserInitiatedDelete(did, mid) && prefs.isChatAntiDelete(did)) {
+                    boolean archiveDialog = prefs.isChatAntiDelete(did)
+                            || (DialogObject.isEncryptedDialog(did) && com.exteragram.messenger.ExteraConfig.getKeepSecretMedia());
+                    if (!vault.isUserInitiatedDelete(did, mid) && archiveDialog) {
                         ins.requery();
                         ins.bindLong(1, owner);
                         ins.bindInteger(2, mid);
@@ -20035,6 +20078,9 @@ public class MessagesStorage extends BaseController {
                                 TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
                                 if (message != null) {
                                     message.readAttachPath(data, getUserConfig().clientUserId);
+                                    if (message.ttl > 0 || DialogObject.isEncryptedDialog(did)) {
+                                        vault.archiveSecretMediaSync(message);
+                                    }
                                     vault.isolateMediaForMessage(new MessageObject(currentAccount, message, false, false));
                                 }
                             } catch (Exception e) {
@@ -20070,6 +20116,74 @@ public class MessagesStorage extends BaseController {
             if (cursor != null) cursor.dispose();
         }
         return dialogsToUpdate;
+    }
+
+    public void refreshWickedgramStealthDialogs() {
+        storageQueue.postRunnable(() -> {
+            if (database == null) {
+                return;
+            }
+            long owner = getWickedgramOwnerId();
+            boolean stealthMasked = com.exteragram.messenger.vault.StealthPolicy.isMasked(
+                    com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
+                    com.exteragram.messenger.utils.StealthMode.isUnlocked());
+            String filter = stealthMasked
+                    ? " AND NOT EXISTS (SELECT 1 FROM wg_message_deletions d WHERE d.owner_id = " + owner + " AND d.uid = messages_v2.uid AND d.mid = messages_v2.mid)"
+                    : "";
+            ArrayList<Long> affectedDialogs = new ArrayList<>();
+            SQLiteCursor cursor = null;
+            SQLitePreparedStatement state = null;
+            try {
+                cursor = database.queryFinalized("SELECT DISTINCT uid FROM wg_message_deletions WHERE owner_id = ?", owner);
+                while (cursor.next()) {
+                    affectedDialogs.add(cursor.longValue(0));
+                }
+                cursor.dispose();
+                cursor = null;
+                if (!affectedDialogs.isEmpty()) {
+                    database.beginTransaction();
+                    state = database.executeFast("UPDATE dialogs SET (last_mid, last_mid_group) = (SELECT mid, group_id FROM messages_v2 WHERE uid = ? AND date = (SELECT MAX(date) FROM messages_v2 WHERE uid = ? AND date != 0" + filter + ")" + filter + ") WHERE did = ?");
+                    for (int i = 0; i < affectedDialogs.size(); i++) {
+                        long did = affectedDialogs.get(i);
+                        state.requery();
+                        state.bindLong(1, did);
+                        state.bindLong(2, did);
+                        state.bindLong(3, did);
+                        state.step();
+                    }
+                    state.dispose();
+                    state = null;
+                    database.commitTransaction();
+                    AndroidUtilities.runOnUIThread(() ->
+                            getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload));
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (state != null) state.dispose();
+                if (cursor != null) cursor.dispose();
+            }
+        });
+    }
+
+    private java.util.HashSet<Integer> getStealthHiddenDeletedMidsSync(long dialogId) {
+        java.util.HashSet<Integer> hidden = new java.util.HashSet<>();
+        if (database == null || dialogId == 0L) {
+            return hidden;
+        }
+        long owner = getWickedgramOwnerId();
+        SQLiteCursor cursor = null;
+        try {
+            cursor = database.queryFinalized("SELECT mid FROM wg_message_deletions WHERE owner_id = ? AND uid = ?", owner, dialogId);
+            while (cursor.next()) {
+                hidden.add(cursor.intValue(0));
+            }
+        } catch (Exception e) {
+            checkSQLException(e);
+        } finally {
+            if (cursor != null) cursor.dispose();
+        }
+        return hidden;
     }
 
     public void loadWickedgramDeletedMessagesCache(Utilities.Callback<java.util.HashMap<String, Long>> callback) {

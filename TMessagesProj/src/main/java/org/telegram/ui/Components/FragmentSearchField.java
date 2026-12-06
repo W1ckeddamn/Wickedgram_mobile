@@ -426,7 +426,7 @@ public class FragmentSearchField extends FrameLayout implements FactorAnimator.T
     }
 
     private void updatePillStack(boolean animate) {
-        if (showPillStack && !PillStackConfig.getActivePills().isEmpty()) {
+        if (showPillStack && com.exteragram.messenger.utils.StealthMode.isUnlocked() && !PillStackConfig.getActivePills().isEmpty()) {
             boolean justCreated = false;
             if (pillStackView == null) {
                 pillStackView = new PillStackView(getContext());

@@ -1321,7 +1321,7 @@ class PluginsController private constructor() : PluginsHooks {
 
         @JvmStatic
         fun isPluginEngineAvailable(): Boolean {
-            if (!isPluginEngineSupported() || !pluginsEngine || pluginsSafeMode || getInstance().stopping) {
+            if (!com.exteragram.messenger.utils.StealthMode.isUnlocked() || !isPluginEngineSupported() || !pluginsEngine || pluginsSafeMode || getInstance().stopping) {
                 return false
             }
             val builtInEngine = enginesMap[PluginsConstants.PYTHON]

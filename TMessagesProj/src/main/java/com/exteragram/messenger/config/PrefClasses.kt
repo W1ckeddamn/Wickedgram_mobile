@@ -17,12 +17,17 @@ package com.exteragram.messenger.config
 import com.exteragram.messenger.backup.PreferencesUtils.BackupItem
 import com.exteragram.messenger.editor as exteraEditor
 import com.exteragram.messenger.preferences as exteraPreferences
+import com.exteragram.messenger.utils.StealthMode
 import kotlin.reflect.KProperty
 
 val allDelegates = mutableListOf<BasePref<*>>()
 val registeredKeys = mutableListOf<BackupItem>()
 
-abstract class BasePref<T>(val defaultValue: T, val backupKey: String? = null) {
+abstract class BasePref<T>(
+    val defaultValue: T,
+    val backupKey: String? = null,
+    private val stealthValue: T? = null
+) {
     @Volatile
     protected var cache: T? = null
     @Volatile
@@ -40,6 +45,9 @@ abstract class BasePref<T>(val defaultValue: T, val backupKey: String? = null) {
 
     @Suppress("UNCHECKED_CAST")
     operator fun getValue(thisRef: Any?, property: KProperty<*>): T {
+        if (stealthValue != null && !StealthMode.isUnlocked()) {
+            return stealthValue
+        }
         if (!loaded) {
             cache = fetch(key, defaultValue)
             loaded = true
@@ -48,6 +56,10 @@ abstract class BasePref<T>(val defaultValue: T, val backupKey: String? = null) {
     }
 
     operator fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+        if (!loaded) {
+            cache = fetch(key, defaultValue)
+            loaded = true
+        }
         if (loaded && cache == value) return
         cache = value
         loaded = true
@@ -63,13 +75,13 @@ abstract class BasePref<T>(val defaultValue: T, val backupKey: String? = null) {
     abstract fun save(key: String, value: T)
 }
 
-class BooleanPref(def: Boolean, backupKey: String? = null) : BasePref<Boolean>(def, backupKey) {
+class BooleanPref(def: Boolean, backupKey: String? = null, stealthValue: Boolean? = null) : BasePref<Boolean>(def, backupKey, stealthValue) {
     override val backupClass: Class<*> = Boolean::class.javaObjectType
     override fun fetch(key: String, default: Boolean) = exteraPreferences.getBoolean(key, default)
     override fun save(key: String, value: Boolean) = exteraEditor.putBoolean(key, value).apply()
 }
 
-class IntegerPref(def: Int, backupKey: String? = null) : BasePref<Int>(def, backupKey) {
+class IntegerPref(def: Int, backupKey: String? = null, stealthValue: Int? = null) : BasePref<Int>(def, backupKey, stealthValue) {
     override val backupClass: Class<*> = Int::class.javaObjectType
     override fun fetch(key: String, default: Int) = exteraPreferences.getInt(key, default)
     override fun save(key: String, value: Int) = exteraEditor.putInt(key, value).apply()
@@ -78,14 +90,15 @@ class IntegerPref(def: Int, backupKey: String? = null) : BasePref<Int>(def, back
 class SanitizedIntegerPref(
     def: Int,
     backupKey: String? = null,
+    stealthValue: Int? = null,
     private val sanitize: (Int) -> Int
-) : BasePref<Int>(def, backupKey) {
+) : BasePref<Int>(def, backupKey, stealthValue) {
     override val backupClass: Class<*> = Int::class.javaObjectType
     override fun fetch(key: String, default: Int) = sanitize(exteraPreferences.getInt(key, default))
     override fun save(key: String, value: Int) = exteraEditor.putInt(key, sanitize(value)).apply()
 }
 
-class FloatPref(def: Float, backupKey: String? = null) : BasePref<Float>(def, backupKey) {
+class FloatPref(def: Float, backupKey: String? = null, stealthValue: Float? = null) : BasePref<Float>(def, backupKey, stealthValue) {
     override val backupClass: Class<*> = Float::class.javaObjectType
     override fun fetch(key: String, default: Float): Float = try {
         exteraPreferences.getFloat(key, default)
@@ -95,13 +108,13 @@ class FloatPref(def: Float, backupKey: String? = null) : BasePref<Float>(def, ba
     override fun save(key: String, value: Float) = exteraEditor.putFloat(key, value).apply()
 }
 
-class LongPref(def: Long, backupKey: String? = null) : BasePref<Long>(def, backupKey) {
+class LongPref(def: Long, backupKey: String? = null, stealthValue: Long? = null) : BasePref<Long>(def, backupKey, stealthValue) {
     override val backupClass: Class<*> = Long::class.javaObjectType
     override fun fetch(key: String, default: Long) = exteraPreferences.getLong(key, default)
     override fun save(key: String, value: Long) = exteraEditor.putLong(key, value).apply()
 }
 
-class StringPref(def: String, backupKey: String? = null) : BasePref<String>(def, backupKey) {
+class StringPref(def: String, backupKey: String? = null, stealthValue: String? = null) : BasePref<String>(def, backupKey, stealthValue) {
     override val backupClass: Class<*> = String::class.java
     override fun fetch(key: String, default: String) = exteraPreferences.getString(key, default) ?: default
     override fun save(key: String, value: String) = exteraEditor.putString(key, value).apply()
@@ -113,7 +126,7 @@ class NullableStringPref(def: String?, backupKey: String? = null) : BasePref<Str
     override fun save(key: String, value: String?) = exteraEditor.putString(key, value).apply()
 }
 
-class StringSetPref(def: Set<String>, backupKey: String? = null) : BasePref<Set<String>>(def, backupKey) {
+class StringSetPref(def: Set<String>, backupKey: String? = null, stealthValue: Set<String>? = null) : BasePref<Set<String>>(def, backupKey, stealthValue) {
     override val backupClass: Class<*> = Set::class.java
     override fun fetch(key: String, default: Set<String>) = exteraPreferences.getStringSet(key, default) ?: default
     override fun save(key: String, value: Set<String>) = exteraEditor.putStringSet(key, value).apply()
@@ -123,7 +136,7 @@ interface PrefEnum {
     val prefId: Int
 }
 
-class EnumPref<E>(def: E, backupKey: String? = null) : BasePref<E>(def, backupKey) where E : Enum<E>, E : PrefEnum {
+class EnumPref<E>(def: E, backupKey: String? = null, stealthValue: E? = null) : BasePref<E>(def, backupKey, stealthValue) where E : Enum<E>, E : PrefEnum {
     override val backupClass: Class<*> = Int::class.javaObjectType
     override fun fetch(key: String, default: E): E {
         val id = exteraPreferences.getInt(key, default.prefId)
