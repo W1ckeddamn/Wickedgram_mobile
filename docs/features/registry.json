@@ -2034,85 +2034,176 @@
       "id": "PIN01",
       "title": "Перемешивание цифр PIN-клавиатуры, переключатель в настройках",
       "area": "PIN и изменения защиты приложения вне HundredGramConfig",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
+      "parity": "present",
+      "parity_note": "Реализовано перемешивание цифр PIN-клавиатуры (ExteraConfig.shufflePinButtons, PasscodeView.updatePinButtonOrder) с переключателем в PasscodeActivity.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "shufflePinButtons",
+          "summary": "Настройка перемешивания кнопок PIN"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java",
+          "symbol": "updatePinButtonOrder, digitGridSlots",
+          "summary": "Рандомизация расположения цифр 0-9 при показе PIN-экрана"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java",
+          "symbol": "shufflePinRow",
+          "summary": "Переключатель в настройках кода-пароля"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Требуется визуальная проверка перемешивания PIN-клавиатуры на устройстве."
     },
     {
       "id": "PIN02",
       "title": "Расширенная длина PIN: константы min 4/max 16 и соответствующий UI ввода",
       "area": "PIN и изменения защиты приложения вне HundredGramConfig",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный диапазон; фактическое создание/разблокировку проверить отдельно",
+      "parity": "present",
+      "parity_note": "Добавлена поддержка расширенного PIN (PIN_MIN_SIZE = 4 .. PIN_MAX_SIZE = 16) в SharedConfig, CodeFieldContainer, PasscodeView и PasscodeActivity.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java",
+          "symbol": "PIN_MIN_SIZE, PIN_MAX_SIZE, pinLength",
+          "summary": "Константы 4..16 и хранение длины PIN"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/CodeFieldContainer.java",
+          "symbol": "setNumbersCount",
+          "summary": "Компактная разметка 16-значного ввода"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java",
+          "symbol": "AnimatingTextView, checkFingerprintButton",
+          "summary": "Ввод и подтверждение 4..16-значного PIN"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java",
+          "symbol": "extendedPinLengthRow",
+          "summary": "Переключатель расширенного PIN 4-16"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Требуется проверка 4- и 16-значного PIN на устройстве."
     },
     {
       "id": "PIN03",
       "title": "Отдельный duress PIN/пароль: установка, изменение, отключение",
       "area": "PIN и изменения защиты приложения вне HundredGramConfig",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
+      "parity": "present",
+      "parity_note": "Реализован отдельный duress-код (SharedConfig.duressHash, TYPE_SETUP_DURESS в PasscodeActivity) с установкой, сменой и удалением.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java",
+          "symbol": "duressHash, checkDuress",
+          "summary": "Хранение и солёная SHA-256 проверка duress-кода"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java",
+          "symbol": "TYPE_SETUP_DURESS, changeDuressRow, disableDuressRow",
+          "summary": "UI настройки и удаления duress-кода"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Запрещает совпадение duress-кода с основным паролем; требуется проверка на устройстве."
     },
     {
       "id": "PIN04",
       "title": "Очистка данных приложения при duress-коде",
       "area": "PIN и изменения защиты приложения вне HundredGramConfig",
-      "parity": "not_found",
-      "parity_note": "Не найдено; старый путь вызывает `clearApplicationUserData()`",
+      "parity": "present",
+      "parity_note": "При вводе duress-кода в PasscodeView/PasscodeActivity вызывается SharedConfig.triggerKaboom с очисткой Vault и ActivityManager.clearApplicationUserData().",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java",
+          "symbol": "triggerKaboom",
+          "summary": "Очистка Vault, настроек и вызов clearApplicationUserData()"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java",
+          "symbol": "processDone",
+          "summary": "Триггер triggerKaboom при совпадении duress-кода"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Деструктивное поведение: обязательно перепроверить на тестовом устройстве."
     },
     {
       "id": "PIN05",
       "title": "Очистка данных после порога неверных вводов, заданного как 10",
       "area": "PIN и изменения защиты приложения вне HundredGramConfig",
-      "parity": "not_found",
-      "parity_note": "Не найдено; это фактическое деструктивное поведение старого кода, не обычная блокировка на время",
+      "parity": "present",
+      "parity_note": "Добавлена опция ExteraConfig.kaboomOnFailedPin: после KABOOM_PIN_FAILS = 10 неверных вводов срабатывает SharedConfig.triggerKaboom.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "kaboomOnFailedPin",
+          "summary": "Переключатель автоочистки при переборе PIN"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java",
+          "symbol": "KABOOM_PIN_FAILS, increaseBadPasscodeTries",
+          "summary": "Порог 10 ошибок и быстрый повтор 3с"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java",
+          "symbol": "processDone",
+          "summary": "Вызов triggerKaboom по достижении порога 10 ошибок"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Требуется проверка счётчика ошибок на тестовом устройстве."
     },
     {
       "id": "PIN06",
       "title": "Визуальная индикация неудачных вводов через Toast",
       "area": "PIN и изменения защиты приложения вне HundredGramConfig",
-      "parity": "not_found",
-      "parity_note": "Не найден аналог; связан с PIN05",
+      "parity": "present",
+      "parity_note": "Добавлен Toast с номером попытки / предупреждением перед очисткой данных при неверном вводе PIN (SharedConfig.showBadPinToast).",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java",
+          "symbol": "showBadPinToast",
+          "summary": "Отображение Toast при неудачной попытке PIN"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java",
+          "symbol": "processDone",
+          "summary": "Вызов showBadPinToast на экране блокировки"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java",
+          "symbol": "processDone",
+          "summary": "Вызов showBadPinToast при входе в настройки кода"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Требуется проверка Toast на реальном устройстве."
     },
     {
       "id": "PIN07",
@@ -2132,11 +2223,27 @@
       "id": "PIN08",
       "title": "Отключение биометрии/отпечатка при разблокировке по PIN (Telegraher 38e9d2d8b)",
       "area": "PIN и изменения защиты приложения вне HundredGramConfig",
-      "parity": "not_found",
-      "parity_note": "Штатная биометрия остаётся доступной по умолчанию; отдельная блокировка биометрии не перенесена.",
+      "parity": "present",
+      "parity_note": "Добавлен переключатель ExteraConfig.disablePasscodeBiometrics, отключающий биометрию на экране блокировки в PasscodeView.hasFingerprint().",
       "target_revision": "f768c81c5d66c3837461945aba081f2de9eed88f",
-      "readiness": "planned",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "disablePasscodeBiometrics",
+          "summary": "Флаг запрета биометрической разблокировки"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java",
+          "symbol": "hasFingerprint",
+          "summary": "Блокировка биометрии при активной настройке"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java",
+          "symbol": "disableBiometricsRow",
+          "summary": "Переключатель в настройках кода-пароля"
+        }
+      ],
       "acceptance": [
         "При включённой опции экран PIN принимает только ручной ввод кода без разблокировки по отпечатку/биометрии."
       ],
@@ -2145,7 +2252,7 @@
         "PIN01",
         "PIN02"
       ],
-      "notes": "Доопределено из Telegraher (D:/100gram 38e9d2d8b); включено в полный план переноса."
+      "notes": "В отличие от Telegraher выполнено переключателем, а не жёстким вырезанием."
     },
     {
       "id": "STR01",
@@ -4143,15 +4250,31 @@
       "id": "CAM18",
       "title": "Фото высокого качества и свой max resolution",
       "area": "Камера и отправка медиа",
-      "parity": "partial",
-      "parity_note": "Частично: alwaysSendInHD есть; произвольный предел старого отличается",
+      "parity": "present",
+      "parity_note": "Добавлен выбор максимального разрешения загружаемых фото (1280px / 2560px / 3840px) через ExteraConfig.photoMaxResolution и AndroidUtilities.getPhotoSize().",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "photoMaxResolution",
+          "summary": "Выбор максимального размера фото (0=1280, 1=2560, 2=3840)"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java",
+          "symbol": "getPhotoSize",
+          "summary": "Применение выбранного лимита разрешения при сжатии"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "ChatsItem.PHOTO_MAX_RESOLUTION",
+          "summary": "UI-селектор в настройках чатов"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Требуется проверка отправки фото в 4K (3840px) на устройстве."
     },
     {
       "id": "CAM19",

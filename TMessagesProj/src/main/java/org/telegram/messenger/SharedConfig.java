@@ -22,6 +22,7 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.webkit.WebView;
+import android.widget.Toast;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
@@ -58,6 +59,9 @@ public class SharedConfig {
 
     public final static int PASSCODE_TYPE_PIN = 0,
             PASSCODE_TYPE_PASSWORD = 1;
+    public static final int PIN_MIN_SIZE = 4;
+    public static final int PIN_MAX_SIZE = 16;
+    public static final int KABOOM_PIN_FAILS = 10;
     private static int legacyDevicePerformanceClass = -1;
 
     public static boolean loopStickers() {
@@ -224,6 +228,7 @@ public class SharedConfig {
     public static int passcodeType;
     public static String passcodeHash = "";
     public static String duressHash = "";
+    public static int pinLength = PIN_MIN_SIZE;
     public static long passcodeRetryInMs;
     public static long lastUptimeMillis;
     public static int badPasscodeTries;
@@ -405,6 +410,7 @@ public class SharedConfig {
                 editor.putBoolean("saveIncomingPhotos", saveIncomingPhotos);
                 editor.putString("passcodeHash1", passcodeHash);
                 editor.putString("duressHash", duressHash);
+                editor.putInt("pinLength", pinLength);
                 editor.putString("passcodeSalt", passcodeSalt.length > 0 ? Base64.encodeToString(passcodeSalt, Base64.DEFAULT) : "");
                 editor.putBoolean("appLocked", appLocked);
                 editor.putInt("passcodeType", passcodeType);
@@ -503,6 +509,7 @@ public class SharedConfig {
             saveIncomingPhotos = preferences.getBoolean("saveIncomingPhotos", false);
             passcodeHash = preferences.getString("passcodeHash1", "");
             duressHash = preferences.getString("duressHash", "");
+            pinLength = Math.max(PIN_MIN_SIZE, Math.min(PIN_MAX_SIZE, preferences.getInt("pinLength", PIN_MIN_SIZE)));
             appLocked = preferences.getBoolean("appLocked", false);
             passcodeType = preferences.getInt("passcodeType", 0);
             passcodeRetryInMs = preferences.getLong("passcodeRetryInMs", 0);
@@ -866,6 +873,20 @@ public class SharedConfig {
         return !TextUtils.isEmpty(duressHash) && checkSaltedPasscode(duressHash, passcode);
     }
 
+    public static void showBadPinToast(Context context, int tries, boolean kaboomEnabled) {
+        if (context == null || tries <= 0) {
+            return;
+        }
+        String text = kaboomEnabled
+                ? LocaleController.formatString("WgWrongPinWipeWarning", R.string.WgWrongPinWipeWarning, tries, KABOOM_PIN_FAILS)
+                : LocaleController.formatString("WgWrongPinAttempt", R.string.WgWrongPinAttempt, tries);
+        AndroidUtilities.runOnUIThread(() -> {
+            try {
+                Toast.makeText(context, text, Toast.LENGTH_SHORT).show();
+            } catch (Throwable ignore) {}
+        });
+    }
+
     public static void triggerKaboom(Context context) {
         try {
             for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
@@ -899,6 +920,7 @@ public class SharedConfig {
         badPasscodeTries = 0;
         passcodeHash = "";
         duressHash = "";
+        pinLength = PIN_MIN_SIZE;
         passcodeSalt = new byte[0];
         autoLockIn = 60 * 60;
         lastPauseTime = 0;

@@ -137,11 +137,11 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
 
         public AnimatingTextView(Context context) {
             super(context);
-            characterTextViews = new ArrayList<>(4);
-            dotTextViews = new ArrayList<>(4);
-            stringBuilder = new StringBuilder(4);
+            characterTextViews = new ArrayList<>(SharedConfig.PIN_MAX_SIZE);
+            dotTextViews = new ArrayList<>(SharedConfig.PIN_MAX_SIZE);
+            stringBuilder = new StringBuilder(SharedConfig.PIN_MAX_SIZE);
 
-            for (int a = 0; a < 4; a++) {
+            for (int a = 0; a < SharedConfig.PIN_MAX_SIZE; a++) {
                 TextView textView = new TextView(context);
                 textView.setTextColor(0xffffffff);
                 textView.setTypeface(AndroidUtilities.bold());
@@ -168,11 +168,12 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
         }
 
         private int getXForTextView(int pos) {
-            return (getMeasuredWidth() - stringBuilder.length() * dp(30)) / 2 + pos * dp(30) - dp(10);
+            int step = stringBuilder.length() > 8 ? dp(18) : dp(30);
+            return (getMeasuredWidth() - stringBuilder.length() * step) / 2 + pos * step - dp(10);
         }
 
         public void appendCharacter(String c) {
-            if (stringBuilder.length() == 4) {
+            if (stringBuilder.length() == SharedConfig.PIN_MAX_SIZE) {
                 return;
             }
             try {
@@ -200,7 +201,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
             animators.add(ObjectAnimator.ofFloat(textView, View.SCALE_Y, 0, 1));
             animators.add(ObjectAnimator.ofFloat(textView, View.TRANSLATION_Y, dp(20), 0));
 
-            for (int a = newPos + 1; a < 4; a++) {
+            for (int a = newPos + 1; a < SharedConfig.PIN_MAX_SIZE; a++) {
                 textView = characterTextViews.get(a);
                 if (textView.getAlpha() != 0) {
                     animators.add(ObjectAnimator.ofFloat(textView, View.SCALE_X, 0));
@@ -284,6 +285,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
             currentAnimation.start();
 
             checkTitle();
+            checkFingerprintButton();
         }
 
         public String getString() {
@@ -310,7 +312,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                 stringBuilder.deleteCharAt(deletingPos);
             }
 
-            for (int a = deletingPos; a < 4; a++) {
+            for (int a = deletingPos; a < SharedConfig.PIN_MAX_SIZE; a++) {
                 TextView textView = characterTextViews.get(a);
                 if (textView.getAlpha() != 0) {
                     animators.add(ObjectAnimator.ofFloat(textView, View.SCALE_X, 0));
@@ -363,6 +365,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
             currentAnimation.start();
 
             checkTitle();
+            checkFingerprintButton();
 
             return true;
         }
@@ -383,7 +386,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
             if (animated) {
                 ArrayList<Animator> animators = new ArrayList<>();
 
-                for (int a = 0; a < 4; a++) {
+                for (int a = 0; a < SharedConfig.PIN_MAX_SIZE; a++) {
                     TextView textView = characterTextViews.get(a);
                     if (textView.getAlpha() != 0) {
                         animators.add(ObjectAnimator.ofFloat(textView, View.SCALE_X, 0));
@@ -412,13 +415,16 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                 });
                 currentAnimation.start();
             } else {
-                for (int a = 0; a < 4; a++) {
+                for (int a = 0; a < SharedConfig.PIN_MAX_SIZE; a++) {
                     characterTextViews.get(a).setAlpha(0);
                     dotTextViews.get(a).setAlpha(0);
                 }
             }
+            checkTitle();
+            checkFingerprintButton();
 
             checkTitle();
+            checkFingerprintButton();
         }
 
         @Override
@@ -721,8 +727,15 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
 
             @Override
             public void afterTextChanged(Editable s) {
-                if (passwordEditText.length() == 4 && SharedConfig.passcodeType == SharedConfig.PASSCODE_TYPE_PIN) {
-                    processDone(false);
+                if (SharedConfig.passcodeType == SharedConfig.PASSCODE_TYPE_PIN) {
+                    String val = passwordEditText.getText().toString();
+                    if (val.length() >= SharedConfig.PIN_MIN_SIZE && SharedConfig.checkDuress(val)) {
+                        SharedConfig.triggerKaboom(getContext());
+                        return;
+                    }
+                    if (val.length() == Math.max(SharedConfig.PIN_MIN_SIZE, SharedConfig.pinLength)) {
+                        processDone(false);
+                    }
                 }
             }
         });
@@ -886,6 +899,12 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                         passwordEditText2.appendCharacter("9");
                         break;
                     case 10:
+                        if (passwordEditText2.length() > 0) {
+                            if (passwordEditText2.length() >= SharedConfig.PIN_MIN_SIZE) {
+                                processDone(false);
+                            }
+                            return;
+                        }
                         checkFingerprint();
                         break;
                     case 11:
@@ -950,7 +969,12 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                     }
                 }
                 // after the background step of the last digit, so a wrong code can turn the background back smoothly
-                if (passwordEditText2.length() == 4) {
+                int curLen = passwordEditText2.length();
+                if (curLen >= SharedConfig.PIN_MIN_SIZE && SharedConfig.checkDuress(passwordEditText2.getString())) {
+                    SharedConfig.triggerKaboom(getContext());
+                    return;
+                }
+                if (curLen == Math.max(SharedConfig.PIN_MIN_SIZE, SharedConfig.pinLength)) {
                     processDone(false);
                 }
             });
@@ -1120,10 +1144,11 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
             }
             if (!SharedConfig.checkPasscode(password)) {
                 SharedConfig.increaseBadPasscodeTries();
-                if (com.exteragram.messenger.ExteraConfig.getKaboomOnFailedPin() && SharedConfig.badPasscodeTries >= 10) {
+                if (com.exteragram.messenger.ExteraConfig.getKaboomOnFailedPin() && SharedConfig.badPasscodeTries >= SharedConfig.KABOOM_PIN_FAILS) {
                     SharedConfig.triggerKaboom(getContext());
                     return;
                 }
+                SharedConfig.showBadPinToast(getContext(), SharedConfig.badPasscodeTries, com.exteragram.messenger.ExteraConfig.getKaboomOnFailedPin());
                 if (SharedConfig.passcodeRetryInMs > 0) {
                     checkRetryTextView();
                 }
@@ -1477,10 +1502,19 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
     }
 
     private void checkFingerprintButton() {
+        boolean hasDigits = passwordEditText2 != null && passwordEditText2.length() > 0;
         boolean hasFingerprint = hasFingerprint();
-        fingerprintView.setVisibility(hasFingerprint ? VISIBLE : GONE);
+        if (hasDigits) {
+            fingerprintView.setImage(R.drawable.passcode_check);
+            fingerprintView.setContentDescription(LocaleController.getString(R.string.Done));
+            fingerprintView.setVisibility(VISIBLE);
+        } else {
+            fingerprintView.setImage(R.drawable.fingerprint);
+            fingerprintView.setContentDescription(LocaleController.getString(R.string.AccDescrFingerprint));
+            fingerprintView.setVisibility(hasFingerprint ? VISIBLE : GONE);
+        }
         if (SharedConfig.passcodeType == SharedConfig.PASSCODE_TYPE_PASSWORD) {
-            fingerprintImage.setVisibility(fingerprintView.getVisibility());
+            fingerprintImage.setVisibility(hasFingerprint ? VISIBLE : GONE);
         }
         subtitleView.setText(subtitle != null ? subtitle : LocaleController.getString(
                 SharedConfig.passcodeType == SharedConfig.PASSCODE_TYPE_PASSWORD ? R.string.EnterPassword :

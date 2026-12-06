@@ -1790,6 +1790,9 @@
     <string name="WgFastPinRetry">Fast PIN Retry (3s)</string>
     <string name="WgKaboomOnFailedPin">Wipe Data After 10 Failed PINs</string>
     <string name="WgDisablePasscodeBiometrics">Disable Biometric Unlock</string>
+    <string name="WgExtendedPinLength">Extended PIN Length (4–16)</string>
+    <string name="WgWrongPinAttempt">Wrong PIN • Attempt %1$d</string>
+    <string name="WgWrongPinWipeWarning">Wrong PIN • %1$d/%2$d before wipe</string>
     <string name="WgPasscodeHardeningInfo">Duress code triggers an immediate local wipe of all accounts, sessions, and app data. Scrambling PIN randomizes keypad digits on each unlock.</string>
 
     <string name="WgKeepSecretMedia">Keep Self-Destructing (TTL) Media</string>

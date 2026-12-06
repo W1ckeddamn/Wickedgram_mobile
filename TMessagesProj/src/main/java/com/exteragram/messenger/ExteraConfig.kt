@@ -502,6 +502,7 @@ var shufflePinButtons by BooleanPref(false)
 var fastPinRetry by BooleanPref(false)
 var kaboomOnFailedPin by BooleanPref(false)
 var disablePasscodeBiometrics by BooleanPref(false)
+var extendedPinLength by BooleanPref(false)
 var keepSecretMedia by BooleanPref(false)
 var allowSecretScreenshots by BooleanPref(false)
 var removeAds by BooleanPref(false)
@@ -631,7 +632,7 @@ fun loadConfig() {
     }
 }
 
-private const val STEALTH_DEFAULTS_VERSION = 3
+private const val STEALTH_DEFAULTS_VERSION = 4
 
 private fun applyStealthStockDefaults() {
     titleText = 0
@@ -704,6 +705,7 @@ private fun applyStealthStockDefaults() {
     fastPinRetry = false
     kaboomOnFailedPin = false
     disablePasscodeBiometrics = false
+    extendedPinLength = false
     keepSecretMedia = false
     allowSecretScreenshots = false
     removeAds = false

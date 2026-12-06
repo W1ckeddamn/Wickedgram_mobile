@@ -1744,6 +1744,9 @@
     <string name="WgFastPinRetry">Быстрый повтор PIN (3 сек.)</string>
     <string name="WgKaboomOnFailedPin">Стирать данные после 10 ошибок PIN</string>
     <string name="WgDisablePasscodeBiometrics">Запретить разблокировку биометрией</string>
+    <string name="WgExtendedPinLength">Расширенный PIN (4–16 цифр)</string>
+    <string name="WgWrongPinAttempt">Неверный PIN • Попытка %1$d</string>
+    <string name="WgWrongPinWipeWarning">Неверный PIN • %1$d/%2$d до очистки данных</string>
     <string name="WgPasscodeHardeningInfo">Код принуждения мгновенно очищает данные приложения, сессии и Vault. Перемешивание меняет порядок цифр на экране ввода PIN.</string>
 
     <string name="WgKeepSecretMedia">Сохранять TTL-медиа (без удаления)</string>
