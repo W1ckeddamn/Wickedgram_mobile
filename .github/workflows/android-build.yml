@@ -47,6 +47,9 @@ jobs:
       - name: Playlist model tests
         run: |
           bash Tools/test-playlists.sh
+      - name: URL cleaner tests
+        run: |
+          bash Tools/test-url-cleaner.sh
 
   apk:
     needs: host-checks
@@ -99,8 +102,7 @@ jobs:
             ${{ steps.android-paths.outputs.sdk }}/build-tools/${{ env.ANDROID_BUILD_TOOLS }}
             ${{ steps.android-paths.outputs.sdk }}/ndk/${{ env.ANDROID_NDK_VERSION }}
             ${{ steps.android-paths.outputs.sdk }}/cmake/${{ env.ANDROID_CMAKE_VERSION }}
-            ${{ steps.android-paths.outputs.sdk }}/licenses
-          key: android-sdk-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.ANDROID_PLATFORM_PACKAGE }}-${{ env.ANDROID_BUILD_TOOLS }}-${{ env.ANDROID_NDK_VERSION }}-${{ env.ANDROID_CMAKE_VERSION }}
+          key: android-sdk-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.ANDROID_PLATFORM_PACKAGE }}-${{ env.ANDROID_BUILD_TOOLS }}-${{ env.ANDROID_NDK_VERSION }}-${{ env.ANDROID_CMAKE_VERSION }}
       - name: Restore native compiler cache
         if: env.USE_CCACHE == 'true'
         id: ccache-restore
