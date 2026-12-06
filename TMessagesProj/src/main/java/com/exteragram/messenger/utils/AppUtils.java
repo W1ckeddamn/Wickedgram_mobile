@@ -307,7 +307,7 @@ public class AppUtils {
             FileLog.e(e);
         }
 
-        if (AppUtils.isAppModified()) {
+        if (AppUtils.isAppModified() && !StealthMode.isStealthBuild()) {
             builder.append("\nbased on @exteraGram");
         }
 

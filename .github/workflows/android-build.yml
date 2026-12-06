@@ -67,13 +67,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [full, lite]
+        edition: [full, lite, stealth]
     env:
       USE_CCACHE: ${{ github.event_name != 'workflow_dispatch' || inputs.use_ccache }}
       CCACHE_DIR: ${{ github.workspace }}/build/ccache
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_COMPILERCHECK: content
-      GRADLE_TASK: ${{ matrix.edition == 'full' && ':TMessagesProj:assembleFullArm64Debug' || ':TMessagesProj:assembleLiteArm64Debug' }}
+      GRADLE_TASK: ${{ matrix.edition == 'full' && ':TMessagesProj:assembleFullArm64Debug' || (matrix.edition == 'stealth' && ':TMessagesProj:assembleStealthArm64Debug' || ':TMessagesProj:assembleLiteArm64Debug') }}
     steps:
       - name: Fetch submodules in parallel
         run: git config --global submodule.fetchJobs 4
@@ -92,7 +92,7 @@ jobs:
         with:
           cache-read-only: false
       - name: Cache analyzer downloads
-        if: matrix.edition == 'full'
+        if: matrix.edition == 'full' || matrix.edition == 'stealth'
         uses: actions/cache@v4
         with:
           path: Tools/temp/analyzer

@@ -204,17 +204,19 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow(getString(R.string.FoldersInfo)))
 
         items.add(uButton(AppearanceItem.APP_NAVIGATION_SETTINGS, getString(R.string.AppNavigation), R.drawable.msg_newphone, subtext = getString(R.string.AppNavigationInfo), linkAlias = "appNavigationSettings"))
-        items.add(uButton(AppearanceItem.APP_ICON, getString(R.string.AppIcon), R.drawable.menu_edit_appearance, subtext = AppIconController.getSelectedIcon().getTitle(), linkAlias = "appIcon")
-            .onBind { view ->
-                if (view !is TextCell) return@onBind
-                view.apply {
-                    valueImageView.visibility = View.VISIBLE
-                    valueImageView.setImageDrawable(getAppIconDrawable())
-                    valueImageRight = (view.heightDp - APP_ICON_PREVIEW_SIZE_DP) / 2
+        if (!com.exteragram.messenger.utils.StealthMode.isStealthBuild()) {
+            items.add(uButton(AppearanceItem.APP_ICON, getString(R.string.AppIcon), R.drawable.menu_edit_appearance, subtext = AppIconController.getSelectedIcon().getTitle(), linkAlias = "appIcon")
+                .onBind { view ->
+                    if (view !is TextCell) return@onBind
+                    view.apply {
+                        valueImageView.visibility = View.VISIBLE
+                        valueImageView.setImageDrawable(getAppIconDrawable())
+                        valueImageRight = (view.heightDp - APP_ICON_PREVIEW_SIZE_DP) / 2
+                    }
                 }
-            }
-        )
-        items.add(uButton(AppearanceItem.ICON_PACKS, getString(R.string.IconPacks), R.drawable.msg_sticker, subtext = getString(R.string.IconPacksInfo), linkAlias = "iconPacks"))
+            )
+            items.add(uButton(AppearanceItem.ICON_PACKS, getString(R.string.IconPacks), R.drawable.msg_sticker, subtext = getString(R.string.IconPacksInfo), linkAlias = "iconPacks"))
+        }
         items.add(uButton(AppearanceItem.PILL_STACK, getString(R.string.PillStackPills), R.drawable.outline_header_search, subtext = getString(R.string.PillStackPillsInfo), linkAlias = "pillStack"))
         items.add(UItem.asShadow())
 

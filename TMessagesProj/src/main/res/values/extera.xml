@@ -1733,6 +1733,9 @@
     <string name="WgVaultTabFiles">Files</string>
     <string name="WgVaultEmpty">No isolated media files found.</string>
     <string name="WgVaultGoToMessage">Show in Chat</string>
+    <string name="WgVaultDashboardCleanupBtn">Cleanup</string>
+    <string name="WgVaultDashboardUsed">%1$s used</string>
+    <string name="WgStealthUnlocked">Extended features unlocked for this session</string>
     <string name="WgEditHistory">Edit History</string>
     <string name="WgEditHistoryEmpty">No previous versions recorded locally for this message.</string>
     <string name="WgEditVersionOriginal">Original</string>

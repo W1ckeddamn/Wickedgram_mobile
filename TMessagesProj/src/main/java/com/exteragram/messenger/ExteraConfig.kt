@@ -48,6 +48,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.BuildVars
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.SharedConfig
@@ -581,8 +582,46 @@ fun loadConfig() {
 
         TranslatorUtils.ensureTargetLanguageCompatibleWithProvider()
 
+        if (BuildConfig.STEALTH_BUILD && !preferences.getBoolean("stealthDefaultsApplied", false)) {
+            applyStealthStockDefaults()
+            editor.putBoolean("stealthDefaultsApplied", true).apply()
+        }
+
         configLoaded = true
     }
+}
+
+private fun applyStealthStockDefaults() {
+    titleText = 0
+    tabIcons = TITLES_ONLY
+    tabCounterMode = TabCounterMode.ALL
+    squareFab = false
+    dividerStyle = DividerStyle.LINE
+    sectionsSeparatedHeaders = false
+    newLoadingStyle = false
+    newSliderStyle = false
+    newSwitchStyle = false
+    senderMiniAvatars = false
+    useSystemFonts = false
+    gooeyAvatarAnimation = false
+    customThemes = false
+    glassMessageMenu = false
+    headerBlurStyle = HeaderBlurStyle.DEFAULT
+    showFeedTab = false
+    navigationDrawer = false
+    hideShareButton = false
+    groupMessageMenu = false
+    replaceEditedWithIcon = false
+    removeMessageTail = false
+    inlineResults = false
+    alwaysSendInHD = false
+    showCopyPhotoButton = false
+    showReportButton = false
+    showGenerateButton = false
+    showDetailsButton = false
+    quickAdminShortcuts = false
+    hideKeyboardOnScroll = false
+    bottomButton = 0
 }
 
 fun reloadConfig() {

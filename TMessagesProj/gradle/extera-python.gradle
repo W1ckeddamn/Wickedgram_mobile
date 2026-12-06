@@ -63,23 +63,26 @@ def pythonSdkAbiByMinApiFlavor = [
         beta : ['armeabi-v7a', 'arm64-v8a']
 ]
 
+def configurePythonFlavor = { flavor ->
+    flavor.python {
+        version = requiredPythonVersion
+        buildPython = buildPythonCommand
+        pip {
+            install("beautifulsoup4")
+            install("debugpy")
+            install("lxml")
+            install("packaging")
+            install("pillow")
+            install("requests")
+            install("PyYAML")
+        }
+    }
+}
+
 android {
     productFlavors {
-        full {
-            python {
-                version = requiredPythonVersion
-                buildPython = buildPythonCommand
-                pip {
-                    install("beautifulsoup4")
-                    install("debugpy")
-                    install("lxml")
-                    install("packaging")
-                    install("pillow")
-                    install("requests")
-                    install("PyYAML")
-                }
-            }
-        }
+        full { configurePythonFlavor(it) }
+        stealth { configurePythonFlavor(it) }
     }
 }
 
@@ -102,7 +105,7 @@ androidComponents {
         variant.packaging.jniLibs.excludes.add("**/libc++_shared.so")
     }
 
-    onVariants(selector().withFlavor("appType", "full")) { variant ->
+    def configurePythonVariant = { variant ->
         def apiFlavorName = variant.productFlavors.find { it.first == "minApi" }?.second
         def sdkAbis = pythonSdkAbiByMinApiFlavor[apiFlavorName] ?: []
         def abiList = sdkAbis.join(",")
@@ -143,6 +146,9 @@ androidComponents {
             }
         }
     }
+
+    onVariants(selector().withFlavor("appType", "full"), configurePythonVariant)
+    onVariants(selector().withFlavor("appType", "stealth"), configurePythonVariant)
 }
 
 tasks.configureEach { task ->

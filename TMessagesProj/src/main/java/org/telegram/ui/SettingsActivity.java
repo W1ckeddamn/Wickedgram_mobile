@@ -69,6 +69,7 @@ import com.exteragram.messenger.config.BottomNavigationBar;
 import com.exteragram.messenger.debug.DebugActivity;
 import com.exteragram.messenger.preferences.MainPreferencesActivity;
 import com.exteragram.messenger.utils.AppUtils;
+import com.exteragram.messenger.utils.StealthMode;
 import com.exteragram.messenger.utils.ui.tabs.HideOnScrollTracker;
 import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
 
@@ -350,7 +351,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             @Override
             public void onSearchExpand() {
                 animatorSearchPageVisible.setValue(true, true);
-                search.prepareExteraItems();
+                if (StealthMode.isUnlocked()) {
+                    search.prepareExteraItems();
+                }
                 search.search(query = "");
                 updateActionBarVisible();
                 listView.adapter.update(false);
@@ -530,6 +533,27 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         versionView.setGravity(Gravity.CENTER);
         ThemeBind.selectorBackground(versionView, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL), null, ThemeBind.of(Theme.key_listSelector), getResourceProvider());
         versionView.setOnClickListener(v -> {
+            if (StealthMode.isStealthBuild() && !StealthMode.isUnlocked()) {
+                if (StealthMode.onVersionTap()) {
+                    listView.adapter.update(true);
+                    try {
+                        Toast.makeText(getParentActivity(), getString(R.string.WgStealthUnlocked), Toast.LENGTH_SHORT).show();
+                    } catch (Exception e) {
+                        FileLog.e(e);
+                    }
+                    presentSettingFragment(new MainPreferencesActivity());
+                    return;
+                }
+                if (versionViewPressCount == 0) {
+                    versionViewPressCount++;
+                    try {
+                        Toast.makeText(getParentActivity(), getString(R.string.DebugMenuLongPress), Toast.LENGTH_SHORT).show();
+                    } catch (Exception e) {
+                        FileLog.e(e);
+                    }
+                }
+                return;
+            }
             versionViewPressCount++;
             if (versionViewPressCount < 2 && !BuildVars.DEBUG_PRIVATE_VERSION) {
                 try {
@@ -852,7 +876,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
+        if (StealthMode.isUnlocked()) {
+            items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
+        }
 
         items.add(UItem.asShadow(null));
 

@@ -1687,6 +1687,9 @@
     <string name="WgVaultTabFiles">Файлы</string>
     <string name="WgVaultEmpty">В хранилище Vault пока пусто.</string>
     <string name="WgVaultGoToMessage">Показать в чате</string>
+    <string name="WgVaultDashboardCleanupBtn">Очистка</string>
+    <string name="WgVaultDashboardUsed">Занято: %1$s</string>
+    <string name="WgStealthUnlocked">Расширенные функции открыты на эту сессию</string>
     <string name="WgEditHistory">История правок</string>
     <string name="WgEditHistoryEmpty">Для этого сообщения не сохранено прошлых версий.</string>
     <string name="WgEditVersionOriginal">Оригинал</string>

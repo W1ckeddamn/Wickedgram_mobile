@@ -207,11 +207,16 @@ class VaultViewerActivity @JvmOverloads constructor(
             gravity = Gravity.CENTER
             visibility = View.GONE
         }
-        val emptyImg = ImageView(context).apply {
-            setImageResource(R.drawable.msg_gallery)
-            setColorFilter(Theme.getColor(Theme.key_emptyListPlaceholder, resourceProvider))
-        }
-        empty.addView(emptyImg, LayoutHelper.createLinear(72, 72, Gravity.CENTER, 0, 0, 0, 12))
+            val emptyImg = ImageView(context).apply {
+                setImageResource(R.drawable.msg_gallery)
+                setColorFilter(Theme.getColor(Theme.key_featuredStickers_addButton, resourceProvider))
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_featuredStickers_addButton, resourceProvider), 0x1A))
+                }
+                scaleType = ImageView.ScaleType.CENTER
+            }
+            empty.addView(emptyImg, LayoutHelper.createLinear(76, 76, Gravity.CENTER, 0, 0, 0, 14))
         val emptyTxt = TextView(context).apply {
             text = getString(R.string.WgVaultEmpty)
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
@@ -645,13 +650,17 @@ class VaultViewerActivity @JvmOverloads constructor(
             }
 
             val card = FrameLayout(context).apply {
-                background = Theme.createRoundRectDrawable(dp(10f), Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12f).toFloat()
+                    setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider))
+                    setStroke(dp(0.75f).coerceAtLeast(1), ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_divider, resourceProvider), 0x55))
+                }
                 clipToOutline = true
             }
             frame.addView(card, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
 
             val img = BackupImageView(context).apply {
-                setRoundRadius(dp(10f))
+                setRoundRadius(dp(12f))
             }
             card.addView(img, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
 

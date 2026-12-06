@@ -118,6 +118,7 @@ android {
         buildConfigField 'int', 'APP_ID', localProperties.getProperty("APP_ID")
         buildConfigField 'String', 'APP_HASH', localProperties.getProperty("APP_HASH")
         buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'false'
+        buildConfigField 'boolean', 'STEALTH_BUILD', 'false'
 
         // Google Console: https://console.cloud.google.com/google/maps-apis/credentials
         resValue 'string', 'MAPS_V2_API', localProperties.getProperty("MAPS_V2_API")
@@ -242,6 +243,20 @@ android {
             }
         }
 
+        stealth {
+            dimension "appType"
+            applicationIdSuffix ".stealth"
+            proguardFiles 'proguard-rules-full.pro'
+            buildConfigField "boolean", "EXTERA_HOOK_EMBEDDED", "true"
+            buildConfigField "boolean", "STEALTH_BUILD", "true"
+            buildConfigField "int", "EXTERA_ANALYZER_APP_VERSION_CODE", APP_VERSION_CODE
+            externalNativeBuild {
+                cmake {
+                    arguments "-DANDROID_STL=c++_shared", "-DEXTERA_HOOK_EMBEDDED=ON"
+                }
+            }
+        }
+
         enabledAbiConfig.each { name, config ->
             register(name) {
                 dimension "minApi"
@@ -283,7 +298,7 @@ android {
 androidComponents {
     beforeVariants(selector().all()) { variant ->
         def names = variant.productFlavors.collect { it.second }
-        if (names.contains("full") && (names.contains("x86") || names.contains("x64"))) {
+        if ((names.contains("full") || names.contains("stealth")) && (names.contains("x86") || names.contains("x64"))) {
             variant.enable = false
             return
         }
@@ -395,6 +410,10 @@ dependencies {
     fullImplementation("com.exteragram.hook.thirdparty:lsplant:6.4-extera.8")
     fullImplementation("com.bytedance.android:shadowhook:2.0.1")
     fullImplementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
+    stealthImplementation("com.exteragram.hook:hook-core:1.0.0")
+    stealthImplementation("com.exteragram.hook.thirdparty:lsplant:6.4-extera.8")
+    stealthImplementation("com.bytedance.android:shadowhook:2.0.1")
+    stealthImplementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
 
     implementation ('com.google.guava:guava:33.8.0-android') {
         exclude group: 'com.google.code.findbugs', module: 'jsr305'
@@ -428,6 +447,8 @@ dependencies {
 
     fullImplementation 'com.linkedin.dexmaker:dexmaker:2.28.6'
     fullImplementation 'org.mvel:mvel2:2.5.4.Final'
+    stealthImplementation 'com.linkedin.dexmaker:dexmaker:2.28.6'
+    stealthImplementation 'org.mvel:mvel2:2.5.4.Final'
 
     implementation "io.github.immat0x1:simplifiles:0.1.6"
 
