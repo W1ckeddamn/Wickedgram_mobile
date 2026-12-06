@@ -5182,6 +5182,7 @@ public class MediaDataController extends BaseController {
                 ArrayList<String> shortcutsToUpdate = new ArrayList<>();
                 ArrayList<String> newShortcutsIds = new ArrayList<>();
                 ArrayList<String> shortcutsToDelete = new ArrayList<>();
+                final boolean allowSafeModeShortcut = PluginsController.isPluginEngineSupported() && !com.exteragram.messenger.utils.StealthMode.isStealthBuild();
 
                 if (recreateShortcuts) {
                     ShortcutManagerCompat.removeAllDynamicShortcuts(ApplicationLoader.applicationContext);
@@ -5189,7 +5190,6 @@ public class MediaDataController extends BaseController {
                     List<ShortcutInfoCompat> currentShortcuts = ShortcutManagerCompat.getDynamicShortcuts(ApplicationLoader.applicationContext);
                     if (currentShortcuts != null && !currentShortcuts.isEmpty()) {
                         newShortcutsIds.add("compose");
-                        final boolean allowSafeModeShortcut = PluginsController.isPluginEngineSupported() && !com.exteragram.messenger.utils.StealthMode.isStealthBuild();
                         if (allowSafeModeShortcut) newShortcutsIds.add("plugins_safemode");
                         for (int a = 0; a < hintsFinal.size(); a++) {
                             TLRPC.TL_topPeer hint = hintsFinal.get(a);

@@ -5,7 +5,11 @@ description: Use when implementing or porting selected 100gram capabilities into
 
 # Реализация и перенос функций Wickedgram
 
-Начни с выбранных ID в [журнале](../../../docs/features/registry.json) и [аудите](../../../docs/audit/FULL_FEATURE_INVENTORY_RU.md). Пользователь выбирает желаемое поведение; старый код — источник идей и свидетельств, а не спецификация безошибочности.
+Начни с выбранных ID в [журнале](../../../docs/features/registry.json) и [аудите](../../../docs/audit/FULL_FEATURE_INVENTORY_RU.md). Пользователь выбирает желаемое поведение; **`D:\100gram` используется ТОЛЬКО как источник идей и сценариев — реализацию и UI всегда пиши заново на чистой архитектуре Wickedgram/exteraGram** (Kotlin, `BasePreferencesActivity`, `PrefClasses`, чистые тестируемые policy-классы, без копирования старого спагетти-кода 100gram).
+
+> **Инвариант скоупа:** никогда не удаляй и не ломай покупки Telegram Stars, Telegram Premium, Gift-окна, оплаты через ботов (`PaymentFormActivity`, `BillingController`, `StarsController`) и проверку Play Integrity (`onIntegrityCheckClassic`), даже если донор (например, Telegraher) их вырезает.
+
+Если нужно сначала сверить полный diff донора без потерь (лимит GitHub API 300 файлов), используй `$wickedgram-fork-audit`. Если фича влияет на скрытый режим, видимость сообщений/медиа или настройки в Stealth APK, обязательно пройди чеклист `$wickedgram-stealth-hardening`.
 
 ## Перед изменением
 
@@ -39,7 +43,7 @@ description: Use when implementing or porting selected 100gram capabilities into
 
 Для данных/очередей проверь account isolation, идентичность `account + dialog + message`, миграцию, restart, logout, отмену и обработку недоступного сообщения. Не полагайся на глобальный selectedAccount при асинхронном завершении операции. Не расширяй число аккаунтов одной заменой массива на map: проверь ограниченные массивы и обходы всех зависимых модулей.
 
-Native-зависимости новой базы управляются submodules; старый `.gitattributes merge=ours` и vendored JNI не переносятся без необходимости. Все возможности донора и Telegraher (включая PIN/duress/data wipe, обходы TTL/ограничений, подмену client identity и отключение трекеров/бэкапов) входят в полный перенос по решению пользователя — оформляй каждую подсистему изолированно и с явной проверкой. Плагин из донора читай как код; импорт/исполнение — отдельное действие.
+Native-зависимости новой базы управляются submodules; старый `.gitattributes merge=ours` и vendored JNI не переносятся без необходимости. Все возможности донора и Telegraher (включая PIN/duress/kaboom wipe, обходы TTL/ограничений, подмену client identity, ghost/streamer-режимы и отключение трекеров/рекламы — **кроме** удаления покупок Stars/Premium/подарков/оплат и Play Integrity) входят в скоуп по решению пользователя — оформляй каждую подсистему изолированно, с маскировкой в Stealth (`$wickedgram-stealth-hardening`) и явной проверкой. Плагин из донора читай как код; импорт/исполнение — отдельное действие.
 
 ## Завершение
 

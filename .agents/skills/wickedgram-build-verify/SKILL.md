@@ -25,7 +25,19 @@ description: Use when building a Wickedgram APK, checking Android build prerequi
 
 Для universal ARM выбери `assembleFullAfatDebug`, для lite — соответствующий `assembleLite...`. Сначала проверь variant definitions; full x86/x64 отключены. Старый `:TMessagesProj_AppStandalone:assembleAfatDebug` относится к другому проекту.
 
-На Windows сначала проверь наличие gradlew.bat. Если его нет, используй доступную совместимую среду для `gradlew`, например Git Bash с Windows toolchain; не считай случайный WSL bash эквивалентом. Не добавляй новый wrapper и не меняй signing/версии только ради маскировки ошибки запуска.
+На Windows сначала проверь наличие gradlew.bat и локального JDK 17 (`build/toolchains/temurin17/jdk-17.0.21.1+2`). В PowerShell 5.1 не используй `&&`/`||`; хост-тесты гоняй через Git Bash (`C:\Program Files\Git\bin\bash.exe`) + `python`:
+
+```powershell
+$env:JAVA_HOME = 'D:\Wickedgram_mobile\build\toolchains\temurin17\jdk-17.0.21.1+2'
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+$bash = 'C:\Program Files\Git\bin\bash.exe'
+git diff --check --ignore-submodules=all
+python .agents/skills/wickedgram-feature-status/scripts/validate_registry.py --config-map docs/audit/config-feature-map.json
+python .agents/skills/wickedgram-feature-status/scripts/test_validate_registry.py
+foreach ($t in @('Tools/test-playlists.sh','Tools/test-url-cleaner.sh','Tools/test-automation.sh','Tools/test-logs.sh','Tools/test-vault.sh')) { & $bash $t }
+```
+
+Полную кросс-флейворную проверку (`host-checks`, `apk (lite)`, `apk (stealth)`, `apk (full)`) подтверждай через GitHub Actions (`gh run list` / `gh run view`), когда локальный полный Gradle-билд не запускался. Не добавляй новый wrapper и не меняй signing/версии только ради маскировки ошибки запуска.
 
 Запиши snapshot (включая dirty patch при изменённом коде), variant/ABI, точную команду, exit code и итог. Сохрани релевантный лог в игнорируемой `build/reports/wickedgram/` без секретов. Если есть ошибка, объясни конкретный этап; выбирай тесты по затронутому поведению, а не запускай повторно всё без причины.
 
