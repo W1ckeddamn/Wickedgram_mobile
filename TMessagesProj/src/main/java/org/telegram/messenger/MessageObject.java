@@ -9950,6 +9950,22 @@ public class MessageObject {
         return messageOwner.out;
     }
 
+    public boolean isWgDeleted() {
+        if (messageOwner == null || messageOwner.id == 0) {
+            return false;
+        }
+        return com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount)
+                .isMessageDeleted(getDialogId(), getId());
+    }
+
+    public long getWgDeletedDate() {
+        if (messageOwner == null || messageOwner.id == 0) {
+            return 0L;
+        }
+        return com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount)
+                .getDeletedDate(getDialogId(), getId());
+    }
+
     public Boolean isOutOwnerCached;
     public boolean isOutOwner() {
         if (previewForward) {

@@ -1584,6 +1584,9 @@ public class MessagesController extends BaseController implements NotificationCe
             com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).start();
             com.exteragram.messenger.logs.ReadHistoryManager.getInstance(currentAccount).start();
             com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).start();
+            com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).start();
+            com.exteragram.messenger.vault.BackgroundArchiver.getInstance(currentAccount).start();
+            com.exteragram.messenger.vault.VaultRotator.runRotation(currentAccount, null);
         });
         addSupportUser();
         if (currentAccount == 0) {
@@ -17850,34 +17853,41 @@ public class MessagesController extends BaseController implements NotificationCe
 
     protected void deleteMessagesByPush(long dialogId, ArrayList<Integer> ids, long channelId) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
-            AndroidUtilities.runOnUIThread(() -> {
-                getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, ids, channelId, false);
-                if (channelId == 0) {
-                    for (int b = 0, size2 = ids.size(); b < size2; b++) {
-                        Integer id = ids.get(b);
-                        MessageObject obj = dialogMessagesByIds.get(id);
-                        if (obj != null) {
-                            obj.deleted = true;
+            boolean antiDelete = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount).isChatAntiDelete(dialogId);
+            if (!antiDelete) {
+                AndroidUtilities.runOnUIThread(() -> {
+                    getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, ids, channelId, false);
+                    if (channelId == 0) {
+                        for (int b = 0, size2 = ids.size(); b < size2; b++) {
+                            Integer id = ids.get(b);
+                            MessageObject obj = dialogMessagesByIds.get(id);
+                            if (obj != null) {
+                                obj.deleted = true;
+                            }
                         }
-                    }
-                } else {
-                    ArrayList<MessageObject> objs = dialogMessage.get(-channelId);
-                    if (objs != null) {
-                        for (int i = 0; i < objs.size(); ++i) {
-                            MessageObject obj = objs.get(i);
-                            for (int b = 0, size2 = ids.size(); b < size2; b++) {
-                                if (obj.getId() == ids.get(b)) {
-                                    obj.deleted = true;
-                                    break;
+                    } else {
+                        ArrayList<MessageObject> objs = dialogMessage.get(-channelId);
+                        if (objs != null) {
+                            for (int i = 0; i < objs.size(); ++i) {
+                                MessageObject obj = objs.get(i);
+                                for (int b = 0, size2 = ids.size(); b < size2; b++) {
+                                    if (obj.getId() == ids.get(b)) {
+                                        obj.deleted = true;
+                                        break;
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            });
-            getMessagesStorage().deletePushMessages(dialogId, ids);
-            ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(dialogId, ids, false, true, 0, 0);
-            getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, ids, dialogIds);
+                });
+                getMessagesStorage().deletePushMessages(dialogId, ids);
+                ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(dialogId, ids, false, true, 0, 0);
+                getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, ids, dialogIds);
+            } else {
+                getMessagesStorage().markWickedgramMessagesIsDeleted(dialogId, ids, false);
+                AndroidUtilities.runOnUIThread(() ->
+                        getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_CHAT));
+            }
         });
     }
 
@@ -18821,6 +18831,14 @@ public class MessagesController extends BaseController implements NotificationCe
                     long senderUserId = message.from_id.user_id;
                     if (senderUserId != getUserConfig().getClientUserId()) {
                         com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserMessage(senderUserId);
+                    }
+                }
+                if (message.media != null && !(message.media instanceof TLRPC.TL_messageMediaEmpty)) {
+                    long vaultDid = MessageObject.getDialogId(message);
+                    com.exteragram.messenger.vault.BackgroundArchiver.getInstance(currentAccount).onNewMessage(vaultDid, message);
+                    if (com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).shouldInterceptMessage(message)) {
+                        com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount)
+                                .isolateMediaForMessage(new MessageObject(currentAccount, message, false, false));
                     }
                 }
                 if (newMessageCallback != null && newMessageCallback.onMessageReceived(message)) {
@@ -21473,25 +21491,57 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
             }
             if (deletedMessagesFinal != null) {
+                com.exteragram.messenger.vault.VaultPreferences vaultPrefs = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount);
+                com.exteragram.messenger.vault.VaultManager vaultMgr = com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount);
+                long nowSec = System.currentTimeMillis() / 1000L;
+                LongSparseArray<ArrayList<Integer>> regularDeletedForNotifs = new LongSparseArray<>();
                 for (int a = 0, size = deletedMessagesFinal.size(); a < size; a++) {
                     long dialogId = deletedMessagesFinal.keyAt(a);
                     ArrayList<Integer> arrayList = deletedMessagesFinal.valueAt(a);
                     if (arrayList == null) {
                         continue;
                     }
-                    getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, arrayList, -dialogId, false);
                     if (dialogId == 0) {
+                        ArrayList<Integer> regularIds = new ArrayList<>();
                         for (int b = 0, size2 = arrayList.size(); b < size2; b++) {
                             Integer id = arrayList.get(b);
                             MessageObject obj = dialogMessagesByIds.get(id);
-                            if (obj != null) {
-                                if (BuildVars.LOGS_ENABLED) {
-                                    FileLog.d("mark messages " + obj.getId() + " deleted");
+                            long objDid = obj != null ? obj.getDialogId() : 0L;
+                            if (objDid != 0L && vaultPrefs.isChatAntiDelete(objDid)) {
+                                vaultMgr.markDeletedInCache(objDid, id, nowSec);
+                                vaultMgr.isolateMediaForMessage(obj);
+                                updateMask |= UPDATE_MASK_CHAT;
+                            } else {
+                                regularIds.add(id);
+                                if (obj != null) {
+                                    if (BuildVars.LOGS_ENABLED) {
+                                        FileLog.d("mark messages " + obj.getId() + " deleted");
+                                    }
+                                    obj.deleted = true;
                                 }
-                                obj.deleted = true;
                             }
                         }
+                        if (!regularIds.isEmpty()) {
+                            regularDeletedForNotifs.put(0L, regularIds);
+                            getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, regularIds, 0L, false);
+                        }
+                    } else if (vaultPrefs.isChatAntiDelete(dialogId)) {
+                        ArrayList<MessageObject> objs = dialogMessage.get(dialogId);
+                        for (int b = 0, size2 = arrayList.size(); b < size2; b++) {
+                            vaultMgr.markDeletedInCache(dialogId, arrayList.get(b), nowSec);
+                        }
+                        if (objs != null) {
+                            for (int i = 0; i < objs.size(); ++i) {
+                                MessageObject obj = objs.get(i);
+                                if (obj != null && arrayList.contains(obj.getId())) {
+                                    vaultMgr.isolateMediaForMessage(obj);
+                                }
+                            }
+                        }
+                        updateMask |= UPDATE_MASK_CHAT;
                     } else {
+                        regularDeletedForNotifs.put(dialogId, arrayList);
+                        getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, arrayList, -dialogId, false);
                         ArrayList<MessageObject> objs = dialogMessage.get(dialogId);
                         if (objs != null) {
                             for (int i = 0; i < objs.size(); ++i) {
@@ -21508,7 +21558,9 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
                     }
                 }
-                getNotificationsController().removeDeletedMessagesFromNotifications(deletedMessagesFinal, false);
+                if (regularDeletedForNotifs.size() > 0) {
+                    getNotificationsController().removeDeletedMessagesFromNotifications(regularDeletedForNotifs, false);
+                }
             }
             if (deletedQuickRepliesMessagesFinal != null) {
                 for (int a = 0, size = deletedQuickRepliesMessagesFinal.size(); a < size; a++) {
@@ -21597,7 +21649,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 long key = deletedMessages.keyAt(a);
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
-                    ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, arrayList, false, true, 0, 0);
+                    ArrayList<Long> dialogIds = getMessagesStorage().markWickedgramMessagesIsDeleted(key, arrayList, false);
                     getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, arrayList, dialogIds);
                 });
             }
@@ -23518,10 +23570,19 @@ public class MessagesController extends BaseController implements NotificationCe
                 processNewDifferenceParams(-1, res.pts, -1, res.pts_count);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
                     ArrayList<Integer> dbMessages = getMessagesStorage().getCachedMessagesInRange(dialogId, minDate, maxDate);
-                    getMessagesStorage().markMessagesAsDeleted(dialogId, dbMessages, false, true, 0, 0);
+                    boolean antiDel = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount).isChatAntiDelete(dialogId);
+                    if (antiDel) {
+                        getMessagesStorage().markWickedgramMessagesIsDeleted(dialogId, dbMessages, false);
+                    } else {
+                        getMessagesStorage().markMessagesAsDeleted(dialogId, dbMessages, false, true, 0, 0);
+                    }
                     getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, 0, dbMessages, null);
                     AndroidUtilities.runOnUIThread(() -> {
-                        getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, dbMessages, channelId, false);
+                        if (!antiDel) {
+                            getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, dbMessages, channelId, false);
+                        } else {
+                            getNotificationCenter().postNotificationName(NotificationCenter.updateInterfaces, UPDATE_MASK_CHAT);
+                        }
                         if (res.offset > 0) {
                             deleteMessagesRange(dialogId, channelId, minDate, maxDate, forAll, callback);
                         } else {

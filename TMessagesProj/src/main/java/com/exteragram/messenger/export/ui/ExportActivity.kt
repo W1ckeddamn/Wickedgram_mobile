@@ -31,6 +31,7 @@ import com.exteragram.messenger.exportFolder
 import com.exteragram.messenger.exportFormat
 import com.exteragram.messenger.exportFullChats
 import com.exteragram.messenger.exportMediaTypes
+import com.exteragram.messenger.exportLocalVaultHistory
 import com.exteragram.messenger.exportSizeLimit
 import com.exteragram.messenger.exportTypes
 import com.exteragram.messenger.preferences.BasePreferencesActivity
@@ -90,6 +91,7 @@ class ExportActivity @JvmOverloads constructor(
         PUBLIC_GROUPS,
         PUBLIC_CHANNELS,
         ONLY_MY_MESSAGES,
+        LOCAL_VAULT_HISTORY,
         DATE_FROM,
         DATE_TILL,
         PHOTOS,
@@ -170,6 +172,7 @@ class ExportActivity @JvmOverloads constructor(
         result.media.sizeLimit = sizeLimitByIndex(sizeLimitIndex(exportSizeLimit))
         result.format = exportFormat
         result.outputFolder = exportFolder
+        result.includeLocalVaultHistory = exportLocalVaultHistory
         return result
     }
 
@@ -253,6 +256,7 @@ class ExportActivity @JvmOverloads constructor(
             items.add(UItem.asHeader(getString(R.string.ExportSectionPeriod)))
             items.add(uButton(ExportItem.DATE_FROM, getString(R.string.ExportDateFrom), value = dateText(settings.singlePeerFrom, true), searchable = false))
             items.add(uButton(ExportItem.DATE_TILL, getString(R.string.ExportDateTill), value = dateText(settings.singlePeerTill, false), searchable = false))
+            items.add(uCheck(ExportItem.LOCAL_VAULT_HISTORY.id, getString(R.string.WgExportLocalVaultHistory), settings.includeLocalVaultHistory, searchable = false))
             items.add(UItem.asShadow())
         }
 
@@ -264,6 +268,11 @@ class ExportActivity @JvmOverloads constructor(
             if (chatsGroup.isExpanded && settings.has(ExportSettings.GroupsChannelsMask)) {
                 items.add(UItem.asRoundCheckbox(ExportItem.ONLY_MY_MESSAGES.id, getString(R.string.ExportOptionOnlyMy)).apply {
                     setChecked(onlyMyMessages()).pad()
+                })
+            }
+            if (chatsGroup.isExpanded && settings.has(ExportSettings.AnyChatsMask)) {
+                items.add(UItem.asRoundCheckbox(ExportItem.LOCAL_VAULT_HISTORY.id, getString(R.string.WgExportLocalVaultHistory)).apply {
+                    setChecked(settings.includeLocalVaultHistory).pad()
                 })
             }
         }
@@ -391,6 +400,10 @@ class ExportActivity @JvmOverloads constructor(
             ExportItem.ONLY_MY_MESSAGES -> toggleBooleanSettingAndRefresh(item) { checked ->
                 settings.fullChats = if (checked) ExportSettings.DefaultFullChats else ExportSettings.AnyChatsMask
                 exportFullChats = settings.fullChats
+            }
+            ExportItem.LOCAL_VAULT_HISTORY -> toggleBooleanSettingAndRefresh(item) { checked ->
+                settings.includeLocalVaultHistory = checked
+                exportLocalVaultHistory = checked
             }
             ExportItem.DATE_FROM -> pickDate(true)
             ExportItem.DATE_TILL -> pickDate(false)

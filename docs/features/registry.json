@@ -1470,15 +1470,30 @@
       "id": "MSG33",
       "title": "Окончательно удалить локально сохранённое anti-delete сообщение из БД/Vault",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найдено; зависит от локального хранилища",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в ChatActivity (OPTION_DELETE_PERMANENTLY) и VaultManager.deleteMessagePermanently с очисткой wg_message_deletions/edits/vault и messages_v2.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultManager.java",
+          "symbol": "deleteMessagePermanently",
+          "summary": "Окончательное удаление сохранённого сообщения, истории правок и файлов Vault с обновлением открытого чата."
+        }
+      ],
+      "acceptance": [
+        "Удалить сохранённое anti-delete сообщение через меню сообщения 'Удалить окончательно' и убедиться в удалении из чата и БД."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: 23 behavioral assertions passed on JDK 17; runtime purge awaits device check."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "MSG34",
@@ -2166,225 +2181,465 @@
       "id": "V01",
       "title": "Сохранение текста удалённых входящих сообщений",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8A (Vault, антиудаление, история правок, архиватор, галерея, экспорт) перенесена и улучшена с owner-изоляцией и параметризованным SQLite.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java",
+          "symbol": "markWickedgramMessagesIsDeleted, wg_message_deletions",
+          "summary": "Сохранение строк messages_v2 и запись deleted_date для чатов под защитой anti-delete."
+        }
+      ],
+      "acceptance": [
+        "Удалить входящее сообщение у собеседника при включённом anti-delete и убедиться, что текст и медиа сохраняются в чате."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: 23 policy & rotation assertions passed on JDK 17."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V02",
       "title": "Метка удаления: вид, цвет, прозрачность",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Отрисовка настраиваемого значка удаления (корзина/крестик/глаз, цвет, прозрачность) в ChatMessageCell.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java",
+          "symbol": "wgDeletedBadgeDrawable",
+          "summary": "Значок удалённого сообщения у времени с настройками стиля, цвета и прозрачности."
+        }
+      ],
+      "acceptance": [
+        "Проверить изменение иконки и цвета метки на удалённых сообщениях через VaultPreferencesActivity."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; UI badge rendering awaits device test."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V03",
       "title": "Сохранение версий редактирования",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в MessagesStorage.saveWickedgramMessageEditVersionInternal, VaultManager.isolateMediaForEdit и EditHistoryBottomSheet.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/vault/EditHistoryBottomSheet.kt",
+          "symbol": "EditHistoryBottomSheet",
+          "summary": "Хронология редакций текста с inline-diff и сохранёнными версиями медиа."
+        }
+      ],
+      "acceptance": [
+        "Отредактировать сообщение, открыть История правок из меню и проверить прошлые версии."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: EditDiffModel disambiguation & change checks passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V04",
       "title": "Сохранение фото, видео, voice/round, файлов раздельно",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено как отдельный Vault",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Раздельные флаги типов медиа (фото, видео, голосовые/кружки, документы) в ExteraConfig, VaultPolicy и VaultPreferences.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultPolicy.java",
+          "symbol": "canVaultMedia",
+          "summary": "Проверка типа медиа по глобальным и per-chat флагам с исключением стикеров."
+        }
+      ],
+      "acceptance": [
+        "Отключить один тип медиа (например файлы) и убедиться, что фото сохраняются, а документы пропускаются."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: per-media type assertions passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V05",
       "title": "Пресеты Smart/DMs/All/Storage Saver/Custom",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Пресеты Smart/DMs/All/Storage Saver/Custom реализованы в VaultPolicy.configForPreset и VaultPreferences.applyPreset.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultPreferences.java",
+          "symbol": "applyPreset",
+          "summary": "Применение пресетов к глобальным политикам и переключение в Custom при ручных изменениях."
+        }
+      ],
+      "acceptance": [
+        "Выбрать каждый пресет и проверить автоматическое обновление областей, типов и лимита МБ."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: preset policies verified."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V06",
       "title": "Области: личные, группы, каналы, боты, архив",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено как правила Vault",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Полная поддержка областей сохранения DM, групп, каналов, ботов и архивных чатов.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultPolicy.java",
+          "symbol": "isAntiDeleteActive",
+          "summary": "Оценка защиты для каждого типа чата, архивных диалогов и исключений."
+        }
+      ],
+      "acceptance": [
+        "Включить/отключить отдельные области в VaultPreferencesActivity и убедиться в фильтрации сохранения."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: chat scopes & archived check passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V07",
       "title": "Отдельное включение сохранения для ботов",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Независимый переключатель vaultSaveForBots в ExteraConfig, VaultPolicy и VaultPreferencesActivity.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultPreferences.java",
+          "symbol": "resolveChatKind",
+          "summary": "Классификация диалогов с ботами и применение правила vaultSaveForBots."
+        }
+      ],
+      "acceptance": [
+        "При отключённом Боты убедиться, что боты игнорируются; при включённом — защищаются."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: bot isolation assertion passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V08",
       "title": "Фоновый архиватор, только новые сообщения или догрузка истории",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в BackgroundArchiver (ARCHIVER_NEW_ONLY и ARCHIVER_FULL_SYNC) с подключением к MessagesController.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/BackgroundArchiver.java",
+          "symbol": "start, triggerSync, onNewMessage",
+          "summary": "Фоновая очередь архивирования новых сообщений или полной синхронизации."
+        }
+      ],
+      "acceptance": [
+        "Включить фоновый архиватор в режиме полной синхронизации и проверить постановку медиа в очередь."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; background sync awaits device verification."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V09",
       "title": "Время активации для режима новых сообщений",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Сохраняется vaultBackgroundArchiverActivationTime и игнорируются сообщения старше времени активации в режиме NEW_ONLY.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/BackgroundArchiver.java",
+          "symbol": "onNewMessage",
+          "summary": "Проверка даты сообщения относительно времени активации режима новых сообщений."
+        }
+      ],
+      "acceptance": [
+        "Убедиться, что при активном режиме 'Только новые' старые сообщения до активации не ставятся в архиватор."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; runtime check awaits APK test."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V10",
       "title": "Автодогрузка медиа, максимальный размер, scope чатов, только Wi-Fi",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено как правила Vault",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в VaultPolicy.canVaultMedia и VaultManager.scheduleMediaDownload (размер файла, Wi-Fi guard, scope).",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultManager.java",
+          "symbol": "scheduleMediaDownload",
+          "summary": "Загрузка и изоляция медиа с проверкой лимита размера, Wi-Fi и scope."
+        }
+      ],
+      "acceptance": [
+        "Включить 'Только Wi-Fi' и лимит размера, проверить соблюдение на мобильной сети и крупных файлах."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: Wi-Fi & size limit guards passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V11",
       "title": "Включение архивных чатов и комментариев каналов",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Поддержка vaultScopeArchived и vaultArchiveChannelComments в VaultPolicy, VaultPreferences и BackgroundArchiver.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultPreferences.java",
+          "symbol": "isDialogArchived",
+          "summary": "Учёт папки архива и флага комментариев каналов при применении правил Vault."
+        }
+      ],
+      "acceptance": [
+        "Проверить включение и отключение архивных чатов и комментариев каналов в VaultPreferencesActivity."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: archive & channel comments assertions passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V12",
       "title": "Срок хранения, общий размер хранилища, защищённые от истечения диалоги",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в VaultRotator и VaultPolicy.computeRotationDeletions (TTL дней, лимит ГБ, защита neverExpire).",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultRotator.java",
+          "symbol": "runRotation",
+          "summary": "Очистка устаревших/лишних файлов Vault без затрагивания защищённых диалогов и обычного кэша."
+        }
+      ],
+      "acceptance": [
+        "Запустить ротацию при заданных TTL и лимите ГБ, убедиться в сохранении файлов с neverExpire."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: TTL and GB quota eviction preserves neverExpire."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V13",
       "title": "Исключения чатов: default/always/never, типы, размер отдельного файла",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в ChatVaultBottomSheet и VaultExceptionsActivity с привязкой к профилю чата/пользователя.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/vault/ChatVaultBottomSheet.kt",
+          "symbol": "ChatVaultBottomSheet",
+          "summary": "Настройка режима default/always/never, типов медиа и лимита МБ для выбранного чата."
+        }
+      ],
+      "acceptance": [
+        "Открыть настройки Vault чата из профиля или Исключений, сменить режим на Always/Never и проверить приоритет."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: per-chat override precedence verified."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V14",
       "title": "Индивидуальное never expire и сброс исключений",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в ChatVaultBottomSheet (ID_NEVER_EXPIRE, ID_RESET) и VaultPreferences.clearChatOverride.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultPreferences.java",
+          "symbol": "setChatNeverExpire, clearChatOverride",
+          "summary": "Сохранение блокировки автоудаления для диалога и полный сброс его overrides."
+        }
+      ],
+      "acceptance": [
+        "Включить Never Expire и затем выполнить Reset Chat Overrides, убедившись, что диалог исчез из VaultExceptionsActivity."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; UI verification awaits APK check."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V15",
       "title": "Изолированная галерея медиа Vault",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализована изолированная 3-колоночная галерея VaultViewerActivity с предпросмотром, сохранением и переходом к сообщению.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/vault/VaultViewerActivity.kt",
+          "symbol": "VaultViewerActivity",
+          "summary": "Отдельный экран просмотра сохранённых медиафайлов из wg_vault владельца."
+        }
+      ],
+      "acceptance": [
+        "Открыть Галерею Vault из настроек, просмотреть сохранённое фото/видео и перейти к сообщению в чате."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; gallery UI awaits APK test."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V16",
       "title": "Вкладки типов, сортировка, фильтры по размеру/чату, статистика места",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализованы вкладки типов (Все/Фото/Видео/Аудио/Файлы), статистика файлов/объёма и фильтрация по диалогу.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/vault/VaultViewerActivity.kt",
+          "symbol": "applyFilter, statsView",
+          "summary": "Фильтрация по вкладкам категорий и подсчёт объёма и числа файлов."
+        }
+      ],
+      "acceptance": [
+        "Переключить вкладки категорий в VaultViewerActivity и проверить пересчёт статистики объёма."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; UI verification awaits APK check."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V17",
@@ -2418,113 +2673,233 @@
       "id": "V19",
       "title": "Очистка Vault одного чата/всего хранилища",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализованы clearChatVault и clearVault с подтверждением из настроек, галереи и шторки чата.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultManager.java",
+          "symbol": "clearChatVault, clearVault",
+          "summary": "Удаление изолированных файлов и записей таблицы wg_vault для чата или всего аккаунта."
+        }
+      ],
+      "acceptance": [
+        "Очистить Vault отдельного чата и всего хранилища и убедиться в обнулении статистики."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; purge tested in Android runtime later."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V20",
       "title": "Глубокий scan медиа чата/всех чатов с выбором глубины 500/1000/5000/всё",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в BackgroundArchiver.forceScanDialog и forceDeepScanAll с лимитами 500/1000/5000/all.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/BackgroundArchiver.java",
+          "symbol": "forceScanDialog, forceDeepScanAll",
+          "summary": "Постраничное сканирование истории и догрузка медиа в Vault с контролем числа сообщений."
+        }
+      ],
+      "acceptance": [
+        "Запустить Deep Scan на 500 сообщений для одного чата и всех чатов, проверить появление медиа в галерее."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; network scan awaits APK check."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V21",
       "title": "Индексирование файлов, переиспользование через hardlink/копию и чистка потерянных/заменённых blobs",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено как механизм Vault",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Использует Os.link с fallback на FileChannel.transferTo, индексацию wg_vault и удаление orphan blobs.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultManager.java",
+          "symbol": "linkOrCopyFile, pruneOrphanDatabaseEntries",
+          "summary": "Эффективное клонирование медиа и чистка потерянных файлов."
+        }
+      ],
+      "acceptance": [
+        "Запустить Ручную очистку и проверить удаление несвязанных файлов в каталоге wg_vault."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; filesystem verification awaits APK."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V22",
       "title": "Подстановка локального Vault-файла в FileLoader/ImageLoader",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подключено в FileLoader.getPathToMessage и FileLoader.getPathToAttach для мгновенного показа сохранённых медиа.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java",
+          "symbol": "getPathToMessage, getPathToAttach",
+          "summary": "Приоритетное разрешение пути к файлу через VaultManager."
+        }
+      ],
+      "acceptance": [
+        "Удалить медиа из кэша Telegram или на сервере (при anti-delete) и убедиться в воспроизведении из Vault."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; FileLoader resolution awaits device test."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V23",
       "title": "Удалённые сообщения в ответах, истории и secret-chat путях",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найден аналог локального anti-delete слоя",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Проверка deletedCache через MessageObject.isWgDeleted и сохранение при удалении в личных, групповых и секретных диалогах.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java",
+          "symbol": "isWgDeleted, getWgDeletedDate",
+          "summary": "Унифицированная проверка статуса локального удаления для всех типов сообщений и ответов."
+        }
+      ],
+      "acceptance": [
+        "Проверить сохранение удалённого сообщения при ответе на него и очистке истории диалога."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; reply & secret paths await device test."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V24",
       "title": "Экспорт выбранных/всех файлов Vault в ZIP",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено как действие отдельного Vault",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализован VaultManager.exportVaultToZip и действие Экспорт в ZIP из VaultPreferencesActivity с передачей через FileProvider.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultManager.java",
+          "symbol": "exportVaultToZip",
+          "summary": "Упаковка файлов Vault в ZIP-архив с устранением коллизий имён и прогрессом."
+        }
+      ],
+      "acceptance": [
+        "Экспортировать Vault в ZIP и проверить открытие/отправку созданного архива."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; ZIP share intent awaits device check."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V25",
       "title": "Ручная очистка устаревших файлов",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено как действие отдельного Vault",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Запуск VaultRotator.runRotation вручную из VaultPreferencesActivity и автоматически при старте аккаунта.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultRotator.java",
+          "symbol": "runRotation",
+          "summary": "Удаление просроченных и превышающих квоту файлов с отчётом об освобождённом месте."
+        }
+      ],
+      "acceptance": [
+        "Нажать 'Ротация и очистка' в VaultPreferencesActivity и проверить отчёт о количестве и объёме."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: rotation logic assertions passed."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V26",
       "title": "Найти и удалить повреждённые/потерявшие файл записи БД",
       "area": "Vault и архивирование",
-      "parity": "not_found",
-      "parity_note": "Не найдено как действие отдельного Vault",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в MessagesStorage.pruneWickedgramVaultOrphans и VaultManager.pruneOrphanDatabaseEntries.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java",
+          "symbol": "pruneWickedgramVaultOrphans",
+          "summary": "Удаление записей wg_vault без файла на диске и несвязанных blob-файлов."
+        }
+      ],
+      "acceptance": [
+        "Удалить файл из wg_vault вручную и запустить очистку БД, убедившись в удалении битой записи."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; SQLite prune awaits device test."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "LOG01",
@@ -5143,15 +5518,30 @@
       "id": "SET07",
       "title": "Overrides Vault: режим/типы/размер, never expire, сброс",
       "area": "Настройки экспорт и данные отдельных чатов",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано в ChatVaultBottomSheet и VaultPreferences с полным управлением и сбросом per-chat правил.",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/vault/ChatVaultBottomSheet.kt",
+          "symbol": "handleItemClick",
+          "summary": "Шторка переопределений Vault для отдельного чата, доступная из профиля и VaultExceptionsActivity."
+        }
+      ],
+      "acceptance": [
+        "Открыть настройки Vault конкретного чата, изменить режим и размер, затем сбросить."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest: override precedence verified."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "SET08",
@@ -5171,15 +5561,30 @@
       "id": "SET09",
       "title": "Включить удалённые сообщения и версии редакций в экспорт",
       "area": "Настройки экспорт и данные отдельных чатов",
-      "parity": "not_found",
-      "parity_note": "Не найдено; зависит от Vault",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Интегрировано в ExportActivity (exportLocalVaultHistory) и ExportController.appendLocalVaultHistory (HTML и JSON).",
+      "target_revision": "89f9f87b4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/export/ExportController.java",
+          "symbol": "appendLocalVaultHistory",
+          "summary": "Дописывает локально сохранённые удалённые сообщения и ревизии правок в HTML/JSON экспорт."
+        }
+      ],
+      "acceptance": [
+        "Включить 'Включить удалённые и историю правок (Vault)' в ExportActivity и проверить наличие тегов в результате."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "89f9f87b4",
+          "detail": "VaultCoreTest passed; ExportController HTML/JSON output awaits APK test."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "SET10",

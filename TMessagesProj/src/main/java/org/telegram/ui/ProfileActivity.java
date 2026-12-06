@@ -694,6 +694,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int wg_avatar_history = 54;
     private final static int wg_track_add = 55;
     private final static int wg_track_remove = 56;
+    private final static int wg_vault_settings = 57;
 
     private final static int add_to_folder = 99;
 
@@ -3124,6 +3125,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     long targetDialogId = dialogId != 0 ? dialogId : (userId != 0 ? userId : -chatId);
                     if (targetDialogId != 0) {
                         presentFragment(new com.exteragram.messenger.preferences.logs.AvatarHistoryActivity(targetDialogId));
+                    }
+                } else if (id == wg_vault_settings) {
+                    long targetDialogId = dialogId != 0 ? dialogId : (userId != 0 ? userId : -chatId);
+                    if (targetDialogId != 0) {
+                        new com.exteragram.messenger.preferences.vault.ChatVaultBottomSheet(ProfileActivity.this, targetDialogId, null).show();
                     }
                 } else if (id == gallery_menu_save) {
                     if (getParentActivity() == null) {
@@ -13204,6 +13210,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     int avatarCount = com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).getAvatarHistoryCountCached(userId);
                     String avatarTitle = avatarCount > 0 ? LocaleController.formatString(R.string.WgAvatarHistoryCount, avatarCount) : LocaleController.getString(R.string.WgAvatarHistoryTitle);
                     otherItem.addSubItem(wg_avatar_history, R.drawable.msg_photos, avatarTitle);
+                    otherItem.addSubItem(wg_vault_settings, R.drawable.msg_archive, LocaleController.getString(R.string.WgChatVaultTitle));
                     boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(userId);
                     otherItem.addSubItem(wg_shadowban_add, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanAdd));
                     otherItem.addSubItem(wg_shadowban_remove, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanRemove));
@@ -13308,6 +13315,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         int groupAvatarCount = com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).getAvatarHistoryCountCached(targetGroupId);
                         String groupAvatarTitle = groupAvatarCount > 0 ? LocaleController.formatString(R.string.WgAvatarHistoryCount, groupAvatarCount) : LocaleController.getString(R.string.WgAvatarHistoryTitle);
                         otherItem.addSubItem(wg_avatar_history, R.drawable.msg_photos, groupAvatarTitle);
+                        otherItem.addSubItem(wg_vault_settings, R.drawable.msg_archive, LocaleController.getString(R.string.WgChatVaultTitle));
                         boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(targetGroupId);
                         otherItem.addSubItem(wg_shadowban_add, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanAdd));
                         otherItem.addSubItem(wg_shadowban_remove, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanRemove));
@@ -13318,6 +13326,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         int groupAvatarCount = com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).getAvatarHistoryCountCached(targetGroupId);
                         String groupAvatarTitle = groupAvatarCount > 0 ? LocaleController.formatString(R.string.WgAvatarHistoryCount, groupAvatarCount) : LocaleController.getString(R.string.WgAvatarHistoryTitle);
                         otherItem.addSubItem(wg_avatar_history, R.drawable.msg_photos, groupAvatarTitle);
+                        otherItem.addSubItem(wg_vault_settings, R.drawable.msg_archive, LocaleController.getString(R.string.WgChatVaultTitle));
                     }
                     if (chat.creator) {
                         otherItem.addColoredGap();
@@ -13357,6 +13366,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         int chanAvatarCount = com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).getAvatarHistoryCountCached(targetChanId);
                         String chanAvatarTitle = chanAvatarCount > 0 ? LocaleController.formatString(R.string.WgAvatarHistoryCount, chanAvatarCount) : LocaleController.getString(R.string.WgAvatarHistoryTitle);
                         otherItem.addSubItem(wg_avatar_history, R.drawable.msg_photos, chanAvatarTitle);
+                        otherItem.addSubItem(wg_vault_settings, R.drawable.msg_archive, LocaleController.getString(R.string.WgChatVaultTitle));
                         boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(targetChanId);
                         otherItem.addSubItem(wg_shadowban_add, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanAdd));
                         otherItem.addSubItem(wg_shadowban_remove, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanRemove));
@@ -13367,6 +13377,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         int chanAvatarCount = com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).getAvatarHistoryCountCached(targetChanId);
                         String chanAvatarTitle = chanAvatarCount > 0 ? LocaleController.formatString(R.string.WgAvatarHistoryCount, chanAvatarCount) : LocaleController.getString(R.string.WgAvatarHistoryTitle);
                         otherItem.addSubItem(wg_avatar_history, R.drawable.msg_photos, chanAvatarTitle);
+                        otherItem.addSubItem(wg_vault_settings, R.drawable.msg_archive, LocaleController.getString(R.string.WgChatVaultTitle));
                     }
                     if (currentChat.creator) {
                         otherItem.addColoredGap();

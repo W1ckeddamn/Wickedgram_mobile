@@ -1498,6 +1498,8 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_PLUGINS_ITEMS = 208;
     private final static int OPTION_GO_TO_POST = 209;
     private final static int OPTION_SHADOWBAN = 210;
+    private final static int OPTION_EDIT_HISTORY = 211;
+    private final static int OPTION_DELETE_PERMANENTLY = 212;
 
     private final Client client = new Client.Builder().build();
 
@@ -36614,6 +36616,27 @@ public class ChatActivity extends BaseFragment implements
                 }
                 break;
             }
+            case OPTION_EDIT_HISTORY: {
+                if (selectedObject != null) {
+                    showDialog(new com.exteragram.messenger.preferences.vault.EditHistoryBottomSheet(this, selectedObject));
+                }
+                break;
+            }
+            case OPTION_DELETE_PERMANENTLY: {
+                if (selectedObject != null && getParentActivity() != null) {
+                    final MessageObject msgToErase = selectedObject;
+                    AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), themeDelegate);
+                    builder.setTitle(LocaleController.getString(R.string.WgDeletePermanently));
+                    builder.setMessage(LocaleController.getString(R.string.WgDeletePermanentlyAlert));
+                    builder.setPositiveButton(LocaleController.getString(R.string.Delete), (d, w) -> {
+                        com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).deleteMessagePermanently(msgToErase);
+                        selectedObject = null;
+                    });
+                    builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+                    showDialog(builder.create());
+                }
+                break;
+            }
             case OPTION_APPLY_LOCALIZATION_OR_THEME: {
                 File locFile = null;
                 if (!TextUtils.isEmpty(selectedObject.messageOwner.attachPath)) {
@@ -50202,6 +50225,16 @@ public class ChatActivity extends BaseFragment implements
                 items.add(LocaleController.getString(R.string.Details));
                 options.add(OPTION_DETAILS);
                 icons.add(R.drawable.msg_info);
+            }
+            if (!selectedObject.isSponsored() && selectedObject.isEdited() && ExteraConfig.getShowEditHistoryButton()) {
+                items.add(LocaleController.getString(R.string.WgEditHistory));
+                options.add(OPTION_EDIT_HISTORY);
+                icons.add(R.drawable.msg_edit);
+            }
+            if (!selectedObject.isSponsored() && selectedObject.isWgDeleted()) {
+                items.add(LocaleController.getString(R.string.WgDeletePermanently));
+                options.add(OPTION_DELETE_PERMANENTLY);
+                icons.add(R.drawable.msg_delete);
             }
             if (!selectedObject.isSponsored() && !selectedObject.isOut() && !selectedObject.isOutOwner()) {
                 long fromId = selectedObject.getFromChatId();

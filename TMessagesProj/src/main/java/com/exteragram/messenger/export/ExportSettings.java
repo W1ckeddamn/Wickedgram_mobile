@@ -72,6 +72,7 @@ public class ExportSettings {
     public int singlePeerTill;
     public int singleTopicRootId;
     public String singleTopicTitle = "";
+    public boolean includeLocalVaultHistory;
 
     public boolean onlySinglePeer() {
         return !(singlePeer instanceof TLRPC.TL_inputPeerEmpty);
@@ -99,6 +100,7 @@ public class ExportSettings {
         result.singlePeerTill = singlePeerTill;
         result.singleTopicRootId = singleTopicRootId;
         result.singleTopicTitle = singleTopicTitle;
+        result.includeLocalVaultHistory = includeLocalVaultHistory;
         return result;
     }
 

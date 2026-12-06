@@ -31,8 +31,12 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DispatchQueue;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
 
@@ -659,6 +663,9 @@ public class ExportController {
                 setState(stateTopic(ExportApi.DownloadProgress.EMPTY));
                 return true;
             }, () -> {
+                if (ioCatchError(appendLocalVaultHistory(info))) {
+                    return;
+                }
                 if (ioCatchError(writer.writeDialogEnd())) {
                     return;
                 }
@@ -702,12 +709,109 @@ public class ExportController {
                 setState(stateDialogs(ExportApi.DownloadProgress.EMPTY));
                 return true;
             }, () -> {
+                if (ioCatchError(appendLocalVaultHistory(info))) {
+                    return;
+                }
                 if (ioCatchError(writer.writeDialogEnd())) {
                     return;
                 }
                 chatsExported++;
                 exportNextDialog();
             });
+        }
+
+        private Result appendLocalVaultHistory(ExportData.DialogInfo info) {
+            if (!settings.includeLocalVaultHistory || info == null) {
+                return Result.SUCCESS;
+            }
+            long dialogId = info.peerId != 0L ? info.peerId : DialogObject.getPeerDialogId(info.input);
+            if (dialogId == 0L) {
+                return Result.SUCCESS;
+            }
+            MessagesStorage.WickedgramExportSupplement sup = MessagesStorage.getInstance(account).getWickedgramExportSupplementSync(dialogId);
+            if (sup == null || (sup.deletedMessages.isEmpty() && sup.editRevisions.isEmpty())) {
+                return Result.SUCCESS;
+            }
+            ExportData.MessagesSlice slice = new ExportData.MessagesSlice();
+            long selfId = UserConfig.getInstance(account).getClientUserId();
+            MessagesController mc = MessagesController.getInstance(account);
+
+            for (TLRPC.Message tlMsg : sup.deletedMessages) {
+                Long delSec = sup.deletedDates.get(tlMsg.id);
+                String tag = LocaleController.formatString(
+                        R.string.WgExportDeletedTag,
+                        LocaleController.formatDateTime(delSec != null ? delSec : tlMsg.date, true));
+                ExportData.Message em = buildLocalExportMessage(tlMsg, dialogId, selfId, tag);
+                slice.list.add(em);
+                ensureExportPeer(mc, slice.peers, em.fromId);
+            }
+            for (TLRPC.Message tlMsg : sup.editRevisions) {
+                int vDate = tlMsg.edit_date != 0 ? tlMsg.edit_date : tlMsg.date;
+                String tag = LocaleController.formatString(
+                        R.string.WgExportEditTag,
+                        LocaleController.formatDateTime(vDate, true));
+                ExportData.Message em = buildLocalExportMessage(tlMsg, dialogId, selfId, tag);
+                em.edited = vDate;
+                slice.list.add(em);
+                ensureExportPeer(mc, slice.peers, em.fromId);
+            }
+            if (slice.list.isEmpty()) {
+                return Result.SUCCESS;
+            }
+            return writer.writeDialogSlice(slice);
+        }
+
+        private ExportData.Message buildLocalExportMessage(TLRPC.Message tlMsg, long dialogId, long selfId, String tag) {
+            ExportData.Message em = new ExportData.Message();
+            em.id = tlMsg.id;
+            em.date = tlMsg.date;
+            em.peerId = dialogId;
+            em.selfId = selfId;
+            em.out = tlMsg.out;
+            long fromId = MessageObject.getFromChatId(tlMsg);
+            em.fromId = fromId != 0L ? fromId : (tlMsg.out ? selfId : dialogId);
+
+            ExportData.TextPart header = new ExportData.TextPart();
+            header.type = ExportData.TextPart.Type.Bold;
+            header.text = tag + (tlMsg.message != null && !tlMsg.message.isEmpty() ? "\n" : "");
+            em.text.add(header);
+
+            if (tlMsg.message != null && !tlMsg.message.isEmpty()) {
+                ExportData.TextPart body = new ExportData.TextPart();
+                body.type = ExportData.TextPart.Type.Text;
+                body.text = tlMsg.message;
+                em.text.add(body);
+            }
+            return em;
+        }
+
+        private void ensureExportPeer(MessagesController mc, java.util.HashMap<Long, ExportData.Peer> peers, long peerId) {
+            if (peerId == 0L || peers.containsKey(peerId)) {
+                return;
+            }
+            if (peerId > 0L) {
+                TLRPC.User u = mc.getUser(peerId);
+                ExportData.User eu = new ExportData.User();
+                eu.bareId = peerId;
+                eu.info.userId = peerId;
+                if (u != null) {
+                    eu.info.firstName = u.first_name != null ? u.first_name : "";
+                    eu.info.lastName = u.last_name != null ? u.last_name : "";
+                    eu.username = u.username != null ? u.username : "";
+                    eu.isBot = u.bot;
+                    eu.isSelf = u.self;
+                } else {
+                    eu.info.firstName = "User " + peerId;
+                }
+                peers.put(peerId, new ExportData.Peer(eu));
+            } else {
+                TLRPC.Chat c = mc.getChat(-peerId);
+                ExportData.Chat ec = new ExportData.Chat();
+                ec.bareId = -peerId;
+                ec.title = c != null && c.title != null ? c.title : ("Chat " + peerId);
+                ec.username = c != null && c.username != null ? c.username : "";
+                peers.put(peerId, new ExportData.Peer(ec));
+            }
         }
     }
 }

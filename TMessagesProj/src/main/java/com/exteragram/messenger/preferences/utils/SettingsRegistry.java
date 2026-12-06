@@ -77,7 +77,10 @@ public class SettingsRegistry {
             Map.entry(com.exteragram.messenger.preferences.automation.ShadowbanActivity.class, R.drawable.msg_block2),
             Map.entry(com.exteragram.messenger.preferences.automation.AutomationRulesActivity.class, R.drawable.msg_bot),
             Map.entry(com.exteragram.messenger.preferences.logs.LogsPreferencesActivity.class, R.drawable.msg_calendar2),
-            Map.entry(com.exteragram.messenger.preferences.logs.TrackedUsersActivity.class, R.drawable.msg_usersearch)
+            Map.entry(com.exteragram.messenger.preferences.logs.TrackedUsersActivity.class, R.drawable.msg_usersearch),
+            Map.entry(com.exteragram.messenger.preferences.vault.VaultPreferencesActivity.class, R.drawable.msg_archive),
+            Map.entry(com.exteragram.messenger.preferences.vault.VaultExceptionsActivity.class, R.drawable.msg_folders),
+            Map.entry(com.exteragram.messenger.preferences.vault.VaultViewerActivity.class, R.drawable.msg_media_gallery)
     );
 
     public static List<String> newFeatures = List.of(
@@ -89,6 +92,7 @@ public class SettingsRegistry {
             // Chats
             "filtersAndAutomation",
             "logsAndHistory",
+            "vaultAndAntiDelete",
             "Camera-ExtendedSettings-StartWithWideAngle",
             "zoomSlider",
             "widePosts",

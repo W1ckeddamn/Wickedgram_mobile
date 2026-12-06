@@ -4578,7 +4578,8 @@ public class MessagesStorage extends BaseController {
                         return;
                     }
                 }
-                if (DialogObject.isEncryptedDialog(did) || messagesOnly == 2) {
+                boolean isAntiDelete = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount).isChatAntiDelete(did);
+                if ((DialogObject.isEncryptedDialog(did) || messagesOnly == 2) && !isAntiDelete) {
                     cursor = database.queryFinalized("SELECT data FROM messages_v2 WHERE uid = " + did);
                     ArrayList<File> filesToDelete = new ArrayList<>();
                     ArrayList<String> namesToDelete = new ArrayList<>();
@@ -4643,10 +4644,14 @@ public class MessagesStorage extends BaseController {
                         cursor2.dispose();
                         cursor2 = null;
 
-                        database.executeFast("DELETE FROM messages_v2 WHERE uid = " + did + " AND mid != " + last_mid_i + " AND mid != " + last_mid).stepThis().dispose();
+                        if (isAntiDelete) {
+                            markAllMessagesDeletedForDialogLocked(did, last_mid_i, last_mid);
+                        } else {
+                            database.executeFast("DELETE FROM messages_v2 WHERE uid = " + did + " AND mid != " + last_mid_i + " AND mid != " + last_mid).stepThis().dispose();
+                            database.executeFast("DELETE FROM messages_topics WHERE uid = " + did + " AND mid != " + last_mid_i + " AND mid != " + last_mid).stepThis().dispose();
+                        }
                         database.executeFast("DELETE FROM widget_state WHERE uid = " + did + " AND mid != " + last_mid_i + " AND mid != " + last_mid).stepThis().dispose();
                         database.executeFast("DELETE FROM widget_heights WHERE uid = " + did + " AND mid != " + last_mid_i + " AND mid != " + last_mid).stepThis().dispose();
-                        database.executeFast("DELETE FROM messages_topics WHERE uid = " + did + " AND mid != " + last_mid_i + " AND mid != " + last_mid).stepThis().dispose();
                         database.executeFast("DELETE FROM messages_holes WHERE uid = " + did).stepThis().dispose();
                         database.executeFast("DELETE FROM bot_keyboard WHERE uid = " + did).stepThis().dispose();
                         database.executeFast("DELETE FROM bot_keyboard_topics WHERE uid = " + did).stepThis().dispose();
@@ -4672,10 +4677,14 @@ public class MessagesStorage extends BaseController {
                 }
 
                 database.executeFast("UPDATE dialogs SET unread_count = 0, unread_count_i = 0 WHERE did = " + did).stepThis().dispose();
-                database.executeFast("DELETE FROM messages_v2 WHERE uid = " + did).stepThis().dispose();
+                if (isAntiDelete) {
+                    markAllMessagesDeletedForDialogLocked(did, 0L, 0L);
+                } else {
+                    database.executeFast("DELETE FROM messages_v2 WHERE uid = " + did).stepThis().dispose();
+                    database.executeFast("DELETE FROM messages_topics WHERE uid = " + did).stepThis().dispose();
+                }
                 database.executeFast("DELETE FROM widget_state WHERE uid = " + did).stepThis().dispose();
                 database.executeFast("DELETE FROM widget_heights WHERE uid = " + did).stepThis().dispose();
-                database.executeFast("DELETE FROM messages_topics WHERE uid = " + did).stepThis().dispose();
                 database.executeFast("DELETE FROM bot_keyboard WHERE uid = " + did).stepThis().dispose();
                 database.executeFast("DELETE FROM bot_keyboard_topics WHERE uid = " + did).stepThis().dispose();
                 database.executeFast("DELETE FROM media_counts_v2 WHERE uid = " + did).stepThis().dispose();
@@ -16648,8 +16657,23 @@ public class MessagesStorage extends BaseController {
                                     if (oldMessage.out && !message.out) {
                                         message.out = oldMessage.out;
                                     }
+                                    int newVersionDate = message.edit_date != 0 ? message.edit_date : message.date;
+                                    int oldVersionDate = com.exteragram.messenger.vault.EditDiffModel.resolveOldVersionDate(oldMessage.edit_date, oldMessage.date, newVersionDate);
                                     if (!sameMedia) {
+                                        com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).isolateMediaForEdit(oldMessage, oldVersionDate);
+                                        com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).onMediaReplaced(dialogId, message.id);
                                         addFilesToDelete(oldMessage, filesToDelete, idsToDelete, namesToDelete, false);
+                                    }
+                                    if (com.exteragram.messenger.vault.EditDiffModel.isMeaningfulEdit(
+                                            oldMessage.message,
+                                            message.message,
+                                            oldMessage.edit_date,
+                                            message.edit_date,
+                                            sameMedia,
+                                            oldMessage.media != null && !(oldMessage.media instanceof TLRPC.TL_messageMediaEmpty),
+                                            message.media != null && !(message.media instanceof TLRPC.TL_messageMediaEmpty))) {
+                                        saveWickedgramMessageEditVersionInternal(oldMessage, oldVersionDate);
+                                        saveWickedgramMessageEditVersionInternal(message, newVersionDate);
                                     }
                                     NativeByteBuffer customParams = cursor.byteBufferValue(6);
                                     MessageCustomParamsHelper.readLocalParams(message, customParams);
@@ -16681,6 +16705,8 @@ public class MessagesStorage extends BaseController {
                             cursor.dispose();
                             cursor = null;
                             if (!exist) {
+                                int newVersionDate = message.edit_date != 0 ? message.edit_date : message.date;
+                                saveWickedgramMessageEditVersionInternal(message, newVersionDate);
                                 continue;
                             }
                         }
@@ -19404,6 +19430,12 @@ public class MessagesStorage extends BaseController {
             database.executeFast("CREATE INDEX IF NOT EXISTS idx_wg_read_dates ON wg_read_dates(owner_id, uid, mid);").stepThis().dispose();
             database.executeFast("CREATE TABLE IF NOT EXISTS wg_profile_changes_log(owner_id INTEGER, user_id INTEGER, field_name TEXT, old_value TEXT, new_value TEXT, date INTEGER);").stepThis().dispose();
             database.executeFast("CREATE INDEX IF NOT EXISTS idx_wg_profile_changes ON wg_profile_changes_log(owner_id, user_id, date);").stepThis().dispose();
+            database.executeFast("CREATE TABLE IF NOT EXISTS wg_message_deletions(owner_id INTEGER, mid INTEGER, uid INTEGER, deleted_date INTEGER, PRIMARY KEY(owner_id, mid, uid));").stepThis().dispose();
+            database.executeFast("CREATE INDEX IF NOT EXISTS idx_wg_msg_deletions ON wg_message_deletions(owner_id, uid, mid);").stepThis().dispose();
+            database.executeFast("CREATE TABLE IF NOT EXISTS wg_message_edits(owner_id INTEGER, mid INTEGER, uid INTEGER, edit_date INTEGER, data BLOB, PRIMARY KEY(owner_id, mid, uid, edit_date));").stepThis().dispose();
+            database.executeFast("CREATE INDEX IF NOT EXISTS idx_wg_msg_edits ON wg_message_edits(owner_id, uid, mid, edit_date);").stepThis().dispose();
+            database.executeFast("CREATE TABLE IF NOT EXISTS wg_vault(owner_id INTEGER, mid INTEGER, uid INTEGER, file_name TEXT, vault_path TEXT, PRIMARY KEY(owner_id, mid, uid, file_name));").stepThis().dispose();
+            database.executeFast("CREATE INDEX IF NOT EXISTS idx_wg_vault ON wg_vault(owner_id, uid, mid);").stepThis().dispose();
             long cutoff = (System.currentTimeMillis() / 1000L) - com.exteragram.messenger.logs.ActivityLogModel.SESSION_STALE_SEC;
             closeStmt = database.executeFast("UPDATE wg_user_activity_log SET time_end = time_start + 30 WHERE (time_end IS NULL OR time_end <= time_start) AND time_start < ?;");
             closeStmt.bindLong(1, cutoff);
@@ -19900,6 +19932,581 @@ public class MessagesStorage extends BaseController {
                 AndroidUtilities.runOnUIThread(callback);
             }
         });
+    }
+
+    public static final class WickedgramExportSupplement {
+        public final ArrayList<TLRPC.Message> deletedMessages = new ArrayList<>();
+        public final java.util.HashMap<Integer, Long> deletedDates = new java.util.HashMap<>();
+        public final ArrayList<TLRPC.Message> editRevisions = new ArrayList<>();
+    }
+
+    private void markAllMessagesDeletedForDialogLocked(long did, long excludeMid1, long excludeMid2) {
+        if (database == null) return;
+        long owner = getWickedgramOwnerId();
+        long now = System.currentTimeMillis() / 1000L;
+        SQLiteCursor cursor = null;
+        SQLitePreparedStatement ins = null;
+        try {
+            cursor = (excludeMid1 != 0L || excludeMid2 != 0L)
+                    ? database.queryFinalized("SELECT mid, data FROM messages_v2 WHERE uid = ? AND mid != ? AND mid != ?", did, excludeMid1, excludeMid2)
+                    : database.queryFinalized("SELECT mid, data FROM messages_v2 WHERE uid = ?", did);
+            ins = database.executeFast("INSERT OR REPLACE INTO wg_message_deletions VALUES(?, ?, ?, ?);");
+            com.exteragram.messenger.vault.VaultManager vault = com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount);
+            while (cursor.next()) {
+                int mid = cursor.intValue(0);
+                ins.requery();
+                ins.bindLong(1, owner);
+                ins.bindInteger(2, mid);
+                ins.bindLong(3, did);
+                ins.bindLong(4, now);
+                ins.step();
+                vault.markDeletedInCache(did, mid, now);
+                NativeByteBuffer data = cursor.byteBufferValue(1);
+                if (data != null) {
+                    try {
+                        TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                        if (message != null) {
+                            message.readAttachPath(data, getUserConfig().clientUserId);
+                            vault.isolateMediaForMessage(new MessageObject(currentAccount, message, false, false));
+                        }
+                    } catch (Exception ignore) {
+                    } finally {
+                        data.reuse();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        } finally {
+            if (ins != null) ins.dispose();
+            if (cursor != null) cursor.dispose();
+        }
+    }
+
+    public ArrayList<Long> markWickedgramMessagesIsDeleted(long dialogId, java.util.List<Integer> messages, boolean useQueue) {
+        if (messages == null || messages.isEmpty()) {
+            return new ArrayList<>();
+        }
+        ArrayList<Integer> copy = new ArrayList<>(messages);
+        if (useQueue) {
+            storageQueue.postRunnable(() -> markWickedgramMessagesIsDeletedInternal(dialogId, copy));
+            return new ArrayList<>();
+        }
+        return markWickedgramMessagesIsDeletedInternal(dialogId, copy);
+    }
+
+    private ArrayList<Long> markWickedgramMessagesIsDeletedInternal(long dialogId, java.util.List<Integer> messages) {
+        ArrayList<Long> dialogsToUpdate = new ArrayList<>();
+        if (database == null || messages == null || messages.isEmpty()) {
+            return dialogsToUpdate;
+        }
+        long owner = getWickedgramOwnerId();
+        long now = System.currentTimeMillis() / 1000L;
+        com.exteragram.messenger.vault.VaultPreferences prefs = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount);
+        com.exteragram.messenger.vault.VaultManager vault = com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount);
+        SQLiteCursor cursor = null;
+        SQLitePreparedStatement ins = null;
+        try {
+            ins = database.executeFast("INSERT OR REPLACE INTO wg_message_deletions VALUES(?, ?, ?, ?);");
+            ArrayList<Integer> regularToDelete = new ArrayList<>();
+            for (int i = 0; i < messages.size(); i++) {
+                int mid = messages.get(i);
+                cursor = dialogId != 0L
+                        ? database.queryFinalized("SELECT uid, data FROM messages_v2 WHERE mid = ? AND uid = ?", mid, dialogId)
+                        : database.queryFinalized("SELECT uid, data FROM messages_v2 WHERE mid = ? AND is_channel = 0", mid);
+                while (cursor.next()) {
+                    long did = cursor.longValue(0);
+                    if (prefs.isChatAntiDelete(did)) {
+                        ins.requery();
+                        ins.bindLong(1, owner);
+                        ins.bindInteger(2, mid);
+                        ins.bindLong(3, did);
+                        ins.bindLong(4, now);
+                        ins.step();
+                        vault.markDeletedInCache(did, mid, now);
+                        if (!dialogsToUpdate.contains(did)) {
+                            dialogsToUpdate.add(did);
+                        }
+                        NativeByteBuffer data = cursor.byteBufferValue(1);
+                        if (data != null) {
+                            try {
+                                TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                                if (message != null) {
+                                    message.readAttachPath(data, getUserConfig().clientUserId);
+                                    vault.isolateMediaForMessage(new MessageObject(currentAccount, message, false, false));
+                                }
+                            } catch (Exception e) {
+                                FileLog.e(e);
+                            } finally {
+                                data.reuse();
+                            }
+                        }
+                    } else if (!regularToDelete.contains(mid)) {
+                        regularToDelete.add(mid);
+                    }
+                }
+                cursor.dispose();
+                cursor = null;
+            }
+            if (!regularToDelete.isEmpty()) {
+                ArrayList<Long> regularUpdated = markMessagesAsDeletedInternal(dialogId, regularToDelete, true, 0, 0);
+                if (regularUpdated != null) {
+                    for (Long did : regularUpdated) {
+                        if (!dialogsToUpdate.contains(did)) {
+                            dialogsToUpdate.add(did);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        } finally {
+            if (ins != null) ins.dispose();
+            if (cursor != null) cursor.dispose();
+        }
+        return dialogsToUpdate;
+    }
+
+    public void loadWickedgramDeletedMessagesCache(Utilities.Callback<java.util.HashMap<String, Long>> callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            java.util.HashMap<String, Long> map = new java.util.HashMap<>();
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    cursor = database.queryFinalized("SELECT uid, mid, deleted_date FROM wg_message_deletions WHERE owner_id = ?", owner);
+                    while (cursor.next()) {
+                        long uid = cursor.longValue(0);
+                        int mid = cursor.intValue(1);
+                        long deletedDate = cursor.longValue(2);
+                        map.put(owner + "_" + uid + "_" + mid, deletedDate);
+                    }
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (cursor != null) cursor.dispose();
+            }
+            if (callback != null) {
+                callback.run(map);
+            }
+        });
+    }
+
+    public void saveWickedgramMessageEditVersionInternal(TLRPC.Message msg, int versionDate) {
+        if (msg == null || database == null || !com.exteragram.messenger.ExteraConfig.getSaveEditHistory()) {
+            return;
+        }
+        long dialogId = msg.dialog_id != 0L ? msg.dialog_id : MessageObject.getDialogId(msg);
+        if (dialogId == 0L) {
+            return;
+        }
+        long owner = getWickedgramOwnerId();
+        NativeByteBuffer buf = null;
+        SQLitePreparedStatement state = null;
+        try {
+            int resolvedDate = versionDate != 0 ? versionDate : (msg.edit_date != 0 ? msg.edit_date : msg.date);
+            if (resolvedDate == 0) {
+                resolvedDate = (int) (System.currentTimeMillis() / 1000L);
+            }
+            buf = new NativeByteBuffer(msg.getObjectSize());
+            msg.serializeToStream(buf);
+            state = database.executeFast("INSERT OR REPLACE INTO wg_message_edits VALUES(?, ?, ?, ?, ?);");
+            state.bindLong(1, owner);
+            state.bindInteger(2, msg.id);
+            state.bindLong(3, dialogId);
+            state.bindInteger(4, resolvedDate);
+            state.bindByteBuffer(5, buf);
+            state.step();
+        } catch (Exception e) {
+            FileLog.e(e);
+        } finally {
+            if (state != null) state.dispose();
+            if (buf != null) buf.reuse();
+        }
+    }
+
+    public void loadWickedgramMessageEdits(long dialogId, int mid, Utilities.Callback<ArrayList<TLRPC.Message>> callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            ArrayList<TLRPC.Message> list = new ArrayList<>();
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    cursor = database.queryFinalized(
+                            "SELECT edit_date, data FROM wg_message_edits WHERE owner_id = ? AND uid = ? AND mid = ? ORDER BY edit_date ASC",
+                            owner, dialogId, mid);
+                    while (cursor.next()) {
+                        int editDate = cursor.intValue(0);
+                        NativeByteBuffer data = cursor.byteBufferValue(1);
+                        if (data != null) {
+                            try {
+                                TLRPC.Message editMsg = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                                if (editMsg != null) {
+                                    editMsg.id = mid;
+                                    editMsg.dialog_id = dialogId;
+                                    if (editMsg.edit_date == 0 && editDate != editMsg.date) {
+                                        editMsg.edit_date = editDate;
+                                    }
+                                    list.add(editMsg);
+                                }
+                            } catch (Exception ignore) {
+                            } finally {
+                                data.reuse();
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (cursor != null) cursor.dispose();
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(list));
+            }
+        });
+    }
+
+    public void clearWickedgramMessageEdits(long dialogId, int mid, Runnable callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            SQLitePreparedStatement stmt = null;
+            try {
+                if (database != null) {
+                    stmt = database.executeFast("DELETE FROM wg_message_edits WHERE owner_id = ? AND uid = ? AND mid = ?;");
+                    stmt.bindLong(1, owner);
+                    stmt.bindLong(2, dialogId);
+                    stmt.bindInteger(3, mid);
+                    stmt.step();
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (stmt != null) stmt.dispose();
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(callback);
+            }
+        });
+    }
+
+    public void putWickedgramVaultFile(int mid, long uid, String fileName, String vaultPath) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            SQLitePreparedStatement state = null;
+            try {
+                if (database != null) {
+                    state = database.executeFast("INSERT OR REPLACE INTO wg_vault VALUES(?, ?, ?, ?, ?);");
+                    state.bindLong(1, owner);
+                    state.bindInteger(2, mid);
+                    state.bindLong(3, uid);
+                    state.bindString(4, fileName != null ? fileName : "");
+                    state.bindString(5, vaultPath != null ? vaultPath : "");
+                    state.step();
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (state != null) state.dispose();
+            }
+        });
+    }
+
+    public void loadWickedgramVaultMappings(Utilities.Callback<java.util.HashMap<String, String>> callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            java.util.HashMap<String, String> map = new java.util.HashMap<>();
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    cursor = database.queryFinalized("SELECT mid, uid, file_name, vault_path FROM wg_vault WHERE owner_id = ?", owner);
+                    while (cursor.next()) {
+                        int mid = cursor.intValue(0);
+                        long uid = cursor.longValue(1);
+                        String fileName = cursor.stringValue(2);
+                        String vaultPath = cursor.stringValue(3);
+                        if (!TextUtils.isEmpty(fileName)) {
+                            map.put(owner + "_" + fileName, vaultPath);
+                        }
+                        map.put(owner + "_" + uid + "_" + mid, vaultPath);
+                    }
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (cursor != null) cursor.dispose();
+            }
+            if (callback != null) {
+                callback.run(map);
+            }
+        });
+    }
+
+    public void deleteWickedgramMessagePermanently(int mid, long uid) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            String[] sqls = {
+                    "DELETE FROM wg_message_deletions WHERE owner_id = ? AND mid = ? AND uid = ?;",
+                    "DELETE FROM wg_message_edits WHERE owner_id = ? AND mid = ? AND uid = ?;",
+                    "DELETE FROM wg_vault WHERE owner_id = ? AND mid = ? AND uid = ?;"
+            };
+            for (String sql : sqls) {
+                SQLitePreparedStatement s = null;
+                try {
+                    if (database != null) {
+                        s = database.executeFast(sql);
+                        s.bindLong(1, owner);
+                        s.bindInteger(2, mid);
+                        s.bindLong(3, uid);
+                        s.step();
+                    }
+                } catch (Exception e) {
+                    checkSQLException(e);
+                } finally {
+                    if (s != null) s.dispose();
+                }
+            }
+            SQLitePreparedStatement delMsg = null;
+            try {
+                if (database != null) {
+                    delMsg = database.executeFast("DELETE FROM messages_v2 WHERE mid = ? AND uid = ?;");
+                    delMsg.bindInteger(1, mid);
+                    delMsg.bindLong(2, uid);
+                    delMsg.step();
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (delMsg != null) delMsg.dispose();
+            }
+        });
+    }
+
+    public void getWickedgramVaultRecords(long dialogId, Utilities.Callback<ArrayList<com.exteragram.messenger.vault.VaultManager.VaultFileRecord>> callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            ArrayList<com.exteragram.messenger.vault.VaultManager.VaultFileRecord> list = new ArrayList<>();
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    cursor = dialogId != 0L
+                            ? database.queryFinalized("SELECT mid, uid, file_name, vault_path FROM wg_vault WHERE owner_id = ? AND uid = ? ORDER BY rowid DESC", owner, dialogId)
+                            : database.queryFinalized("SELECT mid, uid, file_name, vault_path FROM wg_vault WHERE owner_id = ? ORDER BY rowid DESC", owner);
+                    while (cursor.next()) {
+                        int mid = cursor.intValue(0);
+                        long uid = cursor.longValue(1);
+                        String fileName = cursor.stringValue(2);
+                        String vaultPath = cursor.stringValue(3);
+                        File f = !TextUtils.isEmpty(vaultPath) ? new File(vaultPath) : null;
+                        if (f != null && f.exists() && f.length() > 0L) {
+                            list.add(new com.exteragram.messenger.vault.VaultManager.VaultFileRecord(
+                                    mid, uid, fileName, vaultPath, f.length(), f.lastModified()));
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (cursor != null) cursor.dispose();
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(list));
+            }
+        });
+    }
+
+    public void clearWickedgramChatVault(long dialogId, Runnable callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            SQLitePreparedStatement stmt = null;
+            try {
+                if (database != null) {
+                    stmt = database.executeFast("DELETE FROM wg_vault WHERE owner_id = ? AND uid = ?;");
+                    stmt.bindLong(1, owner);
+                    stmt.bindLong(2, dialogId);
+                    stmt.step();
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (stmt != null) stmt.dispose();
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(callback);
+            }
+        });
+    }
+
+    public void clearAllWickedgramVault(Runnable callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            SQLitePreparedStatement stmt = null;
+            try {
+                if (database != null) {
+                    stmt = database.executeFast("DELETE FROM wg_vault WHERE owner_id = ?;");
+                    stmt.bindLong(1, owner);
+                    stmt.step();
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (stmt != null) stmt.dispose();
+            }
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(callback);
+            }
+        });
+    }
+
+    public void pruneWickedgramVaultOrphans(File vaultDir, Utilities.Callback<Integer> callback) {
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            int cleaned = 0;
+            SQLiteCursor cursor = null;
+            ArrayList<String> staleKeys = new ArrayList<>();
+            java.util.HashSet<String> referencedNames = new java.util.HashSet<>();
+            try {
+                if (database != null) {
+                    cursor = database.queryFinalized("SELECT mid, uid, file_name, vault_path FROM wg_vault WHERE owner_id = ?", owner);
+                    while (cursor.next()) {
+                        int mid = cursor.intValue(0);
+                        long uid = cursor.longValue(1);
+                        String fileName = cursor.stringValue(2);
+                        String vaultPath = cursor.stringValue(3);
+                        File f = !TextUtils.isEmpty(vaultPath) ? new File(vaultPath) : null;
+                        if ((f == null || !f.exists()) && vaultDir != null && !TextUtils.isEmpty(fileName)) {
+                            File fallback = new File(vaultDir, fileName);
+                            if (fallback.exists()) {
+                                f = fallback;
+                            }
+                        }
+                        if (f == null || !f.exists() || f.length() == 0L) {
+                            if (f != null && f.exists()) f.delete();
+                            staleKeys.add(mid + "\t" + uid + "\t" + (fileName != null ? fileName : ""));
+                        } else if (!TextUtils.isEmpty(fileName)) {
+                            referencedNames.add(fileName);
+                        }
+                    }
+                    cursor.dispose();
+                    cursor = null;
+                    if (!staleKeys.isEmpty()) {
+                        SQLitePreparedStatement del = database.executeFast("DELETE FROM wg_vault WHERE owner_id = ? AND mid = ? AND uid = ? AND file_name = ?;");
+                        try {
+                            for (String key : staleKeys) {
+                                String[] p = key.split("\t", 3);
+                                del.requery();
+                                del.bindLong(1, owner);
+                                del.bindInteger(2, Integer.parseInt(p[0]));
+                                del.bindLong(3, Long.parseLong(p[1]));
+                                del.bindString(4, p.length > 2 ? p[2] : "");
+                                del.step();
+                                cleaned++;
+                            }
+                        } finally {
+                            del.dispose();
+                        }
+                    }
+                    if (vaultDir != null && vaultDir.exists()) {
+                        File[] diskFiles = vaultDir.listFiles();
+                        if (diskFiles != null) {
+                            for (File df : diskFiles) {
+                                if (df != null && df.isFile() && !referencedNames.contains(df.getName())) {
+                                    if (df.delete()) {
+                                        cleaned++;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) cursor.dispose();
+            }
+            int result = cleaned;
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(result));
+            }
+        });
+    }
+
+    public WickedgramExportSupplement getWickedgramExportSupplementSync(long dialogId) {
+        WickedgramExportSupplement res = new WickedgramExportSupplement();
+        if (dialogId == 0L) {
+            return res;
+        }
+        long owner = getWickedgramOwnerId();
+        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        storageQueue.postRunnable(() -> {
+            SQLiteCursor cursor = null;
+            try {
+                if (database != null) {
+                    cursor = database.queryFinalized(
+                            "SELECT d.mid, d.deleted_date, m.data FROM wg_message_deletions AS d " +
+                            "INNER JOIN messages_v2 AS m ON m.mid = d.mid AND m.uid = d.uid " +
+                            "WHERE d.owner_id = ? AND d.uid = ? ORDER BY m.date ASC",
+                            owner, dialogId);
+                    while (cursor.next()) {
+                        int mid = cursor.intValue(0);
+                        long delDate = cursor.longValue(1);
+                        NativeByteBuffer data = cursor.byteBufferValue(2);
+                        if (data != null) {
+                            try {
+                                TLRPC.Message msg = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                                if (msg != null) {
+                                    msg.id = mid;
+                                    msg.dialog_id = dialogId;
+                                    res.deletedMessages.add(msg);
+                                    res.deletedDates.put(mid, delDate);
+                                }
+                            } catch (Exception ignore) {
+                            } finally {
+                                data.reuse();
+                            }
+                        }
+                    }
+                    cursor.dispose();
+                    cursor = null;
+
+                    cursor = database.queryFinalized(
+                            "SELECT mid, edit_date, data FROM wg_message_edits WHERE owner_id = ? AND uid = ? ORDER BY mid ASC, edit_date ASC",
+                            owner, dialogId);
+                    while (cursor.next()) {
+                        int mid = cursor.intValue(0);
+                        int editDate = cursor.intValue(1);
+                        NativeByteBuffer data = cursor.byteBufferValue(2);
+                        if (data != null) {
+                            try {
+                                TLRPC.Message editMsg = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                                if (editMsg != null) {
+                                    editMsg.id = mid;
+                                    editMsg.dialog_id = dialogId;
+                                    if (editMsg.edit_date == 0 && editDate != editMsg.date) {
+                                        editMsg.edit_date = editDate;
+                                    }
+                                    res.editRevisions.add(editMsg);
+                                }
+                            } catch (Exception ignore) {
+                            } finally {
+                                data.reuse();
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) cursor.dispose();
+                latch.countDown();
+            }
+        });
+        try {
+            latch.await(10, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException ignored) {
+        }
+        return res;
     }
 
     public static class TopicKey {
