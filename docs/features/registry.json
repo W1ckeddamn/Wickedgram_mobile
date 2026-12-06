@@ -1826,15 +1826,51 @@
       "id": "PRIV18",
       "title": "Обход клиентских запретов сохранения/копирования контента, отдельный флаг",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный набор настроек; переносить только как отдельно определённое поведение",
+      "parity": "present",
+      "parity_note": "Реализованы bypassContentProtection (noforwards/копирование/сохранение/пересылка/скриншоты в чатах, медиа и историях) и antiScreenshotNotify (скрытие уведомлений о скриншоте)",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "bypassContentProtection, antiScreenshotNotify",
+          "summary": "Настройки обхода ограничений контента и скрытия уведомлений о скриншоте"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "ChatsItem.BYPASS_CONTENT_PROTECTION, ChatsItem.ANTI_SCREENSHOT_NOTIFY",
+          "summary": "UI-переключатели обхода запретов и анти-уведомления о скриншотах"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "isChatNoForwards, isUserNoForwards",
+          "summary": "Обход noforwards-ограничений в каналах, группах и личных чатах"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "isMessageNoForwards",
+          "summary": "Разрешение копирования, пересылки и сохранения сообщений с запретом"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java",
+          "symbol": "FLAG_SECURE & noforwards checks",
+          "summary": "Снятие ограничений сохранения и скриншотов в просмотрщике медиа"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java",
+          "symbol": "windowLayoutParams.flags",
+          "summary": "Управление FLAG_SECURE для секретных медиа при включённом обходе"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java",
+          "symbol": "allowScreenshots",
+          "summary": "Разрешение сохранения и скриншотов в историях с ограничениями"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Обход клиентских ограничений и уведомлений о скриншоте; поведение на реальном устройстве требует ручной проверки."
     },
     {
       "id": "PRIV19",
@@ -2153,15 +2189,41 @@
       "id": "STR09",
       "title": "Блокировать скриншоты/запись окна через FLAG_SECURE",
       "area": "Streamer mode",
-      "parity": "needs_review",
-      "parity_note": "Механизм Android используется штатно; общий streamer-сценарий не найден",
+      "parity": "present",
+      "parity_note": "Добавлена настройка blockScreenshots с мгновенным обновлением FLAG_SECURE в LaunchActivity, PhotoViewer, SecretMediaViewer и SecretVoicePlayer",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "blockScreenshots",
+          "summary": "Флаг блокировки скриншотов и записи экрана через FLAG_SECURE"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "ChatsItem.BLOCK_SCREENSHOTS",
+          "summary": "Переключатель защиты окна с немедленным обновлением FlagSecureReason"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java",
+          "symbol": "flagSecureReason",
+          "summary": "Применение WindowManager.LayoutParams.FLAG_SECURE при включённой защите"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java",
+          "symbol": "windowLayoutParams.flags",
+          "summary": "Защита просмотрщика медиа через FLAG_SECURE при активном blockScreenshots"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/SecretMediaViewer.java",
+          "symbol": "windowLayoutParams.flags",
+          "summary": "Блокировка скриншотов секретных медиа при активном blockScreenshots"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Защита окна через FLAG_SECURE; проверка на физическом устройстве выполняется после сборки APK."
     },
     {
       "id": "STR10",

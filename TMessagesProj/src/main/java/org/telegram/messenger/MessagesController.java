@@ -6776,7 +6776,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isChatNoForwards(TLRPC.Chat chat) {
-        if (chat == null) {
+        if (chat == null || com.exteragram.messenger.ExteraConfig.getBypassContentProtection()) {
             return false;
         }
         if (chat.migrated_to != null) {
@@ -6801,7 +6801,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isUserNoForwards(TLRPC.UserFull userFull) {
-        if (userFull == null) {
+        if (userFull == null || com.exteragram.messenger.ExteraConfig.getBypassContentProtection()) {
             return false;
         }
 
@@ -9502,6 +9502,8 @@ public class MessagesController extends BaseController implements NotificationCe
                 } else {
                     markDialogMessageAsDeleted(dialogId, messages);
                 }
+                com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount)
+                        .markUserDeletedMessages(dialogId, messages);
                 getMessagesStorage().markMessagesAsDeleted(dialogId, messages, true, forAll, 0, topicId);
                 getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, messages, null);
             }

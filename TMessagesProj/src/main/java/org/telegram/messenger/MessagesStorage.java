@@ -20011,12 +20011,14 @@ public class MessagesStorage extends BaseController {
             ArrayList<Integer> regularToDelete = new ArrayList<>();
             for (int i = 0; i < messages.size(); i++) {
                 int mid = messages.get(i);
+                boolean foundInCursor = false;
                 cursor = dialogId != 0L
                         ? database.queryFinalized("SELECT uid, data FROM messages_v2 WHERE mid = ? AND uid = ?", mid, dialogId)
                         : database.queryFinalized("SELECT uid, data FROM messages_v2 WHERE mid = ? AND is_channel = 0", mid);
                 while (cursor.next()) {
+                    foundInCursor = true;
                     long did = cursor.longValue(0);
-                    if (prefs.isChatAntiDelete(did)) {
+                    if (!vault.isUserInitiatedDelete(did, mid) && prefs.isChatAntiDelete(did)) {
                         ins.requery();
                         ins.bindLong(1, owner);
                         ins.bindInteger(2, mid);
@@ -20044,6 +20046,9 @@ public class MessagesStorage extends BaseController {
                     } else if (!regularToDelete.contains(mid)) {
                         regularToDelete.add(mid);
                     }
+                }
+                if (!foundInCursor && !regularToDelete.contains(mid)) {
+                    regularToDelete.add(mid);
                 }
                 cursor.dispose();
                 cursor = null;
@@ -20239,6 +20244,41 @@ public class MessagesStorage extends BaseController {
             }
             if (callback != null) {
                 callback.run(map);
+            }
+        });
+    }
+
+    public void deleteWickedgramRecordsForMessages(long dialogId, java.util.List<Integer> mids) {
+        if (mids == null || mids.isEmpty()) {
+            return;
+        }
+        java.util.ArrayList<Integer> copy = new java.util.ArrayList<>(mids);
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            if (database == null) return;
+            String[] tables = {"wg_message_deletions", "wg_message_edits", "wg_vault"};
+            for (String table : tables) {
+                SQLitePreparedStatement s = null;
+                try {
+                    s = dialogId != 0L
+                            ? database.executeFast("DELETE FROM " + table + " WHERE owner_id = ? AND mid = ? AND uid = ?;")
+                            : database.executeFast("DELETE FROM " + table + " WHERE owner_id = ? AND mid = ?;");
+                    for (int i = 0; i < copy.size(); i++) {
+                        Integer mid = copy.get(i);
+                        if (mid == null || mid == 0) continue;
+                        s.requery();
+                        s.bindLong(1, owner);
+                        s.bindInteger(2, mid);
+                        if (dialogId != 0L) {
+                            s.bindLong(3, dialogId);
+                        }
+                        s.step();
+                    }
+                } catch (Exception e) {
+                    checkSQLException(e);
+                } finally {
+                    if (s != null) s.dispose();
+                }
             }
         });
     }

@@ -5288,7 +5288,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             });
 
-            writeButton = new ChatActivityEnterView.SendButton(context, R.drawable.send_extera_24, resourceProvider) {
+            writeButton = new ChatActivityEnterView.SendButton(context, com.exteragram.messenger.utils.StealthMode.isStealthBuild() ? R.drawable.msg_send : R.drawable.send_extera_24, resourceProvider) {
                 @Override
                 public boolean isOpen() {
                     return true;
@@ -10811,7 +10811,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             hideFloatingButton(selectedDialogs.isEmpty());
         }
         isNextButton = shouldShowNextButton(this, selectedDialogs, commentView != null ? commentView.getFieldText() : "", false);
-        writeButton.setResourceId(isNextButton ? R.drawable.msg_arrow_forward : R.drawable.send_extera_24);
+        writeButton.setResourceId(isNextButton ? R.drawable.msg_arrow_forward : (com.exteragram.messenger.utils.StealthMode.isStealthBuild() ? R.drawable.msg_send : R.drawable.send_extera_24));
     }
 
     public boolean shouldShowNextButton(DialogsActivity dialogsFragment, ArrayList<Long> dids, CharSequence message, boolean param) {

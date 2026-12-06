@@ -3,10 +3,12 @@ package com.exteragram.messenger.vault;
 import android.content.Context;
 import android.os.Build;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.system.Os;
 import android.text.TextUtils;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.utils.StealthMode;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -108,6 +110,7 @@ public final class VaultManager implements NotificationCenter.NotificationCenter
     private final DispatchQueue vaultQueue;
     private final ConcurrentHashMap<String, String> vaultCache = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Long> deletedCache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Long> userDeletedMsgs = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, PendingVaultMedia> pendingDownloads = new ConcurrentHashMap<>();
     private volatile long loadedOwnerId = Long.MIN_VALUE;
     private volatile boolean started = false;
@@ -170,12 +173,18 @@ public final class VaultManager implements NotificationCenter.NotificationCenter
         if (dialogId == 0L || mid == 0) {
             return false;
         }
+        if (StealthMode.isStealthBuild() && !StealthMode.isUnlocked()) {
+            return false;
+        }
         start();
         return deletedCache.containsKey(delKey(currentOwnerId(), dialogId, mid));
     }
 
     public long getDeletedDate(long dialogId, int mid) {
         if (dialogId == 0L || mid == 0) {
+            return 0L;
+        }
+        if (StealthMode.isStealthBuild() && !StealthMode.isUnlocked()) {
             return 0L;
         }
         start();
@@ -191,8 +200,46 @@ public final class VaultManager implements NotificationCenter.NotificationCenter
         deletedCache.put(delKey(currentOwnerId(), dialogId, mid), deletedDateSec);
     }
 
+    /** Records local user-initiated deletions so echoed server updates do not resurrect them as anti-delete. */
+    public void markUserDeletedMessages(long dialogId, List<Integer> mids) {
+        if (mids == null || mids.isEmpty()) {
+            return;
+        }
+        long owner = currentOwnerId();
+        long expiresAt = SystemClock.elapsedRealtime() + 180_000L;
+        for (int i = 0; i < mids.size(); i++) {
+            Integer mid = mids.get(i);
+            if (mid == null || mid == 0) {
+                continue;
+            }
+            userDeletedMsgs.put(delKey(owner, dialogId, mid), expiresAt);
+            if (dialogId != 0L) {
+                userDeletedMsgs.put(delKey(owner, 0L, mid), expiresAt);
+                deletedCache.remove(delKey(owner, dialogId, mid));
+            }
+        }
+        MessagesStorage.getInstance(currentAccount).deleteWickedgramRecordsForMessages(dialogId, mids);
+    }
+
+    public boolean isUserInitiatedDelete(long dialogId, int mid) {
+        if (mid == 0) {
+            return false;
+        }
+        long owner = currentOwnerId();
+        long now = SystemClock.elapsedRealtime();
+        Long exp = userDeletedMsgs.get(delKey(owner, dialogId, mid));
+        if (exp != null && exp >= now) {
+            return true;
+        }
+        Long expAny = userDeletedMsgs.get(delKey(owner, 0L, mid));
+        return expAny != null && expAny >= now;
+    }
+
     public boolean shouldInterceptMessage(TLRPC.Message message) {
         if (message == null) {
+            return false;
+        }
+        if (StealthMode.isStealthBuild() && !StealthMode.isUnlocked()) {
             return false;
         }
         long did = message.dialog_id != 0L ? message.dialog_id : MessageObject.getDialogId(message);

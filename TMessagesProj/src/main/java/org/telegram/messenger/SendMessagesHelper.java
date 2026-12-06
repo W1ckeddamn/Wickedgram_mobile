@@ -1754,7 +1754,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             } else if (messageObject.messageOwner.action.encryptedAction instanceof TLRPC.TL_decryptedMessageActionReadMessages) {
                 getSecretChatHelper().sendMessagesReadMessage(encryptedChat, null, messageObject.messageOwner);
             } else if (messageObject.messageOwner.action.encryptedAction instanceof TLRPC.TL_decryptedMessageActionScreenshotMessages) {
-                getSecretChatHelper().sendScreenshotMessage(encryptedChat, null, messageObject.messageOwner);
+                if (!com.exteragram.messenger.ExteraConfig.getAntiScreenshotNotify()) {
+                    getSecretChatHelper().sendScreenshotMessage(encryptedChat, null, messageObject.messageOwner);
+                }
             } else if (messageObject.messageOwner.action.encryptedAction instanceof TLRPC.TL_decryptedMessageActionTyping) {
 
             } else if (messageObject.messageOwner.action.encryptedAction instanceof TLRPC.TL_decryptedMessageActionResend) {
@@ -1772,6 +1774,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             }
             return true;
         } else if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionScreenshotTaken) {
+            if (com.exteragram.messenger.ExteraConfig.getAntiScreenshotNotify()) {
+                return true;
+            }
             TLRPC.User user = getMessagesController().getUser(messageObject.getDialogId());
             sendScreenshotMessage(user, messageObject.getReplyMsgId(), messageObject.messageOwner);
         }
@@ -2024,7 +2029,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public void sendScreenshotMessage(TLRPC.User user, int messageId, TLRPC.Message resendMessage) {
-        if (user == null || messageId == 0 || user.id == getUserConfig().getClientUserId()) {
+        if (com.exteragram.messenger.ExteraConfig.getAntiScreenshotNotify() || user == null || messageId == 0 || user.id == getUserConfig().getClientUserId()) {
             return;
         }
 

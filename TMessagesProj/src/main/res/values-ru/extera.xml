@@ -1690,6 +1690,12 @@
     <string name="WgVaultDashboardCleanupBtn">Очистка</string>
     <string name="WgVaultDashboardUsed">Занято: %1$s</string>
     <string name="WgStealthUnlocked">Расширенные функции открыты на эту сессию</string>
+    <string name="WgBypassContentProtection">Обход запрета копирования и сохранения</string>
+    <string name="WgBypassContentProtectionInfo">Разрешает копирование текста/кода, пересылку, сохранение медиа и скриншоты в закрытых каналах, чатах и историях.</string>
+    <string name="WgAntiScreenshotNotify">Скрывать уведомления о скриншоте</string>
+    <string name="WgAntiScreenshotNotifyInfo">Не отправлять собеседнику уведомление, когда вы делаете скриншот переписки или медиа.</string>
+    <string name="WgBlockScreenshots">Антискриншот приложения (FLAG_SECURE)</string>
+    <string name="WgBlockScreenshotsInfo">Запрещает скриншоты и запись экрана внутри приложения (экран скрыт в недавних и на записи).</string>
     <string name="WgEditHistory">История правок</string>
     <string name="WgEditHistoryEmpty">Для этого сообщения не сохранено прошлых версий.</string>
     <string name="WgEditVersionOriginal">Оригинал</string>

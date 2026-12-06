@@ -28,6 +28,7 @@ import com.exteragram.messenger.plugins.PluginsController;
 import com.exteragram.messenger.plugins.hooks.MenuItemRecord;
 import com.exteragram.messenger.plugins.ui.PluginsActivity;
 import com.exteragram.messenger.plugins.utils.MenuContextBuilder;
+import com.exteragram.messenger.utils.StealthMode
 import com.exteragram.messenger.utils.chats.ChatUtils;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -311,6 +312,10 @@ public class MainMenuHelper {
     private static boolean addConfiguredItemOption(ItemOptions options, MenuContext menuContext, int id) {
         var item = MainMenuItem.getById(id);
         if (item == null) {
+            return false;
+        }
+
+        if (!StealthMode.isUnlocked() && (item == MainMenuItem.FEED || item == MainMenuItem.PLUGINS || item == MainMenuItem.BROWSER)) {
             return false;
         }
 

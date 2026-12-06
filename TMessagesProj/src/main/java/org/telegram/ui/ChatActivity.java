@@ -2296,7 +2296,7 @@ public class ChatActivity extends BaseFragment implements
 
     private long getAvailableMessageActions(MessageObject messageObject) {
         MessageObject.GroupedMessages messageGroup = getValidGroupedMessage(messageObject);
-        boolean noForwards = getMessagesController().isPeerNoForwards(getDialogId()) || messageObject.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
+        boolean noForwards = getMessagesController().isPeerNoForwards(getDialogId()) || isMessageNoForwards(messageObject) || getDialogId() == UserObject.VERIFY;
         boolean protectedContent = isSecretChat() || messageObject.isSecretMedia() || messageObject.isExpiredStory() || messageObject.type == MessageObject.TYPE_JOINED_CHANNEL;
         boolean allowChatActions = !messageObject.isExpiredStory() && chatMode != MODE_SCHEDULED && (threadMessageObjects == null || !threadMessageObjects.contains(messageObject)) &&
                 !messageObject.isSponsored() && (getMessageType(messageObject) != 1 || messageObject.getDialogId() != mergeDialogId) &&
@@ -3864,7 +3864,7 @@ public class ChatActivity extends BaseFragment implements
             }
             final boolean noforwards = (
                     chatActivity != null && chatActivity.isPeerNoForwards() ||
-                            selectedView != null && selectedView.getMessageObject() != null && selectedView.getMessageObject().messageOwner != null && selectedView.getMessageObject().messageOwner.noforwards
+                            selectedView != null && isMessageNoForwards(selectedView.getMessageObject())
             );
             return !isFactCheck && (
                     chatActivity != null && chatActivity.getCurrentEncryptedChat() == null &&
@@ -3885,7 +3885,7 @@ public class ChatActivity extends BaseFragment implements
             }
             return chatActivity == null || !(
                     !DialogObject.isEncryptedDialog(chatActivity.getDialogId()) && chatActivity.isPeerNoForwards() ||
-                            selectedView != null && selectedView.getMessageObject() != null && (selectedView.getMessageObject().messageOwner != null && selectedView.getMessageObject().messageOwner.noforwards)
+                            selectedView != null && isMessageNoForwards(selectedView.getMessageObject())
             );
         }
 
@@ -13263,8 +13263,12 @@ public class ChatActivity extends BaseFragment implements
         return selectedMessagesIds[0].size() > 0 || selectedMessagesIds[1].size() > 0;
     }
 
+    private static boolean isMessageNoForwards(MessageObject messageObject) {
+        return !ExteraConfig.getBypassContentProtection() && messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards;
+    }
+
     private boolean canSaveSelectedMessage(MessageObject messageObject) {
-        return !isPeerNoForwards() && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards) && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce();
+        return !isPeerNoForwards() && !isMessageNoForwards(messageObject) && !messageObject.isRoundOnce() && !messageObject.isVoiceOnce();
     }
 
     private boolean hasSelectedNoforwardsMessage() {
@@ -13272,7 +13276,7 @@ public class ChatActivity extends BaseFragment implements
             for (SparseArrayWithTouch<MessageObject> selectedMessagesId : selectedMessagesIds) {
                 for (int j = 0; j < selectedMessagesId.size(); ++j) {
                     MessageObject msg = selectedMessagesId.valueAt(j);
-                    if (msg != null && msg.messageOwner != null && msg.messageOwner.noforwards) {
+                    if (isMessageNoForwards(msg)) {
                         return true;
                     }
                 }
@@ -14667,7 +14671,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void showTextSelectionHint(MessageObject messageObject) {
-        if (getParentActivity() == null || getMessagesController().isPeerNoForwards(messageObject.getDialogId()) || messageObject.messageOwner != null && messageObject.messageOwner.noforwards) {
+        if (getParentActivity() == null || getMessagesController().isPeerNoForwards(messageObject.getDialogId()) || isMessageNoForwards(messageObject)) {
             return;
         }
         CharSequence text;
@@ -20774,7 +20778,7 @@ public class ChatActivity extends BaseFragment implements
             if (selectedMessagesIds[index].indexOfKey(messageObject.getId()) >= 0) {
                 selectedMessagesIds[index].remove(messageObject.getId());
                 if (!isReport()) {
-                    if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
+                    if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !isMessageNoForwards(messageObject)) {
                         selectedMessagesCanCopyIds[index].remove(messageObject.getId());
                     }
                     if (!messageObject.isAnimatedEmoji() && (messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
@@ -20810,7 +20814,7 @@ public class ChatActivity extends BaseFragment implements
                 }
                 selectedMessagesIds[index].put(messageObject.getId(), messageObject);
                 if (!isReport()) {
-                    if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
+                    if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !isMessageNoForwards(messageObject)) {
                         selectedMessagesCanCopyIds[index].put(messageObject.getId(), messageObject);
                     }
                     if (!messageObject.isAnimatedEmoji() && (messageObject.isSticker() || messageObject.isAnimatedSticker()) && MessageObject.isStickerHasSet(messageObject.getDocument())) {
@@ -21020,7 +21024,7 @@ public class ChatActivity extends BaseFragment implements
                                 MessageObject msg = selectedMessagesIds[a].valueAt(i);
                                 if (msg == null) continue;
                                 if (msg.isVoiceOnce() || msg.isRoundOnce()) continue;
-                                if (msg.messageOwner.noforwards) continue;
+                                if (isMessageNoForwards(msg)) continue;
                                 if (msg.isVoice() || msg.isRoundVideo())
                                     show = true;
                             }
@@ -33651,7 +33655,7 @@ public class ChatActivity extends BaseFragment implements
             allowPin = false;
         }
         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
-        boolean noforwards = isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
+        boolean noforwards = isPeerNoForwards() || isMessageNoForwards(message) || getDialogId() == UserObject.VERIFY;
         boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
         boolean allowUnpin = message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
         boolean allowEdit = message.canEditMessage(currentChat) && !chatActivityEnterView.hasAudioToSend() && message.getDialogId() != mergeDialogId && message.type != MessageObject.TYPE_STORY && message.type != MessageObject.TYPE_POLL;
@@ -49515,7 +49519,7 @@ public class ChatActivity extends BaseFragment implements
             allowPin = false;
         }
         allowPin = allowPin && message.getId() > 0 && (message.messageOwner.action == null || message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty) && !message.isExpiredStory() && message.type != MessageObject.TYPE_STORY_MENTION;
-        boolean noforwards = isPeerNoForwards() || message.messageOwner.noforwards || getDialogId() == UserObject.VERIFY;
+        boolean noforwards = isPeerNoForwards() || isMessageNoForwards(message) || getDialogId() == UserObject.VERIFY;
         boolean noforwardsOrPaidMedia = noforwards || message.type == MessageObject.TYPE_PAID_MEDIA;
         boolean canOpenInExternalApp = (type == 4 || type == 5 || type == 6 || type == 10 || type == 30) && message.type == MessageObject.TYPE_FILE && message.getDocument() != null && !noforwardsOrPaidMedia && !message.needDrawBluredPreview() && !message.hasRevealedExtendedMedia();
         boolean allowUnpin = !isEphemeral && message.getDialogId() != mergeDialogId && allowPin && (pinnedMessageObjects.containsKey(message.getId()) || groupedMessages != null && !groupedMessages.messages.isEmpty() && pinnedMessageObjects.containsKey(groupedMessages.messages.get(0).getId())) && !message.isExpiredStory();
@@ -50226,23 +50230,25 @@ public class ChatActivity extends BaseFragment implements
                 options.add(OPTION_DETAILS);
                 icons.add(R.drawable.msg_info);
             }
-            if (!selectedObject.isSponsored() && selectedObject.isEdited() && ExteraConfig.getShowEditHistoryButton()) {
-                items.add(LocaleController.getString(R.string.WgEditHistory));
-                options.add(OPTION_EDIT_HISTORY);
-                icons.add(R.drawable.msg_edit);
-            }
-            if (!selectedObject.isSponsored() && selectedObject.isWgDeleted()) {
-                items.add(LocaleController.getString(R.string.WgDeletePermanently));
-                options.add(OPTION_DELETE_PERMANENTLY);
-                icons.add(R.drawable.msg_delete);
-            }
-            if (!selectedObject.isSponsored() && !selectedObject.isOut() && !selectedObject.isOutOwner()) {
-                long fromId = selectedObject.getFromChatId();
-                if (fromId != 0 && fromId != getUserConfig().getClientUserId()) {
-                    boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(fromId);
-                    items.add(LocaleController.getString(banned ? R.string.WgShadowbanRemove : R.string.WgShadowbanAdd));
-                    options.add(OPTION_SHADOWBAN);
-                    icons.add(R.drawable.msg_block2);
+            if (com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+                if (!selectedObject.isSponsored() && selectedObject.isEdited() && ExteraConfig.getShowEditHistoryButton()) {
+                    items.add(LocaleController.getString(R.string.WgEditHistory));
+                    options.add(OPTION_EDIT_HISTORY);
+                    icons.add(R.drawable.msg_edit);
+                }
+                if (!selectedObject.isSponsored() && selectedObject.isWgDeleted()) {
+                    items.add(LocaleController.getString(R.string.WgDeletePermanently));
+                    options.add(OPTION_DELETE_PERMANENTLY);
+                    icons.add(R.drawable.msg_delete);
+                }
+                if (!selectedObject.isSponsored() && !selectedObject.isOut() && !selectedObject.isOutOwner()) {
+                    long fromId = selectedObject.getFromChatId();
+                    if (fromId != 0 && fromId != getUserConfig().getClientUserId()) {
+                        boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(fromId);
+                        items.add(LocaleController.getString(banned ? R.string.WgShadowbanRemove : R.string.WgShadowbanAdd));
+                        options.add(OPTION_SHADOWBAN);
+                        icons.add(R.drawable.msg_block2);
+                    }
                 }
             }
             if (pluginsContextMenuItems != null && !pluginsContextMenuItems.isEmpty()) {

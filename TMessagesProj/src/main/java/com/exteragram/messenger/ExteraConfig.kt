@@ -47,9 +47,11 @@ import com.exteragram.messenger.utils.network.RemoteUtils
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.telegram.messenger.AndroidUtilities.dp
-import org.telegram.messenger.ApplicationLoader
-import org.telegram.messenger.BuildConfig
+import com.exteragram.messenger.BuildConfig
 import org.telegram.messenger.BuildVars
+import com.exteragram.messenger.drawer.MainMenuItem
+import com.exteragram.messenger.drawer.mainMenuLayout
+import com.exteragram.messenger.drawer.saveMainMenuLayout
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.SharedConfig
 import org.telegram.ui.web.SearchEngine
@@ -489,6 +491,11 @@ var vaultTtlDays by IntegerPref(0)
 var vaultMaxSizeGb by IntegerPref(0)
 var exportLocalVaultHistory by BooleanPref(false)
 
+// Content protection bypass & screen capture privacy (PRIV18 / STR09)
+var bypassContentProtection by BooleanPref(false)
+var antiScreenshotNotify by BooleanPref(false)
+var blockScreenshots by BooleanPref(false)
+
 fun init() {
     loadConfig()
     startServices()
@@ -582,33 +589,49 @@ fun loadConfig() {
 
         TranslatorUtils.ensureTargetLanguageCompatibleWithProvider()
 
-        if (BuildConfig.STEALTH_BUILD && !preferences.getBoolean("stealthDefaultsApplied", false)) {
+        if (BuildConfig.STEALTH_BUILD && preferences.getInt("stealthDefaultsVersion", 0) < STEALTH_DEFAULTS_VERSION) {
             applyStealthStockDefaults()
-            editor.putBoolean("stealthDefaultsApplied", true).apply()
+            editor.putInt("stealthDefaultsVersion", STEALTH_DEFAULTS_VERSION)
+                .putBoolean("stealthDefaultsApplied", true)
+                .apply()
         }
 
         configLoaded = true
     }
 }
 
+private const val STEALTH_DEFAULTS_VERSION = 2
+
 private fun applyStealthStockDefaults() {
     titleText = 0
+    showIdAndDc = 0
     tabIcons = TITLES_ONLY
     tabCounterMode = TabCounterMode.ALL
     squareFab = false
+    sectionRadius = 12f
     dividerStyle = DividerStyle.LINE
     sectionsSeparatedHeaders = false
     newLoadingStyle = false
     newSliderStyle = false
     newSwitchStyle = false
+    newChatHeaderStyle = false
+    newNavigationBarStyle = false
+    newFabStyle = false
+    newProfileActionsStyle = false
+    newPlayerStyle = false
     senderMiniAvatars = false
+    stickerShape = 0
+    disableUnarchiveSwipe = false
+    filterZalgo = false
     useSystemFonts = false
     gooeyAvatarAnimation = false
     customThemes = false
     glassMessageMenu = false
+    glassOutlineStyle = GlassOutlineStyle.HIDDEN
     headerBlurStyle = HeaderBlurStyle.DEFAULT
     showFeedTab = false
     navigationDrawer = false
+    immersiveDrawerAnimation = false
     hideShareButton = false
     groupMessageMenu = false
     replaceEditedWithIcon = false
@@ -621,7 +644,36 @@ private fun applyStealthStockDefaults() {
     showDetailsButton = false
     quickAdminShortcuts = false
     hideKeyboardOnScroll = false
+    playerRhythmBackground = false
     bottomButton = 0
+    doubleTapAction = 1
+    doubleTapActionOutOwner = 1
+    swipeActions = "0"
+
+    saveAntiDeleteText = false
+    highlightDeletedMessages = false
+    saveEditHistory = false
+    showEditHistoryButton = false
+    vaultAutoDownload = false
+    vaultBackgroundArchiverEnabled = false
+    trackOnlineStatus = false
+    trackSelfActivity = false
+    notifyOnUserOnline = false
+    notifyAllContactsOnline = false
+    trackReadDate = false
+    profileHistoryEnabled = false
+    avatarHistoryEnabled = false
+    showRealName = false
+
+    bypassContentProtection = false
+    antiScreenshotNotify = false
+    blockScreenshots = false
+
+    var menuChanged = mainMenuLayout.remove(MainMenuItem.FEED.id)
+    menuChanged = menuChanged or mainMenuLayout.remove(MainMenuItem.PLUGINS.id)
+    if (menuChanged) {
+        saveMainMenuLayout()
+    }
 }
 
 fun reloadConfig() {

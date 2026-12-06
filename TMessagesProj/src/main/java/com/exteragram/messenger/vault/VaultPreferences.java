@@ -232,6 +232,10 @@ public final class VaultPreferences {
         if (dialogId == 0L) {
             return false;
         }
+        if (com.exteragram.messenger.utils.StealthMode.isStealthBuild()
+                && !com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+            return false;
+        }
         VaultPolicy.PolicyConfig cfg = buildGlobalPolicy();
         VaultPolicy.ChatOverride override = getChatOverride(dialogId);
         VaultPolicy.ChatKind kind = resolveChatKind(dialogId, null);

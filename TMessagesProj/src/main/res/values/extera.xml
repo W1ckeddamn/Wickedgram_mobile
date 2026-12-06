@@ -1736,6 +1736,12 @@
     <string name="WgVaultDashboardCleanupBtn">Cleanup</string>
     <string name="WgVaultDashboardUsed">%1$s used</string>
     <string name="WgStealthUnlocked">Extended features unlocked for this session</string>
+    <string name="WgBypassContentProtection">Bypass Save &amp; Copy Restrictions</string>
+    <string name="WgBypassContentProtectionInfo">Allow saving, forwarding, copying text/code, and taking screenshots in protected chats, channels, stories, and secret media.</string>
+    <string name="WgAntiScreenshotNotify">Hide Screenshot Notifications</string>
+    <string name="WgAntiScreenshotNotifyInfo">Prevent Telegram from notifying chat peers when you take a screenshot.</string>
+    <string name="WgBlockScreenshots">Block Screenshots &amp; Screen Capture</string>
+    <string name="WgBlockScreenshotsInfo">Protect the app window with FLAG_SECURE so screenshots and screen recordings capture a black screen.</string>
     <string name="WgEditHistory">Edit History</string>
     <string name="WgEditHistoryEmpty">No previous versions recorded locally for this message.</string>
     <string name="WgEditVersionOriginal">Original</string>

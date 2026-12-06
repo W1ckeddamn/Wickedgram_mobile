@@ -40,6 +40,7 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
+import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.INavigationLayout.REBUILD_FLAG_REBUILD_LAST
@@ -144,7 +145,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         PAUSE_ON_MINIMIZE_VIDEO,
         PAUSE_ON_MINIMIZE_VOICE,
         PAUSE_ON_MINIMIZE_ROUND,
-        SHOW_FORWARDS_COUNT;
+        SHOW_FORWARDS_COUNT,
+        BYPASS_CONTENT_PROTECTION,
+        ANTI_SCREENSHOT_NOTIFY,
+        BLOCK_SCREENSHOTS;
 
         val id: Int = ordinal + 1
     }
@@ -361,6 +365,9 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(ChatsItem.FILTERS_AND_AUTOMATION, getString(R.string.WgFiltersAndAutomation), R.drawable.msg_bot, subtext = getString(R.string.WgFiltersAndAutomationInfo), linkAlias = "filtersAndAutomation"))
         items.add(uButton(ChatsItem.LOGS_AND_HISTORY, getString(R.string.WgLogsTitle), R.drawable.msg_log, subtext = getString(R.string.WgLogsInfo), linkAlias = "logsAndHistory"))
         items.add(uButton(ChatsItem.VAULT_AND_ANTI_DELETE, getString(R.string.WgVaultTitle), R.drawable.msg_archive, subtext = getString(R.string.WgVaultInfo), linkAlias = "vaultAndAntiDelete"))
+        items.add(uCheck(ChatsItem.BYPASS_CONTENT_PROTECTION, getString(R.string.WgBypassContentProtection), bypassContentProtection, getString(R.string.WgBypassContentProtectionInfo), linkAlias = "bypassContentProtection"))
+        items.add(uCheck(ChatsItem.ANTI_SCREENSHOT_NOTIFY, getString(R.string.WgAntiScreenshotNotify), antiScreenshotNotify, getString(R.string.WgAntiScreenshotNotifyInfo), linkAlias = "antiScreenshotNotify"))
+        items.add(uCheck(ChatsItem.BLOCK_SCREENSHOTS, getString(R.string.WgBlockScreenshots), blockScreenshots, getString(R.string.WgBlockScreenshotsInfo), linkAlias = "blockScreenshots"))
         items.add(uButton(ChatsItem.CHAT_SETTINGS, getString(R.string.ChatSettings), R.drawable.msg_discussion, subtext = getString(R.string.ChatSettingsInfo), searchable = false, linkAlias = "chatSettings"))
         items.add(UItem.asShadow())
 
@@ -453,6 +460,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.FILTERS_AND_AUTOMATION -> presentFragment(com.exteragram.messenger.preferences.automation.AutomationPreferencesActivity())
             ChatsItem.LOGS_AND_HISTORY -> presentFragment(com.exteragram.messenger.preferences.logs.LogsPreferencesActivity())
             ChatsItem.VAULT_AND_ANTI_DELETE -> presentFragment(com.exteragram.messenger.preferences.vault.VaultPreferencesActivity())
+            ChatsItem.BYPASS_CONTENT_PROTECTION -> toggleBooleanSettingAndRefresh(item) { bypassContentProtection = it }
+            ChatsItem.ANTI_SCREENSHOT_NOTIFY -> toggleBooleanSettingAndRefresh(item) { antiScreenshotNotify = it }
+            ChatsItem.BLOCK_SCREENSHOTS -> {
+                toggleBooleanSettingAndRefresh(item) { blockScreenshots = it }
+                NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetPasscode)
+            }
             ChatsItem.CHAT_SETTINGS -> presentFragment(ThemeActivity(ThemeActivity.THEME_TYPE_BASIC))
             ChatsItem.UNLIMITED_RECENT_STICKERS ->
                 toggleBooleanSettingAndRefresh(item) { unlimitedRecentStickers = it }
