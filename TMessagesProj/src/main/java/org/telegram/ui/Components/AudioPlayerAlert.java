@@ -198,11 +198,15 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
     private int searchOpenOffset;
 
     private final boolean isProfilePlaylist;
-    private final boolean padWithItem;
+    private boolean padWithItem;
 
     private MessagesController.SavedMusicList savedMusicList;
     private boolean isMyList() {
         return savedMusicList != null && savedMusicList.dialogId == UserConfig.getInstance(currentAccount).getClientUserId();
+    }
+
+    private int getDesiredPlayerLayoutHeight(MessageObject messageObject, boolean noforwards) {
+        return dp(184 + (!isMyList() && !noforwards && messageObject != null && !messageObject.isVoice() ? 52 : 0));
     }
 
     private ArrayList<MessageObject> playlist;
@@ -1948,6 +1952,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             updatePlaybackButton(true);
         } else if (id == NotificationCenter.customPlaylistChanged) {
             savedMusicList = MediaController.getInstance().currentSavedMusicList;
+            padWithItem = isMyList();
+            if (itemTouchHelper != null) {
+                itemTouchHelper.attachToRecyclerView(isMyList() ? listView : null);
+            }
             playlist = MediaController.getInstance().getPlaylist();
             actionBar.closeSearchField();
             searchWas = false;
@@ -2322,12 +2330,18 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 MessagesController.getInstance(currentAccount).isPeerNoForwards(messageObject.getDialogId()) ||
                 messageObject.messageOwner.noforwards
             );
-            if (noforwards != this.noforwards) {
-                this.noforwards = noforwards;
-
-                FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) playerLayout.getLayoutParams();
-                layoutParams.height = dp(184 + (!noforwards && !isMyList() && !messageObject.isVoice() ? 52 : 0));
+            this.noforwards = noforwards;
+            final int desiredHeight = getDesiredPlayerLayoutHeight(messageObject, noforwards);
+            FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) playerLayout.getLayoutParams();
+            if (layoutParams != null && layoutParams.height != desiredHeight) {
+                layoutParams.height = desiredHeight;
                 playerLayout.setLayoutParams(layoutParams);
+                if (listView != null) {
+                    listView.setPadding(0, listView.getPaddingTop(), 0, playlist.size() > 1 ? desiredHeight : 0);
+                }
+                if (containerView != null) {
+                    containerView.requestLayout();
+                }
             }
             if (noforwards) {
                 optionsButton.hideSubItem(1);
@@ -2541,7 +2555,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             }
             if (playlist.size() > 1) {
                 ThemeBind.backgroundColor(playerLayout, Theme.key_player_background, AudioPlayerAlert.this.resourcesProvider);
-                listView.setPadding(0, listView.getPaddingTop(), 0, dp(184 + 52));
+                final MessageObject activeMsg = lastMessageObject != null ? lastMessageObject : MediaController.getInstance().getPlayingMessageObject();
+                listView.setPadding(0, listView.getPaddingTop(), 0, getDesiredPlayerLayoutHeight(activeMsg, noforwards));
             } else {
                 ThemeBind.backgroundColor(playerLayout, Theme.key_player_background, AudioPlayerAlert.this.resourcesProvider);
                 listView.setPadding(0, listView.getPaddingTop(), 0, 0);
@@ -3096,10 +3111,18 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
     }
 
     private void setVisibleInProfile(boolean visible) {
-        if (isMyList() || noforwards || lastMessageObject.isVoice()) {
+        saveToProfileButton.animate().cancel();
+        unsaveFromProfileButton.animate().cancel();
+        if (isMyList() || noforwards || lastMessageObject == null || lastMessageObject.isVoice()) {
             saveToProfileButton.setVisibility(View.GONE);
             unsaveFromProfileButton.setVisibility(View.GONE);
             return;
+        }
+        final int desiredHeight = getDesiredPlayerLayoutHeight(lastMessageObject, noforwards);
+        FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) playerLayout.getLayoutParams();
+        if (layoutParams != null && layoutParams.height != desiredHeight) {
+            layoutParams.height = desiredHeight;
+            playerLayout.setLayoutParams(layoutParams);
         }
         saveToProfileButton.setVisibility(View.VISIBLE);
         unsaveFromProfileButton.setVisibility(View.VISIBLE);

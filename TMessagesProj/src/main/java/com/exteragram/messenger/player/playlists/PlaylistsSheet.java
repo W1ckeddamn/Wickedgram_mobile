@@ -339,6 +339,7 @@ public final class PlaylistsSheet implements NotificationCenter.NotificationCent
         column.addView(divider, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 1));
 
         FrameLayout body = new FrameLayout(context);
+        body.setMinimumHeight(dp(220));
         column.addView(body, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         listView = new RecyclerListView(context);
@@ -559,9 +560,15 @@ public final class PlaylistsSheet implements NotificationCenter.NotificationCent
     }
 
     private void showPlaylistOptions(View anchor, Playlist playlist) {
-        ViewGroup host = sheetRoot != null ? sheetRoot : mainSheet != null ? mainSheet.getContainer() : null;
+        ViewGroup host = mainSheet != null ? mainSheet.getContainer() : null;
         if (host == null) return;
         ItemOptions menu = ItemOptions.makeOptions(host, resources, anchor);
+        if (anchor instanceof RowView) {
+            menu.setScrimViewBackground(Theme.createRoundRectDrawable(dp(8), color(Theme.key_dialogBackground)));
+        } else {
+            menu.setScrimViewBackground(Theme.createCircleDrawable(dp(18), color(Theme.key_dialogBackground)));
+        }
+        menu.setGravity(LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT);
         if (!playlist.tracks().isEmpty()) {
             menu.add(R.drawable.msg_round_play_m, getString(R.string.WgPlaylistPlay), () -> {
                 menu.dismiss();
@@ -581,9 +588,15 @@ public final class PlaylistsSheet implements NotificationCenter.NotificationCent
     }
 
     private void showTrackOptions(View anchor, String playlistId, PlaylistRepository.Row row) {
-        ViewGroup host = sheetRoot != null ? sheetRoot : mainSheet != null ? mainSheet.getContainer() : null;
+        ViewGroup host = mainSheet != null ? mainSheet.getContainer() : null;
         if (host == null) return;
         ItemOptions menu = ItemOptions.makeOptions(host, resources, anchor);
+        if (anchor instanceof RowView) {
+            menu.setScrimViewBackground(Theme.createRoundRectDrawable(dp(8), color(Theme.key_dialogBackground)));
+        } else {
+            menu.setScrimViewBackground(Theme.createCircleDrawable(dp(18), color(Theme.key_dialogBackground)));
+        }
+        menu.setGravity(LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT);
         if (row.available()) {
             menu.add(R.drawable.msg_round_play_m, getString(R.string.WgPlaylistPlay), () -> {
                 menu.dismiss();
