@@ -12808,6 +12808,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (com.exteragram.messenger.automation.AutomationFacade.isMessageHiddenInChat(currentMessageObject)) {
+            setMeasuredDimension(0, 0);
+            return;
+        }
         int measuredParentWidth = MeasureSpec.getSize(widthMeasureSpec);
         if (getParent() instanceof View) {
             View parentView = (View) getParent();
@@ -18945,7 +18949,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
 
         final int sponosoredAlpha = (int) (255 * (1f - isSponsoredMessageHidden.getFloatValue()));
-        if (sponosoredAlpha == 0) {
+        if (sponosoredAlpha == 0 || com.exteragram.messenger.automation.AutomationFacade.isMessageHiddenInChat(currentMessageObject)) {
             return;
         }
 

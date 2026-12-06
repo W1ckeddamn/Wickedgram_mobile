@@ -1497,6 +1497,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_IMPORT_SETTINGS = 207;
     private final static int OPTION_PLUGINS_ITEMS = 208;
     private final static int OPTION_GO_TO_POST = 209;
+    private final static int OPTION_SHADOWBAN = 210;
 
     private final Client client = new Client.Builder().build();
 
@@ -36583,6 +36584,34 @@ public class ChatActivity extends BaseFragment implements
                 openMessageInOriginalDialog(selectedObject);
                 break;
             }
+            case OPTION_SHADOWBAN: {
+                if (selectedObject != null) {
+                    long targetId = selectedObject.getFromChatId();
+                    if (targetId == 0) {
+                        targetId = selectedObject.getDialogId();
+                    }
+                    if (targetId != 0) {
+                        boolean added = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).toggleShadowBan(targetId);
+                        String displayName = String.valueOf(targetId);
+                        if (targetId > 0) {
+                            TLRPC.User u = getMessagesController().getUser(targetId);
+                            if (u != null) {
+                                String formatted = ContactsController.formatName(u.first_name, u.last_name);
+                                if (!TextUtils.isEmpty(formatted)) displayName = formatted;
+                            }
+                        } else {
+                            TLRPC.Chat c = getMessagesController().getChat(-targetId);
+                            if (c != null && !TextUtils.isEmpty(c.title)) displayName = c.title;
+                        }
+                        String msg = LocaleController.formatString(added ? R.string.WgShadowbanAdded : R.string.WgShadowbanRemoved, displayName);
+                        BulletinFactory.of(ChatActivity.this).createSimpleBulletin(added ? R.raw.chats_infotip : R.raw.ic_delete, AndroidUtilities.replaceTags(msg)).show();
+                        if (chatAdapter != null) {
+                            chatAdapter.notifyDataSetChanged();
+                        }
+                    }
+                }
+                break;
+            }
             case OPTION_APPLY_LOCALIZATION_OR_THEME: {
                 File locFile = null;
                 if (!TextUtils.isEmpty(selectedObject.messageOwner.attachPath)) {
@@ -50171,6 +50200,15 @@ public class ChatActivity extends BaseFragment implements
                 items.add(LocaleController.getString(R.string.Details));
                 options.add(OPTION_DETAILS);
                 icons.add(R.drawable.msg_info);
+            }
+            if (!selectedObject.isSponsored() && !selectedObject.isOut() && !selectedObject.isOutOwner()) {
+                long fromId = selectedObject.getFromChatId();
+                if (fromId != 0 && fromId != getUserConfig().getClientUserId()) {
+                    boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(fromId);
+                    items.add(LocaleController.getString(banned ? R.string.WgShadowbanRemove : R.string.WgShadowbanAdd));
+                    options.add(OPTION_SHADOWBAN);
+                    icons.add(R.drawable.msg_block2);
+                }
             }
             if (pluginsContextMenuItems != null && !pluginsContextMenuItems.isEmpty()) {
                 items.add(LocaleController.getString(R.string.Plugins));

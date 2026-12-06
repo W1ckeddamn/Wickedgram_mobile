@@ -1579,6 +1579,8 @@ public class MessagesController extends BaseController implements NotificationCe
             getNotificationCenter().addObserver(messagesController, NotificationCenter.fileUploadProgressChanged);
             getNotificationCenter().addObserver(messagesController, NotificationCenter.messageReceivedByServer);
             getNotificationCenter().addObserver(messagesController, NotificationCenter.updateMessageMedia);
+            com.exteragram.messenger.automation.AutomationController.getInstance(currentAccount).start();
+            com.exteragram.messenger.automation.AntiSpamController.getInstance(currentAccount).start();
         });
         addSupportUser();
         if (currentAccount == 0) {

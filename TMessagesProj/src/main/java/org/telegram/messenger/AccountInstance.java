@@ -102,6 +102,10 @@ public class AccountInstance {
         return MemberRequestsController.getInstance(currentAccount);
     }
 
+    public com.exteragram.messenger.automation.AutomationController getAutomationController() {
+        return com.exteragram.messenger.automation.AutomationController.getInstance(currentAccount);
+    }
+
     public int getCurrentAccount() {
         return currentAccount;
     }

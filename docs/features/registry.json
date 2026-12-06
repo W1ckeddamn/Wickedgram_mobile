@@ -2880,155 +2880,320 @@
       "id": "AUTO01",
       "title": "Фильтр по словам и регулярным выражениям",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/automation/ContentFilterPolicy.java",
+          "symbol": "matches, validateAndCompile",
+          "summary": "Поиск по ключевым словам и предкомпилированным regex с валидацией синтаксиса."
+        }
+      ],
+      "acceptance": [
+        "Добавить слово и regex, убедиться в скрытии сообщений и проверке некорректного regex."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "AUTO02",
       "title": "Пресеты crypto/casino и приглашений/коротких ссылок",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/automation/ContentFilterPolicy.java",
+          "symbol": "PRESET_CRYPTO_REGEX, PRESET_LINKS_REGEX",
+          "summary": "Встроенные пресеты crypto/casino и инвайт/сокращённых ссылок по тексту, caption и URL-сущностям."
+        }
+      ],
+      "acceptance": [
+        "Проверить срабатывание пресетов в тексте и подписях к медиа."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "AUTO03",
       "title": "Раздельное применение в ЛС/группах/каналах",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/automation/ContentFilterController.java",
+          "symbol": "resolveScope, filterChannels/Groups/Dms",
+          "summary": "Раздельное включение фильтрации для ЛС, групп и каналов с изоляцией по аккаунту."
+        }
+      ],
+      "acceptance": [
+        "Проверить независимые переключатели ЛС/группы/каналы в ContentFilterActivity."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "AUTO04",
       "title": "Общая фильтрация чата и уведомлений, счётчик скрытого",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/automation/AutomationFacade.java",
+          "symbol": "isMessageHiddenInChat, shouldSuppressNotification",
+          "summary": "Скрытие в ChatMessageCell, подавление в NotificationsController и счётчик скрытых сообщений."
+        }
+      ],
+      "acceptance": [
+        "Проверить скрытие в ленте чата, подавление пушей и сброс счётчика."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "AUTO05",
       "title": "Антиспам неизвестных отправителей по ссылкам/словам",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный клиентский аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/automation/AntiSpamPolicy.java",
+          "symbol": "isSpam",
+          "summary": "Проверка входящих ЛС от не-контактов по ссылкам, caption и спам-словам; белый список для контактов/ботов/verified."
+        }
+      ],
+      "acceptance": [
+        "Проверить фильтрацию ЛС от незнакомцев и пропуск контактов/ботов."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "AUTO06",
       "title": "Реакции антиспама: mute, archive+mute, block и счётчик",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найдено; серверный anti-spam админа группы — другая функция",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/automation/AntiSpamController.java",
+          "symbol": "applyAction, blockedCount",
+          "summary": "Реакции mute, archive+mute и block+delete с дедупликацией и персистентным счётчиком."
+        }
+      ],
+      "acceptance": [
+        "Проверить три режима реакции антиспама и сброс счётчика в AutomationPreferencesActivity."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "AUTO07",
       "title": "Локальный shadowban ID пользователей/источников",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/automation/ShadowbanController.java",
+          "symbol": "isMessageShadowBanned",
+          "summary": "Локальный shadowban по ownerId для пользователей, ботов, каналов и пересланных источников; скрытие в чатах и пушах."
+        }
+      ],
+      "acceptance": [
+        "Добавить отправителя из чата или профиля и убедиться в скрытии сообщений и пушей."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "AUTO08",
       "title": "Список shadowban, добавление/удаление/очистка",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/automation/ShadowbanActivity.kt",
+          "symbol": "fillItems, ShadowbanItem",
+          "summary": "UI управления списком shadowban: выбор из чатов, ввод ID (OutlineTextContainerView), удаление и очистка."
+        }
+      ],
+      "acceptance": [
+        "Проверить добавление/удаление отдельных ID и полную очистку списка."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "AUTO09",
       "title": "Правило автоматизации: чат + ключевое слово + тип медиа",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/automation/AutomationRuleModel.java",
+          "symbol": "matches",
+          "summary": "Условия чат + ключевые слова (или regex:) + тип медиа (Any/Photo/Video/Document/Voice&Round)."
+        }
+      ],
+      "acceptance": [
+        "Проверить срабатывание условий в AutomationCoreTest и реальных чатах."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "AUTO10",
       "title": "Автодействия: Saved, mark read, gallery, forward to chat, priority notify",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/automation/AutomationController.java",
+          "symbol": "executeRule, pendingGallerySaves",
+          "summary": "Действия Saved, markAsRead, saveToGallery (включая загрузку и сохранение по fileLoaded), forwardToChat и Bulletin-уведомление."
+        }
+      ],
+      "acceptance": [
+        "Проверить каждое автодействие и дедупликацию при повторном уведомлении."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "AUTO11",
       "title": "Имена правил, включение/выключение, редактирование, удаление и сохранение по аккаунту",
       "area": "Фильтры и автоматизация",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Подсистема 8C (фильтры, антиспам, shadowban, автоматизация) перенесена и улучшена; Android-компиляция и runtime на устройстве ожидают проверки.",
+      "target_revision": "b52d61849",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/automation/AutomationRulesActivity.kt",
+          "symbol": "openRuleEditor, toggleRule",
+          "summary": "Нативный экран и BottomSheet-редактор правил автоматизации с сохранением по ownerId активного аккаунта."
+        }
+      ],
+      "acceptance": [
+        "Проверить создание, вкл/выкл, редактирование, удаление и изоляцию правил между двумя аккаунтами."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b52d61849",
+          "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено с изоляцией по ownerId/account, поддержкой caption/URL и нативным UI настроек. Ожидает полной Android Gradle-сборки в CI и ручной проверки на устройстве."
     },
     {
       "id": "CAM01",

@@ -1,0 +1,154 @@
+package com.exteragram.messenger.preferences.automation
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.text.Editable
+import android.text.InputFilter
+import android.text.InputType
+import android.text.TextWatcher
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.inputmethod.EditorInfo
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.AndroidUtilities.dp
+import org.telegram.messenger.LocaleController.getString
+import org.telegram.messenger.R
+import org.telegram.ui.ActionBar.BaseFragment
+import org.telegram.ui.ActionBar.BottomSheet
+import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Components.EditTextBoldCursor
+import org.telegram.ui.Components.LayoutHelper
+import org.telegram.ui.Components.OutlineTextContainerView
+import org.telegram.ui.Stories.recorder.ButtonWithCounterView
+
+/** Native Telegram outlined input BottomSheet shared across automation/filter/shadowban screens. */
+internal object AutomationInputSheet {
+
+    @SuppressLint("ClickableViewAccessibility")
+    fun show(
+        fragment: BaseFragment,
+        title: String,
+        label: String,
+        initialValue: String = "",
+        buttonText: String = getString(R.string.Save),
+        maxLength: Int = 256,
+        inputType: Int = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT,
+        validator: ((String) -> String?)? = null,
+        onSubmit: (String) -> Boolean,
+    ) {
+        val context: Context = fragment.parentActivity ?: return
+        val resourcesProvider = fragment.resourceProvider
+
+        val sheet = object : BottomSheet(context, true, resourcesProvider) {
+            init {
+                waitingKeyboard = true
+                smoothKeyboardAnimationEnabled = true
+            }
+        }
+        sheet.fixNavigationBar()
+        sheet.setTitle(title, true)
+
+        val scrollView = ScrollView(context)
+        val contentLayout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20f), dp(4f), dp(20f), dp(4f))
+            setOnTouchListener { _, _ -> true }
+        }
+        scrollView.addView(contentLayout, LayoutHelper.createScroll(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT or Gravity.TOP))
+
+        val outline = OutlineTextContainerView(context, resourcesProvider).apply {
+            setText(label)
+        }
+
+        val editText = object : EditTextBoldCursor(context) {
+            override fun onFocusChanged(focused: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+                super.onFocusChanged(focused, direction, previouslyFocusedRect)
+                outline.animateSelection(if (focused || isFocused) 1f else 0f)
+            }
+        }.apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 17f)
+            setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourcesProvider))
+            setHintTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteHintText, resourcesProvider))
+            setCursorColor(Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resourcesProvider))
+            setCursorSize(dp(20f))
+            setCursorWidth(1.5f)
+            background = null
+            isSingleLine = true
+            typeface = Typeface.DEFAULT
+            setInputType(inputType)
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            setPadding(dp(15f), 0, dp(15f), 0)
+            filters = arrayOf(InputFilter.LengthFilter(maxLength))
+            setText(initialValue)
+            setSelection(length())
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                override fun afterTextChanged(s: Editable?) {
+                    outline.animateError(0f)
+                }
+            })
+        }
+        outline.attachEditText(editText)
+        outline.addView(editText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
+        contentLayout.addView(outline, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 0, 8, 0, 0))
+
+        val submitButton = ButtonWithCounterView(context, resourcesProvider).setRound().apply {
+            setText(buttonText, false)
+            setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider))
+        }
+        contentLayout.addView(submitButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 16, 0, 16))
+
+        fun trySubmit() {
+            val value = editText.text.toString().trim()
+            val errorMessage = validator?.invoke(value)
+            if (errorMessage != null) {
+                outline.animateError(1f)
+                outline.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                AndroidUtilities.shakeView(outline)
+                if (errorMessage.isNotEmpty()) {
+                    sheet.dismiss()
+                    fragment.showDialog(
+                        org.telegram.ui.ActionBar.AlertDialog.Builder(context, resourcesProvider)
+                            .setTitle(getString(R.string.AppName))
+                            .setMessage(errorMessage)
+                            .setPositiveButton(getString(R.string.OK), null)
+                            .create()
+                    )
+                }
+                return
+            }
+            if (onSubmit(value)) {
+                sheet.dismiss()
+            } else {
+                outline.animateError(1f)
+                outline.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                AndroidUtilities.shakeView(outline)
+            }
+        }
+
+        submitButton.setOnClickListener { trySubmit() }
+        editText.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                trySubmit()
+                true
+            } else {
+                false
+            }
+        }
+
+        sheet.setCustomView(scrollView)
+        sheet.setOnShowListener {
+            AndroidUtilities.runOnUIThread({
+                editText.requestFocus()
+                AndroidUtilities.showKeyboard(editText)
+            }, 80)
+        }
+        fragment.showDialog(sheet)
+    }
+}

@@ -687,6 +687,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int disable_no_forwards = 47;
     private final static int send_money = 48;
     private final static int export_history = 49;
+    private final static int wg_shadowban_add = 50;
+    private final static int wg_shadowban_remove = 51;
 
     private final static int add_to_folder = 99;
 
@@ -3068,6 +3070,28 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     showDialog(builder.create());
                 } else if (id == bot_privacy) {
                     BotWebViewAttachedSheet.openPrivacy(currentAccount, userId);
+                } else if (id == wg_shadowban_add || id == wg_shadowban_remove) {
+                    long targetId = userId != 0 ? userId : -chatId;
+                    if (targetId != 0) {
+                        boolean added = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).toggleShadowBan(targetId);
+                        if (otherItem != null) {
+                            otherItem.setSubItemShown(wg_shadowban_add, !added);
+                            otherItem.setSubItemShown(wg_shadowban_remove, added);
+                        }
+                        String name = String.valueOf(targetId);
+                        if (targetId > 0) {
+                            TLRPC.User u = getMessagesController().getUser(targetId);
+                            if (u != null) {
+                                String formatted = ContactsController.formatName(u.first_name, u.last_name);
+                                if (!TextUtils.isEmpty(formatted)) name = formatted;
+                            }
+                        } else {
+                            TLRPC.Chat c = getMessagesController().getChat(-targetId);
+                            if (c != null && !TextUtils.isEmpty(c.title)) name = c.title;
+                        }
+                        String msg = LocaleController.formatString(added ? R.string.WgShadowbanAdded : R.string.WgShadowbanRemoved, name);
+                        BulletinFactory.of(ProfileActivity.this).createSimpleBulletin(added ? R.raw.chats_infotip : R.raw.ic_delete, AndroidUtilities.replaceTags(msg)).show();
+                    }
                 } else if (id == gallery_menu_save) {
                     if (getParentActivity() == null) {
                         return;
@@ -13112,6 +13136,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     otherItem.addSubItem(edit_contact, R.drawable.msg_edit, LocaleController.getString(R.string.EditContact));
                     otherItem.addSubItem(delete_contact, R.drawable.msg_delete, LocaleController.getString(R.string.DeleteContact));
                 }
+                if (!user.self && !MessagesController.isSupportUser(user) && userId != 333000 && userId != 777000 && userId != 42777) {
+                    boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(userId);
+                    otherItem.addSubItem(wg_shadowban_add, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanAdd));
+                    otherItem.addSubItem(wg_shadowban_remove, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanRemove));
+                    otherItem.setSubItemShown(wg_shadowban_add, !banned);
+                    otherItem.setSubItemShown(wg_shadowban_remove, banned);
+                }
                 if (!UserObject.isDeleted(user) && !isBot && currentEncryptedChat == null && !userBlocked && userId != 333000 && userId != 777000 && userId != 42777) {
                     if (!BuildVars.IS_BILLING_UNAVAILABLE && !user.self && !user.bot && !MessagesController.isSupportUser(user) && !getMessagesController().premiumPurchaseBlocked()) {
                         StarsController.getInstance(currentAccount).loadStarGifts();
@@ -13205,6 +13236,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             otherItem.addSubItem(add_to_folder, R.drawable.msg_folders, LocaleController.getString(R.string.FilterAddTo));
                         }
                     }
+                    if (!chat.creator) {
+                        long targetGroupId = -chat.id;
+                        boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(targetGroupId);
+                        otherItem.addSubItem(wg_shadowban_add, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanAdd));
+                        otherItem.addSubItem(wg_shadowban_remove, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanRemove));
+                        otherItem.setSubItemShown(wg_shadowban_add, !banned);
+                        otherItem.setSubItemShown(wg_shadowban_remove, banned);
+                    }
                     if (chat.creator) {
                         otherItem.addColoredGap();
                         otherItem.addSubItem(leave_group, R.drawable.msg_leave, getString(R.string.LeaveMega));
@@ -13237,6 +13276,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         if (ChatObject.isInChat(chat) && FiltersListBottomSheet.hasCustomDialogFilters(this) && !FiltersListBottomSheet.getCanAddDialogFilters(this, getDialogId()).isEmpty()) {
                             otherItem.addSubItem(add_to_folder, R.drawable.msg_folders, LocaleController.getString(R.string.FilterAddTo));
                         }
+                    }
+                    if (!currentChat.creator) {
+                        long targetChanId = -currentChat.id;
+                        boolean banned = com.exteragram.messenger.automation.ShadowbanController.getInstance(currentAccount).isShadowBanned(targetChanId);
+                        otherItem.addSubItem(wg_shadowban_add, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanAdd));
+                        otherItem.addSubItem(wg_shadowban_remove, R.drawable.msg_block2, LocaleController.getString(R.string.WgShadowbanRemove));
+                        otherItem.setSubItemShown(wg_shadowban_add, !banned);
+                        otherItem.setSubItemShown(wg_shadowban_remove, banned);
                     }
                     if (currentChat.creator) {
                         otherItem.addColoredGap();

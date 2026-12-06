@@ -71,7 +71,11 @@ public class SettingsRegistry {
             Map.entry(PillStackPreferencesActivity.class, R.drawable.outline_header_search),
             Map.entry(FeedChannelsActivity.class, R.drawable.ic_feed),
             Map.entry(SwipeActionsPreferencesActivity.class, R.drawable.menu_reply),
-            Map.entry(InlineResultsPreferencesActivity.class, R.drawable.msg_calculator)
+            Map.entry(InlineResultsPreferencesActivity.class, R.drawable.msg_calculator),
+            Map.entry(com.exteragram.messenger.preferences.automation.AutomationPreferencesActivity.class, R.drawable.msg_bot),
+            Map.entry(com.exteragram.messenger.preferences.automation.ContentFilterActivity.class, R.drawable.msg_clear),
+            Map.entry(com.exteragram.messenger.preferences.automation.ShadowbanActivity.class, R.drawable.msg_block2),
+            Map.entry(com.exteragram.messenger.preferences.automation.AutomationRulesActivity.class, R.drawable.msg_bot)
     );
 
     public static List<String> newFeatures = List.of(
@@ -81,6 +85,7 @@ public class SettingsRegistry {
             "disableNotificationDelay",
 
             // Chats
+            "filtersAndAutomation",
             "Camera-ExtendedSettings-StartWithWideAngle",
             "zoomSlider",
             "widePosts",
