@@ -86,6 +86,21 @@ public final class VaultCoreTest {
         check(EditDiffModel.isMeaningfulEdit("hi", "hi", 10, 10, true, false, false), false, "No-op update ignored");
         check(EditDiffModel.isMeaningfulEdit("hi", "hello", 10, 10, true, false, false), true, "Text edit detected");
         check(EditDiffModel.isMeaningfulEdit("hi", "hi", 10, 10, false, true, true), true, "Replaced media detected");
+
+        List<EditDiffModel.DiffSegment> segs = EditDiffModel.computeWordDiff("hello old world", "hello new bright world");
+        StringBuilder reconstructedOld = new StringBuilder();
+        StringBuilder reconstructedNew = new StringBuilder();
+        int deletes = 0;
+        int inserts = 0;
+        for (EditDiffModel.DiffSegment seg : segs) {
+            if (seg.kind != EditDiffModel.KIND_INSERT) reconstructedOld.append(seg.text);
+            if (seg.kind != EditDiffModel.KIND_DELETE) reconstructedNew.append(seg.text);
+            if (seg.kind == EditDiffModel.KIND_DELETE) deletes++;
+            if (seg.kind == EditDiffModel.KIND_INSERT) inserts++;
+        }
+        check(reconstructedOld.toString(), "hello old world", "Word diff preserves old string");
+        check(reconstructedNew.toString(), "hello new bright world", "Word diff preserves new string");
+        check(deletes > 0 && inserts > 0, true, "Word diff emits delete & insert segments");
     }
 
     private static void check(Object actual, Object expected, String msg) {

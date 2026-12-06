@@ -93,6 +93,11 @@ class ShadowbanActivity : BasePreferencesActivity() {
                 add(R.drawable.msg_discussion, getString(R.string.OpenMessage)) {
                     presentFragment(ChatActivity.of(peerId))
                 }
+                add(R.drawable.msg_openprofile, getString(R.string.WgOpenProfile)) {
+                    val args = Bundle()
+                    if (peerId > 0L) args.putLong("user_id", peerId) else args.putLong("chat_id", -peerId)
+                    presentFragment(org.telegram.ui.ProfileActivity(args))
+                }
                 add(R.drawable.msg_delete, getString(R.string.Delete), true) {
                     controller.removeShadowBan(peerId)
                     listView.adapter?.update(true)
@@ -110,6 +115,7 @@ class ShadowbanActivity : BasePreferencesActivity() {
             ShadowbanItem.ADD_FROM_CHATS -> {
                 val args = Bundle().apply {
                     putBoolean("onlySelect", true)
+                    putBoolean("allowMultiple", true)
                     putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD)
                 }
                 val picker = DialogsActivity(args)

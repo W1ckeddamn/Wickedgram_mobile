@@ -17,8 +17,11 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.FileProvider
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.exteragram.messenger.logs.AvatarHistory
+import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
@@ -162,41 +165,73 @@ class AvatarHistoryActivity : BaseFragment {
 
     private fun showFullPreview(entry: AvatarHistory.AvatarEntry) {
         val act = parentActivity ?: return
-        val file = File(entry.localPath)
-        if (!file.exists()) return
+        val items = entries.filter { File(it.localPath).exists() }.toMutableList()
+        if (items.isEmpty()) return
+        val startIdx = items.indexOfFirst { it.photoId == entry.photoId && it.localPath == entry.localPath }.coerceAtLeast(0)
+        val dateFormat = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
 
         val dialog = Dialog(act, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val container = FrameLayout(act).apply {
-            setBackgroundColor(Color.BLACK)
-        }
-        val image = BackupImageView(act).apply {
-            setAspectFit(true)
-            setImage(entry.localPath, null, null)
-            setOnClickListener { dialog.dismiss() }
-        }
-        container.addView(image, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat(), Gravity.CENTER, 12f, 48f, 12f, 72f))
+        val container = FrameLayout(act).apply { setBackgroundColor(Color.BLACK) }
 
-        val dateFormat = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
         val topLabel = TextView(act).apply {
-            text = dateFormat.format(Date(entry.timestamp))
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
+            typeface = AndroidUtilities.bold()
             gravity = Gravity.CENTER
+            setBackgroundColor(Color.argb(145, 0, 0, 0))
         }
-        container.addView(topLabel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48f, Gravity.TOP, 16f, 12f, 16f, 0f))
+
+        var currentIndex = startIdx
+        fun updateHeader(pos: Int) {
+            val cur = items.getOrNull(pos) ?: return
+            currentIndex = pos
+            topLabel.text = "${pos + 1} / ${items.size} • ${dateFormat.format(Date(cur.timestamp))}"
+        }
+
+        val lm = LinearLayoutManager(act, LinearLayoutManager.HORIZONTAL, false)
+        val pager = RecyclerView(act).apply { layoutManager = lm }
+        PagerSnapHelper().attachToRecyclerView(pager)
+        val pagerAdapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun getItemCount(): Int = items.size
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+                val img = BackupImageView(act).apply {
+                    layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                    setAspectFit(true)
+                    setOnClickListener { dialog.dismiss() }
+                }
+                return RecyclerListView.Holder(img)
+            }
+            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+                (holder.itemView as BackupImageView).setImage(items[position].localPath, null, null)
+            }
+        }
+        pager.adapter = pagerAdapter
+        pager.scrollToPosition(startIdx)
+        pager.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    val pos = lm.findFirstCompletelyVisibleItemPosition()
+                    if (pos in items.indices) updateHeader(pos)
+                }
+            }
+        })
+        updateHeader(startIdx)
+
+        container.addView(pager, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat(), Gravity.CENTER, 4f, 48f, 4f, 72f))
+        container.addView(topLabel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP))
 
         val bottomBar = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.argb(160, 0, 0, 0))
+            setBackgroundColor(Color.argb(165, 0, 0, 0))
             setPadding(dp(12f), dp(8f), dp(12f), dp(12f))
         }
-        fun actionBtn(icon: Int, label: String, click: () -> Unit): LinearLayout {
+        fun actionBtn(icon: Int, label: String, click: (AvatarHistory.AvatarEntry) -> Unit): LinearLayout {
             return LinearLayout(act).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 setPadding(dp(18f), dp(6f), dp(18f), dp(6f))
-                setOnClickListener { click() }
+                setOnClickListener { items.getOrNull(currentIndex)?.let(click) }
                 val iv = ImageView(act).apply {
                     setImageResource(icon)
                     setColorFilter(Color.WHITE)
@@ -210,18 +245,22 @@ class AvatarHistoryActivity : BaseFragment {
                 addView(tv, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0f, 4f, 0f, 0f))
             }
         }
-        bottomBar.addView(actionBtn(R.drawable.msg_download, getString(R.string.WgAvatarHistorySaveGallery)) {
-            saveToGallery(file)
-            dialog.dismiss()
+        bottomBar.addView(actionBtn(R.drawable.msg_download, getString(R.string.WgAvatarHistorySaveGallery)) { cur ->
+            saveToGallery(File(cur.localPath))
         })
-        bottomBar.addView(actionBtn(R.drawable.msg_share, getString(R.string.ShareFile)) {
-            shareFile(file)
+        bottomBar.addView(actionBtn(R.drawable.msg_share, getString(R.string.ShareFile)) { cur ->
+            shareFile(File(cur.localPath))
         })
-        bottomBar.addView(actionBtn(R.drawable.msg_delete, getString(R.string.Delete)) {
-            dialog.dismiss()
-            AvatarHistory.getInstance(currentAccount).deleteEntry(dialogId, entry.photoId) {
+        bottomBar.addView(actionBtn(R.drawable.msg_delete, getString(R.string.Delete)) { cur ->
+            AvatarHistory.getInstance(currentAccount).deleteEntry(dialogId, cur.photoId) {
                 loadHistory()
             }
+            val idx = items.indexOfFirst { it.photoId == cur.photoId && it.localPath == cur.localPath }
+            if (idx >= 0) {
+                items.removeAt(idx)
+                pagerAdapter.notifyItemRemoved(idx)
+            }
+            if (items.isEmpty()) dialog.dismiss() else updateHeader(currentIndex.coerceAtMost(items.lastIndex))
         })
         container.addView(bottomBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM))
 

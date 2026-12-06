@@ -3,12 +3,15 @@ package com.exteragram.messenger.preferences.logs
 import android.content.Context
 import android.content.DialogInterface
 import android.graphics.Color
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
+import android.text.style.StrikethroughSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -28,6 +31,7 @@ import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.EmptyTextProgressView
+import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.RecyclerListView
 import java.text.SimpleDateFormat
@@ -102,13 +106,9 @@ class ProfileLogActivity(private val userId: Long) : BaseFragment() {
             setEmptyView(empty)
             clipToPadding = false
             setPadding(0, dp(8f), 0, dp(16f))
-            setOnItemClickListener { _, position ->
+            setOnItemClickListener { view, position ->
                 val item = entries.getOrNull(position) ?: return@setOnItemClickListener
-                val toCopy = item.newValue.ifEmpty { item.oldValue }
-                if (!TextUtils.isEmpty(toCopy)) {
-                    AndroidUtilities.addToClipboard(toCopy)
-                    BulletinFactory.of(this@ProfileLogActivity).createCopyBulletin(getString(R.string.TextCopied)).show()
-                }
+                showCopyOptions(view, item)
             }
         }
         adapter = ChangeAdapter(context)
@@ -118,6 +118,26 @@ class ProfileLogActivity(private val userId: Long) : BaseFragment() {
 
         fragmentView = root
         return root
+    }
+
+    private fun showCopyOptions(anchor: View, item: ProfileChangeModel.ProfileChangeEntry) {
+        ItemOptions.makeOptions(this, anchor).apply {
+            if (!TextUtils.isEmpty(item.newValue)) {
+                add(R.drawable.msg_copy, getString(R.string.WgCopyNewValue)) {
+                    AndroidUtilities.addToClipboard(item.newValue)
+                    BulletinFactory.of(this@ProfileLogActivity).createCopyBulletin(getString(R.string.TextCopied)).show()
+                }
+            }
+            if (!TextUtils.isEmpty(item.oldValue)) {
+                add(R.drawable.msg_copy, getString(R.string.WgCopyOldValue)) {
+                    AndroidUtilities.addToClipboard(item.oldValue)
+                    BulletinFactory.of(this@ProfileLogActivity).createCopyBulletin(getString(R.string.TextCopied)).show()
+                }
+            }
+            setScrimViewBackground(Theme.createRoundRectDrawable(0, Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider)))
+            setDismissOnMoveOutside(true)
+            show()
+        }
     }
 
     private fun confirmClear() {
@@ -213,7 +233,24 @@ class ProfileLogActivity(private val userId: Long) : BaseFragment() {
 
             val oldText = entry.oldValue.ifEmpty { "—" }
             val newText = entry.newValue.ifEmpty { "—" }
-            diffView.text = "$oldText  →  $newText"
+            val ssb = SpannableStringBuilder()
+            if (entry.oldValue.isNotEmpty()) {
+                val s = ssb.length
+                ssb.append(oldText)
+                ssb.setSpan(StrikethroughSpan(), s, ssb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                ssb.setSpan(ForegroundColorSpan(Theme.getColor(Theme.key_text_RedRegular, resourceProvider)), s, ssb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            } else {
+                ssb.append(oldText)
+            }
+            ssb.append("  →  ")
+            if (entry.newValue.isNotEmpty()) {
+                val s = ssb.length
+                ssb.append(newText)
+                ssb.setSpan(ForegroundColorSpan(Color.parseColor("#2E9E5B")), s, ssb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            } else {
+                ssb.append(newText)
+            }
+            diffView.text = ssb
         }
     }
 }

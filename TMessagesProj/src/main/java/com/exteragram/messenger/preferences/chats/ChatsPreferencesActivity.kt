@@ -359,7 +359,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(ChatsItem.AI, getString(R.string.AIChat), R.drawable.ai_chat, subtext = getString(R.string.AIChatInfo), linkAlias = "aiChat"))
         items.add(uButton(ChatsItem.INLINE_MATH_RESULT, getString(R.string.InlineMathResult), R.drawable.msg_calculator, subtext = getString(R.string.InlineMathResultInfo), linkAlias = "inlineMathResult"))
         items.add(uButton(ChatsItem.FILTERS_AND_AUTOMATION, getString(R.string.WgFiltersAndAutomation), R.drawable.msg_bot, subtext = getString(R.string.WgFiltersAndAutomationInfo), linkAlias = "filtersAndAutomation"))
-        items.add(uButton(ChatsItem.LOGS_AND_HISTORY, getString(R.string.WgLogsTitle), R.drawable.msg_calendar2, subtext = getString(R.string.WgLogsInfo), linkAlias = "logsAndHistory"))
+        items.add(uButton(ChatsItem.LOGS_AND_HISTORY, getString(R.string.WgLogsTitle), R.drawable.msg_log, subtext = getString(R.string.WgLogsInfo), linkAlias = "logsAndHistory"))
         items.add(uButton(ChatsItem.VAULT_AND_ANTI_DELETE, getString(R.string.WgVaultTitle), R.drawable.msg_archive, subtext = getString(R.string.WgVaultInfo), linkAlias = "vaultAndAntiDelete"))
         items.add(uButton(ChatsItem.CHAT_SETTINGS, getString(R.string.ChatSettings), R.drawable.msg_discussion, subtext = getString(R.string.ChatSettingsInfo), searchable = false, linkAlias = "chatSettings"))
         items.add(UItem.asShadow())

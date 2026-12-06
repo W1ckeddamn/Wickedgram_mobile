@@ -67,6 +67,8 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
     }
 
     private var statsText: String = ""
+    private var lastFilesCount: Int = 0
+    private var lastBytesCount: Long = 0L
 
     override fun getTitle(): String = getString(R.string.WgVaultTitle)
 
@@ -78,6 +80,8 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
     private fun refreshStats() {
         VaultManager.getInstance(currentAccount).getVaultStatsAsync { stats ->
             if (stats != null) {
+                lastFilesCount = stats.totalFiles
+                lastBytesCount = stats.totalBytes
                 statsText = formatString(
                     R.string.WgVaultGalleryStats,
                     stats.totalFiles,
@@ -129,8 +133,10 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(VaultItem.SAVE_EDIT_HISTORY, getString(R.string.WgSaveEditHistory), saveEditHistory, getString(R.string.WgSaveEditHistoryInfo), linkAlias = "saveEditHistory"))
         items.add(uCheck(VaultItem.SHOW_EDIT_HISTORY_BTN, getString(R.string.WgShowEditHistoryButton), showEditHistoryButton, getString(R.string.WgShowEditHistoryButtonInfo), linkAlias = "showEditHistoryButton"))
         items.add(uCheck(VaultItem.HIGHLIGHT_DELETED, getString(R.string.WgHighlightDeletedMessages), highlightDeletedMessages, getString(R.string.WgHighlightDeletedMessagesInfo), linkAlias = "highlightDeletedMessages"))
-        items.add(uButton(VaultItem.DELETED_ICON, getString(R.string.WgDeletedMarkIcon), R.drawable.msg_delete, value = iconLabels.getOrElse(deletedMarkIcon) { iconLabels[0] }, linkAlias = "deletedMarkIcon"))
-        items.add(uButton(VaultItem.DELETED_COLOR, getString(R.string.WgDeletedMarkColor), R.drawable.msg_photoeditor, value = colorLabels.getOrElse(deletedMarkColor) { colorLabels[0] }, linkAlias = "deletedMarkColor"))
+        if (highlightDeletedMessages) {
+            items.add(uButton(VaultItem.DELETED_ICON, getString(R.string.WgDeletedMarkIcon), R.drawable.msg_delete, value = iconLabels.getOrElse(deletedMarkIcon) { iconLabels[0] }, linkAlias = "deletedMarkIcon"))
+            items.add(uButton(VaultItem.DELETED_COLOR, getString(R.string.WgDeletedMarkColor), R.drawable.msg_photoeditor, value = colorLabels.getOrElse(deletedMarkColor) { colorLabels[0] }, linkAlias = "deletedMarkColor"))
+        }
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.WgVaultScopesHeader)))
@@ -148,11 +154,15 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(VaultItem.SAVE_VOICE, getString(R.string.WgVaultSaveVoiceRounds), vaultSaveVoiceRounds, linkAlias = "vaultSaveVoiceRounds"))
         items.add(uCheck(VaultItem.SAVE_FILES, getString(R.string.WgVaultSaveFiles), vaultSaveFiles, linkAlias = "vaultSaveFiles"))
         items.add(uCheck(VaultItem.AUTO_DOWNLOAD, getString(R.string.WgVaultAutoDownload), vaultAutoDownload, getString(R.string.WgVaultAutoDownloadInfo), linkAlias = "vaultAutoDownload"))
-        items.add(uCheck(VaultItem.ONLY_WIFI, getString(R.string.WgVaultOnlyWifi), vaultAutoDownloadOnlyWifi, linkAlias = "vaultAutoDownloadOnlyWifi"))
-        val mbValue = if (vaultAutoDownloadMaxSizeMb <= 0) getString(R.string.WgVaultUnlimited) else "${vaultAutoDownloadMaxSizeMb} MB"
-        items.add(uButton(VaultItem.MAX_SIZE_MB, getString(R.string.WgVaultMaxSizeMb), R.drawable.msg_download_settings, value = mbValue, linkAlias = "vaultMaxSizeMb"))
+        if (vaultAutoDownload) {
+            items.add(uCheck(VaultItem.ONLY_WIFI, getString(R.string.WgVaultOnlyWifi), vaultAutoDownloadOnlyWifi, linkAlias = "vaultAutoDownloadOnlyWifi"))
+            val mbValue = if (vaultAutoDownloadMaxSizeMb <= 0) getString(R.string.WgVaultUnlimited) else "${vaultAutoDownloadMaxSizeMb} MB"
+            items.add(uButton(VaultItem.MAX_SIZE_MB, getString(R.string.WgVaultMaxSizeMb), R.drawable.msg_download_settings, value = mbValue, linkAlias = "vaultMaxSizeMb"))
+        }
         items.add(uCheck(VaultItem.BACKGROUND_ARCHIVER, getString(R.string.WgVaultBackgroundArchiver), vaultBackgroundArchiverEnabled, linkAlias = "vaultBackgroundArchiverEnabled"))
-        items.add(uButton(VaultItem.ARCHIVER_MODE, getString(R.string.WgVaultArchiverMode), R.drawable.msg_archive, value = archiverLabels.getOrElse(vaultBackgroundArchiverMode) { archiverLabels[0] }, linkAlias = "vaultArchiverMode"))
+        if (vaultBackgroundArchiverEnabled) {
+            items.add(uButton(VaultItem.ARCHIVER_MODE, getString(R.string.WgVaultArchiverMode), R.drawable.msg_archive, value = archiverLabels.getOrElse(vaultBackgroundArchiverMode) { archiverLabels[0] }, linkAlias = "vaultArchiverMode"))
+        }
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.WgVaultRetentionHeader)))
@@ -163,12 +173,12 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.WgVaultToolsHeader)))
-        items.add(uButton(VaultItem.OPEN_GALLERY, getString(R.string.WgVaultOpenGallery), R.drawable.msg_media_gallery, value = statsText, linkAlias = "vaultOpenGallery"))
+        items.add(uButton(VaultItem.OPEN_GALLERY, getString(R.string.WgVaultOpenGallery), R.drawable.msg_gallery, value = statsText, linkAlias = "vaultOpenGallery"))
         val excCount = VaultPreferences.getInstance(currentAccount).dialogsWithOverrides.size
         items.add(uButton(VaultItem.EXCEPTIONS, getString(R.string.WgVaultExceptions), R.drawable.msg_folders, value = excCount.toString(), linkAlias = "vaultExceptions"))
         items.add(uButton(VaultItem.DEEP_SCAN, getString(R.string.WgVaultDeepScan), R.drawable.msg_search, linkAlias = "vaultDeepScan"))
         items.add(uButton(VaultItem.EXPORT_ZIP, getString(R.string.WgVaultExportZip), R.drawable.msg_share, linkAlias = "vaultExportZip"))
-        items.add(uButton(VaultItem.RUN_CLEANUP, getString(R.string.WgVaultRunCleanup), R.drawable.msg_clear, linkAlias = "vaultRunCleanup"))
+        items.add(uButton(VaultItem.RUN_CLEANUP, getString(R.string.WgVaultRunCleanup), R.drawable.msg_clearcache, linkAlias = "vaultRunCleanup"))
         items.add(uButton(VaultItem.CLEAR_ALL, getString(R.string.WgVaultClearAll), R.drawable.msg_delete, red = true, linkAlias = "vaultClearAll"))
         items.add(UItem.asShadow())
     }
@@ -385,9 +395,14 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
                 }
             }
             VaultItem.CLEAR_ALL -> {
+                val msg = if (lastFilesCount > 0) {
+                    formatString(R.string.WgVaultClearConfirmDetailed, lastFilesCount, AndroidUtilities.formatFileSize(lastBytesCount))
+                } else {
+                    getString(R.string.WgVaultClearConfirm)
+                }
                 AlertDialog.Builder(act, resourceProvider)
                     .setTitle(getString(R.string.WgVaultClearAll))
-                    .setMessage(getString(R.string.WgVaultClearConfirm))
+                    .setMessage(msg)
                     .setPositiveButton(getString(R.string.Delete)) { _: DialogInterface?, _: Int ->
                         VaultManager.getInstance(currentAccount).clearVault(0L) {
                             refreshStats()

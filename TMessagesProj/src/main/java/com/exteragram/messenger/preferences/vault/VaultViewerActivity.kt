@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.TextUtils
 import android.util.TypedValue
@@ -12,13 +13,18 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.VideoView
 import androidx.core.content.FileProvider
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.exteragram.messenger.vault.VaultManager
 import org.telegram.messenger.AndroidUtilities
@@ -31,6 +37,7 @@ import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MediaController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.ActionBar
+import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
@@ -46,9 +53,9 @@ import java.util.ArrayList
 import java.util.Date
 import java.util.Locale
 
-/** Isolated Vault gallery with category filter pills, statistics, preview, gallery export, jump-to-chat, and cleanup (8A). */
+/** Upgraded Vault Gallery with search, sort/chat filter, count badges, file cards, and swipeable media viewer. */
 class VaultViewerActivity @JvmOverloads constructor(
-    private val filterDialogId: Long = 0L,
+    private val initialFilterDialogId: Long = 0L,
 ) : BaseFragment() {
 
     companion object {
@@ -57,30 +64,78 @@ class VaultViewerActivity @JvmOverloads constructor(
         private const val TAB_VIDEOS = 2
         private const val TAB_AUDIO = 3
         private const val TAB_FILES = 4
-        private const val MENU_CLEAR = 1
+
+        private const val SORT_NEWEST = 0
+        private const val SORT_OLDEST = 1
+        private const val SORT_LARGEST = 2
+
+        private const val MENU_SEARCH = 1
+        private const val MENU_MORE = 2
+        private const val SUB_SORT_NEWEST = 10
+        private const val SUB_SORT_OLDEST = 11
+        private const val SUB_SORT_LARGEST = 12
+        private const val SUB_FILTER_CHAT = 13
+        private const val SUB_CLEAR = 14
     }
 
     private val allRecords = ArrayList<VaultManager.VaultFileRecord>()
     private val visibleRecords = ArrayList<VaultManager.VaultFileRecord>()
     private var selectedTab = TAB_ALL
+    private var sortMode = SORT_NEWEST
+    private var selectedDialogFilter = initialFilterDialogId
+    private var searchQuery = ""
+
     private var listView: RecyclerListView? = null
     private var adapter: VaultGridAdapter? = null
     private var emptyView: LinearLayout? = null
-    private var statsView: TextView? = null
     private val tabButtons = ArrayList<TextView>()
 
     override fun createView(context: Context): View {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back)
         actionBar.setAllowOverlayTitle(true)
         actionBar.setTitle(getString(R.string.WgVaultOpenGallery))
+
         val menu = actionBar.createMenu()
-        menu.addItem(MENU_CLEAR, R.drawable.msg_delete)
+        menu.addItem(MENU_SEARCH, R.drawable.outline_header_search).setIsSearchField(true)
+            .setActionBarMenuItemSearchListener(object : ActionBarMenuItem.ActionBarMenuItemSearchListener() {
+                override fun onSearchCollapse() {
+                    searchQuery = ""
+                    applyFilter()
+                }
+
+                override fun onTextChanged(editText: EditText) {
+                    searchQuery = editText.text?.toString()?.trim().orEmpty()
+                    applyFilter()
+                }
+            })
+
+        val moreItem = menu.addItem(MENU_MORE, R.drawable.ic_ab_other)
+        moreItem.addSubItem(SUB_SORT_NEWEST, R.drawable.msg_calendar2, getString(R.string.WgVaultSortNewest))
+        moreItem.addSubItem(SUB_SORT_OLDEST, R.drawable.msg_calendar, getString(R.string.WgVaultSortOldest))
+        moreItem.addSubItem(SUB_LARGEST_KEY(), R.drawable.msg_stats, getString(R.string.WgVaultSortLargest))
+        if (initialFilterDialogId == 0L) {
+            moreItem.addSubItem(SUB_FILTER_CHAT, R.drawable.msg_folders, getString(R.string.WgVaultFilterByChat))
+        }
+        moreItem.addSubItem(SUB_CLEAR, R.drawable.msg_delete, getString(R.string.WgVaultClearAll))
+
         actionBar.setActionBarMenuOnItemClick(object : ActionBar.ActionBarMenuOnItemClick() {
             override fun onItemClick(id: Int) {
-                if (id == -1) {
-                    finishFragment()
-                } else if (id == MENU_CLEAR) {
-                    confirmClear()
+                when (id) {
+                    -1 -> finishFragment()
+                    SUB_SORT_NEWEST -> {
+                        sortMode = SORT_NEWEST
+                        applyFilter()
+                    }
+                    SUB_SORT_OLDEST -> {
+                        sortMode = SORT_OLDEST
+                        applyFilter()
+                    }
+                    SUB_SORT_LARGEST -> {
+                        sortMode = SORT_LARGEST
+                        applyFilter()
+                    }
+                    SUB_FILTER_CHAT -> showChatFilterPicker()
+                    SUB_CLEAR -> confirmClear()
                 }
             }
         })
@@ -90,32 +145,20 @@ class VaultViewerActivity @JvmOverloads constructor(
             setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray, resourceProvider))
         }
 
-        val statsTv = TextView(context).apply {
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13f)
-            setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourceProvider))
-            setPadding(dp(16f), dp(8f), dp(16f), dp(4f))
+        val tabContainer = FrameLayout(context).apply {
+            setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider))
+            elevation = dp(1f).toFloat()
         }
-        statsView = statsTv
-        root.addView(statsTv, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
-
         val tabScroll = HorizontalScrollView(context).apply {
             isHorizontalScrollBarEnabled = false
         }
         val tabRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12f), dp(4f), dp(12f), dp(8f))
+            setPadding(dp(12f), dp(8f), dp(12f), dp(10f))
         }
         tabButtons.clear()
-        val tabs = listOf(
-            TAB_ALL to getString(R.string.WgVaultTabAll),
-            TAB_PHOTOS to getString(R.string.WgVaultTabPhotos),
-            TAB_VIDEOS to getString(R.string.WgVaultTabVideos),
-            TAB_AUDIO to getString(R.string.WgVaultTabAudio),
-            TAB_FILES to getString(R.string.WgVaultTabFiles),
-        )
-        tabs.forEach { (tabId, label) ->
+        for (tabId in TAB_ALL..TAB_FILES) {
             val pill = TextView(context).apply {
-                text = label
                 setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13f)
                 typeface = AndroidUtilities.bold()
                 setPadding(dp(14f), dp(6f), dp(14f), dp(6f))
@@ -129,16 +172,29 @@ class VaultViewerActivity @JvmOverloads constructor(
             tabRow.addView(pill, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 8f, 0f))
         }
         tabScroll.addView(tabRow)
-        root.addView(tabScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
-        updateTabStyles()
+        tabContainer.addView(tabScroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
+        root.addView(tabContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
+        updateTabLabelsAndStyles()
 
         val gridContainer = FrameLayout(context)
         val rv = RecyclerListView(context).apply {
             layoutManager = GridLayoutManager(context, 3)
             clipToPadding = false
-            setPadding(dp(4f), dp(4f), dp(4f), dp(16f))
+            setPadding(dp(6f), dp(8f), dp(6f), dp(18f))
             setOnItemClickListener { view, position ->
-                visibleRecords.getOrNull(position)?.let { showRecordOptions(view, it) }
+                visibleRecords.getOrNull(position)?.let { rec ->
+                    if (isVisualMedia(rec.fileName)) {
+                        showSwipeMediaViewer(rec)
+                    } else {
+                        showRecordOptions(view, rec)
+                    }
+                }
+            }
+            setOnItemLongClickListener { view, position ->
+                visibleRecords.getOrNull(position)?.let { rec ->
+                    showRecordOptions(view, rec)
+                    true
+                } ?: false
             }
         }
         adapter = VaultGridAdapter(context)
@@ -152,7 +208,7 @@ class VaultViewerActivity @JvmOverloads constructor(
             visibility = View.GONE
         }
         val emptyImg = ImageView(context).apply {
-            setImageResource(R.drawable.msg_archive)
+            setImageResource(R.drawable.msg_gallery)
             setColorFilter(Theme.getColor(Theme.key_emptyListPlaceholder, resourceProvider))
         }
         empty.addView(emptyImg, LayoutHelper.createLinear(72, 72, Gravity.CENTER, 0, 0, 0, 12))
@@ -172,10 +228,38 @@ class VaultViewerActivity @JvmOverloads constructor(
         return root
     }
 
+    private fun SUB_LARGEST_KEY(): Int = SUB_SORT_LARGEST
+
+    private fun updateTabLabelsAndStyles() {
+        val baseTitles = listOf(
+            getString(R.string.WgVaultTabAll),
+            getString(R.string.WgVaultTabPhotos),
+            getString(R.string.WgVaultTabVideos),
+            getString(R.string.WgVaultTabAudio),
+            getString(R.string.WgVaultTabFiles),
+        )
+        val counts = IntArray(5)
+        for (rec in allRecords) {
+            if (selectedDialogFilter != 0L && rec.dialogId != selectedDialogFilter) continue
+            counts[TAB_ALL]++
+            when {
+                isPhoto(rec.fileName) -> counts[TAB_PHOTOS]++
+                isVideo(rec.fileName) -> counts[TAB_VIDEOS]++
+                isAudio(rec.fileName) -> counts[TAB_AUDIO]++
+                else -> counts[TAB_FILES]++
+            }
+        }
+        tabButtons.forEachIndexed { idx, tv ->
+            val cnt = counts[idx]
+            tv.text = if (allRecords.isEmpty()) baseTitles[idx] else "${baseTitles[idx]} ($cnt)"
+        }
+        updateTabStyles()
+    }
+
     private fun updateTabStyles() {
         val activeBg = Theme.getColor(Theme.key_featuredStickers_addButton, resourceProvider)
         val activeTxt = Theme.getColor(Theme.key_featuredStickers_buttonText, resourceProvider)
-        val idleBg = Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider)
+        val idleBg = Theme.getColor(Theme.key_windowBackgroundGray, resourceProvider)
         val idleTxt = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider)
         tabButtons.forEachIndexed { index, tv ->
             val selected = index == selectedTab
@@ -185,11 +269,12 @@ class VaultViewerActivity @JvmOverloads constructor(
     }
 
     private fun loadRecords() {
-        VaultManager.getInstance(currentAccount).getVaultRecords(filterDialogId) { list ->
+        VaultManager.getInstance(currentAccount).getVaultRecords(initialFilterDialogId) { list ->
             allRecords.clear()
             if (list != null) {
                 allRecords.addAll(list)
             }
+            updateTabLabelsAndStyles()
             applyFilter()
         }
     }
@@ -197,28 +282,76 @@ class VaultViewerActivity @JvmOverloads constructor(
     private fun applyFilter() {
         visibleRecords.clear()
         var totalSize = 0L
+        val q = searchQuery.lowercase(Locale.ROOT)
         for (rec in allRecords) {
-            if (matchesTab(rec.fileName, selectedTab)) {
-                visibleRecords.add(rec)
-                totalSize += rec.sizeBytes
+            if (selectedDialogFilter != 0L && rec.dialogId != selectedDialogFilter) continue
+            if (!matchesTab(rec.fileName, selectedTab)) continue
+            if (q.isNotEmpty()) {
+                val fnMatch = rec.fileName.lowercase(Locale.ROOT).contains(q)
+                val chatMatch = resolveDialogLabel(rec.dialogId).lowercase(Locale.ROOT).contains(q)
+                if (!fnMatch && !chatMatch) continue
             }
+            visibleRecords.add(rec)
+            totalSize += rec.sizeBytes
         }
-        statsView?.text = formatString(R.string.WgVaultGalleryStats, visibleRecords.size, AndroidUtilities.formatFileSize(totalSize))
+        when (sortMode) {
+            SORT_OLDEST -> visibleRecords.sortBy { it.modifiedMs }
+            SORT_LARGEST -> visibleRecords.sortByDescending { it.sizeBytes }
+            else -> visibleRecords.sortByDescending { it.modifiedMs }
+        }
+        val subtitle = formatString(R.string.WgVaultGalleryStats, visibleRecords.size, AndroidUtilities.formatFileSize(totalSize))
+        actionBar.setSubtitle(
+            if (selectedDialogFilter != 0L) "${resolveDialogLabel(selectedDialogFilter)} • $subtitle" else subtitle
+        )
         emptyView?.visibility = if (visibleRecords.isEmpty()) View.VISIBLE else View.GONE
         adapter?.notifyDataSetChanged()
     }
 
+    private fun showChatFilterPicker() {
+        val act = parentActivity ?: return
+        val distinctIds = allRecords.map { it.dialogId }.distinct()
+        val ids = ArrayList<Long>(distinctIds.size + 1)
+        val labels = ArrayList<CharSequence>(distinctIds.size + 1)
+        ids.add(0L)
+        labels.add(getString(R.string.WgVaultAllChats))
+        distinctIds.forEach { did ->
+            ids.add(did)
+            labels.add(resolveDialogLabel(did))
+        }
+        AlertDialog.Builder(act, resourceProvider)
+            .setTitle(getString(R.string.WgVaultFilterByChat))
+            .setItems(labels.toTypedArray()) { _, which ->
+                selectedDialogFilter = ids[which]
+                updateTabLabelsAndStyles()
+                applyFilter()
+            }
+            .show()
+    }
+
+    private fun isPhoto(name: String): Boolean {
+        val lower = name.lowercase(Locale.ROOT)
+        return lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") || lower.endsWith(".webp")
+    }
+
+    private fun isVideo(name: String): Boolean {
+        val lower = name.lowercase(Locale.ROOT)
+        return lower.endsWith(".mp4") || lower.endsWith(".mov") || lower.endsWith(".mkv") || lower.endsWith(".webm")
+    }
+
+    private fun isAudio(name: String): Boolean {
+        val lower = name.lowercase(Locale.ROOT)
+        return lower.endsWith(".ogg") || lower.endsWith(".oga") || lower.endsWith(".mp3") || lower.endsWith(".m4a") || lower.endsWith(".wav")
+    }
+
+    private fun isVisualMedia(name: String): Boolean = isPhoto(name) || isVideo(name)
+
     private fun matchesTab(name: String, tab: Int): Boolean {
         if (tab == TAB_ALL) return true
-        val lower = name.lowercase(Locale.ROOT)
-        val isPhoto = lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") || lower.endsWith(".webp")
-        val isVideo = lower.endsWith(".mp4") || lower.endsWith(".mov") || lower.endsWith(".mkv") || lower.endsWith(".webm")
-        val isAudio = lower.endsWith(".ogg") || lower.endsWith(".oga") || lower.endsWith(".mp3") || lower.endsWith(".m4a") || lower.endsWith(".wav")
         return when (tab) {
-            TAB_PHOTOS -> isPhoto
-            TAB_VIDEOS -> isVideo
-            TAB_AUDIO -> isAudio
-            TAB_FILES -> !isPhoto && !isVideo && !isAudio
+            TAB_PHOTOS -> isPhoto(name)
+            TAB_VIDEOS -> isVideo(name)
+            TAB_AUDIO -> isAudio(name)
+            TAB_FILES -> !isPhoto(name) && !isVideo(name) && !isAudio(name)
             else -> true
         }
     }
@@ -227,32 +360,16 @@ class VaultViewerActivity @JvmOverloads constructor(
         val file = File(rec.vaultPath)
         if (!file.exists()) return
         ItemOptions.makeOptions(this, anchor).apply {
-            val lower = rec.fileName.lowercase(Locale.ROOT)
-            val isImage = lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") || lower.endsWith(".webp")
-            if (isImage) {
+            if (isVisualMedia(rec.fileName)) {
                 add(R.drawable.msg_openin, getString(R.string.WgViewFullScreen)) {
-                    showImagePreview(file, rec)
+                    showSwipeMediaViewer(rec)
                 }
             }
             add(R.drawable.msg_discussion, getString(R.string.WgVaultGoToMessage)) {
                 presentFragment(ChatActivity.of(rec.dialogId, rec.mid))
             }
             add(R.drawable.msg_download, getString(R.string.WgAvatarHistorySaveGallery)) {
-                val act = parentActivity ?: return@add
-                val type = if (lower.endsWith(".mp4")) 1 else if (isImage) 0 else 2
-                val mime = when {
-                    lower.endsWith(".png") -> "image/png"
-                    lower.endsWith(".mp4") -> "video/mp4"
-                    isImage -> "image/jpeg"
-                    else -> "*/*"
-                }
-                MediaController.saveFile(file.absolutePath, act, type, file.name, mime) { uri ->
-                    val ok = uri != null
-                    BulletinFactory.of(this@VaultViewerActivity).createSimpleBulletin(
-                        if (ok) R.raw.chats_infotip else R.raw.error,
-                        getString(if (ok) R.string.WgAvatarHistorySaved else R.string.WgAvatarHistorySaveFailed)
-                    ).show()
-                }
+                saveToGallery(file)
             }
             add(R.drawable.msg_share, getString(R.string.ShareFile)) {
                 shareFile(file)
@@ -266,26 +383,199 @@ class VaultViewerActivity @JvmOverloads constructor(
         }
     }
 
-    private fun showImagePreview(file: File, rec: VaultManager.VaultFileRecord) {
+    private fun showSwipeMediaViewer(startRecord: VaultManager.VaultFileRecord) {
         val act = parentActivity ?: return
+        val items = visibleRecords.filter { isVisualMedia(it.fileName) && File(it.vaultPath).exists() }.toMutableList()
+        if (items.isEmpty()) return
+        val startIdx = items.indexOfFirst { it.vaultPath == startRecord.vaultPath }.coerceAtLeast(0)
+        val dateFormat = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
+
         val dialog = Dialog(act, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val container = FrameLayout(act).apply { setBackgroundColor(Color.BLACK) }
-        val img = BackupImageView(act).apply {
-            setAspectFit(true)
-            setImage(file.absolutePath, null, null)
-            setOnClickListener { dialog.dismiss() }
+
+        val topBar = LinearLayout(act).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(16f), dp(14f), dp(16f), dp(10f))
+            setBackgroundColor(Color.argb(150, 0, 0, 0))
         }
-        container.addView(img, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat(), Gravity.CENTER, 12f, 48f, 12f, 24f))
-        val header = TextView(act).apply {
-            text = "${resolveDialogLabel(rec.dialogId)} • ${AndroidUtilities.formatFileSize(rec.sizeBytes)}"
+        val titleTv = TextView(act).apply {
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
-            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
+            typeface = AndroidUtilities.bold()
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
         }
-        container.addView(header, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP))
+        val metaTv = TextView(act).apply {
+            setTextColor(Color.argb(200, 255, 255, 255))
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12f)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        topBar.addView(titleTv, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT))
+        topBar.addView(metaTv, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0f, 2f, 0f, 0f))
+
+        var currentIndex = startIdx
+        fun updateHeader(pos: Int) {
+            val rec = items.getOrNull(pos) ?: return
+            currentIndex = pos
+            titleTv.text = "${pos + 1} / ${items.size} • ${resolveDialogLabel(rec.dialogId)}"
+            metaTv.text = "${dateFormat.format(Date(rec.modifiedMs))} • ${AndroidUtilities.formatFileSize(rec.sizeBytes)}"
+        }
+
+        val pagerLm = LinearLayoutManager(act, LinearLayoutManager.HORIZONTAL, false)
+        val pager = RecyclerView(act).apply {
+            layoutManager = pagerLm
+        }
+        PagerSnapHelper().attachToRecyclerView(pager)
+
+        val pagerAdapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun getItemCount(): Int = items.size
+
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+                val page = FrameLayout(act).apply {
+                    layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                }
+                val img = BackupImageView(act).apply {
+                    setAspectFit(true)
+                    setOnClickListener { dialog.dismiss() }
+                }
+                page.addView(img, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat(), Gravity.CENTER, 4f, 64f, 4f, 68f))
+
+                val video = VideoView(act).apply {
+                    visibility = View.GONE
+                }
+                page.addView(video, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat(), Gravity.CENTER, 4f, 64f, 4f, 68f))
+                return RecyclerListView.Holder(page)
+            }
+
+            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+                val page = holder.itemView as FrameLayout
+                val img = page.getChildAt(0) as BackupImageView
+                val video = page.getChildAt(1) as VideoView
+                val rec = items[position]
+                if (isVideo(rec.fileName)) {
+                    img.visibility = View.GONE
+                    video.visibility = View.VISIBLE
+                    video.setVideoPath(rec.vaultPath)
+                    video.setOnPreparedListener { mp ->
+                        mp.isLooping = true
+                        video.start()
+                    }
+                    video.setOnClickListener {
+                        if (video.isPlaying) video.pause() else video.start()
+                    }
+                } else {
+                    video.stopPlayback()
+                    video.visibility = View.GONE
+                    img.visibility = View.VISIBLE
+                    img.setImage(rec.vaultPath, null, null)
+                }
+            }
+
+            override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+                val page = holder.itemView as FrameLayout
+                val video = page.getChildAt(1) as? VideoView
+                video?.stopPlayback()
+            }
+        }
+        pager.adapter = pagerAdapter
+        pager.scrollToPosition(startIdx)
+        pager.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    val pos = pagerLm.findFirstCompletelyVisibleItemPosition()
+                    if (pos in items.indices) {
+                        updateHeader(pos)
+                    }
+                }
+            }
+        })
+        updateHeader(startIdx)
+
+        container.addView(pager, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
+        container.addView(topBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP))
+
+        val bottomBar = LinearLayout(act).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.argb(170, 0, 0, 0))
+            setPadding(dp(8f), dp(8f), dp(8f), dp(12f))
+        }
+        fun barButton(icon: Int, label: String, click: (VaultManager.VaultFileRecord) -> Unit): LinearLayout {
+            return LinearLayout(act).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(14f), dp(4f), dp(14f), dp(4f))
+                setOnClickListener {
+                    items.getOrNull(currentIndex)?.let(click)
+                }
+                addView(
+                    ImageView(act).apply {
+                        setImageResource(icon)
+                        setColorFilter(Color.WHITE)
+                    },
+                    LayoutHelper.createLinear(24, 24)
+                )
+                addView(
+                    TextView(act).apply {
+                        text = label
+                        setTextColor(Color.WHITE)
+                        setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11f)
+                        maxLines = 1
+                    },
+                    LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0f, 4f, 0f, 0f)
+                )
+            }
+        }
+        bottomBar.addView(barButton(R.drawable.msg_discussion, getString(R.string.WgVaultGoToMessage)) { rec ->
+            dialog.dismiss()
+            presentFragment(ChatActivity.of(rec.dialogId, rec.mid))
+        })
+        bottomBar.addView(barButton(R.drawable.msg_download, getString(R.string.WgAvatarHistorySaveGallery)) { rec ->
+            saveToGallery(File(rec.vaultPath))
+        })
+        bottomBar.addView(barButton(R.drawable.msg_share, getString(R.string.ShareFile)) { rec ->
+            shareFile(File(rec.vaultPath))
+        })
+        bottomBar.addView(barButton(R.drawable.msg_delete, getString(R.string.Delete)) { rec ->
+            File(rec.vaultPath).delete()
+            VaultManager.getInstance(currentAccount).pruneOrphanDatabaseEntries { loadRecords() }
+            val removedIdx = items.indexOfFirst { it.vaultPath == rec.vaultPath }
+            if (removedIdx >= 0) {
+                items.removeAt(removedIdx)
+                pagerAdapter.notifyItemRemoved(removedIdx)
+            }
+            if (items.isEmpty()) {
+                dialog.dismiss()
+            } else {
+                updateHeader(currentIndex.coerceAtMost(items.lastIndex))
+            }
+        })
+        container.addView(bottomBar, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM))
+
         dialog.setContentView(container)
         dialog.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
         dialog.show()
+    }
+
+    private fun saveToGallery(file: File) {
+        val act = parentActivity ?: return
+        val lower = file.name.lowercase(Locale.ROOT)
+        val type = if (isVideo(lower)) 1 else if (isPhoto(lower)) 0 else 2
+        val mime = when {
+            lower.endsWith(".png") -> "image/png"
+            lower.endsWith(".mp4") -> "video/mp4"
+            isPhoto(lower) -> "image/jpeg"
+            else -> "*/*"
+        }
+        MediaController.saveFile(file.absolutePath, act, type, file.name, mime) { uri ->
+            val ok = uri != null
+            BulletinFactory.of(this).createSimpleBulletin(
+                if (ok) R.raw.chats_infotip else R.raw.error,
+                getString(if (ok) R.string.WgAvatarHistorySaved else R.string.WgAvatarHistorySaveFailed)
+            ).show()
+        }
     }
 
     private fun shareFile(file: File) {
@@ -318,16 +608,17 @@ class VaultViewerActivity @JvmOverloads constructor(
     private fun confirmClear() {
         val act = parentActivity ?: return
         if (allRecords.isEmpty()) return
+        val totalBytes = allRecords.sumOf { it.sizeBytes }
         AlertDialog.Builder(act, resourceProvider)
             .setTitle(getString(R.string.WgVaultOpenGallery))
-            .setMessage(getString(R.string.WgVaultClearConfirm))
+            .setMessage(formatString(R.string.WgVaultClearConfirmDetailed, allRecords.size, AndroidUtilities.formatFileSize(totalBytes)))
             .setPositiveButton(getString(R.string.Delete)) { _: DialogInterface?, _: Int ->
                 val done = Runnable {
                     loadRecords()
                     BulletinFactory.of(this).createSimpleBulletin(R.raw.ic_delete, getString(R.string.WgLogsCleared)).show()
                 }
-                if (filterDialogId != 0L) {
-                    VaultManager.getInstance(currentAccount).clearChatVault(filterDialogId, done)
+                if (initialFilterDialogId != 0L) {
+                    VaultManager.getInstance(currentAccount).clearChatVault(initialFilterDialogId, done)
                 } else {
                     VaultManager.getInstance(currentAccount).clearVault(0L, done)
                 }
@@ -350,41 +641,122 @@ class VaultViewerActivity @JvmOverloads constructor(
                 }
             }.apply {
                 layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                setPadding(dp(4f), dp(4f), dp(4f), dp(4f))
+                setPadding(dp(3f), dp(3f), dp(3f), dp(3f))
             }
-            val bg = View(context).apply {
-                setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider))
+
+            val card = FrameLayout(context).apply {
+                background = Theme.createRoundRectDrawable(dp(10f), Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider))
+                clipToOutline = true
             }
-            frame.addView(bg, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
+            frame.addView(card, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
 
             val img = BackupImageView(context).apply {
-                setRoundRadius(dp(8f))
+                setRoundRadius(dp(10f))
             }
-            frame.addView(img, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
+            card.addView(img, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
+
+            val docCard = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(8f), dp(8f), dp(8f), dp(22f))
+                visibility = View.GONE
+            }
+            val docIconBox = FrameLayout(context).apply {
+                val accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourceProvider)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(ColorUtils.setAlphaComponent(accent, 0x22))
+                }
+            }
+            val docIcon = ImageView(context).apply {
+                scaleType = ImageView.ScaleType.CENTER
+                setColorFilter(Theme.getColor(Theme.key_featuredStickers_addButton, resourceProvider))
+            }
+            docIconBox.addView(docIcon, LayoutHelper.createFrame(24, 24, Gravity.CENTER))
+            docCard.addView(docIconBox, LayoutHelper.createLinear(42, 42))
+
+            val docName = TextView(context).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11f)
+                typeface = AndroidUtilities.bold()
+                setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider))
+                gravity = Gravity.CENTER
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.MIDDLE
+            }
+            docCard.addView(docName, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 6f, 0f, 0f))
+            card.addView(docCard, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
+
+            val videoBadge = ImageView(context).apply {
+                setImageResource(R.drawable.msg_round_play_m)
+                setColorFilter(Color.WHITE)
+                scaleType = ImageView.ScaleType.CENTER
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.argb(145, 0, 0, 0))
+                }
+                visibility = View.GONE
+            }
+            card.addView(videoBadge, LayoutHelper.createFrame(38, 38, Gravity.CENTER))
+
+            val chatTag = TextView(context).apply {
+                setTextColor(Color.WHITE)
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, 10f)
+                setPadding(dp(6f), dp(2f), dp(6f), dp(2f))
+                background = Theme.createRoundRectDrawable(dp(6f), Color.argb(135, 0, 0, 0))
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                visibility = View.GONE
+            }
+            card.addView(chatTag, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT.toFloat(), Gravity.TOP or Gravity.LEFT, 5f, 5f, 5f, 0f))
 
             val badge = TextView(context).apply {
                 setTextColor(Color.WHITE)
                 setTextSize(TypedValue.COMPLEX_UNIT_DIP, 10f)
-                setBackgroundColor(Color.argb(145, 0, 0, 0))
-                setPadding(dp(4f), dp(2f), dp(4f), dp(2f))
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(Color.TRANSPARENT, Color.argb(175, 0, 0, 0))
+                )
+                setPadding(dp(6f), dp(8f), dp(6f), dp(4f))
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
             }
-            frame.addView(badge, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT.toFloat(), Gravity.BOTTOM or Gravity.LEFT, 4f, 0f, 4f, 4f))
+            card.addView(badge, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT.toFloat(), Gravity.BOTTOM))
+
             return RecyclerListView.Holder(frame)
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
             val frame = holder.itemView as FrameLayout
-            val img = frame.getChildAt(1) as BackupImageView
-            val badge = frame.getChildAt(2) as TextView
+            val card = frame.getChildAt(0) as FrameLayout
+            val img = card.getChildAt(0) as BackupImageView
+            val docCard = card.getChildAt(1) as LinearLayout
+            val docIconBox = docCard.getChildAt(0) as FrameLayout
+            val docIcon = docIconBox.getChildAt(0) as ImageView
+            val docName = docCard.getChildAt(1) as TextView
+            val videoBadge = card.getChildAt(2) as ImageView
+            val chatTag = card.getChildAt(3) as TextView
+            val badge = card.getChildAt(4) as TextView
+
             val rec = visibleRecords[position]
-            val lower = rec.fileName.lowercase(Locale.ROOT)
-            val isVisual = lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") || lower.endsWith(".webp") || lower.endsWith(".mp4")
-            if (isVisual) {
-                img.setImage(rec.vaultPath, "200_200", null)
+            val visual = isVisualMedia(rec.fileName)
+            if (visual) {
+                img.visibility = View.VISIBLE
+                docCard.visibility = View.GONE
+                img.setImage(rec.vaultPath, "240_240", null)
+                videoBadge.visibility = if (isVideo(rec.fileName)) View.VISIBLE else View.GONE
             } else {
-                img.setImageResource(R.drawable.msg_view_file)
+                img.visibility = View.GONE
+                videoBadge.visibility = View.GONE
+                docCard.visibility = View.VISIBLE
+                docIcon.setImageResource(if (isAudio(rec.fileName)) R.drawable.files_music else R.drawable.msg_round_file_s)
+                docName.text = rec.fileName
+            }
+
+            if (selectedDialogFilter == 0L && initialFilterDialogId == 0L) {
+                chatTag.visibility = View.VISIBLE
+                chatTag.text = resolveDialogLabel(rec.dialogId)
+            } else {
+                chatTag.visibility = View.GONE
             }
             badge.text = "${dateFormat.format(Date(rec.modifiedMs))} • ${AndroidUtilities.formatFileSize(rec.sizeBytes)}"
         }

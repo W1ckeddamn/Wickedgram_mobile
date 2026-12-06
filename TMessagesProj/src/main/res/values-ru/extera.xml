@@ -1698,4 +1698,26 @@
     <string name="WgExportLocalVaultHistory">Включить удалённые и историю правок (Vault)</string>
     <string name="WgExportDeletedTag">[Удалено локально • %1$s]</string>
     <string name="WgExportEditTag">[Версия правки • %1$s]</string>
+    <string name="WgVaultSortNewest">Сначала новые</string>
+    <string name="WgVaultSortOldest">Сначала старые</string>
+    <string name="WgVaultSortLargest">Сначала крупные</string>
+    <string name="WgVaultFilterByChat">Фильтр по чату</string>
+    <string name="WgVaultAllChats">Все чаты</string>
+    <string name="WgVaultClearConfirmDetailed">Удалить %1$d сохранённых файлов (%2$s) из сейфа?</string>
+    <string name="WgActivityFilterAll">Все</string>
+    <string name="WgActivityFilterOnline">Онлайн</string>
+    <string name="WgActivityFilterTyping">Печатает</string>
+    <string name="WgActivityFilterMessages">Сообщения</string>
+    <string name="WgActivityFilterReactions">Реакции</string>
+    <string name="WgDayToday">Сегодня</string>
+    <string name="WgDayYesterday">Вчера</string>
+    <string name="WgCopyOldValue">Скопировать старое</string>
+    <string name="WgCopyNewValue">Скопировать новое</string>
+    <string name="WgContentFilterEditKeyword">Изменить слово</string>
+    <string name="WgContentFilterEditRegex">Изменить Regex</string>
+    <string name="WgContentFilterRegexTestHint">Проверить на тексте…</string>
+    <string name="WgContentFilterRegexMatch">Совпадает с тестовым текстом</string>
+    <string name="WgContentFilterRegexNoMatch">Не совпадает с тестовым текстом</string>
+    <string name="WgAutomationDuplicateRule">Дублировать правило</string>
+    <string name="WgAutomationRulesEmpty">Правил пока нет. Нажмите «Создать правило» или + сверху, чтобы настроить автосохранение, пересылку или уведомления.</string>
 </resources>

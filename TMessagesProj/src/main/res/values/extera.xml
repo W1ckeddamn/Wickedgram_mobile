@@ -1744,4 +1744,26 @@
     <string name="WgExportLocalVaultHistory">Include Deleted &amp; Edit History (Vault)</string>
     <string name="WgExportDeletedTag">[Deleted locally • %1$s]</string>
     <string name="WgExportEditTag">[Edit revision • %1$s]</string>
+    <string name="WgVaultSortNewest">Newest First</string>
+    <string name="WgVaultSortOldest">Oldest First</string>
+    <string name="WgVaultSortLargest">Largest First</string>
+    <string name="WgVaultFilterByChat">Filter by Chat</string>
+    <string name="WgVaultAllChats">All Chats</string>
+    <string name="WgVaultClearConfirmDetailed">Delete %1$d isolated files (%2$s) from Vault?</string>
+    <string name="WgActivityFilterAll">All</string>
+    <string name="WgActivityFilterOnline">Online</string>
+    <string name="WgActivityFilterTyping">Typing</string>
+    <string name="WgActivityFilterMessages">Messages</string>
+    <string name="WgActivityFilterReactions">Reactions</string>
+    <string name="WgDayToday">Today</string>
+    <string name="WgDayYesterday">Yesterday</string>
+    <string name="WgCopyOldValue">Copy Previous Value</string>
+    <string name="WgCopyNewValue">Copy New Value</string>
+    <string name="WgContentFilterEditKeyword">Edit Keyword</string>
+    <string name="WgContentFilterEditRegex">Edit Regex Pattern</string>
+    <string name="WgContentFilterRegexTestHint">Test sample text here…</string>
+    <string name="WgContentFilterRegexMatch">Pattern matches sample text</string>
+    <string name="WgContentFilterRegexNoMatch">Does not match sample text</string>
+    <string name="WgAutomationDuplicateRule">Duplicate Rule</string>
+    <string name="WgAutomationRulesEmpty">No automation rules yet. Tap Create Rule or + above to automate saving, forwarding, or notifications.</string>
 </resources>

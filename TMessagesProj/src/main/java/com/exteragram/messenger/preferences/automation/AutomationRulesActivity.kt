@@ -55,6 +55,14 @@ class AutomationRulesActivity : BasePreferencesActivity() {
 
     override fun getTitle(): String = getString(R.string.WgAutomationRulesTitle)
 
+    override fun createView(context: android.content.Context): View {
+        val v = super.createView(context)
+        val addMenu = actionBar.createMenu().addItem(0, R.drawable.msg_add)
+        addMenu.contentDescription = getString(R.string.WgAutomationCreateRule)
+        addMenu.setOnClickListener { openRuleEditor(null) }
+        return v
+    }
+
     override fun onResume() {
         super.onResume()
         val resumeSheet = pendingSheet ?: return
@@ -83,7 +91,9 @@ class AutomationRulesActivity : BasePreferencesActivity() {
         items.add(uButton(RulesItem.CREATE_RULE, getString(R.string.WgAutomationCreateRule), R.drawable.msg_add, accent = true, linkAlias = "automationCreateRule"))
         items.add(UItem.asShadow(getString(R.string.WgAutomationRulesInfo)))
 
-        if (displayedRules.isNotEmpty()) {
+        if (displayedRules.isEmpty()) {
+            items.add(UItem.asShadow(getString(R.string.WgAutomationRulesEmpty)))
+        } else {
             items.add(UItem.asHeader(getString(R.string.WgAutomationRulesListHeader)))
             displayedRules.forEachIndexed { idx, rule ->
                 val title = rule.name?.takeIf { it.isNotEmpty() } ?: getString(R.string.WgAutomationRule)
@@ -140,9 +150,7 @@ class AutomationRulesActivity : BasePreferencesActivity() {
         val id = item.id
         if (id >= RULE_BASE_ID) {
             val rule = displayedRules.getOrNull(id - RULE_BASE_ID) ?: return
-            val next = !rule.enabled
-            controller.toggleRule(rule.id, next)
-            listView.adapter?.update(true)
+            showRuleOptions(view, controller, rule)
             return
         }
         if (id == RulesItem.CREATE_RULE.id) {
@@ -155,21 +163,38 @@ class AutomationRulesActivity : BasePreferencesActivity() {
         val id = item.id
         if (id >= RULE_BASE_ID) {
             val rule = displayedRules.getOrNull(id - RULE_BASE_ID) ?: return false
-            ItemOptions.makeOptions(this, view).apply {
-                add(R.drawable.msg_edit, getString(R.string.Edit)) {
-                    openRuleEditor(rule)
-                }
-                add(R.drawable.msg_delete, getString(R.string.Delete), true) {
-                    controller.deleteRule(rule.id)
-                    listView.adapter?.update(true)
-                }
-                setScrimViewBackground(listView.getClipBackground(view))
-                setDismissOnMoveOutside(true)
-                show()
-            }
+            showRuleOptions(view, controller, rule)
             return true
         }
         return super.onLongClick(item, view, position, x, y)
+    }
+
+    private fun showRuleOptions(view: View, controller: AutomationController, rule: AutomationRuleModel) {
+        ItemOptions.makeOptions(this, view).apply {
+            add(
+                if (rule.enabled) R.drawable.msg_block2 else R.drawable.msg_round_play_m,
+                getString(if (rule.enabled) R.string.Disable else R.string.Enable)
+            ) {
+                controller.toggleRule(rule.id, !rule.enabled)
+                listView.adapter?.update(true)
+            }
+            add(R.drawable.msg_edit, getString(R.string.Edit)) {
+                openRuleEditor(rule)
+            }
+            add(R.drawable.msg_copy, getString(R.string.WgAutomationDuplicateRule)) {
+                val copy = rule.copy()
+                copy.id = AutomationRuleModel().id
+                controller.addOrUpdateRule(copy)
+                listView.adapter?.update(true)
+            }
+            add(R.drawable.msg_delete, getString(R.string.Delete), true) {
+                controller.deleteRule(rule.id)
+                listView.adapter?.update(true)
+            }
+            setScrimViewBackground(listView.getClipBackground(view))
+            setDismissOnMoveOutside(true)
+            show()
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")

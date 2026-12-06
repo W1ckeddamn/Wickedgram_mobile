@@ -49,16 +49,18 @@ class ContentFilterActivity : BasePreferencesActivity() {
         items.add(uCheck(FilterItem.ENABLED, getString(R.string.WgContentFilterEnable), controller.isEnabled, getString(R.string.WgContentFilterEnableInfo), linkAlias = "contentFilterEnable"))
         items.add(UItem.asShadow())
 
-        items.add(UItem.asHeader(getString(R.string.WgContentFilterScopes)))
-        items.add(uCheck(FilterItem.FILTER_CHANNELS, getString(R.string.ChannelsTab), controller.isFilterChannels, linkAlias = "contentFilterChannels"))
-        items.add(uCheck(FilterItem.FILTER_GROUPS, getString(R.string.SaveToGalleryGroups), controller.isFilterGroups, linkAlias = "contentFilterGroups"))
-        items.add(uCheck(FilterItem.FILTER_DMS, getString(R.string.PrivateChats), controller.isFilterDms, linkAlias = "contentFilterDms"))
-        items.add(UItem.asShadow())
+        if (controller.isEnabled) {
+            items.add(UItem.asHeader(getString(R.string.WgContentFilterScopes)))
+            items.add(uCheck(FilterItem.FILTER_CHANNELS, getString(R.string.ChannelsTab), controller.isFilterChannels, linkAlias = "contentFilterChannels"))
+            items.add(uCheck(FilterItem.FILTER_GROUPS, getString(R.string.SaveToGalleryGroups), controller.isFilterGroups, linkAlias = "contentFilterGroups"))
+            items.add(uCheck(FilterItem.FILTER_DMS, getString(R.string.PrivateChats), controller.isFilterDms, linkAlias = "contentFilterDms"))
+            items.add(UItem.asShadow())
 
-        items.add(UItem.asHeader(getString(R.string.WgContentFilterPresets)))
-        items.add(uCheck(FilterItem.PRESET_CRYPTO, getString(R.string.WgContentFilterPresetCrypto), controller.isPresetCrypto, getString(R.string.WgContentFilterPresetCryptoInfo), linkAlias = "contentFilterPresetCrypto"))
-        items.add(uCheck(FilterItem.PRESET_LINKS, getString(R.string.WgContentFilterPresetLinks), controller.isPresetLinks, getString(R.string.WgContentFilterPresetLinksInfo), linkAlias = "contentFilterPresetLinks"))
-        items.add(UItem.asShadow())
+            items.add(UItem.asHeader(getString(R.string.WgContentFilterPresets)))
+            items.add(uCheck(FilterItem.PRESET_CRYPTO, getString(R.string.WgContentFilterPresetCrypto), controller.isPresetCrypto, getString(R.string.WgContentFilterPresetCryptoInfo), linkAlias = "contentFilterPresetCrypto"))
+            items.add(uCheck(FilterItem.PRESET_LINKS, getString(R.string.WgContentFilterPresetLinks), controller.isPresetLinks, getString(R.string.WgContentFilterPresetLinksInfo), linkAlias = "contentFilterPresetLinks"))
+            items.add(UItem.asShadow())
+        }
 
         items.add(UItem.asHeader(getString(R.string.WgContentFilterKeywords)))
         items.add(uButton(FilterItem.ADD_KEYWORD, getString(R.string.WgContentFilterAddKeyword), R.drawable.msg_add, accent = true, linkAlias = "contentFilterAddKeyword"))
@@ -93,6 +95,9 @@ class ContentFilterActivity : BasePreferencesActivity() {
         if (id >= KEYWORD_BASE_ID && id < REGEX_BASE_ID) {
             val kw = displayedKeywords.getOrNull(id - KEYWORD_BASE_ID) ?: return
             ItemOptions.makeOptions(this, view).apply {
+                add(R.drawable.msg_edit, getString(R.string.Edit)) {
+                    openKeywordSheet(controller, kw)
+                }
                 add(R.drawable.msg_delete, getString(R.string.Delete), true) {
                     controller.removeKeyword(kw)
                     listView.adapter?.update(true)
@@ -107,6 +112,9 @@ class ContentFilterActivity : BasePreferencesActivity() {
         if (id >= REGEX_BASE_ID) {
             val rgx = displayedRegexes.getOrNull(id - REGEX_BASE_ID) ?: return
             ItemOptions.makeOptions(this, view).apply {
+                add(R.drawable.msg_edit, getString(R.string.Edit)) {
+                    openRegexSheet(controller, rgx)
+                }
                 add(R.drawable.msg_delete, getString(R.string.Delete), true) {
                     controller.removeRegexPattern(rgx)
                     listView.adapter?.update(true)
@@ -126,51 +134,64 @@ class ContentFilterActivity : BasePreferencesActivity() {
             FilterItem.FILTER_DMS -> toggleBooleanSettingAndRefresh(item) { controller.isFilterDms = it }
             FilterItem.PRESET_CRYPTO -> toggleBooleanSettingAndRefresh(item) { controller.isPresetCrypto = it }
             FilterItem.PRESET_LINKS -> toggleBooleanSettingAndRefresh(item) { controller.isPresetLinks = it }
-            FilterItem.ADD_KEYWORD -> {
-                AutomationInputSheet.show(
-                    fragment = this,
-                    title = getString(R.string.WgContentFilterAddKeyword),
-                    label = getString(R.string.WgContentFilterKeywordHint),
-                    buttonText = getString(R.string.Add),
-                    maxLength = 128,
-                    validator = { text -> if (text.isEmpty()) "" else null },
-                ) { kw ->
-                    val added = controller.addKeyword(kw)
-                    if (added) listView.adapter?.update(true)
-                    true
-                }
-            }
-            FilterItem.ADD_REGEX -> {
-                AutomationInputSheet.show(
-                    fragment = this,
-                    title = getString(R.string.WgContentFilterAddRegex),
-                    label = getString(R.string.WgContentFilterRegexHint),
-                    buttonText = getString(R.string.Add),
-                    maxLength = ContentFilterPolicy.MAX_REGEX_LENGTH,
-                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
-                    validator = { text ->
-                        if (text.isEmpty()) {
-                            ""
-                        } else {
-                            try {
-                                ContentFilterPolicy.validateAndCompile(text)
-                                null
-                            } catch (e: PatternSyntaxException) {
-                                getString(R.string.WgContentFilterInvalidRegex) + "\n" + (e.description ?: "")
-                            }
-                        }
-                    },
-                ) { rgx ->
-                    val added = controller.addRegexPattern(rgx)
-                    if (added) listView.adapter?.update(true)
-                    true
-                }
-            }
+            FilterItem.ADD_KEYWORD -> openKeywordSheet(controller, null)
+            FilterItem.ADD_REGEX -> openRegexSheet(controller, null)
             FilterItem.RESET_COUNTER -> {
                 controller.resetFilteredCount()
                 listView.adapter?.update(true)
                 BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.WgCounterResetDone)).show()
             }
+        }
+    }
+
+    private fun openKeywordSheet(controller: ContentFilterController, existing: String?) {
+        AutomationInputSheet.show(
+            fragment = this,
+            title = getString(if (existing == null) R.string.WgContentFilterAddKeyword else R.string.WgContentFilterEditKeyword),
+            label = getString(R.string.WgContentFilterKeywordHint),
+            initialValue = existing ?: "",
+            buttonText = getString(if (existing == null) R.string.Add else R.string.Save),
+            maxLength = 128,
+            validator = { text -> if (text.isEmpty()) "" else null },
+        ) { kw ->
+            if (existing != null && existing != kw) {
+                controller.removeKeyword(existing)
+            }
+            controller.addKeyword(kw)
+            listView.adapter?.update(true)
+            true
+        }
+    }
+
+    private fun openRegexSheet(controller: ContentFilterController, existing: String?) {
+        AutomationInputSheet.show(
+            fragment = this,
+            title = getString(if (existing == null) R.string.WgContentFilterAddRegex else R.string.WgContentFilterEditRegex),
+            label = getString(R.string.WgContentFilterRegexHint),
+            initialValue = existing ?: "",
+            buttonText = getString(if (existing == null) R.string.Add else R.string.Save),
+            maxLength = ContentFilterPolicy.MAX_REGEX_LENGTH,
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+            enableRegexTester = true,
+            validator = { text ->
+                if (text.isEmpty()) {
+                    ""
+                } else {
+                    try {
+                        ContentFilterPolicy.validateAndCompile(text)
+                        null
+                    } catch (e: PatternSyntaxException) {
+                        getString(R.string.WgContentFilterInvalidRegex) + "\n" + (e.description ?: "")
+                    }
+                }
+            },
+        ) { rgx ->
+            if (existing != null && existing != rgx) {
+                controller.removeRegexPattern(existing)
+            }
+            controller.addRegexPattern(rgx)
+            listView.adapter?.update(true)
+            true
         }
     }
 }

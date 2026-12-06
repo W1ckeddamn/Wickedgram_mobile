@@ -36,14 +36,17 @@ class UserActivityBottomSheet(
         private const val ID_TODAY_DURATION = 1
         private const val ID_TODAY_SESSIONS = 2
         private const val ID_TRACK_TOGGLE = 3
+        private const val ID_FILTER = 4
         private const val ID_CLEAR = 999
         private const val ID_ENTRY_BASE = 100
+        private const val FILTER_ALL = -1
     }
 
     private var adapter: UniversalAdapter? = null
     private val entries = ArrayList<ActivityLogModel.ActivityEntry>()
     private var todayDurationSec = 0L
     private var loaded = false
+    private var filterTriggerType = FILTER_ALL
 
     private val tickerRunnable = object : Runnable {
         override fun run() {
@@ -73,6 +76,7 @@ class UserActivityBottomSheet(
             val item = universal.getItem(position - 1) ?: return@setOnItemClickListener
             when (item.id) {
                 ID_CLEAR -> showClearConfirmDialog()
+                ID_FILTER -> cycleFilter()
                 ID_TRACK_TOGGLE -> {
                     val tracker = ActivityTracker.getInstance(currentAccount)
                     val nowTracked = !tracker.isUserTracked(userId)
@@ -235,9 +239,43 @@ class UserActivityBottomSheet(
             )
         )
         items.add(UItem.asShadow(null))
+        val filterLabel = when (filterTriggerType) {
+            ActivityLogModel.TRIGGER_ONLINE -> getString(R.string.WgActivityFilterOnline)
+            ActivityLogModel.TRIGGER_TYPING -> getString(R.string.WgActivityFilterTyping)
+            ActivityLogModel.TRIGGER_MESSAGE -> getString(R.string.WgActivityFilterMessages)
+            ActivityLogModel.TRIGGER_REACTION -> getString(R.string.WgActivityFilterReactions)
+            else -> getString(R.string.WgActivityFilterAll)
+        }
         items.add(UItem.asHeader(getString(R.string.WgActivityHistoryHeader)))
+        items.add(UItem.asButton(ID_FILTER, R.drawable.msg_search, getString(R.string.Filters), filterLabel))
 
-        entries.forEachIndexed { idx, entry ->
+        val filtered = if (filterTriggerType == FILTER_ALL) {
+            entries
+        } else {
+            entries.filter { it.triggerType == filterTriggerType }
+        }
+        val calNow = Calendar.getInstance()
+        val todayYear = calNow.get(Calendar.YEAR)
+        val todayDay = calNow.get(Calendar.DAY_OF_YEAR)
+        val calYesterday = (calNow.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) }
+        val yestYear = calYesterday.get(Calendar.YEAR)
+        val yestDay = calYesterday.get(Calendar.DAY_OF_YEAR)
+        val calItem = Calendar.getInstance()
+        var lastDayHeader = ""
+
+        filtered.forEachIndexed { idx, entry ->
+            calItem.timeInMillis = entry.timeStart * 1000L
+            val y = calItem.get(Calendar.YEAR)
+            val d = calItem.get(Calendar.DAY_OF_YEAR)
+            val dayLabel = when {
+                y == todayYear && d == todayDay -> getString(R.string.WgDayToday)
+                y == yestYear && d == yestDay -> getString(R.string.WgDayYesterday)
+                else -> LocaleController.formatDate(entry.timeStart)
+            }
+            if (dayLabel != lastDayHeader) {
+                lastDayHeader = dayLabel
+                items.add(UItem.asHeader(dayLabel))
+            }
             val icon = when (entry.triggerType) {
                 ActivityLogModel.TRIGGER_APP_OPEN -> R.drawable.msg_openin
                 ActivityLogModel.TRIGGER_TYPING -> R.drawable.msg_edit
@@ -252,9 +290,9 @@ class UserActivityBottomSheet(
                 ActivityLogModel.TRIGGER_REACTION -> getString(R.string.WgActivityTriggerReaction)
                 else -> getString(R.string.WgActivityTriggerOnline)
             }
-            val timeFormatted = LocaleController.formatDateTime(entry.timeStart, false)
+            val timeFormatted = LocaleController.getInstance().getFormatterDay().format(entry.timeStart * 1000L)
             val title = "$timeFormatted • $triggerLabel"
-            val entryActive = idx == 0 && isActiveNow && entry.triggerType != ActivityLogModel.TRIGGER_REACTION
+            val entryActive = idx == 0 && filterTriggerType == FILTER_ALL && isActiveNow && entry.triggerType != ActivityLogModel.TRIGGER_REACTION
             val durSec = ActivityLogModel.computeEntryDurationSeconds(entry, entryActive, nowSec)
             val formattedDur = ActivityLogModel.formatSessionDuration(durSec, zeroLbl, hourLbl, minLbl, secLbl)
             val value = if (entryActive) {
@@ -267,6 +305,19 @@ class UserActivityBottomSheet(
 
         items.add(UItem.asShadow(null))
         items.add(UItem.asButton(ID_CLEAR, R.drawable.msg_delete, getString(R.string.WgUserActivityClear)).red())
+    }
+
+    private fun cycleFilter() {
+        val types = intArrayOf(
+            FILTER_ALL,
+            ActivityLogModel.TRIGGER_ONLINE,
+            ActivityLogModel.TRIGGER_TYPING,
+            ActivityLogModel.TRIGGER_MESSAGE,
+            ActivityLogModel.TRIGGER_REACTION,
+        )
+        val curIdx = types.indexOf(filterTriggerType)
+        filterTriggerType = types[(curIdx + 1) % types.size]
+        adapter?.update(true)
     }
 
     private fun showClearConfirmDialog() {
