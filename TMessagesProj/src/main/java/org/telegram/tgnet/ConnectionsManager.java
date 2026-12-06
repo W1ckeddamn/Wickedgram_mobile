@@ -36,6 +36,7 @@ import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BaseController;
+import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.CaptchaController;
 import org.telegram.messenger.EmuDetector;
@@ -204,6 +205,11 @@ public class ConnectionsManager extends BaseController {
 
     private static HashMap<String, ResolvedDomain> dnsCache = new HashMap<>();
 
+    private static final int OFFICIAL_TELEGRAM_APP_ID = 4;
+    private static final String OFFICIAL_TELEGRAM_WEB_CERT_SHA256 = "49C1522548EBACD46CE322B6FD47F6092BB745D0F88082145CAF35E14DCC38E1";
+    private static final String OFFICIAL_TELEGRAM_WEB_PACKAGE = "org.telegram.messenger.web";
+    private static final String OFFICIAL_TELEGRAM_INSTALLER = "com.google.android.packageinstaller";
+
     private static int lastClassGuid = 1;
     
     private static final ConnectionsManager[] Instance = new ConnectionsManager[UserConfig.MAX_ACCOUNT_COUNT];
@@ -235,16 +241,23 @@ public class ConnectionsManager extends BaseController {
         }
         String configPath = config.toString();
         boolean enablePushConnection = isPushConnectionEnabled();
+        final int apiId = BuildVars.getExteraAppId();
+        final boolean useOfficialIdentity = apiId == OFFICIAL_TELEGRAM_APP_ID;
+        final int officialBuildVersion = BuildConfig.VERSION_CODE * 10 + 9;
         try {
             systemLangCode = LocaleController.getSystemLocaleStringIso639().toLowerCase();
             langCode = LocaleController.getLocaleStringIso639().toLowerCase();
             deviceModel = Build.MANUFACTURER + Build.MODEL;
-            PackageInfo pInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
-            appVersion = pInfo.versionName + " (" + pInfo.versionCode + ")";
-            if (BuildVars.DEBUG_PRIVATE_VERSION) {
-                appVersion += " pbeta";
-            } else if (BuildVars.DEBUG_VERSION) {
-                appVersion += " beta";
+            if (useOfficialIdentity) {
+                appVersion = BuildVars.BUILD_VERSION_STRING + " (" + officialBuildVersion + ")";
+            } else {
+                PackageInfo pInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
+                appVersion = pInfo.versionName + " (" + pInfo.versionCode + ")";
+                if (BuildVars.DEBUG_PRIVATE_VERSION) {
+                    appVersion += " pbeta";
+                } else if (BuildVars.DEBUG_VERSION) {
+                    appVersion += " beta";
+                }
             }
             systemVersion = "SDK " + Build.VERSION.SDK_INT;
         } catch (Exception e) {
@@ -268,7 +281,8 @@ public class ConnectionsManager extends BaseController {
         }
         getUserConfig().loadConfig();
         String pushString = getRegId();
-        String fingerprint = AndroidUtilities.getCertificateSHA256Fingerprint();
+        String fingerprint = useOfficialIdentity ? OFFICIAL_TELEGRAM_WEB_CERT_SHA256 : AndroidUtilities.getCertificateSHA256Fingerprint();
+        int clientBuildVersion = useOfficialIdentity ? officialBuildVersion : SharedConfig.buildVersion();
 
         int timezoneOffset = (TimeZone.getDefault().getRawOffset() + TimeZone.getDefault().getDSTSavings()) / 1000;
         SharedPreferences mainPreferences;
@@ -282,7 +296,7 @@ public class ConnectionsManager extends BaseController {
         if (getUserConfig().getCurrentUser() != null) {
             userPremium = getUserConfig().getCurrentUser().premium;
         }
-        init(SharedConfig.buildVersion(), TLRPC.LAYER, BuildVars.getExteraAppId(), deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, FileLog.getNetworkLogPath(), pushString, fingerprint, timezoneOffset, getUserConfig().getClientUserId(), userPremium, enablePushConnection);
+        init(clientBuildVersion, TLRPC.LAYER, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, FileLog.getNetworkLogPath(), pushString, fingerprint, timezoneOffset, getUserConfig().getClientUserId(), userPremium, enablePushConnection);
     }
 
     private static SharedPreferences getDebugDnsPreferences() {
@@ -761,33 +775,38 @@ public class ConnectionsManager extends BaseController {
             }
         }
         String installer = "";
-        try {
-            Context context = ApplicationLoader.applicationContext;
-            if (Build.VERSION.SDK_INT >= 30) {
-                InstallSourceInfo installSourceInfo = context.getPackageManager().getInstallSourceInfo(context.getPackageName());
-                if (installSourceInfo != null) {
-                    installer = installSourceInfo.getInitiatingPackageName();
-                    if (installer == null) {
-                        installer = installSourceInfo.getInstallingPackageName();
-                    }
-                }
-            } else {
-                installer = context.getPackageManager().getInstallerPackageName(context.getPackageName());
-            }
-        } catch (Throwable ignore) {
-
-        }
-        if (installer == null) {
-            installer = "";
-        }
         String packageId = "";
-        try {
-            packageId = ApplicationLoader.applicationContext.getPackageName();
-        } catch (Throwable ignore) {
+        if (apiId == OFFICIAL_TELEGRAM_APP_ID) {
+            installer = OFFICIAL_TELEGRAM_INSTALLER;
+            packageId = OFFICIAL_TELEGRAM_WEB_PACKAGE;
+        } else {
+            try {
+                Context context = ApplicationLoader.applicationContext;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    InstallSourceInfo installSourceInfo = context.getPackageManager().getInstallSourceInfo(context.getPackageName());
+                    if (installSourceInfo != null) {
+                        installer = installSourceInfo.getInitiatingPackageName();
+                        if (installer == null) {
+                            installer = installSourceInfo.getInstallingPackageName();
+                        }
+                    }
+                } else {
+                    installer = context.getPackageManager().getInstallerPackageName(context.getPackageName());
+                }
+            } catch (Throwable ignore) {
 
-        }
-        if (packageId == null) {
-            packageId = "";
+            }
+            if (installer == null) {
+                installer = "";
+            }
+            try {
+                packageId = ApplicationLoader.applicationContext.getPackageName();
+            } catch (Throwable ignore) {
+
+            }
+            if (packageId == null) {
+                packageId = "";
+            }
         }
 
         native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.measureDevicePerformanceClass());
