@@ -1844,6 +1844,25 @@
       "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
     },
     {
+      "id": "PIN08",
+      "title": "Отключение биометрии/отпечатка при разблокировке по PIN (Telegraher 38e9d2d8b)",
+      "area": "PIN и изменения защиты приложения вне HundredGramConfig",
+      "parity": "not_found",
+      "parity_note": "Штатная биометрия остаётся доступной по умолчанию; отдельная блокировка биометрии не перенесена.",
+      "target_revision": "f768c81c5d66c3837461945aba081f2de9eed88f",
+      "readiness": "planned",
+      "target_evidence": [],
+      "acceptance": [
+        "При включённой опции экран PIN принимает только ручной ввод кода без разблокировки по отпечатку/биометрии."
+      ],
+      "checks": [],
+      "related_ids": [
+        "PIN01",
+        "PIN02"
+      ],
+      "notes": "Доопределено из Telegraher (D:/100gram 38e9d2d8b); включено в полный план переноса."
+    },
+    {
       "id": "STR01",
       "title": "Общий режим и подставное имя",
       "area": "Streamer mode",
@@ -4238,17 +4257,28 @@
     },
     {
       "id": "SYS04",
-      "title": "Подмена installer/package/version, передаваемых при инициализации клиента",
+      "title": "Подмена installer/package/version и официального SHA-256 сертификата в initConnection при APP_ID == 4",
       "area": "Аккаунты уведомления значки и служебные действия",
       "parity": "present",
-      "parity_note": "Есть отдельные старые изменения; это не настройка пользователя и не автоматически нужное улучшение",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity_note": "Идентичность официального Telegram (org.telegram.messenger.web, com.google.android.packageinstaller, SHA-256 49C15225..., версия 13.2.2 (73039)) применяется в ConnectionsManager при APP_ID == 4.",
+      "target_revision": "f768c81c5d66c3837461945aba081f2de9eed88f",
+      "readiness": "implemented",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java",
+          "symbol": "OFFICIAL_TELEGRAM_APP_ID, init",
+          "summary": "Передаёт официальные packageId, installer, SHA-256 сертификата и формат версии в native_init при APP_ID == 4."
+        }
+      ],
+      "acceptance": [
+        "При входе по номеру с APP_ID == 4 не возникает API_ID_PUBLISHED_FLOOD и сессия успешно авторизуется."
+      ],
       "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "related_ids": [
+        "SYS17",
+        "SYS18"
+      ],
+      "notes": "Реализовано в f768c81c5 по образцу Telegraher/100gram. Сборка 47586938370 в процессе, проверка входа на устройстве ожидается."
     },
     {
       "id": "SYS05",
@@ -4417,6 +4447,93 @@
       "checks": [],
       "related_ids": [],
       "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+    },
+    {
+      "id": "SYS17",
+      "title": "Запрет системного и ADB резервного копирования сессии (allowBackup=false, Telegraher b923856a7)",
+      "area": "Аккаунты уведомления значки и служебные действия",
+      "parity": "present",
+      "parity_note": "Отключены android:allowBackup, android:restoreAnyVersion и android:backupAgent в AndroidManifest.xml.",
+      "target_revision": "f768c81c5d66c3837461945aba081f2de9eed88f",
+      "readiness": "implemented",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/AndroidManifest.xml",
+          "symbol": "application@allowBackup, application@restoreAnyVersion",
+          "summary": "Запрещает выгрузку токенов сессии и локальных настроек через ADB/системный бэкап Android."
+        }
+      ],
+      "acceptance": [
+        "Манифест собранного APK содержит allowBackup=false без BackupAgent; локальный экспорт настроек в файл продолжает работать."
+      ],
+      "checks": [],
+      "related_ids": [
+        "SET04"
+      ],
+      "notes": "Реализовано в f768c81c5; сборка 47586938370 в процессе, проверка на устройстве ожидается."
+    },
+    {
+      "id": "SYS18",
+      "title": "Отключение Google/Firebase/Huawei трекеров и телеметрии (Telegraher dfb4d3a6b/e3230802a)",
+      "area": "Аккаунты уведомления значки и служебные действия",
+      "parity": "partial",
+      "parity_note": "Firebase/Crashlytics/FCM отключены при несовпадении package_name с безопасным fallback на сервисы Telegram; полная зачистка MLKit/Maps/Play SDK в планах.",
+      "target_revision": "f768c81c5d66c3837461945aba081f2de9eed88f",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/build.gradle",
+          "symbol": "hasGoogleServicesForPackage",
+          "summary": "Применяет плагины google-services и crashlytics только при совпадении пакета в google-services.json."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java",
+          "symbol": "isFirebaseAvailable, initFirebase",
+          "summary": "Предотвращает инициализацию и падения Firebase Analytics/Crashlytics без конфигурации; PushListenerController переходит на встроенный сервис Telegram."
+        }
+      ],
+      "acceptance": [
+        "Приложение запускается и получает уведомления без google-services.json и без отправки аналитики/крашей в Firebase."
+      ],
+      "checks": [],
+      "related_ids": [
+        "SYS04"
+      ],
+      "notes": "Частично реализовано в b96447324. Полное удаление оставшихся зависимостей MLKit/SafetyNet/Play/Huawei вынесено в дальнейший перенос."
+    },
+    {
+      "id": "SYS19",
+      "title": "Повторный вход с тем же номером телефона в несколько слотов (Telegraher 471cac54d/bb8e60c1b)",
+      "area": "Аккаунты уведомления значки и служебные действия",
+      "parity": "not_found",
+      "parity_note": "В текущей базе нет обхода ограничения на повторный вход тем же номером.",
+      "target_revision": "f768c81c5d66c3837461945aba081f2de9eed88f",
+      "readiness": "planned",
+      "target_evidence": [],
+      "acceptance": [
+        "Можно войти в дополнительный слот аккаунта тем же номером телефона без блокировки UI."
+      ],
+      "checks": [],
+      "related_ids": [
+        "SYS01"
+      ],
+      "notes": "Доопределено из Telegraher (D:/100gram 471cac54d/bb8e60c1b); включено в полный план переноса."
+    },
+    {
+      "id": "SYS20",
+      "title": "Фиксы отправки файлов и совместимости на Android 16/17 и GrapheneOS (Telegraher 39759c97a/cc5de1a9e)",
+      "area": "Аккаунты уведомления значки и служебные действия",
+      "parity": "needs_review",
+      "parity_note": "Требуется сверка отправки файлов, контактов и интентов на Android 16/17 и GrapheneOS поверх базы exteraGram 13.2.2.",
+      "target_revision": "f768c81c5d66c3837461945aba081f2de9eed88f",
+      "readiness": "planned",
+      "target_evidence": [],
+      "acceptance": [
+        "Отправка файлов, медиа и работа контактов не падают на Android 16/17 и GrapheneOS."
+      ],
+      "checks": [],
+      "related_ids": [],
+      "notes": "Доопределено из Telegraher (D:/100gram 39759c97a/cc5de1a9e); включено в полный план переноса."
     },
     {
       "id": "SET01",

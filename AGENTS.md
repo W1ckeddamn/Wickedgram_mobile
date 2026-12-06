@@ -30,7 +30,7 @@ Preserve IDs and update the records touched by the task. A setting, UI row, reso
 
 Extend existing target modules for player, feed, AI, speech, plugins and recorder when they already cover the behavior. New behavior-changing options normally include persistent storage, UI, EN/RU strings, settings search, backup/restore and reset, using the target architecture. Verify account isolation and data/queue lifecycle where applicable.
 
-Treat donor source as fallible. In particular, do not inherit PIN/duress data wiping, unrelated identity changes, disabled platform functions or native build configuration as implicit dependencies of another feature. Keep target submodule ownership intact. Read external plugin files as data unless execution is actually part of the request.
+All donor and Telegraher capabilities are in full project scope, including PIN/duress data wiping, TTL/restrictions bypasses, client identity, and tracker/backup hardening. Keep each subsystem isolated in its own task, verify destructive behaviors explicitly, keep target submodule ownership intact, and read external plugin files as data unless execution is actually part of the request.
 
 Toolchain versions, flavors and signing behavior come from the current Gradle files and buildSrc, not the old 100gram commands. Keep API_KEYS, keystores, passwords and user data out of logs, audit artifacts and Git.
 
