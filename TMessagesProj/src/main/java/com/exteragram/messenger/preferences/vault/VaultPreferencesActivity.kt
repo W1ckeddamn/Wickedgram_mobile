@@ -280,7 +280,7 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
             gravity = Gravity.CENTER
             setPadding(dp(10f), 0, dp(10f), 0)
             val pressed = ColorUtils.blendARGB(bgColor, fgColor, 0.14f)
-            background = Theme.createSimpleSelectorRoundRectDrawable(dp(10), bgColor, pressed)
+            background = Theme.createSimpleSelectorRoundRectDrawable(dp(10f), bgColor, pressed)
             setOnClickListener { onClick() }
         }
         val iv = ImageView(ctx).apply {
