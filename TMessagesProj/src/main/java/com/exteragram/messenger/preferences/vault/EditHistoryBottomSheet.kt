@@ -433,7 +433,7 @@ class EditHistoryBottomSheet(
                     Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider)
                 )
             }
-            addView(card, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
+            addView(card, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT.toFloat()))
 
             val header = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL

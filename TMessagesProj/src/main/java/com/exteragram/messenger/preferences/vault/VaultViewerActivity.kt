@@ -172,7 +172,7 @@ class VaultViewerActivity @JvmOverloads constructor(
             tabRow.addView(pill, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 8f, 0f))
         }
         tabScroll.addView(tabRow)
-        tabContainer.addView(tabScroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
+        tabContainer.addView(tabScroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT.toFloat()))
         root.addView(tabContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
         updateTabLabelsAndStyles()
 
@@ -720,7 +720,7 @@ class VaultViewerActivity @JvmOverloads constructor(
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
             }
-            card.addView(badge, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT.toFloat(), Gravity.BOTTOM))
+            card.addView(badge, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM))
 
             return RecyclerListView.Holder(frame)
         }
