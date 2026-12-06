@@ -47,7 +47,8 @@ import com.exteragram.messenger.utils.network.RemoteUtils
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.telegram.messenger.AndroidUtilities.dp
-import com.exteragram.messenger.BuildConfig
+import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.BuildVars
 import com.exteragram.messenger.drawer.MainMenuItem
 import com.exteragram.messenger.drawer.mainMenuLayout
