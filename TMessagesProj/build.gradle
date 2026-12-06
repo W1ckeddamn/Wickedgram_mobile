@@ -150,11 +150,6 @@ android {
             jniLibs.srcDirs = ['jni', 'jniLibs']
             res.srcDirs = ['src/main/res', 'src/main/res-appicons', 'src/main/res-solar', 'src/main/res-remix', 'src/main/res-tabs']
         }
-        stealth {
-            java.srcDirs = ['src/stealth/java', 'src/full/java']
-            res.srcDirs = ['src/stealth/res']
-            manifest.srcFile 'src/full/AndroidManifest.xml'
-        }
     }
 
     lint {
@@ -287,6 +282,14 @@ android {
             sourceSets.debug.manifest.srcFile 'config/debug/AndroidManifest.xml'
             ext.abiVersionCode = 9
             ext.abiName = 'universal'
+        }
+    }
+
+    sourceSets {
+        stealth {
+            java.srcDir 'src/full/java'
+            kotlin.srcDir 'src/full/java'
+            manifest.srcFile 'src/full/AndroidManifest.xml'
         }
     }
 
