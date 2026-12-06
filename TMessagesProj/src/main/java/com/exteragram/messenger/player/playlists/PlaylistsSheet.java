@@ -626,10 +626,13 @@ public final class PlaylistsSheet implements NotificationCenter.NotificationCent
     @SuppressLint("ClickableViewAccessibility")
     private void openNameSheet(Playlist playlist, MessageObject trackToAdd) {
         if (!live()) return;
-        BottomSheet inputSheet = new BottomSheet(context, true, resources);
+        BottomSheet inputSheet = new BottomSheet(context, true, resources) {
+            {
+                waitingKeyboard = true;
+                smoothKeyboardAnimationEnabled = true;
+            }
+        };
         inputSheet.fixNavigationBar();
-        inputSheet.waitingKeyboard = true;
-        inputSheet.smoothKeyboardAnimationEnabled = true;
         inputSheet.setTitle(getString(playlist == null ? R.string.WgPlaylistCreate : R.string.WgPlaylistRename), true);
 
         ScrollView scrollView = new ScrollView(context);
