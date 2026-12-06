@@ -98,7 +98,7 @@ public class PlayerActions {
     }
 
     public static boolean isNoForwards(int currentAccount, MessageObject messageObject) {
-        if (messageObject == null) {
+        if (messageObject == null || com.exteragram.messenger.ExteraConfig.getBypassContentProtection()) {
             return false;
         }
         final MessagesController controller = MessagesController.getInstance(currentAccount);

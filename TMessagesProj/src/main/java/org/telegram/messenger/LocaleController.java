@@ -1612,7 +1612,7 @@ public class LocaleController {
         if (value == null) {
             return "LOC_ERR:" + key;
         }
-        if (res == R.string.AppUpdate || "AppUpdate".equals(key)) {
+        if (!com.exteragram.messenger.utils.StealthMode.isStealthBuild() && (res == R.string.AppUpdate || "AppUpdate".equals(key))) {
             value = value.replaceAll("Telegram", "exteraGram");
         }
         return value;

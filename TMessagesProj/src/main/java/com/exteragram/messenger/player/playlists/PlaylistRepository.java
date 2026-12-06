@@ -165,7 +165,7 @@ public final class PlaylistRepository {
                                     message.attachPath = old.message().messageOwner.attachPath;
                                     message.dialog_id = old.track().key().dialogId();
                                     MessageObject candidate = new MessageObject(account, message, false, true);
-                                    if (canAdd(candidate) && !messages.chats.stream().anyMatch(chat -> chat.id == Math.abs(old.track().key().dialogId()) && chat.noforwards) && candidate.getDialogId() == old.track().key().dialogId()
+                                    if (canAdd(candidate) && !(!com.exteragram.messenger.ExteraConfig.getBypassContentProtection() && messages.chats.stream().anyMatch(chat -> chat.id == Math.abs(old.track().key().dialogId()) && chat.noforwards)) && candidate.getDialogId() == old.track().key().dialogId()
                                             && candidate.getDocument().id == old.track().documentId()) current = candidate;
                                 }
                                 boolean confirmed = current != null;
