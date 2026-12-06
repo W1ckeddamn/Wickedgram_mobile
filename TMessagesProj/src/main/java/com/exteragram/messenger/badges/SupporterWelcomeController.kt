@@ -47,31 +47,7 @@ object SupporterWelcomeController : NotificationCenter.NotificationCenterDelegat
 
     @JvmStatic
     fun check() {
-        if (!ApiClient.requestsEnabled) return
-        start()
-        val shown = readSet(SHOWN_KEY)
-        val cloudPending = readSet(CLOUD_PENDING_KEY)
-        for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-            val userConfig = UserConfig.getInstance(account)
-            if (!userConfig.isClientActivated) continue
-            val userId = userConfig.clientUserId
-            if (!BadgesController.isSupporter(userId)) continue
-            if (userId in cloudPending) {
-                writeCloud(account, userId)
-            }
-            if (userId in shown || userId in requested || userId in ready) continue
-            requested += userId
-            BotCloudStorage.getInstance(account).get(listOf(CLOUD_KEY)) { values ->
-                requested -= userId
-                if (values == null) return@get
-                if (values.containsKey(CLOUD_KEY)) {
-                    addToSet(SHOWN_KEY, userId)
-                } else if (BadgesController.isSupporter(userId)) {
-                    ready += userId
-                    tryShow()
-                }
-            }
-        }
+        // Supporter welcome prompts from upstream exteraGram are disabled in Wickedgram.
     }
 
     @JvmStatic

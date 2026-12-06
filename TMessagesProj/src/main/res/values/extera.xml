@@ -917,10 +917,10 @@
     <string name="Plugins">Plugins</string>
     <string name="PluginsEngine">Plugins Engine</string>
     <string name="EnablePluginsEngine">Enable Plugins Engine</string>
-    <string name="PluginsInfo">You can find plugins in @exteraPlugins.</string>
+    <string name="PluginsInfo">Install plugins from the catalog or trusted repositories.</string>
     <string name="PluginsNotFound">No plugins found.</string>
     <string name="PluginsEmptyTitle">No Plugins Yet</string>
-    <string name="PluginsEmptyInfo">Pick plugins in the catalog or find more in @exteraPlugins.</string>
+    <string name="PluginsEmptyInfo">Pick plugins in the catalog or add a plugin repository.</string>
     <string name="PluginCatalogOpen">Open Catalog</string>
     <string name="PluginCatalog">Plugin Catalog</string>
     <string name="PluginCatalogInfo">Browse plugins published in Telegram channels and Git repositories and install them in a tap.</string>
@@ -935,7 +935,7 @@
     <string name="PluginCatalogGitRepository">Git Repository</string>
     <string name="PluginCatalogGitLinkHint">github.com/user/repo</string>
     <string name="PluginCatalogGitLoadFailed">Couldn\'t load the repository. Check the link and try again.</string>
-    <string name="PluginCatalogGitUnsupported">This repository needs a newer version of exteraGram.</string>
+    <string name="PluginCatalogGitUnsupported">This repository needs a newer version of Wickedgram.</string>
     <string name="PluginCatalogOpenRepository">Open Repository</string>
     <string name="PluginCatalogRepositoryAdded">**%1$s** added to repositories.</string>
     <string name="PluginCatalogRepositoryRemoved">**%1$s** removed from repositories.</string>
@@ -1225,7 +1225,7 @@
     <string name="EmojiSavedHint">Emoji saved to gallery.</string>
     <string name="GifGallerySavedHint">GIF saved to gallery.</string>
     <string name="MutualContactInfo">This contact is mutual.</string>
-    <string name="LocalPremiumEmojiHint">You do not have a **Telegram Premium** subscription, so only **exteraGram** users will be able to see this emoji.</string>
+    <string name="LocalPremiumEmojiHint">You do not have a **Telegram Premium** subscription, so only **Wickedgram** users will be able to see this emoji.</string>
 
     <!-- Main Tabs -->
     <string name="HideContactsTab">Hide Contacts Tab</string>

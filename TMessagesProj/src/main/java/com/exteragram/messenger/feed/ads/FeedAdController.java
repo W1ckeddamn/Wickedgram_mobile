@@ -88,7 +88,7 @@ public final class FeedAdController {
     }
 
     public boolean isEnabled() {
-        return RemoteUtils.getBooleanConfigValue(KEY_ENABLED, true) && !eligibleAds.isEmpty();
+        return false;
     }
 
     public int getFirstAfter() {
@@ -137,37 +137,9 @@ public final class FeedAdController {
     }
 
     public void ensureLoaded(Runnable onLoaded) {
-        if (!loading && lastLoadTime != 0
-                && SystemClock.elapsedRealtime() - lastLoadTime < (lastLoadFailed ? RETRY_TTL_MS : REFRESH_TTL_MS)) {
-            recomputeEligible();
-            if (onLoaded != null) {
-                onLoaded.run();
-            }
-            return;
-        }
         if (onLoaded != null) {
-            pendingLoadCallbacks.add(onLoaded);
+            onLoaded.run();
         }
-        if (loading) {
-            return;
-        }
-        loading = true;
-        fetchHistory((res, error) -> {
-            loading = false;
-            lastLoadTime = SystemClock.elapsedRealtime();
-            lastLoadFailed = error != null || res == null;
-            if (!lastLoadFailed) {
-                ArrayList<FeedAd> parsed = FeedAdParser.parse(res);
-                allAds.clear();
-                allAds.addAll(parsed);
-                recomputeEligible();
-            }
-            ArrayList<Runnable> callbacks = new ArrayList<>(pendingLoadCallbacks);
-            pendingLoadCallbacks.clear();
-            for (int i = 0; i < callbacks.size(); i++) {
-                callbacks.get(i).run();
-            }
-        });
     }
 
     public void recomputeEligible() {

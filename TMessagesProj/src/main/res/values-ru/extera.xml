@@ -605,10 +605,10 @@
     <string name="Plugins">Плагины</string>
     <string name="PluginsEngine">Система плагинов</string>
     <string name="EnablePluginsEngine">Включить систему плагинов</string>
-    <string name="PluginsInfo">Вы можете найти плагины в @exteraPlugins.</string>
+    <string name="PluginsInfo">Устанавливайте плагины из каталога или проверенных репозиториев.</string>
     <string name="PluginsNotFound">Плагины не найдены.</string>
     <string name="PluginsEmptyTitle">Плагинов пока нет</string>
-    <string name="PluginsEmptyInfo">Выберите плагины в каталоге или найдите больше в @exteraPlugins.</string>
+    <string name="PluginsEmptyInfo">Выберите плагины в каталоге или добавьте репозиторий плагинов.</string>
     <string name="PluginCatalogOpen">Открыть каталог</string>
     <string name="PluginCatalog">Каталог плагинов</string>
     <string name="PluginCatalogInfo">Плагины из Telegram-каналов и Git-репозиториев — смотрите и устанавливайте в одно касание.</string>
@@ -623,7 +623,7 @@
     <string name="PluginCatalogGitRepository">Git-репозиторий</string>
     <string name="PluginCatalogGitLinkHint">github.com/user/repo</string>
     <string name="PluginCatalogGitLoadFailed">Не удалось загрузить репозиторий. Проверьте ссылку и попробуйте ещё раз.</string>
-    <string name="PluginCatalogGitUnsupported">Для этого репозитория нужна более новая версия exteraGram.</string>
+    <string name="PluginCatalogGitUnsupported">Для этого репозитория нужна более новая версия Wickedgram.</string>
     <string name="PluginCatalogOpenRepository">Открыть репозиторий</string>
     <string name="PluginCatalogRepositoryAdded">**%1$s** добавлен в репозитории.</string>
     <string name="PluginCatalogRepositoryRemoved">**%1$s** удалён из репозиториев.</string>
@@ -1180,7 +1180,7 @@
     <string name="EmojiSavedHint">Эмодзи сохранён в галерею.</string>
     <string name="GifGallerySavedHint">GIF сохранена в галерею.</string>
     <string name="MutualContactInfo">Этот контакт является взаимным.</string>
-    <string name="LocalPremiumEmojiHint">У вас нет подписки **Telegram Premium**, поэтому этот эмодзи будут видеть только пользователи **exteraGram**.</string>
+    <string name="LocalPremiumEmojiHint">У вас нет подписки **Telegram Premium**, поэтому этот эмодзи будут видеть только пользователи **Wickedgram**.</string>
 
     <!-- Main Tabs -->
     <string name="HideContactsTab">Скрыть вкладку «Контакты»</string>

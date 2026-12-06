@@ -305,17 +305,11 @@ open class NowPlayingCard(
         }
 
         cardLayout.apply {
-            val hasBadge = BadgesController.hasBadge()
             setOnClickListener {
                 if (nowPlayingDTO.platform == "TELEGRAM") {
                     onSavedMusicClick()
                 } else {
-                    val fragment = LaunchActivity.getSafeLastFragment()
-                    if (hasBadge) {
-                        Browser.openUrl(context, cardData.nowPlayingDTO.songUrl)
-                    } else if (fragment != null) {
-                        SupporterBottomSheet.showAlert(fragment)
-                    }
+                    Browser.openUrl(context, cardData.nowPlayingDTO.songUrl)
                 }
             }
             setOnLongClickListener {
