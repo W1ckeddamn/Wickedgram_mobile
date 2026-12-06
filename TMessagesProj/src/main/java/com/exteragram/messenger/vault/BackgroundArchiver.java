@@ -3,7 +3,6 @@ package com.exteragram.messenger.vault;
 import com.exteragram.messenger.ExteraConfig;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.ConnectionsManager;
 import org.telegram.messenger.DispatchQueue;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
@@ -11,6 +10,7 @@ import org.telegram.messenger.StatsController;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
+import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 
 import java.util.ArrayList;
@@ -204,7 +204,7 @@ public final class BackgroundArchiver {
             return;
         }
         AndroidUtilities.runOnUIThread(() -> {
-            ArrayList<TLRPC.Dialog> dialogs = new ArrayList<>(MessagesController.getInstance(currentAccount).allDialogs);
+            ArrayList<TLRPC.Dialog> dialogs = new ArrayList<>(MessagesController.getInstance(currentAccount).getAllDialogs());
             ArrayList<Long> targets = new ArrayList<>();
             VaultPreferences prefs = VaultPreferences.getInstance(currentAccount);
             for (TLRPC.Dialog d : dialogs) {
