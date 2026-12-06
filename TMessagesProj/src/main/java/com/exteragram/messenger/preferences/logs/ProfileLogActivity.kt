@@ -95,7 +95,7 @@ class ProfileLogActivity(private val userId: Long) : BaseFragment() {
             showProgress()
         }
         emptyView = empty
-        root.addView(empty, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT))
+        root.addView(empty, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
 
         val rv = RecyclerListView(context).apply {
             layoutManager = LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false)
@@ -114,7 +114,7 @@ class ProfileLogActivity(private val userId: Long) : BaseFragment() {
         adapter = ChangeAdapter(context)
         rv.adapter = adapter
         listView = rv
-        root.addView(rv, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT))
+        root.addView(rv, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
 
         fragmentView = root
         return root

@@ -77,7 +77,7 @@ class UserActivityBottomSheet(
                     val tracker = ActivityTracker.getInstance(currentAccount)
                     val nowTracked = !tracker.isUserTracked(userId)
                     tracker.setUserTracked(userId, nowTracked)
-                    updateTitle(true)
+                    updateTitle()
                     adapter?.update(true)
                 }
                 else -> {
@@ -122,7 +122,7 @@ class UserActivityBottomSheet(
             tracker.getTodayTotalOnlineTimeAsync(userId) { todaySec ->
                 todayDurationSec = todaySec ?: 0L
                 loaded = true
-                updateTitle(false)
+                updateTitle()
                 adapter?.update(true)
             }
         }

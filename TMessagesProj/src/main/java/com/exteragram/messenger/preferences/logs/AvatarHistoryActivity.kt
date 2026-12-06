@@ -99,7 +99,7 @@ class AvatarHistoryActivity : BaseFragment {
         adapter = AvatarAdapter(context)
         rv.adapter = adapter
         listView = rv
-        root.addView(rv, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT))
+        root.addView(rv, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
 
         val empty = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -119,7 +119,7 @@ class AvatarHistoryActivity : BaseFragment {
         }
         empty.addView(emptyTxt, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 24, 0, 24, 0))
         emptyView = empty
-        root.addView(empty, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT))
+        root.addView(empty, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
 
         loadHistory()
         fragmentView = root
@@ -174,7 +174,7 @@ class AvatarHistoryActivity : BaseFragment {
             setImage(entry.localPath, null, null)
             setOnClickListener { dialog.dismiss() }
         }
-        container.addView(image, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER, 12f, 48f, 12f, 72f))
+        container.addView(image, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat(), Gravity.CENTER, 12f, 48f, 12f, 72f))
 
         val dateFormat = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
         val topLabel = TextView(act).apply {
@@ -183,7 +183,7 @@ class AvatarHistoryActivity : BaseFragment {
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
             gravity = Gravity.CENTER
         }
-        container.addView(topLabel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP, 16f, 12f, 16f, 0f))
+        container.addView(topLabel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48f, Gravity.TOP, 16f, 12f, 16f, 0f))
 
         val bottomBar = LinearLayout(act).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -295,7 +295,7 @@ class AvatarHistoryActivity : BaseFragment {
             val image = BackupImageView(context).apply {
                 setRoundRadius(dp(8f))
             }
-            frame.addView(image, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT))
+            frame.addView(image, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
 
             val dateTv = TextView(context).apply {
                 setTextColor(Color.WHITE)
@@ -303,7 +303,7 @@ class AvatarHistoryActivity : BaseFragment {
                 setBackgroundColor(Color.argb(130, 0, 0, 0))
                 setPadding(dp(4f), dp(2f), dp(4f), dp(2f))
             }
-            frame.addView(dateTv, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM or Gravity.RIGHT, 4f, 0f, 4f, 4f))
+            frame.addView(dateTv, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT.toFloat(), Gravity.BOTTOM or Gravity.RIGHT, 4f, 0f, 4f, 4f))
             return RecyclerListView.Holder(frame)
         }
 

@@ -2,12 +2,19 @@ package com.exteragram.messenger.preferences.logs
 
 import android.content.DialogInterface
 import android.view.View
-import com.exteragram.messenger.ExteraConfig
+import com.exteragram.messenger.avatarHistoryEnabled
 import com.exteragram.messenger.logs.ActivityTracker
 import com.exteragram.messenger.logs.AvatarHistory
 import com.exteragram.messenger.logs.ProfileLogger
 import com.exteragram.messenger.logs.ReadHistoryManager
+import com.exteragram.messenger.notifyAllContactsOnline
+import com.exteragram.messenger.notifyOnUserOnline
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.profileHistoryEnabled
+import com.exteragram.messenger.showRealName
+import com.exteragram.messenger.trackOnlineStatus
+import com.exteragram.messenger.trackReadDate
+import com.exteragram.messenger.trackSelfActivity
 import org.telegram.messenger.LocaleController.formatString
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
@@ -56,7 +63,7 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
             uCheck(
                 LogsItem.TRACK_ONLINE_STATUS,
                 getString(R.string.WgTrackOnlineStatus),
-                ExteraConfig.trackOnlineStatus,
+                trackOnlineStatus,
                 getString(R.string.WgTrackOnlineStatusInfo),
                 linkAlias = "trackOnlineStatus",
             )
@@ -65,7 +72,7 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
             uCheck(
                 LogsItem.TRACK_SELF_ACTIVITY,
                 getString(R.string.WgTrackSelfActivity),
-                ExteraConfig.trackSelfActivity,
+                trackSelfActivity,
                 getString(R.string.WgTrackSelfActivityInfo),
                 linkAlias = "trackSelfActivity",
             )
@@ -91,7 +98,7 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
             uCheck(
                 LogsItem.NOTIFY_ONLINE,
                 getString(R.string.WgNotifyOnUserOnline),
-                ExteraConfig.notifyOnUserOnline,
+                notifyOnUserOnline,
                 getString(R.string.WgNotifyOnUserOnlineInfo),
                 linkAlias = "notifyOnUserOnline",
             )
@@ -100,7 +107,7 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
             uCheck(
                 LogsItem.NOTIFY_ALL_CONTACTS,
                 getString(R.string.WgNotifyAllContactsOnline),
-                ExteraConfig.notifyAllContactsOnline,
+                notifyAllContactsOnline,
                 getString(R.string.WgNotifyAllContactsOnlineInfo),
                 linkAlias = "notifyAllContactsOnline",
             )
@@ -112,7 +119,7 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
             uCheck(
                 LogsItem.TRACK_READ_DATES,
                 getString(R.string.WgTrackReadDate),
-                ExteraConfig.trackReadDate,
+                trackReadDate,
                 getString(R.string.WgTrackReadDateInfo),
                 linkAlias = "trackReadDate",
             )
@@ -121,7 +128,7 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
             uCheck(
                 LogsItem.PROFILE_HISTORY,
                 getString(R.string.WgProfileHistoryEnable),
-                ExteraConfig.profileHistoryEnabled,
+                profileHistoryEnabled,
                 getString(R.string.WgProfileHistoryEnableInfo),
                 linkAlias = "profileHistoryEnabled",
             )
@@ -130,7 +137,7 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
             uCheck(
                 LogsItem.AVATAR_HISTORY,
                 getString(R.string.WgAvatarHistoryEnable),
-                ExteraConfig.avatarHistoryEnabled,
+                avatarHistoryEnabled,
                 getString(R.string.WgAvatarHistoryEnableInfo),
                 linkAlias = "avatarHistoryEnabled",
             )
@@ -139,7 +146,7 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
             uCheck(
                 LogsItem.SHOW_REAL_NAME,
                 getString(R.string.WgShowRealName),
-                ExteraConfig.showRealName,
+                showRealName,
                 getString(R.string.WgShowRealNameInfo),
                 linkAlias = "showRealName",
             )
@@ -191,18 +198,20 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
         if (id <= 0 || id > LogsItem.entries.size) return
         when (LogsItem.entries[id - 1]) {
             LogsItem.TRACK_ONLINE_STATUS -> {
-                ExteraConfig.trackOnlineStatus = !ExteraConfig.trackOnlineStatus
-                if (ExteraConfig.trackOnlineStatus) {
-                    ActivityTracker.getInstance(currentAccount).requestTrackedUserStatuses(true)
+                toggleBooleanSettingAndRefresh(item) { checked ->
+                    trackOnlineStatus = checked
+                    if (checked) {
+                        ActivityTracker.getInstance(currentAccount).requestTrackedUserStatuses(true)
+                    }
                 }
-                toggleBooleanSettingAndRefresh(view, item, ExteraConfig.trackOnlineStatus)
             }
             LogsItem.TRACK_SELF_ACTIVITY -> {
-                ExteraConfig.trackSelfActivity = !ExteraConfig.trackSelfActivity
-                if (ExteraConfig.trackSelfActivity) {
-                    ActivityTracker.getInstance(currentAccount).onSelfAppResume()
+                toggleBooleanSettingAndRefresh(item) { checked ->
+                    trackSelfActivity = checked
+                    if (checked) {
+                        ActivityTracker.getInstance(currentAccount).onSelfAppResume()
+                    }
                 }
-                toggleBooleanSettingAndRefresh(view, item, ExteraConfig.trackSelfActivity)
             }
             LogsItem.TRACKED_USERS -> presentFragment(TrackedUsersActivity())
             LogsItem.MY_ACTIVITY_LOG -> {
@@ -212,34 +221,40 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
                 }
             }
             LogsItem.NOTIFY_ONLINE -> {
-                ExteraConfig.notifyOnUserOnline = !ExteraConfig.notifyOnUserOnline
-                toggleBooleanSettingAndRefresh(view, item, ExteraConfig.notifyOnUserOnline)
+                toggleBooleanSettingAndRefresh(item) { checked ->
+                    notifyOnUserOnline = checked
+                }
             }
             LogsItem.NOTIFY_ALL_CONTACTS -> {
-                ExteraConfig.notifyAllContactsOnline = !ExteraConfig.notifyAllContactsOnline
-                toggleBooleanSettingAndRefresh(view, item, ExteraConfig.notifyAllContactsOnline)
+                toggleBooleanSettingAndRefresh(item) { checked ->
+                    notifyAllContactsOnline = checked
+                }
             }
             LogsItem.TRACK_READ_DATES -> {
-                ExteraConfig.trackReadDate = !ExteraConfig.trackReadDate
-                if (ExteraConfig.trackReadDate) {
-                    ReadHistoryManager.getInstance(currentAccount).start()
+                toggleBooleanSettingAndRefresh(item) { checked ->
+                    trackReadDate = checked
+                    if (checked) {
+                        ReadHistoryManager.getInstance(currentAccount).start()
+                    }
                 }
-                toggleBooleanSettingAndRefresh(view, item, ExteraConfig.trackReadDate)
             }
             LogsItem.PROFILE_HISTORY -> {
-                ExteraConfig.profileHistoryEnabled = !ExteraConfig.profileHistoryEnabled
-                toggleBooleanSettingAndRefresh(view, item, ExteraConfig.profileHistoryEnabled)
+                toggleBooleanSettingAndRefresh(item) { checked ->
+                    profileHistoryEnabled = checked
+                }
             }
             LogsItem.AVATAR_HISTORY -> {
-                ExteraConfig.avatarHistoryEnabled = !ExteraConfig.avatarHistoryEnabled
-                if (ExteraConfig.avatarHistoryEnabled) {
-                    AvatarHistory.getInstance(currentAccount).start()
+                toggleBooleanSettingAndRefresh(item) { checked ->
+                    avatarHistoryEnabled = checked
+                    if (checked) {
+                        AvatarHistory.getInstance(currentAccount).start()
+                    }
                 }
-                toggleBooleanSettingAndRefresh(view, item, ExteraConfig.avatarHistoryEnabled)
             }
             LogsItem.SHOW_REAL_NAME -> {
-                ExteraConfig.showRealName = !ExteraConfig.showRealName
-                toggleBooleanSettingAndRefresh(view, item, ExteraConfig.showRealName)
+                toggleBooleanSettingAndRefresh(item) { checked ->
+                    showRealName = checked
+                }
             }
             LogsItem.CLEAR_ACTIVITY_ALL -> confirmClear(getString(R.string.WgLogsClearActivityAll)) {
                 ActivityTracker.getInstance(currentAccount).clearAllHistory { showClearedBulletin() }
