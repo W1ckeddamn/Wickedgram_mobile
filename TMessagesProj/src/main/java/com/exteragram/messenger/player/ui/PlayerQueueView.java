@@ -43,6 +43,7 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.player.PlayerColors;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -71,6 +72,8 @@ public class PlayerQueueView extends FrameLayout {
 
         void onReverseOrder();
 
+        default void onOpenPlaylists() {}
+
         void onAddToList();
 
         void onSearchFocus(boolean focused);
@@ -94,8 +97,10 @@ public class PlayerQueueView extends FrameLayout {
     private final EditTextBoldCursor searchEditText;
     private final ImageView clearButton;
     private final ImageView reverseButton;
+    private final ImageView playlistsButton;
     private final ImageView addButton;
     private final ExpressiveStateDrawable reverseBackground;
+    private final ExpressiveStateDrawable playlistsBackground;
     private final ExpressiveStateDrawable addBackground;
     private final ExpressiveStateDrawable clearBackground;
     private final RecyclerListView listView;
@@ -187,6 +192,19 @@ public class PlayerQueueView extends FrameLayout {
         });
         addButton.setVisibility(GONE);
         header.addView(addButton, LayoutHelper.createLinear(PlayerDimens.ICON_BUTTON_DP, PlayerDimens.ICON_BUTTON_DP, Gravity.CENTER_VERTICAL, PlayerDimens.ICON_GAP_DP, 0, 0, 0));
+
+        playlistsButton = new ImageView(context);
+        playlistsButton.setScaleType(ImageView.ScaleType.CENTER);
+        playlistsButton.setImageResource(R.drawable.msg_list);
+        playlistsButton.setBackground(playlistsBackground = new ExpressiveStateDrawable(8).setSelectedRadius(12));
+        playlistsButton.setContentDescription(getString(R.string.WgPlaylists));
+        playlistsButton.setVisibility(ExteraConfig.getCustomPlaylistsEnabled() ? VISIBLE : GONE);
+        playlistsButton.setOnClickListener(v -> {
+            if (delegate != null) {
+                delegate.onOpenPlaylists();
+            }
+        });
+        header.addView(playlistsButton, LayoutHelper.createLinear(PlayerDimens.ICON_BUTTON_DP, PlayerDimens.ICON_BUTTON_DP, Gravity.CENTER_VERTICAL, PlayerDimens.ICON_GAP_DP, 0, 0, 0));
 
         reverseButton = new ImageView(context);
         reverseButton.setScaleType(ImageView.ScaleType.CENTER);
@@ -365,6 +383,8 @@ public class PlayerQueueView extends FrameLayout {
         searchEditText.setHintTextColor(colors.textSecondary);
         searchEditText.setCursorColor(colors.text);
         updateReverseColors();
+        playlistsBackground.setColors(colors.icon, colors.tonal);
+        playlistsButton.setColorFilter(new PorterDuffColorFilter(colors.icon, PorterDuff.Mode.SRC_IN));
         addBackground.setColors(colors.icon, colors.tonal);
         addButton.setColorFilter(new PorterDuffColorFilter(colors.icon, PorterDuff.Mode.SRC_IN));
         emptyView.setTextColor(colors.textSecondary);
@@ -400,6 +420,7 @@ public class PlayerQueueView extends FrameLayout {
     @SuppressLint("NotifyDataSetChanged")
     public void update() {
         playlist = MediaController.getInstance().getPlaylist();
+        playlistsButton.setVisibility(ExteraConfig.getCustomPlaylistsEnabled() ? VISIBLE : GONE);
         adapter.notifyDataSetChanged();
         updateEmpty();
     }

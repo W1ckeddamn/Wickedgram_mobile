@@ -3231,8 +3231,8 @@
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/com/exteragram/messenger/player/playlists/PlaylistsSheet.java",
-          "symbol": "lists, editName, open",
-          "summary": "Создание, переименование и удаление с подтверждением через общую UI обоих плееров."
+          "symbol": "openManager, openAdd, openNameSheet, addMenu",
+          "summary": "BottomSheet UI (RecyclerListView, OutlineTextContainerView + EditTextBoldCursor, ItemOptions, BulletinFactory) и прямые кнопки быстрого доступа в MusicPlayerSheet, PlayerQueueView и AudioPlayerAlert."
         }
       ],
       "acceptance": [
@@ -3343,7 +3343,7 @@
         {
           "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
           "symbol": "customPlaylistsEnabled",
-          "summary": "BooleanPref(false), EN/RU UI и поиск в Appearance; обе UI плеера условно открывают общие действия."
+          "summary": "BooleanPref(false), EN/RU UI и поиск в Appearance; оба плеера и очередь условно показывают кнопки и пункты меню плейлистов."
         }
       ],
       "acceptance": [

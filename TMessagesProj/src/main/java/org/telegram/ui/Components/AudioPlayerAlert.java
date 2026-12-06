@@ -182,6 +182,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
     private FrameLayout blurredView;
     private BackupImageView bigAlbumConver;
     private ActionBarMenuItem addItem;
+    private ActionBarMenuItem playlistsItem;
     private ActionBarMenuItem searchItem;
     private boolean blurredAnimationInProgress;
     private final View[] buttons = new View[5];
@@ -1325,6 +1326,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         actionBar.menuOccupyBack = isProfilePlaylist;
         padWithItem = isMyList();
         playlist = MediaController.getInstance().getPlaylist();
+        if (com.exteragram.messenger.ExteraConfig.getCustomPlaylistsEnabled()) {
+            playlistsItem = menu.addItem(15, R.drawable.msg_list);
+            playlistsItem.setContentDescription(LocaleController.getString(R.string.WgPlaylists));
+        }
         if (isMyList()) {
             addItem = menu.addItem(8, R.drawable.msg_add);
         }
@@ -1342,6 +1347,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                     if (addItem != null) {
                         addItem.setVisibility(View.VISIBLE);
                     }
+                    if (playlistsItem != null) {
+                        playlistsItem.setVisibility(View.VISIBLE);
+                    }
                 }
             }
 
@@ -1355,6 +1363,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 listAdapter.notifyDataSetChanged();
                 if (addItem != null) {
                     addItem.setVisibility(View.GONE);
+                }
+                if (playlistsItem != null) {
+                    playlistsItem.setVisibility(View.GONE);
                 }
             }
 
@@ -1723,6 +1734,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
     private void onSubItemClick(int id) {
         final MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
+        if (id == 15) {
+            com.exteragram.messenger.player.playlists.PlaylistsSheet.openManager(getContext(), resourcesProvider, messageObject, (FrameLayout) containerView);
+            return;
+        }
         if (messageObject == null || parentActivity == null) {
             return;
         }
@@ -2900,7 +2915,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         }
 
         final ItemOptions o = ItemOptions.makeOptions(container, resourcesProvider, v, true);
-        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), resourcesProvider, messageObject, !noforwards);
+        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), resourcesProvider, messageObject, !noforwards, (FrameLayout) containerView);
         ItemOptions o2 = buildSaveOptions(o, messageObject);
         if (!isMyList()) {
             o.addIf(!noforwards, R.drawable.msg_stories_save, getString(R.string.AudioSaveTo), () -> o.openSwipeback(o2));
@@ -2992,7 +3007,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
     private void showOptions(AudioPlayerCell cell, MessageObject messageObject) {
         final ItemOptions o = ItemOptions.makeOptions(container, resourcesProvider, cell, true);
-        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), resourcesProvider, messageObject, !noforwards);
+        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), resourcesProvider, messageObject, !noforwards, (FrameLayout) containerView);
 
         if (isMyList()) {
             o.addIf(!noforwards, R.drawable.msg_forward, getString(R.string.Forward), () -> {

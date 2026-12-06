@@ -218,9 +218,11 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
 
     private final PlayerLayout playerLayout;
     private final ImageView collapseButton;
+    private final ImageView playlistsButton;
     private final ImageView moreButton;
     private final ChooseQualityLayout.QualityIcon moreIcon;
     private final ExpressiveStateDrawable collapseBackground;
+    private final ExpressiveStateDrawable playlistsBackground;
     private final ExpressiveStateDrawable moreBackground;
     private final TextView headerTitle;
     private final TextView headerSubtitle;
@@ -394,6 +396,20 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         collapseButton.setOnClickListener(v -> dismiss());
         playerLayout.addOwnView(collapseButton);
 
+        playlistsButton = createIconButton(context, R.drawable.msg_list, playlistsBackground = new ExpressiveStateDrawable(12));
+        playlistsButton.setContentDescription(getString(R.string.WgPlaylists));
+        playlistsButton.setVisibility(ExteraConfig.getCustomPlaylistsEnabled() ? View.VISIBLE : View.GONE);
+        playlistsButton.setOnClickListener(v -> com.exteragram.messenger.player.playlists.PlaylistsSheet.openManager(getContext(), getThemedResourcesProvider(), MediaController.getInstance().getPlayingMessageObject(), playerLayout));
+        playlistsButton.setOnLongClickListener(v -> {
+            final MessageObject current = MediaController.getInstance().getPlayingMessageObject();
+            if (current == null || noforwards) {
+                return false;
+            }
+            com.exteragram.messenger.player.playlists.PlaylistsSheet.openAdd(getContext(), getThemedResourcesProvider(), current, playerLayout);
+            return true;
+        });
+        playerLayout.addOwnView(playlistsButton);
+
         moreIcon = new ChooseQualityLayout.QualityIcon(context, R.drawable.ic_ab_other, resourcesProvider);
         moreButton = createIconButton(context, 0, moreBackground = new ExpressiveStateDrawable(12));
         moreButton.setImageDrawable(moreIcon);
@@ -460,6 +476,11 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
                 MediaController.getInstance().setPlaybackOrderType(SharedConfig.playOrderReversed ? 0 : 1);
                 updateOrderButtons(true);
                 queueView.reverse();
+            }
+
+            @Override
+            public void onOpenPlaylists() {
+                com.exteragram.messenger.player.playlists.PlaylistsSheet.openManager(getContext(), getThemedResourcesProvider(), MediaController.getInstance().getPlayingMessageObject(), playerLayout);
             }
 
             @Override
@@ -1175,7 +1196,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         }
         final boolean serviceTrack = PlayerActions.isServiceTrack(messageObject);
         final ItemOptions o = makeMenu(moreButton, true, false);
-        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), getThemedResourcesProvider(), messageObject, !noforwards);
+        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), getThemedResourcesProvider(), messageObject, !noforwards, playerLayout);
         if (!serviceTrack) {
             if (!isMyList() && !noforwards) {
                 final ItemOptions saveTo = buildSaveOptions(o, messageObject);
@@ -1416,7 +1437,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
 
     private void showTrackOptions(PlayerQueueCell cell, MessageObject messageObject) {
         final ItemOptions o = makeMenu(cell, true, false);
-        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), getThemedResourcesProvider(), messageObject, !noforwards);
+        com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), getThemedResourcesProvider(), messageObject, !noforwards, playerLayout);
         if (isMyList()) {
             addForwardAndShare(o, messageObject);
             o.addIf(!noforwards, R.drawable.menu_download_round, getString(R.string.SaveToMusic), () -> {
@@ -1839,8 +1860,10 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         setBackgroundColor(c.background);
         updateNavigationBar(c);
         collapseButton.setColorFilter(new PorterDuffColorFilter(c.icon, PorterDuff.Mode.SRC_IN));
+        playlistsButton.setColorFilter(new PorterDuffColorFilter(c.icon, PorterDuff.Mode.SRC_IN));
         moreButton.setColorFilter(new PorterDuffColorFilter(c.icon, PorterDuff.Mode.SRC_IN));
         collapseBackground.setColors(c.icon, 0);
+        playlistsBackground.setColors(c.icon, 0);
         moreBackground.setColors(c.icon, 0);
         headerTitle.setTextColor(c.text);
         headerSubtitle.setTextColor(c.textSecondary);
@@ -2039,7 +2062,13 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         pendingDirection = 0;
         lastMessageObject = messageObject;
 
-        moreButton.setVisibility(messageObject.eventId != 0 || messageObject.getId() <= -2000000000 ? View.INVISIBLE : View.VISIBLE);
+        final boolean hiddenTrack = messageObject.eventId != 0 || messageObject.getId() <= -2000000000;
+        moreButton.setVisibility(hiddenTrack ? View.INVISIBLE : View.VISIBLE);
+        final int playlistsVisibility = ExteraConfig.getCustomPlaylistsEnabled() ? (hiddenTrack ? View.INVISIBLE : View.VISIBLE) : View.GONE;
+        if (playlistsButton.getVisibility() != playlistsVisibility) {
+            playlistsButton.setVisibility(playlistsVisibility);
+            playerLayout.requestLayout();
+        }
         noforwards = PlayerActions.isNoForwards(currentAccount, messageObject);
 
         checkIfMusicDownloaded(messageObject);
@@ -2618,8 +2647,12 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
             final int P = paneWidth;
             final int icon = dp(ICON_BUTTON_DP);
             measureExact(collapseButton, icon, icon);
+            if (playlistsButton.getVisibility() != GONE) {
+                measureExact(playlistsButton, icon, icon);
+            }
             measureExact(moreButton, icon, icon);
-            final int headerTextWidth = W - dp(SIDE_DP + ICON_BUTTON_DP + ICON_GAP_DP) * 2;
+            final int headerExtra = playlistsButton.getVisibility() != GONE ? icon + dp(ICON_GAP_DP) : 0;
+            final int headerTextWidth = Math.max(0, W - dp(SIDE_DP + ICON_BUTTON_DP + ICON_GAP_DP) * 2 - headerExtra * 2);
             measureExact(headerTitle, headerTextWidth, dp(22));
             measureExact(headerSubtitle, headerTextWidth, dp(18));
             measureExact(coverView, width, height);
@@ -2747,8 +2780,12 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
             final int icon = dp(ICON_BUTTON_DP);
             final int headerButtonTop = contentTop + (dp(HEADER_HEIGHT_DP) - icon) / 2;
             place(collapseButton, headerLeft, headerButtonTop);
+            if (playlistsButton.getVisibility() != GONE) {
+                place(playlistsButton, headerRight - icon * 2 - dp(ICON_GAP_DP), headerButtonTop);
+            }
             place(moreButton, headerRight - icon, headerButtonTop);
-            final int textLeft = headerLeft + icon + dp(ICON_GAP_DP);
+            final int headerExtra = playlistsButton.getVisibility() != GONE ? icon + dp(ICON_GAP_DP) : 0;
+            final int textLeft = headerLeft + icon + dp(ICON_GAP_DP) + headerExtra;
             if (headerSubtitle.getVisibility() == GONE) {
                 place(headerTitle, textLeft, contentTop + (dp(HEADER_HEIGHT_DP) - headerTitle.getMeasuredHeight()) / 2);
             } else {

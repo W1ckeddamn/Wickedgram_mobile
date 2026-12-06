@@ -1477,5 +1477,10 @@
     <string name="WgPlaylistUnavailable">Track unavailable</string>
     <string name="WgPlaylistPlay">Play from here</string>
     <string name="WgPlaylistRemove">Remove from playlist</string>
+    <string name="WgPlaylistsEmpty">No playlists yet</string>
+    <string name="WgPlaylistTracksEmpty">No tracks in this playlist yet</string>
+    <string name="WgPlaylistAddCurrent">Add current track</string>
+    <string name="WgPlaylistRemoved">Removed from playlist</string>
+    <string name="WgPlaylistDeleted">Playlist deleted</string>
     <string name="WgPlaylistBackupTooLarge">The backup is too large or contains an unreadable playlist library. No incomplete backup was exported. Reduce the library or export its data separately.</string>
 </resources>

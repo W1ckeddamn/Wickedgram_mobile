@@ -1431,5 +1431,10 @@
     <string name="WgPlaylistUnavailable">Трек недоступен</string>
     <string name="WgPlaylistPlay">Воспроизвести отсюда</string>
     <string name="WgPlaylistRemove">Убрать из плейлиста</string>
+    <string name="WgPlaylistsEmpty">Плейлистов пока нет</string>
+    <string name="WgPlaylistTracksEmpty">В этом плейлисте пока нет треков</string>
+    <string name="WgPlaylistAddCurrent">Добавить текущий трек</string>
+    <string name="WgPlaylistRemoved">Убрано из плейлиста</string>
+    <string name="WgPlaylistDeleted">Плейлист удалён</string>
     <string name="WgPlaylistBackupTooLarge">Резервная копия слишком большая или библиотека плейлистов повреждена. Неполная копия не экспортирована. Уменьшите библиотеку или сохраните её данные отдельно.</string>
 </resources>
