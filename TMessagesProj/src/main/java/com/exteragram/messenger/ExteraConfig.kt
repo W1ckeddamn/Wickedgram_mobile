@@ -335,7 +335,7 @@ var hideReactionsInChannels by BooleanPref(false, stealthValue = false)
 var hideReactionsInGroups by BooleanPref(false, stealthValue = false)
 var doubleTapAction by SanitizedIntegerPref(1, sanitize = DoubleTapUtils::sanitizeSetting, stealthValue = 1)
 var doubleTapActionOutOwner by SanitizedIntegerPref(1, sanitize = DoubleTapUtils::sanitizeSetting, stealthValue = 1)
-var swipeActions by StringPref(DoubleTapUtils.ACTION_REPLY.toString(), stealthValue = "0")
+var swipeActions by StringPref(DoubleTapUtils.ACTION_REPLY.toString(), stealthValue = DoubleTapUtils.ACTION_REPLY.toString())
 var swipeActionsLoop by BooleanPref(false, stealthValue = false)
 var swipeActionsReversed by BooleanPref(false, stealthValue = false)
 var bottomButton by IntegerPref(2, stealthValue = 0)
@@ -701,7 +701,7 @@ private fun applyStealthStockDefaults() {
     bottomButton = 0
     doubleTapAction = 1
     doubleTapActionOutOwner = 1
-    swipeActions = "0"
+    swipeActions = DoubleTapUtils.ACTION_REPLY.toString()
 
     saveAntiDeleteText = false
     highlightDeletedMessages = false
