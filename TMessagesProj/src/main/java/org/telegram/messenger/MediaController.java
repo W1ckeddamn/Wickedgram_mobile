@@ -2713,7 +2713,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         voiceMessagesPlaylistMap = null;
                     }
                 }
-                if (voiceMessagesPlaylist != null && index < voiceMessagesPlaylist.size()) {
+                if (voiceMessagesPlaylist != null && index < voiceMessagesPlaylist.size()
+                        && isAutoplayAllowed(lastFile)) {
                     MessageObject nextVoiceMessage = voiceMessagesPlaylist.get(index);
                     playMessage(nextVoiceMessage);
                     playingNext = true;
@@ -3172,6 +3173,19 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         playMessage(messageObject);
     }
 
+    private static boolean isAutoplayAllowed(MessageObject msg) {
+        if (msg == null) {
+            return true;
+        }
+        return com.exteragram.messenger.utils.chats.ChatSendPolicy.isAutoplayAllowed(
+                com.exteragram.messenger.utils.StealthMode.isUnlocked(),
+                msg.isRoundVideo(),
+                msg.isVoice(),
+                com.exteragram.messenger.ExteraConfig.getAutoplayVoice(),
+                com.exteragram.messenger.ExteraConfig.getAutoplayRound(),
+                com.exteragram.messenger.ExteraConfig.getAutoplayMusic());
+    }
+
     private void playNextMessageWithoutOrder(boolean byStop) {
         ArrayList<MessageObject> currentPlayList = SharedConfig.shuffleMusic ? shuffledPlaylist : playlist;
         syncPlaylistNum(currentPlayList);
@@ -3194,7 +3208,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         if (currentSavedMusicList != null ? playingIndex >= playlist.size() - 10 : !SharedConfig.playOrderReversed && playingIndex < 10) {
             loadMoreMusic();
         }
-        boolean last = traversePlaylist(currentPlayList, getNextTrackDirection());
+        final boolean stopByAutoplayPolicy = byStop && SharedConfig.repeatMode == 0 && !forceLoopCurrentPlaylist
+                && !isAutoplayAllowed(playingMessageObject);
+        boolean last = stopByAutoplayPolicy || traversePlaylist(currentPlayList, getNextTrackDirection());
         if (last && byStop && SharedConfig.repeatMode == 0 && !forceLoopCurrentPlaylist) {
             if (audioPlayer != null || videoPlayer != null) {
                 if (audioPlayer != null) {

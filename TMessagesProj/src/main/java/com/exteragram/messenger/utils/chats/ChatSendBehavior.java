@@ -9,7 +9,7 @@ import com.exteragram.messenger.utils.StealthMode;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.UserConfig;
 
-/** Account-isolated store and Stealth-safe resolver for per-chat silent send overrides (MSG08). */
+/** Account-isolated store and Stealth-safe resolver for per-chat send overrides (MSG08, CAM19). */
 public final class ChatSendBehavior {
 
     private static final String PREF_PREFIX = "wg_chat_send_";
@@ -29,22 +29,30 @@ public final class ChatSendBehavior {
                 PREF_PREFIX + ownerIdFor(account), Context.MODE_PRIVATE);
     }
 
-    public static int getSilentOverride(int account, long dialogId) {
+    private static int getOverride(int account, long dialogId, String keyPrefix, int defaultVal) {
         if (dialogId == 0L || ApplicationLoader.applicationContext == null) {
-            return ChatSendPolicy.SILENT_DEFAULT;
+            return defaultVal;
         }
-        return prefs(account).getInt("silent_" + dialogId, ChatSendPolicy.SILENT_DEFAULT);
+        return prefs(account).getInt(keyPrefix + dialogId, defaultVal);
     }
 
-    public static void setSilentOverride(int account, long dialogId, int mode) {
+    private static void setOverride(int account, long dialogId, String keyPrefix, int defaultVal, int mode) {
         if (dialogId == 0L || ApplicationLoader.applicationContext == null) {
             return;
         }
-        if (mode == ChatSendPolicy.SILENT_DEFAULT) {
-            prefs(account).edit().remove("silent_" + dialogId).apply();
+        if (mode == defaultVal) {
+            prefs(account).edit().remove(keyPrefix + dialogId).apply();
         } else {
-            prefs(account).edit().putInt("silent_" + dialogId, mode).apply();
+            prefs(account).edit().putInt(keyPrefix + dialogId, mode).apply();
         }
+    }
+
+    public static int getSilentOverride(int account, long dialogId) {
+        return getOverride(account, dialogId, "silent_", ChatSendPolicy.SILENT_DEFAULT);
+    }
+
+    public static void setSilentOverride(int account, long dialogId, int mode) {
+        setOverride(account, dialogId, "silent_", ChatSendPolicy.SILENT_DEFAULT, mode);
     }
 
     public static boolean shouldSendSilent(int account, long dialogId) {
@@ -54,5 +62,20 @@ public final class ChatSendBehavior {
         return ChatSendPolicy.shouldSendSilent(
                 ExteraConfig.getSilentSendByDefault(),
                 getSilentOverride(account, dialogId));
+    }
+
+    public static int getVideoAsDocumentOverride(int account, long dialogId) {
+        return getOverride(account, dialogId, "video_doc_", ChatSendPolicy.VIDEO_DOC_DEFAULT);
+    }
+
+    public static void setVideoAsDocumentOverride(int account, long dialogId, int mode) {
+        setOverride(account, dialogId, "video_doc_", ChatSendPolicy.VIDEO_DOC_DEFAULT, mode);
+    }
+
+    public static boolean shouldSendVideoAsDocument(int account, long dialogId) {
+        return ChatSendPolicy.shouldSendVideoAsDocument(
+                StealthMode.isUnlocked(),
+                ExteraConfig.getSendVideoAsDocument(),
+                getVideoAsDocumentOverride(account, dialogId));
     }
 }

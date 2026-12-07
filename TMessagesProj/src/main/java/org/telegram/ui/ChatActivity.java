@@ -1927,6 +1927,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int boost_group = 29;
     private final static int to_beginning = 95;
     private final static int wg_silent_send = 98;
+    private final static int wg_video_document = 99;
 
     private final static int bot_help = 30;
     private final static int bot_settings = 31;
@@ -4386,31 +4387,27 @@ public class ChatActivity extends BaseFragment implements
                     scrollToMessageId(1, 0, false, 0, true, 0);
                 } else if (id == wg_silent_send) {
                     if (getParentActivity() != null && dialog_id != 0) {
-                        final int curMode = com.exteragram.messenger.utils.chats.ChatSendBehavior.getSilentOverride(currentAccount, dialog_id);
-                        final String[] labels = new String[] {
-                                LocaleController.getString(R.string.WgChatSilentDefault),
-                                LocaleController.getString(R.string.WgChatSilentAlways),
-                                LocaleController.getString(R.string.WgChatSilentNever)
-                        };
-                        final AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), themeDelegate);
-                        builder.setTitle(LocaleController.getString(R.string.WgChatSilentSend));
-                        final LinearLayout list = new LinearLayout(getParentActivity());
-                        list.setOrientation(LinearLayout.VERTICAL);
-                        builder.setView(list);
-                        for (int a = 0; a < labels.length; a++) {
-                            final int modeIndex = a;
-                            final org.telegram.ui.Cells.RadioColorCell cell = new org.telegram.ui.Cells.RadioColorCell(getParentActivity(), themeDelegate);
-                            cell.setPadding(AndroidUtilities.dp(4), 0, AndroidUtilities.dp(4), 0);
-                            cell.setTextAndValue(labels[a], curMode == a);
-                            cell.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL));
-                            cell.setOnClickListener(v -> {
-                                com.exteragram.messenger.utils.chats.ChatSendBehavior.setSilentOverride(currentAccount, dialog_id, modeIndex);
-                                builder.getDismissRunnable().run();
-                            });
-                            list.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-                        }
-                        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-                        showDialog(builder.create());
+                        showChatTriStateDialog(
+                                LocaleController.getString(R.string.WgChatSilentSend),
+                                new String[] {
+                                        LocaleController.getString(R.string.WgChatSilentDefault),
+                                        LocaleController.getString(R.string.WgChatSilentAlways),
+                                        LocaleController.getString(R.string.WgChatSilentNever)
+                                },
+                                com.exteragram.messenger.utils.chats.ChatSendBehavior.getSilentOverride(currentAccount, dialog_id),
+                                mode -> com.exteragram.messenger.utils.chats.ChatSendBehavior.setSilentOverride(currentAccount, dialog_id, mode));
+                    }
+                } else if (id == wg_video_document) {
+                    if (getParentActivity() != null && dialog_id != 0) {
+                        showChatTriStateDialog(
+                                LocaleController.getString(R.string.WgChatVideoDocument),
+                                new String[] {
+                                        LocaleController.getString(R.string.WgChatVideoDocumentDefault),
+                                        LocaleController.getString(R.string.WgChatVideoDocumentAlways),
+                                        LocaleController.getString(R.string.WgChatVideoDocumentNever)
+                                },
+                                com.exteragram.messenger.utils.chats.ChatSendBehavior.getVideoAsDocumentOverride(currentAccount, dialog_id),
+                                mode -> com.exteragram.messenger.utils.chats.ChatSendBehavior.setVideoAsDocumentOverride(currentAccount, dialog_id, mode));
                     }
                 } else if (id == show_pinned) {
                     setPinVisibility(true);
@@ -4924,6 +4921,7 @@ public class ChatActivity extends BaseFragment implements
             }
             if (com.exteragram.messenger.utils.StealthMode.isUnlocked() && chatMode != MODE_SAVED && dialog_id != 0) {
                 headerItem.lazilyAddSubItem(wg_silent_send, R.drawable.input_notify_off, LocaleController.getString(R.string.WgChatSilentSend));
+                headerItem.lazilyAddSubItem(wg_video_document, R.drawable.msg_media, LocaleController.getString(R.string.WgChatVideoDocument));
             }
             boolean addedSettings = false;
             if (!isTopic) {
@@ -27292,7 +27290,9 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
             if (headerItem != null) {
-                headerItem.setSubItemShown(wg_silent_send, com.exteragram.messenger.utils.StealthMode.isUnlocked());
+                final boolean unlocked = com.exteragram.messenger.utils.StealthMode.isUnlocked();
+                headerItem.setSubItemShown(wg_silent_send, unlocked);
+                headerItem.setSubItemShown(wg_video_document, unlocked);
             }
             if (chatAdapter != null) {
                 chatAdapter.notifyDataSetChanged();
@@ -50772,8 +50772,13 @@ public class ChatActivity extends BaseFragment implements
             onBottomItemsVisibilityChanged();
         } else if (id == ANIMATOR_ID_ROUND_MESSAGE_CAMERA_VISIBILITY) {
             if (roundVideoRecordBackground != null) {
-                roundVideoRecordBackground.setAlpha(factor);
-                roundVideoRecordBackground.setVisibility(factor > 0 ? View.VISIBLE : View.INVISIBLE);
+                if (com.exteragram.messenger.ExteraConfig.getCameraRoundDisableBlur()) {
+                    roundVideoRecordBackground.setAlpha(0f);
+                    roundVideoRecordBackground.setVisibility(View.GONE);
+                } else {
+                    roundVideoRecordBackground.setAlpha(factor);
+                    roundVideoRecordBackground.setVisibility(factor > 0 ? View.VISIBLE : View.INVISIBLE);
+                }
             }
             // checkUi_BlurHeight();
         } else if (id == ANIMATOR_ID_POLL_ADD_ANSWER_VISIBILITY) {
@@ -50973,6 +50978,31 @@ public class ChatActivity extends BaseFragment implements
             }
             openAttachMenu();
         }
+    }
+
+    private void showChatTriStateDialog(String title, String[] labels, int curMode, Utilities.Callback<Integer> onPick) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        final AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), themeDelegate);
+        builder.setTitle(title);
+        final LinearLayout list = new LinearLayout(getParentActivity());
+        list.setOrientation(LinearLayout.VERTICAL);
+        builder.setView(list);
+        for (int a = 0; a < labels.length; a++) {
+            final int modeIndex = a;
+            final org.telegram.ui.Cells.RadioColorCell cell = new org.telegram.ui.Cells.RadioColorCell(getParentActivity(), themeDelegate);
+            cell.setPadding(AndroidUtilities.dp(4), 0, AndroidUtilities.dp(4), 0);
+            cell.setTextAndValue(labels[a], curMode == a);
+            cell.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL));
+            cell.setOnClickListener(v -> {
+                onPick.run(modeIndex);
+                builder.getDismissRunnable().run();
+            });
+            list.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        }
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        showDialog(builder.create());
     }
 
     private void scrollPageUp() {

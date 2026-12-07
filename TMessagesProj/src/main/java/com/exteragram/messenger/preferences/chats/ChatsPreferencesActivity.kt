@@ -164,7 +164,16 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         REAL_FORWARDED_TIME,
         HIDE_STICKERS_IN_CHAT,
         PHOTO_MAX_RESOLUTION,
-        VOIP_DISABLE_BEEPS;
+        VOIP_DISABLE_BEEPS,
+        STICKER_PACK_OWNER,
+        SHOW_UNSUPPORTED_DETAILS,
+        CAMERA_PERFORMANCE_MODE,
+        CAMERA_ROUND_DISABLE_BLUR,
+        SEND_VIDEO_AS_DOCUMENT,
+        AUTOPLAY_NEXT,
+        AUTOPLAY_VOICE,
+        AUTOPLAY_ROUND,
+        AUTOPLAY_MUSIC;
 
         val id: Int = ordinal + 1
     }
@@ -250,6 +259,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             add(ChatsItem.CAMERA_STABILIZATION, R.string.CameraStabilization, ::cameraStabilization)
             addIf({ cameraType != CameraType.CAMERA_2 }, ChatsItem.CAMERA_MIRROR_MODE, R.string.CameraMirrorMode, ::cameraMirrorMode)
             addIf({ cameraType == CameraType.CAMERA_X }, ChatsItem.START_WITH_WIDE_ANGLE_CAMERA, R.string.StartWithWideAngleCamera, ::startWithWideAngleCamera)
+            add(ChatsItem.CAMERA_PERFORMANCE_MODE, R.string.WgCameraPerformanceMode, ::cameraPerformanceMode)
             markNew("Camera-ExtendedSettings-StartWithWideAngle")
         }
 
@@ -258,6 +268,13 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             add(ChatsItem.PAUSE_ON_MINIMIZE_VIDEO, R.string.PauseOnMinimizeVideo, ::pauseOnMinimizeVideo)
             add(ChatsItem.PAUSE_ON_MINIMIZE_VOICE, R.string.PauseOnMinimizeVoice, ::pauseOnMinimizeVoice)
             add(ChatsItem.PAUSE_ON_MINIMIZE_ROUND, R.string.PauseOnMinimizeRound, ::pauseOnMinimizeRound)
+        }
+
+    private val autoplayNext =
+        SwitchGroup(this, ChatsItem.AUTOPLAY_NEXT, R.string.WgAutoplayNext, linkAlias = "autoplayNext").apply {
+            add(ChatsItem.AUTOPLAY_VOICE, R.string.WgAutoplayVoice, ::autoplayVoice)
+            add(ChatsItem.AUTOPLAY_ROUND, R.string.WgAutoplayRound, ::autoplayRound)
+            add(ChatsItem.AUTOPLAY_MUSIC, R.string.WgAutoplayMusic, ::autoplayMusic)
         }
 
     override fun initializeOptionStrings() {
@@ -402,6 +419,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.StickersName)))
         items.add(uCheck(ChatsItem.UNLIMITED_RECENT_STICKERS, getString(R.string.UnlimitedRecentStickers), unlimitedRecentStickers, linkAlias = "unlimitedRecentStickers"))
+        items.add(uCheck(ChatsItem.STICKER_PACK_OWNER, getString(R.string.WgShowStickerPackOwner), showStickerPackOwner, getString(R.string.WgShowStickerPackOwnerInfo), linkAlias = "showStickerPackOwner"))
         items.add(uCheck(ChatsItem.CONFIRM_SEND_STICKERS, getString(R.string.ConfirmSendStickers), confirmSendStickers, getString(R.string.ConfirmSendStickersInfo), linkAlias = "confirmSendStickers"))
         items.add(uCheck(ChatsItem.CONFIRM_SEND_GIFS, getString(R.string.ConfirmSendGifs), confirmSendGifs, getString(R.string.ConfirmSendGifsInfo), linkAlias = "confirmSendGifs"))
         hideReactions.fill(items)
@@ -445,6 +463,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.SHOW_RESULTS_BEFORE_VOTING, getString(R.string.ShowPollResultsBeforeVoting), showResultsBeforeVoting, getString(R.string.ShowPollResultsBeforeVotingHint), linkAlias = "showResultsBeforeVoting"))
         messageMenu.fill(items)
         items.add(uCheck(ChatsItem.GROUP_MESSAGE_MENU, getString(R.string.GroupMessageMenu), groupMessageMenu, linkAlias = "groupMessageMenu"))
+        items.add(uCheck(ChatsItem.SHOW_UNSUPPORTED_DETAILS, getString(R.string.WgShowUnsupportedDetails), showUnsupportedDetails, getString(R.string.WgShowUnsupportedDetailsInfo), linkAlias = "showUnsupportedDetails"))
         items.add(UItem.asShadow(getString(R.string.GroupMessageMenuInfo)))
 
         items.add(UItem.asHeader(getString(R.string.PremiumPreviewVoiceToText)))
@@ -462,6 +481,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         }
         items.add(uButton(ChatsItem.VIDEO_MESSAGES_CAMERA, getString(R.string.VideoMessagesCamera), value = videoMessagesCameraOptions[videoMessagesCamera.ordinal], linkAlias = "videoMessagesCamera"))
         items.addIf(videoMessagesCamera != VideoMessagesCamera.ASK, uCheck(ChatsItem.REMEMBER_LAST_USED_CAMERA, getString(R.string.RememberLastUsedCamera), rememberLastUsedCamera, getString(R.string.RememberLastUsedCameraInfo), linkAlias = "rememberLastUsedCamera"))
+        items.add(uCheck(ChatsItem.CAMERA_ROUND_DISABLE_BLUR, getString(R.string.WgCameraRoundDisableBlur), cameraRoundDisableBlur, getString(R.string.WgCameraRoundDisableBlurInfo), linkAlias = "cameraRoundDisableBlur"))
         items.add(uCheck(ChatsItem.ZOOM_SLIDER, getString(R.string.ZoomSlider), zoomSlider, getString(R.string.ZoomSliderInfo), linkAlias = "zoomSlider"))
         items.add(uCheck(ChatsItem.STATIC_ZOOM, getString(R.string.StaticZoom), staticZoom, linkAlias = "staticZoom"))
         items.add(uCheck(ChatsItem.VOIP_DISABLE_BEEPS, getString(R.string.WgVoipDisableBeeps), voipDisableBeeps, linkAlias = "voipDisableBeeps"))
@@ -476,10 +496,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asHeader(getString(R.string.AutoDownloadVideos)))
         items.add(uButton(ChatsItem.DOUBLE_TAP_SEEK_DURATION, getString(R.string.DoubleTapSeekDuration), value = doubleTapSeekDurationOptions[doubleTapSeekDuration], linkAlias = "doubleTapSeekDuration"))
         items.add(uCheck(ChatsItem.PREFER_ORIGINAL_QUALITY, getString(R.string.PreferOriginalQuality), preferOriginalQuality, linkAlias = "preferOriginalQuality"))
+        items.add(uCheck(ChatsItem.SEND_VIDEO_AS_DOCUMENT, getString(R.string.WgSendVideoAsDocument), sendVideoAsDocument, getString(R.string.WgSendVideoAsDocumentInfo), linkAlias = "sendVideoAsDocument"))
         items.add(uCheck(ChatsItem.SWIPE_TO_PIP, getString(R.string.SwipeToPip), swipeToPip, linkAlias = "swipeToPip"))
         items.add(uCheck(ChatsItem.UNMUTE_WITH_VOLUME_BUTTONS, getString(R.string.UnmuteWithVolumeButtons), unmuteWithVolumeButtons, getString(R.string.UnmuteWithVolumeButtonsInfo), linkAlias = "unmuteWithVolumeButtons"))
         pauseOnMinimize.fill(items)
-        items.add(UItem.asShadow(getString(R.string.PauseOnMinimizeInfo)))
+        autoplayNext.fill(items)
+        items.add(UItem.asShadow(getString(R.string.WgAutoplayNextInfo)))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -512,6 +534,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.CHAT_SETTINGS -> presentFragment(ThemeActivity(ThemeActivity.THEME_TYPE_BASIC))
             ChatsItem.UNLIMITED_RECENT_STICKERS ->
                 toggleBooleanSettingAndRefresh(item) { unlimitedRecentStickers = it }
+            ChatsItem.STICKER_PACK_OWNER ->
+                toggleBooleanSettingAndRefresh(item) { showStickerPackOwner = it }
             ChatsItem.CONFIRM_SEND_STICKERS ->
                 toggleBooleanSettingAndRefresh(item) { confirmSendStickers = it }
             ChatsItem.CONFIRM_SEND_GIFS ->
@@ -584,7 +608,14 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.DELETE_RECOGNITION_MODEL -> handleDeleteRecognitionModelClick()
             ChatsItem.CAMERA_TYPE -> showListDialog(item, cameraTypeOptions, getString(R.string.CameraType), cameraType.ordinal) { i -> cameraType = CameraType.entries[i] }
             ChatsItem.CAMERA_SETTINGS, ChatsItem.DUAL_CAMERA, ChatsItem.EXTENDED_FRAMES_PER_SECOND, ChatsItem.CAMERA_STABILIZATION,
-            ChatsItem.CAMERA_MIRROR_MODE, ChatsItem.START_WITH_WIDE_ANGLE_CAMERA -> cameraSettings.onClick(item)
+            ChatsItem.CAMERA_MIRROR_MODE, ChatsItem.START_WITH_WIDE_ANGLE_CAMERA, ChatsItem.CAMERA_PERFORMANCE_MODE -> cameraSettings.onClick(item)
+            ChatsItem.CAMERA_ROUND_DISABLE_BLUR -> toggleBooleanSettingAndRefresh(item) { cameraRoundDisableBlur = it }
+            ChatsItem.SHOW_UNSUPPORTED_DETAILS -> {
+                toggleBooleanSettingAndRefresh(item) { showUnsupportedDetails = it }
+                parentLayout.rebuildFragments(0)
+            }
+            ChatsItem.SEND_VIDEO_AS_DOCUMENT -> toggleBooleanSettingAndRefresh(item) { sendVideoAsDocument = it }
+            ChatsItem.AUTOPLAY_NEXT, ChatsItem.AUTOPLAY_VOICE, ChatsItem.AUTOPLAY_ROUND, ChatsItem.AUTOPLAY_MUSIC -> autoplayNext.onClick(item)
             ChatsItem.VIDEO_MESSAGES_CAMERA -> showListDialog(item, videoMessagesCameraOptions, getString(R.string.VideoMessagesCamera), videoMessagesCamera.ordinal) { i -> videoMessagesCamera = VideoMessagesCamera.entries[i] }
             ChatsItem.REMEMBER_LAST_USED_CAMERA -> toggleBooleanSettingAndRefresh(item) { rememberLastUsedCamera = it }
             ChatsItem.ZOOM_SLIDER -> toggleBooleanSettingAndRefresh(item) { zoomSlider = it }

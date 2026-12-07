@@ -2144,15 +2144,26 @@
       "id": "PRIV24",
       "title": "Показать владельца стикерпака по извлечённому ID",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный отдельный пункт; старый метод содержит эвристику, точность не гарантируется",
+      "parity": "present",
+      "parity_note": "Тумблер showStickerPackOwner в ChatsPreferencesActivity (Стикеры), чистый хэлпер StickerOwnerExtractor (битовая эвристика set.id >> 32 + суффикс _by_<username>) и инлайн-отображение автора в шапке StickersAlert + fallback в MENU_CREATOR.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/media/StickerOwnerExtractor.java",
+          "symbol": "resolve",
+          "summary": "Извлечение ID автора (bitmask heuristic) и fallback по суффиксу _by_<username>."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java",
+          "symbol": "updateDescription",
+          "summary": "Отображение автора под заголовком набора и открытие профиля/поиск при нажатии (под флагом showStickerPackOwner и Stealth-маскировкой)."
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Реализовано; ожидает прогона host-тестов (Tools/test-batch2-media.sh), сборки APK в CI и проверки на устройстве."
     },
     {
       "id": "PIN01",
@@ -4213,15 +4224,26 @@
       "id": "CAM04",
       "title": "Performance mode",
       "area": "Камера и отправка медиа",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный старый переключатель",
+      "parity": "present",
+      "parity_note": "Переключатель cameraPerformanceMode в Расширенных настройках камеры (ChatsPreferencesActivity) с применением в CameraXSession и Camera2Session.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/camera/CameraXSession.java",
+          "symbol": "buildPreview",
+          "summary": "Устанавливает EDGE_MODE_FAST, NOISE_REDUCTION_MODE_FAST и отключает 60 FPS/стабилизацию при активном cameraPerformanceMode."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/camera/Camera2Session.java",
+          "symbol": "updateCaptureRequest",
+          "summary": "Снижает постобработку (scene mode off, fast edge/NR) и блокирует 60 FPS/стабилизацию при cameraPerformanceMode."
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Реализовано; ожидает сборки APK в CI и проверки на реальной камере устройства."
     },
     {
       "id": "CAM05",
@@ -4339,15 +4361,21 @@
       "id": "CAM13",
       "title": "Отключить dim/blur при записи кружка",
       "area": "Камера и отправка медиа",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
+      "parity": "present",
+      "parity_note": "Переключатель cameraRoundDisableBlur в ChatsPreferencesActivity (Камера) скрывает roundVideoRecordBackground в ChatActivity.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "onFactorChanged",
+          "summary": "В ANIMATOR_ID_ROUND_MESSAGE_CAMERA_VISIBILITY переводит roundVideoRecordBackground в View.GONE при getCameraRoundDisableBlur()."
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Реализовано; ожидает сборки APK в CI и проверки записи кружка на устройстве."
     },
     {
       "id": "CAM14",
@@ -4439,15 +4467,26 @@
       "id": "CAM19",
       "title": "Отправлять видео документом по умолчанию/для чата",
       "area": "Камера и отправка медиа",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный глобальный/локальный контракт",
+      "parity": "present",
+      "parity_note": "Глобальный тумблер sendVideoAsDocument в ChatsPreferencesActivity (Видео), per-chat override wg_video_document в меню ⋮ чата (ChatSendBehavior) и переключение отправки только видео в SendMessagesHelper.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatSendBehavior.java",
+          "symbol": "shouldSendVideoAsDocument",
+          "summary": "Хранение per-chat правила по аккаунту (default/always/never) и Stealth-маскировка."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
+          "symbol": "prepareSendingMedia",
+          "summary": "Применяет forceVideoDoc только к видео-элементам без преобразования фото в документы."
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Реализовано; ожидает прогона host-тестов (Tools/test-batch2-media.sh), сборки APK в CI и проверки на устройстве."
     },
     {
       "id": "CAM20",
@@ -4704,15 +4743,26 @@
       "id": "MUS10",
       "title": "Автопроигрывание voice/round/music раздельно",
       "area": "Плеер и музыкальная библиотека",
-      "parity": "not_found",
-      "parity_note": "Не найдены равнозначные три переключателя",
+      "parity": "present",
+      "parity_note": "SwitchGroup autoplayNext (autoplayVoice, autoplayRound, autoplayMusic, default true) в ChatsPreferencesActivity и фильтрация естественного автоперехода в MediaController через ChatSendPolicy.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatSendPolicy.java",
+          "symbol": "isAutoplayAllowed",
+          "summary": "Раздельная проверка voice/round/music и восстановление штатного true при заблокированном Stealth."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java",
+          "symbol": "playNextMessageWithoutOrder",
+          "summary": "Проверяет isAutoplayAllowed для voiceMessagesPlaylist и естественного перехода byStop в плейлисте."
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Реализовано; ожидает прогона host-тестов (Tools/test-batch2-media.sh), сборки APK в CI и проверки на устройстве."
     },
     {
       "id": "MUS11",
@@ -5726,15 +5776,31 @@
       "id": "SYS13",
       "title": "Технические поля unsupported message: class, constructor, flags, media/action",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный всегда включённый debug-вывод",
+      "parity": "present",
+      "parity_note": "Тумблер showUnsupportedDetails в ChatsPreferencesActivity (Сообщения), UnsupportedMessageFormatter и вывод технических полей в MessageObject + MessageDetailsPopupWrapper.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/text/UnsupportedMessageFormatter.java",
+          "symbol": "formatFromObjects",
+          "summary": "Формирует [class, constructor, flags, media/action] через рефлексию конструктора TLObject."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java",
+          "symbol": "getMessageName",
+          "summary": "Дописывает технические поля к TL_messageMediaUnsupported и неподдерживаемым сервисным action под showUnsupportedDetails."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/components/MessageDetailsPopupWrapper.java",
+          "symbol": "MessageDetailsPopupWrapper",
+          "summary": "Добавляет строку технических данных сообщения (class/constructor/flags/media/action) в окно деталей."
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Реализовано; ожидает прогона host-тестов (Tools/test-batch2-media.sh), сборки APK в CI и проверки на устройстве."
     },
     {
       "id": "SYS14",

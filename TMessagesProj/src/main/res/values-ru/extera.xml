@@ -1824,4 +1824,28 @@
     <string name="WgPhotoMax1280">1280px (Стандарт)</string>
     <string name="WgPhotoMax2560">2560px (HD)</string>
     <string name="WgPhotoMax3840">3840px (Ultra / 4K)</string>
+
+    <string name="WgCameraRoundDisableBlur">Убрать блюр при записи кружка</string>
+    <string name="WgCameraRoundDisableBlurInfo">Не затемнять и не размывать фон чата во время записи видеосообщения.</string>
+    <string name="WgCameraPerformanceMode">Режим производительности камеры</string>
+    <string name="WgCameraPerformanceModeInfo">Приоритет низкой задержки и стабильных 30 FPS вместо HDR, 60 FPS и тяжёлой постобработки.</string>
+    <string name="WgSendVideoAsDocument">Отправлять видео документом</string>
+    <string name="WgSendVideoAsDocumentInfo">Отправлять выбранные видео без сжатия как файлы (в меню чата доступно переопределение для отдельного чата).</string>
+    <string name="WgChatVideoDocument">Отправка видео документом</string>
+    <string name="WgChatVideoDocumentDefault">Как в общих настройках</string>
+    <string name="WgChatVideoDocumentAlways">Всегда документом</string>
+    <string name="WgChatVideoDocumentNever">Всегда сжимать</string>
+    <string name="WgAutoplayNext">Автовоспроизведение далее</string>
+    <string name="WgAutoplayVoice">Голосовые сообщения</string>
+    <string name="WgAutoplayRound">Видеокружки</string>
+    <string name="WgAutoplayMusic">Музыкальные треки</string>
+    <string name="WgAutoplayNextInfo">Раздельное управление автопереходом к следующему элементу после окончания текущего.</string>
+    <string name="WgShowStickerPackOwner">Показывать владельца стикерпака</string>
+    <string name="WgShowStickerPackOwnerInfo">Показывать предполагаемого автора под заголовком стикерпака (эвристика по битам ID и суффиксу _by_username; срабатывает не для всех наборов).</string>
+    <string name="WgStickerPackOwnerSelf">Создано вами</string>
+    <string name="WgStickerPackOwnerLabel">Автор: %1$s</string>
+    <string name="WgStickerPackOwnerHeuristic">ID автора: %1$d (эвристика ID)</string>
+    <string name="WgShowUnsupportedDetails">Технические поля unsupported-сообщений</string>
+    <string name="WgShowUnsupportedDetailsInfo">Показывать TL-класс, конструктор, flags и тип media/action у неподдерживаемых сообщений и в деталях.</string>
+    <string name="WgTechnicalInfo">Технические данные</string>
 </resources>

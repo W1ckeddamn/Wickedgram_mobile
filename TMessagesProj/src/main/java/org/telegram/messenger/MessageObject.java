@@ -6185,6 +6185,10 @@ public class MessageObject {
                         messageTextShort = AndroidUtilities.replaceTags(LocaleController.formatString(R.string.WalletActionReceivedGrams, GramWallet.formatGramsWithUnit(action.amount)).replace("un1", "").trim());
                     }
                 }
+                if (TextUtils.isEmpty(messageText) && ExteraConfig.getShowUnsupportedDetails()) {
+                    messageText = com.exteragram.messenger.utils.text.UnsupportedMessageFormatter.formatFromObjects(
+                            messageOwner, messageOwner.flags, null, messageOwner.action);
+                }
             }
         } else {
             isRestrictedMessage = false;
@@ -6300,6 +6304,11 @@ public class MessageObject {
                     messageText = getMedia(messageOwner).description;
                 } else if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaUnsupported) {
                     messageText = getString(R.string.UnsupportedMedia2);
+                    if (ExteraConfig.getShowUnsupportedDetails()) {
+                        messageText = messageText + "\n"
+                                + com.exteragram.messenger.utils.text.UnsupportedMessageFormatter.formatFromObjects(
+                                        messageOwner, messageOwner.flags, getMedia(messageOwner), messageOwner.action);
+                    }
                 } else if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaWidget) {
                     messageText = TextUtils.isEmpty(messageOwner.message) ? getString(R.string.AttachWidget) : messageOwner.message;
                 } else if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaDocument) {
@@ -6766,7 +6775,12 @@ public class MessageObject {
         } else if (media instanceof TLRPC.TL_messageMediaInvoice) {
             return media.description;
         } else if (media instanceof TLRPC.TL_messageMediaUnsupported) {
-            return getString(R.string.UnsupportedMedia2);
+            String base = getString(R.string.UnsupportedMedia2);
+            if (ExteraConfig.getShowUnsupportedDetails() && messageOwner != null) {
+                return base + "\n" + com.exteragram.messenger.utils.text.UnsupportedMessageFormatter.formatFromObjects(
+                        messageOwner, messageOwner.flags, media, messageOwner.action);
+            }
+            return base;
         } else if (media instanceof TLRPC.TL_messageMediaWidget) {
             return TextUtils.isEmpty(messageOwner.message) ? getString(R.string.AttachWidget) : messageOwner.message;
         } else if (media instanceof TLRPC.TL_messageMediaDocument) {

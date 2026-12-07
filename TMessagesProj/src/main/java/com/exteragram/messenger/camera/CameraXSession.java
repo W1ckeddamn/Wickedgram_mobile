@@ -20,6 +20,7 @@ import android.graphics.Rect;
 import android.graphics.SurfaceTexture;
 import android.hardware.camera2.CameraManager;
 import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CaptureRequest;
 import android.hardware.camera2.params.StreamConfigurationMap;
 import android.hardware.display.DisplayManager;
 import android.os.Build;
@@ -392,7 +393,13 @@ public class CameraXSession {
                 .build();
 
         Preview.Builder previewBuilder = new Preview.Builder().setResolutionSelector(resolutionSelector);
-        new Camera2Interop.Extender<>(previewBuilder).setSessionCaptureCallback(CameraActiveLens.CAPTURE_CALLBACK);
+        Camera2Interop.Extender<Preview> camera2Extender = new Camera2Interop.Extender<>(previewBuilder);
+        camera2Extender.setSessionCaptureCallback(CameraActiveLens.CAPTURE_CALLBACK);
+        if (ExteraConfig.getCameraPerformanceMode()) {
+            camera2Extender.setCaptureRequestOption(CaptureRequest.CONTROL_SCENE_MODE, CaptureRequest.CONTROL_SCENE_MODE_DISABLED);
+            camera2Extender.setCaptureRequestOption(CaptureRequest.EDGE_MODE, CaptureRequest.EDGE_MODE_FAST);
+            camera2Extender.setCaptureRequestOption(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_FAST);
+        }
 
         if (targetFrameRateRange != null) {
             previewBuilder.setTargetFrameRate(targetFrameRateRange);
@@ -569,8 +576,9 @@ public class CameraXSession {
                 return;
             }
 
-            boolean extendedFps = ExteraConfig.getExtendedFramesPerSecond();
-            boolean stabilizationEnabled = ExteraConfig.getCameraStabilization() &&
+            boolean performanceMode = ExteraConfig.getCameraPerformanceMode();
+            boolean extendedFps = !performanceMode && ExteraConfig.getExtendedFramesPerSecond();
+            boolean stabilizationEnabled = !performanceMode && ExteraConfig.getCameraStabilization() &&
                     isPreviewStabilizationSupported(cameraSelector);
             previewUseCase = buildPreview(cameraSelector, stabilizationEnabled, null, extendedFps);
             previewUseCase.setSurfaceProvider(surfaceProviderPrimary);
@@ -618,7 +626,7 @@ public class CameraXSession {
     }
 
     private void bindDualUseCases() {
-        boolean extendedFps = ExteraConfig.getExtendedFramesPerSecond();
+        boolean extendedFps = !ExteraConfig.getCameraPerformanceMode() && ExteraConfig.getExtendedFramesPerSecond();
         Range<Integer> boundFrameRateRange = extendedFps ? FPS_60_RANGE : FPS_30_RANGE;
         ConcurrentCamera concurrentCamera = tryBindConcurrentCameras(boundFrameRateRange);
         if (concurrentCamera == null && extendedFps) {

@@ -532,10 +532,15 @@ public class Camera2Session {
             }
             captureRequestBuilder = cameraDevice.createCaptureRequest(template);
 
+            final boolean performanceMode = ExteraConfig.getCameraPerformanceMode();
             if (scanningBarcode) {
                 captureRequestBuilder.set(CaptureRequest.CONTROL_SCENE_MODE, CameraMetadata.CONTROL_SCENE_MODE_BARCODE);
-            } else if (nightMode) {
+            } else if (nightMode && !performanceMode) {
                 captureRequestBuilder.set(CaptureRequest.CONTROL_SCENE_MODE, isFront ? CameraMetadata.CONTROL_SCENE_MODE_NIGHT_PORTRAIT : CameraMetadata.CONTROL_SCENE_MODE_NIGHT);
+            } else if (performanceMode) {
+                captureRequestBuilder.set(CaptureRequest.CONTROL_SCENE_MODE, CameraMetadata.CONTROL_SCENE_MODE_DISABLED);
+                captureRequestBuilder.set(CaptureRequest.EDGE_MODE, CaptureRequest.EDGE_MODE_FAST);
+                captureRequestBuilder.set(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_FAST);
             }
 
             captureRequestBuilder.set(CaptureRequest.FLASH_MODE, flashing ? (recordingVideo ? CaptureRequest.FLASH_MODE_TORCH : CaptureRequest.FLASH_MODE_SINGLE) : CaptureRequest.FLASH_MODE_OFF);
@@ -543,7 +548,7 @@ public class Camera2Session {
             if (recordingVideo) {
                 captureRequestBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON);
                 recordingFrameRate = 30;
-                if (ExteraConfig.getExtendedFramesPerSecond()) {
+                if (!performanceMode && ExteraConfig.getExtendedFramesPerSecond()) {
                     Range<Integer> range = selectExtendedFpsRange();
                     if (range != null) {
                         captureRequestBuilder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, range);
@@ -551,7 +556,7 @@ public class Camera2Session {
                         recordingFrameRate = 60;
                     }
                 }
-                if (ExteraConfig.getCameraStabilization()) {
+                if (!performanceMode && ExteraConfig.getCameraStabilization()) {
                     chooseStabilizationMode(captureRequestBuilder);
                 }
                 chooseFocusMode(captureRequestBuilder);

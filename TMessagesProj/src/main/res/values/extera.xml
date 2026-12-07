@@ -1870,4 +1870,28 @@
     <string name="WgPhotoMax1280">1280px (Standard)</string>
     <string name="WgPhotoMax2560">2560px (HD)</string>
     <string name="WgPhotoMax3840">3840px (Ultra / 4K)</string>
+
+    <string name="WgCameraRoundDisableBlur">Disable Blur During Round Recording</string>
+    <string name="WgCameraRoundDisableBlurInfo">Keep the chat background sharp instead of dimming/blurring while recording video messages.</string>
+    <string name="WgCameraPerformanceMode">Camera Performance Mode</string>
+    <string name="WgCameraPerformanceModeInfo">Prioritize lower capture latency and stable 30 FPS over multi-frame HDR/post-processing or 60 FPS.</string>
+    <string name="WgSendVideoAsDocument">Send Videos as Document</string>
+    <string name="WgSendVideoAsDocumentInfo">Send gallery and camera videos uncompressed as files by default (per-chat override is available in chat menu).</string>
+    <string name="WgChatVideoDocument">Send Videos as Document</string>
+    <string name="WgChatVideoDocumentDefault">Use Global Default</string>
+    <string name="WgChatVideoDocumentAlways">Always as Document</string>
+    <string name="WgChatVideoDocumentNever">Always Compress</string>
+    <string name="WgAutoplayNext">Autoplay Next</string>
+    <string name="WgAutoplayVoice">Voice Messages</string>
+    <string name="WgAutoplayRound">Video Messages</string>
+    <string name="WgAutoplayMusic">Music Tracks</string>
+    <string name="WgAutoplayNextInfo">Choose which media types automatically advance to the next item when playback finishes.</string>
+    <string name="WgShowStickerPackOwner">Show Sticker Pack Owner</string>
+    <string name="WgShowStickerPackOwnerInfo">Display inferred pack creator under sticker sheet title (heuristic based on set ID bits and _by_ username suffix; may not apply to all packs).</string>
+    <string name="WgStickerPackOwnerSelf">Created by you</string>
+    <string name="WgStickerPackOwnerLabel">Creator: %1$s</string>
+    <string name="WgStickerPackOwnerHeuristic">Creator ID: %1$d (ID heuristic)</string>
+    <string name="WgShowUnsupportedDetails">Unsupported Message Technical Info</string>
+    <string name="WgShowUnsupportedDetailsInfo">Append TL class, constructor ID, flags, and media/action types to unsupported messages and details.</string>
+    <string name="WgTechnicalInfo">Technical Details</string>
 </resources>

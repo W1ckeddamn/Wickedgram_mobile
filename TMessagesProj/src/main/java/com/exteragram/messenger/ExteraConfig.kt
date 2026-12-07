@@ -529,6 +529,14 @@ var disablePremiumEmojis by BooleanPref(false, stealthValue = false)
 var disableSpoilers by BooleanPref(false, stealthValue = false)
 var realForwardedTime by BooleanPref(false, stealthValue = false)
 var hideStickersInChat by BooleanPref(false, stealthValue = false)
+var showStickerPackOwner by BooleanPref(false, stealthValue = false)
+var cameraRoundDisableBlur by BooleanPref(false, stealthValue = false)
+var cameraPerformanceMode by BooleanPref(false, stealthValue = false)
+var sendVideoAsDocument by BooleanPref(false, stealthValue = false)
+var autoplayVoice by BooleanPref(true, stealthValue = true)
+var autoplayRound by BooleanPref(true, stealthValue = true)
+var autoplayMusic by BooleanPref(true, stealthValue = true)
+var showUnsupportedDetails by BooleanPref(false, stealthValue = false)
 var photoMaxResolution by IntegerPref(0)
 
 fun init() {
@@ -736,6 +744,14 @@ private fun applyStealthStockDefaults() {
     disableSpoilers = false
     realForwardedTime = false
     hideStickersInChat = false
+    showStickerPackOwner = false
+    cameraRoundDisableBlur = false
+    cameraPerformanceMode = false
+    sendVideoAsDocument = false
+    autoplayVoice = true
+    autoplayRound = true
+    autoplayMusic = true
+    showUnsupportedDetails = false
     photoMaxResolution = 0
 
     var menuChanged = mainMenuLayout.remove(MainMenuItem.FEED.id)

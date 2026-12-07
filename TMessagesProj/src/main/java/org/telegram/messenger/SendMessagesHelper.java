@@ -11358,14 +11358,16 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         String thumbKey = null;
                         TLRPC.PhotoSize cover = null;
 
+                        final boolean forceVideoDoc = forceDocument || (editingMessageObject == null
+                                && com.exteragram.messenger.utils.chats.ChatSendBehavior.shouldSendVideoAsDocument(accountInstance.getCurrentAccount(), dialogId));
                         final VideoEditedInfo videoEditedInfo;
-                        if (forceDocument) {
+                        if (forceVideoDoc) {
                             videoEditedInfo = null;
                         } else {
                             videoEditedInfo = info.videoEditedInfo != null ? info.videoEditedInfo : createCompressionSettings(info.path, info.livePhotoVideoOffset);
                         }
 
-                        if (!forceDocument && (videoEditedInfo != null || info.path.endsWith("mp4")) || info.isLivePhoto) {
+                        if (!forceVideoDoc && (videoEditedInfo != null || (info.path != null && info.path.endsWith("mp4"))) || info.isLivePhoto) {
                             if (info.path == null && info.searchImage != null) {
                                 if (info.searchImage.photo instanceof TLRPC.TL_photo) {
                                     info.path = FileLoader.getInstance(accountInstance.getCurrentAccount()).getPathToAttach(info.searchImage.photo, true).getAbsolutePath();

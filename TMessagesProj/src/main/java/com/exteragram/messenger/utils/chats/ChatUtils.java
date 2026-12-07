@@ -271,17 +271,7 @@ public class ChatUtils {
 
     // https://github.com/TDesktop-x64/tdesktop/blob/af22eed1e89d579dd9a2e2f01d2dc8c0cf2703b5/Telegram/SourceFiles/boxes/sticker_set_box.cpp#L764
     public static long extractOwnerId(long setId) {
-        long ownerId = setId >> 32;
-
-        if (((setId >> 16) & 0xff) == 0x3f) {
-            ownerId |= 0x80000000L;
-        }
-
-        if (((setId >> 24) & 0xff) != 0) {
-            ownerId += 0x100000000L;
-        }
-
-        return ownerId;
+        return com.exteragram.messenger.utils.media.StickerOwnerExtractor.extractOwnerId(setId);
     }
 
     private static boolean fileExists(String path) {

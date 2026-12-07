@@ -783,7 +783,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
                 if (isEmoji()) {
                     contentSize += itemHeight * .15f;
                 }
-                if (descriptionTextView != null) {
+                if (descriptionTextView != null && descriptionTextView.getVisibility() == View.VISIBLE) {
                     descriptionTextView.measure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(9999, MeasureSpec.AT_MOST));
                     contentSize += descriptionTextView.getMeasuredHeight();
                 }
@@ -794,7 +794,7 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
                 if (padding == 0) {
                     padding = backgroundPaddingTop;
                 }
-                if (descriptionTextView != null) {
+                if (descriptionTextView != null && descriptionTextView.getVisibility() == View.VISIBLE) {
                     padding += dp(32) + descriptionTextView.getMeasuredHeight();
                 }
                 if (stickerSetCovereds != null) {
@@ -1245,14 +1245,78 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
         if (containerView == null) {
             return;
         }
-        if (!UserConfig.getInstance(currentAccount).isPremium() && MessageObject.isPremiumEmojiPack(stickerSet)) {
-//            descriptionTextView = new TextView(getContext());
-//            descriptionTextView.setTextColor(getThemedColor(Theme.key_chat_emojiPanelTrendingDescription));
-//            descriptionTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
-//            descriptionTextView.setPadding(AndroidUtilities.dp(18), 0, AndroidUtilities.dp(18), 0);
-//            descriptionTextView.setText(AndroidUtilities.replaceTags(LocaleController.getString(R.string.PremiumPreviewEmojiPack)));
-//            containerView.addView(descriptionTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, 50, 40, 0));
+        String label = null;
+        String openUsername = null;
+        long openUserId = 0L;
+        if (com.exteragram.messenger.ExteraConfig.getShowStickerPackOwner()
+                && stickerSet != null && stickerSet.set != null) {
+            com.exteragram.messenger.utils.media.StickerOwnerExtractor.Resolution res =
+                    com.exteragram.messenger.utils.media.StickerOwnerExtractor.resolve(
+                            stickerSet.set.id, stickerSet.set.short_name);
+            if (stickerSet.set.creator) {
+                label = LocaleController.getString(R.string.WgStickerPackOwnerSelf);
+            } else if (res.ownerId > 0) {
+                TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(res.ownerId);
+                if (user != null) {
+                    String name = UserObject.getUserName(user);
+                    String uname = UserObject.getPublicUsername(user);
+                    String formatted = !TextUtils.isEmpty(uname) ? name + " (@" + uname + ")" : name;
+                    label = LocaleController.formatString(R.string.WgStickerPackOwnerLabel, formatted);
+                    openUserId = user.id;
+                }
+            }
+            if (label == null && !TextUtils.isEmpty(res.fallbackUsername)) {
+                label = LocaleController.formatString(R.string.WgStickerPackOwnerLabel, "@" + res.fallbackUsername);
+                openUsername = res.fallbackUsername;
+            }
+            if (label == null && res.ownerId > 0) {
+                label = LocaleController.formatString(R.string.WgStickerPackOwnerHeuristic, res.ownerId);
+                openUserId = res.ownerId;
+            }
         }
+        if (TextUtils.isEmpty(label)) {
+            if (descriptionTextView != null) {
+                descriptionTextView.setVisibility(View.GONE);
+            }
+            return;
+        }
+        if (descriptionTextView == null) {
+            descriptionTextView = new TextView(getContext());
+            descriptionTextView.setTextColor(getThemedColor(Theme.key_chat_emojiPanelTrendingDescription));
+            descriptionTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+            descriptionTextView.setSingleLine(true);
+            descriptionTextView.setEllipsize(TextUtils.TruncateAt.END);
+            descriptionTextView.setPadding(dp(18), 0, dp(18), 0);
+            containerView.addView(descriptionTextView, LayoutHelper.createFrame(
+                    LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, 0, 50, 48, 0));
+        }
+        descriptionTextView.setText(label);
+        descriptionTextView.setVisibility(View.VISIBLE);
+        final String targetUsername = openUsername;
+        final long targetUserId = openUserId;
+        descriptionTextView.setOnClickListener(v -> {
+            if (!TextUtils.isEmpty(targetUsername)) {
+                MessagesController.getInstance(currentAccount).openByUserName(targetUsername, parentFragment, 1);
+                dismiss();
+            } else if (targetUserId > 0) {
+                TLRPC.User cached = MessagesController.getInstance(currentAccount).getUser(targetUserId);
+                if (cached != null) {
+                    dismiss();
+                    Bundle args = new Bundle();
+                    args.putLong("user_id", cached.id);
+                    ProfileActivity fragment = new ProfileActivity(args);
+                    if (parentFragment != null) {
+                        parentFragment.presentFragment(fragment, false, false);
+                    } else if (getContext() instanceof LaunchActivity) {
+                        ((LaunchActivity) getContext()).presentFragment(fragment, false, false);
+                    }
+                } else {
+                    AndroidUtilities.addToClipboard(String.valueOf(targetUserId));
+                    BulletinFactory.of((FrameLayout) containerView, resourcesProvider)
+                            .createCopyBulletin(LocaleController.getString(R.string.TextCopied)).show();
+                }
+            }
+        });
     }
 
     private void checkOptions() {
@@ -1457,8 +1521,15 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
                             ((LaunchActivity) getContext()).presentFragment(fragment, false, false);
                         }
                     } else {
-                        AndroidUtilities.addToClipboard(String.valueOf(idOwner));
-                        BulletinFactory.of((FrameLayout) containerView, resourcesProvider).createCopyBulletin(LocaleController.getString(R.string.TextCopied)).show();
+                        String fallbackUser = com.exteragram.messenger.utils.media.StickerOwnerExtractor
+                                .extractByUsername(stickerSet.set.short_name);
+                        if (!TextUtils.isEmpty(fallbackUser)) {
+                            MessagesController.getInstance(currentAccount).openByUserName(fallbackUser, parentFragment, 1);
+                            dismiss();
+                        } else {
+                            AndroidUtilities.addToClipboard(String.valueOf(idOwner));
+                            BulletinFactory.of((FrameLayout) containerView, resourcesProvider).createCopyBulletin(LocaleController.getString(R.string.TextCopied)).show();
+                        }
                     }
                 }, (runnable) -> cancelSearchCreatorRunnable = runnable);
                 if (spinner.isDismissed() && cancelSearchCreatorRunnable != null) {

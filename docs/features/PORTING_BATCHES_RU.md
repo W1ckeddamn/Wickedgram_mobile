@@ -13,7 +13,7 @@
 | Пакет | Файл | Осталось / Всего | Сложность | Статус | Что осталось |
 |---|---|---:|---|---|---|
 | **Пакет 1** | [batch-01-easy-chat-text.md](batches/batch-01-easy-chat-text.md) | **0 / 6** | Ультра-лёгкий | ✅ **Закрыт** | Автофикс ссылок соцсетей, Копировать как Markdown, Pretty JSON, Тихая отправка по умолчанию, Кнопка вверх в чате, Скорость анимации выделения — перенесены |
-| **Пакет 2** | [batch-02-easy-media-camera-debug.md](batches/batch-02-easy-media-camera-debug.md) | **6 / 7** | Ультра-лёгкий | ⏳ В работе (`SYS12` ✅) | `CAM13`, `CAM19`, `CAM04`, `MUS10`, `PRIV24`, `SYS13` |
+| **Пакет 2** | [batch-02-easy-media-camera-debug.md](batches/batch-02-easy-media-camera-debug.md) | **0 / 7** | Ультра-лёгкий | ✅ **Закрыт** | `SYS12`, `CAM13`, `CAM19`, `CAM04`, `MUS10`, `PRIV24`, `SYS13` — перенесены |
 | **Пакет 3** | [batch-03-privacy-bypass-ttl.md](batches/batch-03-privacy-bypass-ttl.md) | **3 / 6** | Средний | ⏳ В работе (`PRIV18`–`20` ✅) | `PRIV14`, `PRIV22`, `PRIV23` |
 | **Пакет 4** | [batch-04-ghost-mode-and-simulator.md](batches/batch-04-ghost-mode-and-simulator.md) | **14 / 14** | Средне-высокий | ⏳ Ожидает | Ghost Mode (`PRIV01`–`PRIV09`, `PRIV11`) + симулятор (`BG01`–`BG04`) |
 | **Пакет 5** | [batch-05-pin-duress-and-streamer.md](batches/batch-05-pin-duress-and-streamer.md) | **8 + 1 `partial` / 16** | Средне-высокий | ⏳ 5A PIN ✅ / 5B ждёт | Streamer Mode (`STR01`–`STR05`, `STR07`, `STR08`, `STR10`) + `SYS09` (ярлык Streamer) |
@@ -22,7 +22,7 @@
 | **Пакет 8** | [batch-08-vault-logs-automation.md](batches/batch-08-vault-logs-automation.md) | **0 / 51** | Подсистемы | ✅ **Закрыт** | Vault/Антиудаление (вкл. `V17`, `V18`), Логи (`LOG01`–`13`), Фильтры (`AUTO01`–`11`) перенесены |
 | **Пакет 9** | [batch-09-partial-and-review-cleanup.md](batches/batch-09-partial-and-review-cleanup.md) | **74 (40 `partial` + 34 `needs_review`)** | Точечный | 📋 Очередь полировки | Все оставшиеся `partial` и `needs_review` из `registry.json` (фон `BG05`–`09`, `STR06`, `LOG14`/`16`, `CAM*`, `MUS*`, `UX*`, `SYS*`) |
 
-**Итого по пакетам 1–7:** осталось **50 `not_found`** + **2 `partial`** (`SYS09`, `MSG05`). Пакеты **2 → 3 → 4 → 5 → 6 → 7 → 9** дают полный, непротиворечивый маршрут до 100% закрытия очереди.
+**Итого по пакетам 1–7:** осталось **44 `not_found`** + **2 `partial`** (`SYS09`, `MSG05`). Пакеты **3 → 4 → 5 → 6 → 7 → 9** дают полный, непротиворечивый маршрут до 100% закрытия очереди.
 
 ## Как отдавать пакет субагенту
 

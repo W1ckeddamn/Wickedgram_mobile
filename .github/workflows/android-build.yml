@@ -62,6 +62,9 @@ jobs:
       - name: Batch 1 text and send policy tests
         run: |
           bash Tools/test-batch1-text.sh
+      - name: Batch 2 media and diagnostics tests
+        run: |
+          bash Tools/test-batch2-media.sh
 
   apk:
     needs: host-checks

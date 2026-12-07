@@ -229,6 +229,16 @@ public class MessageDetailsPopupWrapper {
         if (dc != 0) {
             items.add(new Item(R.drawable.msg_satellite, LocaleController.getString(R.string.Datacenter), String.format(Locale.ROOT, "DC%d, %s", dc, ChatUtils.getDCName(dc))));
         }
+        if (com.exteragram.messenger.ExteraConfig.getShowUnsupportedDetails() && messageObject.messageOwner != null) {
+            items.add(new Item(
+                    R.drawable.msg_info,
+                    LocaleController.getString(R.string.WgTechnicalInfo),
+                    com.exteragram.messenger.utils.text.UnsupportedMessageFormatter.formatFromObjects(
+                            messageObject.messageOwner,
+                            messageObject.messageOwner.flags,
+                            MessageObject.getMedia(messageObject.messageOwner),
+                            messageObject.messageOwner.action)));
+        }
 
         if (items.get(items.size() - 1) == null) {
             items.remove(items.size() - 1);
