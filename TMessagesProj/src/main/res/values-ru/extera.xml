@@ -317,6 +317,11 @@
     <string name="AppIconAurora">Аврора</string>
     <string name="AppIconGoogle" translatable="false">Google</string>
     <string name="AppIconAmethyst">Аметист</string>
+    <string name="AppIconWickedWhite">Белый</string>
+    <string name="AppIconWickedNeon">Неон</string>
+    <string name="AppIconWickedGlass">Стекло</string>
+    <string name="AppIconWickedOutline">Контур</string>
+    <string name="AppIconWickedViolet">Фиолет</string>
     <string name="AppIconInvincible">Неуязвимый</string>
     <string name="AppIconCyberpunk">Киберпанк</string>
     <string name="AppIconSpace">Космос</string>

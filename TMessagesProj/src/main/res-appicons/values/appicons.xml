@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_background_default">#000000</color>
+    <color name="ic_background_wicked_white">#0C0C0D</color>
+    <color name="ic_background_wicked_neon">#170B26</color>
+    <color name="ic_background_wicked_glass">#100D16</color>
+    <color name="ic_background_wicked_outline">#0B0412</color>
+    <color name="ic_background_wicked_violet">#1A0C2B</color>
+</resources>

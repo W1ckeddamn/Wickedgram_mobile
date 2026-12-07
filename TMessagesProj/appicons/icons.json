@@ -7,9 +7,49 @@
       "component": "DefaultIcon",
       "titleRes": "AppIconDefault",
       "descriptionRes": "AppIconDefaultInfo",
-      "background": "@color/ic_background",
+      "background": "#000000",
       "round": true,
-      "author": "exteraGram"
+      "author": "wickedgram"
+    },
+    {
+      "id": "wicked_white",
+      "background": "#0C0C0D",
+      "titleRes": "AppIconWickedWhite",
+      "monochrome": "@mipmap/ic_monochrome_default",
+      "author": "wickedgram",
+      "authorName": "Wickedgram"
+    },
+    {
+      "id": "wicked_neon",
+      "background": "#170B26",
+      "titleRes": "AppIconWickedNeon",
+      "monochrome": "@mipmap/ic_monochrome_default",
+      "author": "wickedgram",
+      "authorName": "Wickedgram"
+    },
+    {
+      "id": "wicked_glass",
+      "background": "#100D16",
+      "titleRes": "AppIconWickedGlass",
+      "monochrome": "@mipmap/ic_monochrome_default",
+      "author": "wickedgram",
+      "authorName": "Wickedgram"
+    },
+    {
+      "id": "wicked_outline",
+      "background": "#0B0412",
+      "titleRes": "AppIconWickedOutline",
+      "monochrome": "@mipmap/ic_monochrome_default",
+      "author": "wickedgram",
+      "authorName": "Wickedgram"
+    },
+    {
+      "id": "wicked_violet",
+      "background": "#1A0C2B",
+      "titleRes": "AppIconWickedViolet",
+      "monochrome": "@mipmap/ic_monochrome_default",
+      "author": "wickedgram",
+      "authorName": "Wickedgram"
     },
     {
       "id": "beta",

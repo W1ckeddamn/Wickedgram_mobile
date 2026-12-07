@@ -381,6 +381,11 @@
     <string name="AppIconAurora">Aurora</string>
     <string name="AppIconGoogle" translatable="false">Google</string>
     <string name="AppIconAmethyst">Amethyst</string>
+    <string name="AppIconWickedWhite">Wicked White</string>
+    <string name="AppIconWickedNeon">Wicked Neon</string>
+    <string name="AppIconWickedGlass">Wicked Glass</string>
+    <string name="AppIconWickedOutline">Wicked Outline</string>
+    <string name="AppIconWickedViolet">Wicked Violet</string>
     <string name="AppIconInvincible">Invincible</string>
     <string name="AppIconCyberpunk">Cyberpunk</string>
     <string name="AppIconSpace">Space</string>
