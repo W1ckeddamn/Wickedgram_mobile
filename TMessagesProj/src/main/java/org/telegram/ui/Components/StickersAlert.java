@@ -1258,8 +1258,8 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
             } else if (res.ownerId > 0) {
                 TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(res.ownerId);
                 if (user != null) {
-                    String name = UserObject.getUserName(user);
-                    String uname = UserObject.getPublicUsername(user);
+                    String name = org.telegram.messenger.UserObject.getUserName(user);
+                    String uname = org.telegram.messenger.UserObject.getPublicUsername(user);
                     String formatted = !TextUtils.isEmpty(uname) ? name + " (@" + uname + ")" : name;
                     label = LocaleController.formatString(R.string.WgStickerPackOwnerLabel, formatted);
                     openUserId = user.id;

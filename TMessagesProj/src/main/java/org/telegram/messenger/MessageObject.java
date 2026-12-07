@@ -6185,7 +6185,7 @@ public class MessageObject {
                         messageTextShort = AndroidUtilities.replaceTags(LocaleController.formatString(R.string.WalletActionReceivedGrams, GramWallet.formatGramsWithUnit(action.amount)).replace("un1", "").trim());
                     }
                 }
-                if (TextUtils.isEmpty(messageText) && ExteraConfig.getShowUnsupportedDetails()) {
+                if (TextUtils.isEmpty(messageText) && com.exteragram.messenger.ExteraConfig.getShowUnsupportedDetails()) {
                     messageText = com.exteragram.messenger.utils.text.UnsupportedMessageFormatter.formatFromObjects(
                             messageOwner, messageOwner.flags, null, messageOwner.action);
                 }
@@ -6304,7 +6304,7 @@ public class MessageObject {
                     messageText = getMedia(messageOwner).description;
                 } else if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaUnsupported) {
                     messageText = getString(R.string.UnsupportedMedia2);
-                    if (ExteraConfig.getShowUnsupportedDetails()) {
+                    if (com.exteragram.messenger.ExteraConfig.getShowUnsupportedDetails()) {
                         messageText = messageText + "\n"
                                 + com.exteragram.messenger.utils.text.UnsupportedMessageFormatter.formatFromObjects(
                                         messageOwner, messageOwner.flags, getMedia(messageOwner), messageOwner.action);
@@ -6776,7 +6776,7 @@ public class MessageObject {
             return media.description;
         } else if (media instanceof TLRPC.TL_messageMediaUnsupported) {
             String base = getString(R.string.UnsupportedMedia2);
-            if (ExteraConfig.getShowUnsupportedDetails() && messageOwner != null) {
+            if (com.exteragram.messenger.ExteraConfig.getShowUnsupportedDetails() && messageOwner != null) {
                 return base + "\n" + com.exteragram.messenger.utils.text.UnsupportedMessageFormatter.formatFromObjects(
                         messageOwner, messageOwner.flags, media, messageOwner.action);
             }
