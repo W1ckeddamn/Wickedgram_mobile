@@ -27,7 +27,7 @@ class JsonViewerBottomSheet(
     context: Context,
     rawJson: String,
     resourcesProvider: Theme.ResourcesProvider? = null,
-    private val onCopied: (() -> Unit)? = null,
+    private val onCopied: Runnable? = null,
 ) : BottomSheet(context, false, resourcesProvider) {
 
     init {
@@ -62,7 +62,7 @@ class JsonViewerBottomSheet(
             setPadding(dp(14f), dp(7f), dp(14f), dp(7f))
             setOnClickListener {
                 AndroidUtilities.addToClipboard(pretty)
-                onCopied?.invoke()
+                onCopied?.run()
                 dismiss()
             }
         }

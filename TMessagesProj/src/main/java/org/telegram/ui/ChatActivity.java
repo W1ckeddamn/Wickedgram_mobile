@@ -4392,14 +4392,25 @@ public class ChatActivity extends BaseFragment implements
                                 LocaleController.getString(R.string.WgChatSilentAlways),
                                 LocaleController.getString(R.string.WgChatSilentNever)
                         };
-                        new AlertDialog.Builder(getParentActivity(), themeDelegate)
-                                .setTitle(LocaleController.getString(R.string.WgChatSilentSend))
-                                .setSingleChoiceItems(labels, curMode, (dlg, which) -> {
-                                    com.exteragram.messenger.utils.chats.ChatSendBehavior.setSilentOverride(currentAccount, dialog_id, which);
-                                    dlg.dismiss();
-                                })
-                                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-                                .show();
+                        final AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), themeDelegate);
+                        builder.setTitle(LocaleController.getString(R.string.WgChatSilentSend));
+                        final LinearLayout list = new LinearLayout(getParentActivity());
+                        list.setOrientation(LinearLayout.VERTICAL);
+                        builder.setView(list);
+                        for (int a = 0; a < labels.length; a++) {
+                            final int modeIndex = a;
+                            final org.telegram.ui.Cells.RadioColorCell cell = new org.telegram.ui.Cells.RadioColorCell(getParentActivity(), themeDelegate);
+                            cell.setPadding(AndroidUtilities.dp(4), 0, AndroidUtilities.dp(4), 0);
+                            cell.setTextAndValue(labels[a], curMode == a);
+                            cell.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL));
+                            cell.setOnClickListener(v -> {
+                                com.exteragram.messenger.utils.chats.ChatSendBehavior.setSilentOverride(currentAccount, dialog_id, modeIndex);
+                                builder.getDismissRunnable().run();
+                            });
+                            list.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+                        }
+                        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+                        showDialog(builder.create());
                     }
                 } else if (id == show_pinned) {
                     setPinVisibility(true);
