@@ -430,12 +430,14 @@ class VaultViewerActivity @JvmOverloads constructor(
         }
     }
 
-    override fun onBackPressed(): Boolean {
+    override fun onBackPressed(invoked: Boolean): Boolean {
         if (selectionMode) {
-            exitSelectionMode()
+            if (invoked) {
+                exitSelectionMode()
+            }
             return false
         }
-        return super.onBackPressed()
+        return super.onBackPressed(invoked)
     }
 
     private fun enterSelectionMode(initial: VaultManager.VaultFileRecord?) {
@@ -1027,7 +1029,7 @@ class VaultViewerActivity @JvmOverloads constructor(
                 typeface = AndroidUtilities.bold()
                 visibility = View.GONE
             }
-            card.addView(checkBadge, LayoutHelper.createFrame(24, 24, Gravity.TOP or Gravity.RIGHT, 0f, 6f, 6f, 0f))
+            card.addView(checkBadge, LayoutHelper.createFrame(24, 24f, Gravity.TOP or Gravity.RIGHT, 0f, 6f, 6f, 0f))
 
             return RecyclerListView.Holder(frame)
         }
