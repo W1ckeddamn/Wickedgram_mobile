@@ -6882,6 +6882,210 @@
       "checks": [],
       "related_ids": [],
       "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+    },
+    {
+      "id": "SYS21",
+      "title": "Stealth: вход по отдельному PIN, автоскрытие при сворачивании, смена PIN",
+      "area": "Аккаунты уведомления значки и служебные действия",
+      "parity": "present",
+      "parity_note": "Новая функция Wickedgram; в доноре нет. Доработка скрытого режима поверх StealthMode.",
+      "target_revision": "cb782b5ada3252ddc893e5b701f15f29425c7721",
+      "readiness": "implemented",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/StealthAccess.java",
+          "symbol": "StealthAccess.requestUnlock",
+          "summary": "Запрос/создание PIN 4-16 цифр, PBKDF2-хеш, блокировка после 3 ошибок"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/StealthAccessPolicy.java",
+          "symbol": "StealthAccessPolicy",
+          "summary": "Формат PIN, хеш, задержка при подборе"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
+          "symbol": "versionView.setOnClickListener",
+          "summary": "Секретный жест открывает PIN-диалог, а не доступ напрямую"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java",
+          "symbol": "onStop",
+          "summary": "Автоскрытие при уходе приложения с экрана, если включено"
+        }
+      ],
+      "acceptance": [
+        "Пятое нажатие на строку версии в stealth запрашивает создание PIN, затем PIN при каждом входе",
+        "После 3 неверных PIN вход блокируется на 30 с, далее задержка растёт до 15 мин",
+        "Свёрнутое приложение возвращается к виду Telegram, если включено «Скрывать при сворачивании»",
+        "Смена PIN требует текущий PIN"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "cb782b5ada3252ddc893e5b701f15f29425c7721",
+          "detail": "Tools/test-stealth.sh: 28 проверок политики PIN (формат, хеш, соль, задержки) на JDK 17; диалоги и жизненный цикл Android не покрыты."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "cb782b5ada3252ddc893e5b701f15f29425c7721",
+          "detail": "Full, Lite и Stealth (arm64 debug) и host-checks прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47899260592"
+        }
+      ],
+      "related_ids": [
+        "SYS22"
+      ],
+      "notes": "Устройство не проверялось. Диалог подменяет встроенный обработчик кнопки подтверждения, чтобы не закрываться при неверном PIN: проверить вручную."
+    },
+    {
+      "id": "SYS22",
+      "title": "Stealth: нейтральный вид до разблокировки (папки Telegram, без запросов к exteragram.app, скрытые выбор иконки и экспорт)",
+      "area": "Аккаунты уведомления значки и служебные действия",
+      "parity": "present",
+      "parity_note": "Новая функция Wickedgram. Расширяет маскировку из wickedgram-stealth-hardening.",
+      "target_revision": "cb782b5ada3252ddc893e5b701f15f29425c7721",
+      "readiness": "implemented",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/StealthMode.java",
+          "symbol": "StealthMode.storageName",
+          "summary": "Имя папок и альбомов «Telegram» вместо «exteraGram» в stealth"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java",
+          "symbol": "telegramPath",
+          "summary": "Публичные папки медиа используют storageName()"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/api/network/ApiClient.kt",
+          "symbol": "requestsEnabled",
+          "summary": "В stealth запросы к api.exteragram.app не выполняются"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ThemeActivity.java",
+          "symbol": "appIconSelectorRow",
+          "summary": "Строка выбора иконки скрыта в stealth"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/messageexport/MessageExport.java",
+          "symbol": "canExport",
+          "summary": "Экспорт в картинку скрыт, пока режим закрыт"
+        },
+        {
+          "path": "TMessagesProj/src/stealth/res/drawable/extera_watermark.xml",
+          "symbol": "extera_watermark",
+          "summary": "Нейтральные ресурсы без логотипа exteraGram"
+        }
+      ],
+      "acceptance": [
+        "Сохранённые медиа попадают в «Telegram …», а не «exteraGram …»",
+        "Трафик на api.exteragram.app отсутствует в stealth",
+        "В настройках чатов нет выбора иконки; при выделении сообщений нет «экспорт в картинку»"
+      ],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "cb782b5ada3252ddc893e5b701f15f29425c7721",
+          "detail": "Full, Lite и Stealth (arm64 debug) и host-checks прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47899260592"
+        }
+      ],
+      "related_ids": [
+        "SYS21"
+      ],
+      "notes": "Устройство не проверялось. Старые папки «exteraGram …» на уже установленных копиях не переименовываются. User-Agent части модулей и суффикс .stealth у пакета остаются."
+    },
+    {
+      "id": "SYS23",
+      "title": "Иконки Wickedgram: чёрный круглый логотип основной, пять альтернативных неоновых",
+      "area": "Аккаунты уведомления значки и служебные действия",
+      "parity": "present",
+      "parity_note": "Новая функция Wickedgram (брендинг).",
+      "target_revision": "cb782b5ada3252ddc893e5b701f15f29425c7721",
+      "readiness": "implemented",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/appicons/icons.json",
+          "symbol": "default / wicked_*",
+          "summary": "Основная иконка и 5 вариантов выбора"
+        },
+        {
+          "path": "TMessagesProj/src/main/res-appicons/mipmap-anydpi-v26/ic_launcher.xml",
+          "symbol": "adaptive-icon",
+          "summary": "Чёрный фон, белый самолёт с W, монохромный слой"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/appicons/GeneratedAppIcons.java",
+          "symbol": "GeneratedAppIcons.create",
+          "summary": "Регистрация новых иконок в экране выбора"
+        }
+      ],
+      "acceptance": [
+        "Лаунчер показывает чёрный круглый логотип",
+        "В «Иконка приложения» доступны Wicked White/Neon/Glass/Outline/Violet",
+        "Themed-иконка Android 13+ отображает самолёт с W"
+      ],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "cb782b5ada3252ddc893e5b701f15f29425c7721",
+          "detail": "Full, Lite и Stealth (arm64 debug) и host-checks прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47899260592"
+        }
+      ],
+      "related_ids": [],
+      "notes": "Ресурсы собраны вручную через ffmpeg, потому что generateAppIcons требует cwebp/dwebp/rsvg-convert; после установки инструментов перегенерировать и сверить diff. Устройство не проверялось."
+    },
+    {
+      "id": "SYS24",
+      "title": "Запросы к серверу exteraGram только по явному включению; клиентские имена Wickedgram",
+      "area": "Аккаунты уведомления значки и служебные действия",
+      "parity": "present",
+      "parity_note": "Новая функция Wickedgram (приватность).",
+      "target_revision": "cb782b5ada3252ddc893e5b701f15f29425c7721",
+      "readiness": "implemented",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "exteraServerRequests",
+          "summary": "Настройка выключена по умолчанию, входит в бэкап и сброс"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/api/network/ApiClient.kt",
+          "symbol": "requestsEnabled",
+          "summary": "Без включения запросы блокируются на уровне клиента"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/OtherPreferencesActivity.kt",
+          "symbol": "OtherItem.EXTERA_SERVER",
+          "summary": "Переключатель в Прочее, строки EN/RU"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/player/lyrics/LyricsRepository.java",
+          "symbol": "User-Agent",
+          "summary": "Клиент назван Wickedgram"
+        }
+      ],
+      "acceptance": [
+        "При выключенной настройке нет запросов к api.exteragram.app (значки, now-playing, профили)",
+        "После включения значки и «сейчас играет» работают",
+        "Настройка сбрасывается и восстанавливается из бэкапа"
+      ],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "cb782b5ada3252ddc893e5b701f15f29425c7721",
+          "detail": "Full, Lite и Stealth (arm64 debug) и host-checks прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47899260592"
+        }
+      ],
+      "related_ids": [],
+      "notes": "Устройство не проверялось. Значки exteraGram и «сейчас играет» исчезают у существующих пользователей до включения."
     }
   ]
 }
