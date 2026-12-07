@@ -1001,15 +1001,26 @@
       "id": "MSG05",
       "title": "Просмотреть историю редактирования из меню/нажатия Edited",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден аналог локальной истории",
+      "parity": "partial",
+      "parity_note": "Пункт меню «История правок» (EditHistoryBottomSheet + showEditHistoryButton) уже реализован; остаётся опциональное открытие по тапу на подпись edited.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "showEditHistoryButton",
+          "summary": "Пункт меню отредактированного сообщения открывает EditHistoryBottomSheet."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/vault/EditHistoryBottomSheet.kt",
+          "symbol": "EditHistoryBottomSheet",
+          "summary": "Диалог истории правок со сравнением word-diff и медиа."
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Часть меню уже работает; открытие по тапу на подпись edited оставлено в очереди Пакета 6."
     },
     {
       "id": "MSG06",
