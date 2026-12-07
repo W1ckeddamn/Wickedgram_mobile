@@ -536,13 +536,16 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         versionView.setOnClickListener(v -> {
             if (StealthMode.isStealthBuild() && !StealthMode.isUnlocked()) {
                 if (StealthMode.onVersionTap()) {
-                    listView.adapter.update(true);
-                    try {
-                        Toast.makeText(getParentActivity(), getString(R.string.WgStealthUnlocked), Toast.LENGTH_SHORT).show();
-                    } catch (Exception e) {
-                        FileLog.e(e);
-                    }
-                    presentSettingFragment(new MainPreferencesActivity());
+                    com.exteragram.messenger.utils.StealthAccess.requestUnlock(getParentActivity(), () -> {
+                        StealthMode.unlock();
+                        listView.adapter.update(true);
+                        try {
+                            Toast.makeText(getParentActivity(), getString(R.string.WgStealthUnlocked), Toast.LENGTH_SHORT).show();
+                        } catch (Exception e) {
+                            FileLog.e(e);
+                        }
+                        presentSettingFragment(new MainPreferencesActivity());
+                    });
                     return;
                 }
                 if (versionViewPressCount == 0) {

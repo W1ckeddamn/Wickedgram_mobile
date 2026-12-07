@@ -28,7 +28,7 @@ object ApiClient {
     private const val BASE_URL = "https://api.exteragram.app/api/v1/"
 
     internal val requestsEnabled: Boolean
-        get() = !disableApiRequests
+        get() = !disableApiRequests && !com.exteragram.messenger.utils.StealthMode.isStealthBuild()
 
     val apiService: ApiService by lazy {
         val okHttpClient = ExteraHttpClient.client.newBuilder()

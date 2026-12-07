@@ -238,7 +238,7 @@ fun setProxyDisabledOn(condition: ProxyDisableCondition, disable: Boolean) {
     doNotUseProxy = if (disable) doNotUseProxy or condition.flag else doNotUseProxy and condition.flag.inv()
 }
 
-var customSavePath by StringPref("exteraGram")
+var customSavePath by StringPref(StealthMode.storageName(), stealthValue = StealthMode.storageName())
 
 var doNotMarkAsNew = ArrayList<String>()
 var newFeaturesShowedAt = HashMap<String, Long>()
@@ -409,7 +409,7 @@ var pauseOnMinimizeVideo by BooleanPref(true)
 var pauseOnMinimizeVoice by BooleanPref(false)
 var pauseOnMinimizeRound by BooleanPref(false)
 
-var messageExportWatermark by BooleanPref(true)
+var messageExportWatermark by BooleanPref(true, stealthValue = false)
 var messageExportSource by BooleanPref(true)
 var messageExportAuthors by BooleanPref(false)
 var messageExportTime by BooleanPref(true)

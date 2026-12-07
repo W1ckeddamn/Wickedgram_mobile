@@ -23,6 +23,11 @@ public final class StealthMode {
         return BuildConfig.STEALTH_BUILD;
     }
 
+    /** Public folder / gallery album base name: stock "Telegram" on disguised builds. */
+    public static String storageName() {
+        return isStealthBuild() ? "Telegram" : "exteraGram";
+    }
+
     public static boolean isUnlocked() {
         return !isStealthBuild() || sessionUnlocked;
     }
@@ -50,7 +55,7 @@ public final class StealthMode {
         notifyStateChanged();
     }
 
-    /** Tracks rapid taps on the Settings version footer to unlock extended preferences in stealth builds. */
+    /** Tracks rapid taps on the Settings version footer; true means the secret gesture is complete, the PIN prompt follows. */
     public static boolean onVersionTap() {
         if (!isStealthBuild() || sessionUnlocked) {
             return false;
@@ -63,8 +68,6 @@ public final class StealthMode {
         tapCount++;
         if (tapCount >= UNLOCK_TAPS) {
             tapCount = 0;
-            sessionUnlocked = true;
-            notifyStateChanged();
             return true;
         }
         return false;

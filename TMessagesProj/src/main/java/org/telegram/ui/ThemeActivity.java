@@ -799,8 +799,10 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             chatListRow = rowCount++;
             chatListInfoRow = rowCount++;
 
-            appIconSelectorRow = rowCount++;
-            appIconShadowRow = rowCount++;
+            if (!com.exteragram.messenger.utils.StealthMode.isStealthBuild()) {
+                appIconSelectorRow = rowCount++;
+                appIconShadowRow = rowCount++;
+            }
 
             swipeGestureHeaderRow = rowCount++;
             swipeGestureRow = rowCount++;

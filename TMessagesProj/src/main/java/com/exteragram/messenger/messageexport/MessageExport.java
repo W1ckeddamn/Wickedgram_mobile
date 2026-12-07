@@ -43,7 +43,7 @@ public final class MessageExport {
     }
 
     public static boolean canExport(ChatActivity fragment, SparseArray<MessageObject>[] selected) {
-        if (!isChatSupported(fragment)) {
+        if (com.exteragram.messenger.utils.StealthMode.isMasked() || !isChatSupported(fragment)) {
             return false;
         }
         int count = 0;

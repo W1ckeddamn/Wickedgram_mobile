@@ -4912,7 +4912,7 @@ public class ChatActivity extends BaseFragment implements
             if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                 headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
             }
-            if (currentUser != null && currentUser.self && chatMode == MODE_DEFAULT) {
+            if (currentUser != null && currentUser.self && chatMode == MODE_DEFAULT && com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
                 headerItem.lazilyAddSubItem(export_history, R.drawable.msg_download, LocaleController.getString(R.string.ExportChatHistory));
             }
             if (!isTopic && !ChatObject.isMonoForum(currentChat)) {

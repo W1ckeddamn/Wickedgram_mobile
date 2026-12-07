@@ -24,6 +24,7 @@ import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActi
 import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
 import com.exteragram.messenger.preferences.components.HeaderSettingsCell
 import com.exteragram.messenger.useSystemIconShape
+import com.exteragram.messenger.utils.StealthAccess
 import com.exteragram.messenger.utils.StealthMode
 import com.exteragram.messenger.utils.addIf
 import com.exteragram.messenger.utils.system.VibratorUtils
@@ -46,6 +47,8 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         PLUGINS_CATEGORY,
         OTHER_CATEGORY,
         LOCK_STEALTH,
+        AUTO_LOCK_STEALTH,
+        CHANGE_STEALTH_PIN,
         SOURCE_CODE;
 
         val id: Int = ordinal + 1
@@ -74,6 +77,8 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))
         if (StealthMode.isStealthBuild() && StealthMode.isUnlocked()) {
             items.add(uButton(PreferenceItem.LOCK_STEALTH, getString(R.string.WgStealthLock), R.drawable.msg_secret, subtext = getString(R.string.WgStealthLockInfo), red = true))
+            items.add(uCheck(PreferenceItem.AUTO_LOCK_STEALTH, getString(R.string.WgStealthAutoLock), StealthAccess.isAutoLockEnabled(), subtext = getString(R.string.WgStealthAutoLockInfo), searchable = false))
+            items.add(uButton(PreferenceItem.CHANGE_STEALTH_PIN, getString(R.string.WgStealthChangePin), R.drawable.msg_secret, searchable = false))
         }
         items.add(UItem.asShadow())
 
@@ -98,6 +103,13 @@ class MainPreferencesActivity : BasePreferencesActivity() {
                     Toast.makeText(it, getString(R.string.WgStealthLocked), Toast.LENGTH_SHORT).show()
                 }
                 finishFragment()
+            }
+            PreferenceItem.AUTO_LOCK_STEALTH -> {
+                StealthAccess.setAutoLockEnabled(!StealthAccess.isAutoLockEnabled())
+                listView.adapter?.update(true)
+            }
+            PreferenceItem.CHANGE_STEALTH_PIN -> StealthAccess.requestChangePin(parentActivity) {
+                parentActivity?.let { Toast.makeText(it, getString(R.string.WgStealthPinChanged), Toast.LENGTH_SHORT).show() }
             }
             PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, SOURCE_CODE_URL)
         }
