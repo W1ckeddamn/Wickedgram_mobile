@@ -14,7 +14,8 @@ import com.exteragram.messenger.ExteraConfig;
 
 public class BuildVars {
 
-    public static boolean DEBUG_VERSION = BuildConfig.BUILD_TYPE.equals("debug");
+    // Stealth looks like a release build even when CI ships it as debug: no Debug entry points, no "beta" session suffix.
+    public static boolean DEBUG_VERSION = BuildConfig.BUILD_TYPE.equals("debug") && !BuildConfig.STEALTH_BUILD;
     public static boolean LOGS_ENABLED = ExteraConfig.getLogging();
     public static boolean DEBUG_PRIVATE_VERSION = false;
     public static boolean USE_CLOUD_STRINGS = true;

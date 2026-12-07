@@ -239,7 +239,7 @@ public final class CustomPillFetcher {
         }
         Request.Builder builder = new Request.Builder()
                 .url(url)
-                .header("User-Agent", "Wickedgram/" + BuildVars.BUILD_VERSION_STRING + " (Android; Custom Pill)")
+                .header("User-Agent", com.exteragram.messenger.utils.StealthMode.userAgent("Wickedgram/" + BuildVars.BUILD_VERSION_STRING + " (Android; Custom Pill)"))
                 .header("Accept", "application/json, text/plain, */*");
         for (CustomPillSpec.Header header : spec.headers) {
             if (!CustomPillSpec.isValidHeaderName(header.name)) {

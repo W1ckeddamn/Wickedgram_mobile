@@ -266,9 +266,12 @@ public class RestBackend implements Backend {
                 .url(endpoint.url())
                 .addHeader("Content-Type", "application/json")
                 .addHeader("Authorization", "Bearer " + selectedService.getKey())
-                .addHeader("User-Agent", formatUserAgent())
-                .addHeader("HTTP-Referer", "https://github.com/W1ckeddamn/Wickedgram_mobile")
-                .addHeader("X-Title", "Wickedgram");
+                .addHeader("User-Agent", formatUserAgent());
+        if (!com.exteragram.messenger.utils.StealthMode.isStealthBuild()) {
+            requestBuilder
+                    .addHeader("HTTP-Referer", "https://github.com/W1ckeddamn/Wickedgram_mobile")
+                    .addHeader("X-Title", "Wickedgram");
+        }
 
         return requestBuilder.post(body).build();
     }

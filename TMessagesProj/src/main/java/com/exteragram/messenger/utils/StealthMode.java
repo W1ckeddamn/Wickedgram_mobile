@@ -23,6 +23,13 @@ public final class StealthMode {
         return BuildConfig.STEALTH_BUILD;
     }
 
+    /** Browser-like User-Agent for outgoing HTTP on disguised builds; fork-branded agent elsewhere. */
+    public static String userAgent(String forkAgent) {
+        return isStealthBuild()
+                ? "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36"
+                : forkAgent;
+    }
+
     /** Public folder / gallery album base name: stock "Telegram" on disguised builds. */
     public static String storageName() {
         return isStealthBuild() ? "Telegram" : "exteraGram";

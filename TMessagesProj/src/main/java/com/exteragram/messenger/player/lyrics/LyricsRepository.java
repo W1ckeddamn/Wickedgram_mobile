@@ -659,7 +659,7 @@ public final class LyricsRepository {
     static String request(HttpUrl url, String[] headers, RequestBody body, int maxAttempts) throws Exception {
         final Request.Builder builder = new Request.Builder()
                 .url(url)
-                .header("User-Agent", "Wickedgram/" + BuildVars.BUILD_VERSION_STRING + " (https://github.com/W1ckeddamn/Wickedgram_mobile)")
+                .header("User-Agent", com.exteragram.messenger.utils.StealthMode.userAgent("Wickedgram/" + BuildVars.BUILD_VERSION_STRING + " (https://github.com/W1ckeddamn/Wickedgram_mobile)"))
                 .header("Accept", "application/json");
         for (int i = 0; headers != null && i + 1 < headers.length; i += 2) {
             builder.header(headers[i], headers[i + 1]);
