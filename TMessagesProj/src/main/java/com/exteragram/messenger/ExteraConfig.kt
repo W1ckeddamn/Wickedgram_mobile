@@ -396,8 +396,8 @@ var videoMessagesCamera by EnumPref(
 )
 var rememberLastUsedCamera by BooleanPref(false)
 var startWithWideAngleCamera by BooleanPref(false)
-var zoomSlider by BooleanPref(true)
-var staticZoom by BooleanPref(false)
+var zoomSlider by BooleanPref(true, stealthValue = false)
+var staticZoom by BooleanPref(false, stealthValue = false)
 var alwaysSendInHD by BooleanPref(true, stealthValue = false)
 var hideCameraTile by BooleanPref(false, stealthValue = false)
 
