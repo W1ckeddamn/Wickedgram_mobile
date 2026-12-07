@@ -4467,6 +4467,33 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }
 
         LocaleUtils.replaceCustomEmojis(currentAccount, sendMessageParams.peer, sendMessageParams.entities);
+        if (com.exteragram.messenger.ExteraConfig.getFixSocialLinks() && sendMessageParams.retryMessageObject == null) {
+            java.util.List<com.exteragram.messenger.utils.text.SocialLinkFixer.TextEntityRange> wgRanges = null;
+            if (sendMessageParams.entities != null && !sendMessageParams.entities.isEmpty()) {
+                wgRanges = new java.util.ArrayList<>(sendMessageParams.entities.size());
+                for (int i = 0; i < sendMessageParams.entities.size(); i++) {
+                    TLRPC.MessageEntity ent = sendMessageParams.entities.get(i);
+                    wgRanges.add(new com.exteragram.messenger.utils.text.SocialLinkFixer.TextEntityRange(ent.offset, ent.length));
+                    if (ent instanceof TLRPC.TL_messageEntityTextUrl && ent.url != null) {
+                        ent.url = com.exteragram.messenger.utils.text.SocialLinkFixer.rewriteUrl(ent.url);
+                    }
+                }
+            }
+            if (sendMessageParams.message != null) {
+                sendMessageParams.message = com.exteragram.messenger.utils.text.SocialLinkFixer.rewriteTextWithEntities(sendMessageParams.message, wgRanges);
+            }
+            if (sendMessageParams.caption != null) {
+                sendMessageParams.caption = com.exteragram.messenger.utils.text.SocialLinkFixer.rewriteTextWithEntities(sendMessageParams.caption, wgRanges);
+            }
+            if (wgRanges != null) {
+                for (int i = 0; i < sendMessageParams.entities.size(); i++) {
+                    TLRPC.MessageEntity ent = sendMessageParams.entities.get(i);
+                    com.exteragram.messenger.utils.text.SocialLinkFixer.TextEntityRange r = wgRanges.get(i);
+                    ent.offset = r.offset;
+                    ent.length = r.length;
+                }
+            }
+        }
 
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;

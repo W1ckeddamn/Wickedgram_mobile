@@ -19702,13 +19702,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 long dt = newTime - lastCheckBoxAnimationTime;
                 lastCheckBoxAnimationTime = newTime;
 
+                float wgDelta = com.exteragram.messenger.utils.chats.ChatSendPolicy.computeSelectionDelta(
+                        dt, com.exteragram.messenger.ExteraConfig.getSelectionAnimationSpeed());
                 if (checkBoxVisible) {
-                    checkBoxAnimationProgress += dt / 200.0f;
+                    checkBoxAnimationProgress += wgDelta;
                     if (checkBoxAnimationProgress > 1.0f) {
                         checkBoxAnimationProgress = 1.0f;
                     }
                 } else {
-                    checkBoxAnimationProgress -= dt / 200.0f;
+                    checkBoxAnimationProgress -= wgDelta;
                     if (checkBoxAnimationProgress <= 0.0f) {
                         checkBoxAnimationProgress = 0.0f;
                     }

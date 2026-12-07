@@ -600,6 +600,8 @@ public class ChatActivity extends BaseFragment implements
     // private ChatActivitySideControlsButtonsLayout topButtonsLayout;
     private ChatActivitySideControlsButtonsLayout sideControlsButtonsLayout;
     private boolean pagedownButtonShowedByScroll;
+    private boolean pageUpButtonShown;
+    private int pageUpDy;
     private int reactionsMentionCount;
     private int pollVotesMentionCount;
     public Bulletin messageSeenPrivacyBulletin;
@@ -1500,6 +1502,8 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_SHADOWBAN = 210;
     private final static int OPTION_EDIT_HISTORY = 211;
     private final static int OPTION_DELETE_PERMANENTLY = 212;
+    private final static int OPTION_COPY_MARKDOWN = 213;
+    private final static int OPTION_PRETTY_JSON = 214;
 
     private final Client client = new Client.Builder().build();
 
@@ -1922,6 +1926,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int tag_message = 28;
     private final static int boost_group = 29;
     private final static int to_beginning = 95;
+    private final static int wg_silent_send = 98;
 
     private final static int bot_help = 30;
     private final static int bot_settings = 31;
@@ -4379,6 +4384,23 @@ public class ChatActivity extends BaseFragment implements
                     }
                 } else if (id == to_beginning) {
                     scrollToMessageId(1, 0, false, 0, true, 0);
+                } else if (id == wg_silent_send) {
+                    if (getParentActivity() != null && dialog_id != 0) {
+                        final int curMode = com.exteragram.messenger.utils.chats.ChatSendBehavior.getSilentOverride(currentAccount, dialog_id);
+                        final String[] labels = new String[] {
+                                LocaleController.getString(R.string.WgChatSilentDefault),
+                                LocaleController.getString(R.string.WgChatSilentAlways),
+                                LocaleController.getString(R.string.WgChatSilentNever)
+                        };
+                        new AlertDialog.Builder(getParentActivity(), themeDelegate)
+                                .setTitle(LocaleController.getString(R.string.WgChatSilentSend))
+                                .setSingleChoiceItems(labels, curMode, (dlg, which) -> {
+                                    com.exteragram.messenger.utils.chats.ChatSendBehavior.setSilentOverride(currentAccount, dialog_id, which);
+                                    dlg.dismiss();
+                                })
+                                .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                                .show();
+                    }
                 } else if (id == show_pinned) {
                     setPinVisibility(true);
                 } else if (id == report) {
@@ -4888,6 +4910,9 @@ public class ChatActivity extends BaseFragment implements
             if (!isTopic && !ChatObject.isMonoForum(currentChat)) {
                 clearHistoryItem = headerItem.lazilyAddSubItem(clear_history, R.drawable.msg_clear,
                     LocaleController.getString(UserObject.isBotForum(currentUser) ? R.string.ClearAllHistory : R.string.ClearHistory));
+            }
+            if (com.exteragram.messenger.utils.StealthMode.isUnlocked() && chatMode != MODE_SAVED && dialog_id != 0) {
+                headerItem.lazilyAddSubItem(wg_silent_send, R.drawable.input_notify_off, LocaleController.getString(R.string.WgChatSilentSend));
             }
             boolean addedSettings = false;
             if (!isTopic) {
@@ -7295,6 +7320,24 @@ public class ChatActivity extends BaseFragment implements
                                     totalDy = 0;
                                 }
                             }
+                        }
+                        if (ExteraConfig.getChatPageUpButton() && !searching && !isInsideContainer && dy != 0) {
+                            if ((dy > 0) != (pageUpDy > 0)) {
+                                pageUpDy = 0;
+                            }
+                            pageUpDy += dy;
+                            if (!pageUpButtonShown && pageUpDy < -dp(100)) {
+                                pageUpDy = 0;
+                                pageUpButtonShown = true;
+                                sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_UP, true, true);
+                            } else if (pageUpButtonShown && pageUpDy > dp(100)) {
+                                pageUpDy = 0;
+                                pageUpButtonShown = false;
+                                sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_UP, false, true);
+                            }
+                        } else if (pageUpButtonShown && !ExteraConfig.getChatPageUpButton()) {
+                            pageUpButtonShown = false;
+                            sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_UP, false, false);
                         }
                     }
                 }
@@ -18689,6 +18732,8 @@ public class ChatActivity extends BaseFragment implements
         sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_SEARCH_DOWN, show, animated);
         if (show) {
             sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN, false, animated);
+            pageUpButtonShown = false;
+            sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_UP, false, animated);
         }
 
         if (!show) {
@@ -27230,6 +27275,13 @@ public class ChatActivity extends BaseFragment implements
                 if (SecretMediaViewer.hasInstance() && SecretMediaViewer.getInstance().isVisible()) {
                     SecretMediaViewer.getInstance().closePhoto(false, false);
                 }
+                if (sideControlsButtonsLayout != null) {
+                    pageUpButtonShown = false;
+                    sideControlsButtonsLayout.showButton(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_UP, false, false);
+                }
+            }
+            if (headerItem != null) {
+                headerItem.setSubItemShown(wg_silent_send, com.exteragram.messenger.utils.StealthMode.isUnlocked());
             }
             if (chatAdapter != null) {
                 chatAdapter.notifyDataSetChanged();
@@ -36699,6 +36751,40 @@ public class ChatActivity extends BaseFragment implements
             case OPTION_EDIT_HISTORY: {
                 if (selectedObject != null) {
                     showDialog(new com.exteragram.messenger.preferences.vault.EditHistoryBottomSheet(this, selectedObject));
+                }
+                break;
+            }
+            case OPTION_COPY_MARKDOWN: {
+                if (selectedObject != null) {
+                    CharSequence fallback = getMessageContent(selectedObject, 0, false);
+                    String md = com.exteragram.messenger.utils.text.TelegramMarkdownBridge.toMarkdown(selectedObject, fallback);
+                    AndroidUtilities.addToClipboard(md);
+                    createUndoView();
+                    if (undoView != null) {
+                        undoView.showWithAction(0, UndoView.ACTION_MESSAGE_COPIED, null);
+                    }
+                }
+                break;
+            }
+            case OPTION_PRETTY_JSON: {
+                if (selectedObject != null && getParentActivity() != null) {
+                    CharSequence content = getMessageContent(selectedObject, 0, false);
+                    String raw = content != null ? content.toString() : null;
+                    if (raw == null || !com.exteragram.messenger.utils.text.JsonPrettyPrinter.isLikelyJson(raw)) {
+                        raw = selectedObject.messageOwner != null ? selectedObject.messageOwner.message : null;
+                    }
+                    if (!TextUtils.isEmpty(raw)) {
+                        showDialog(new com.exteragram.messenger.preferences.chats.JsonViewerBottomSheet(
+                                getParentActivity(),
+                                raw,
+                                themeDelegate,
+                                () -> {
+                                    createUndoView();
+                                    if (undoView != null) {
+                                        undoView.showWithAction(0, UndoView.ACTION_MESSAGE_COPIED, null);
+                                    }
+                                }));
+                    }
                 }
                 break;
             }
@@ -50309,6 +50395,25 @@ public class ChatActivity extends BaseFragment implements
                 icons.add(R.drawable.msg_info);
             }
             if (com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+                if (!selectedObject.isSponsored()) {
+                    CharSequence msgTxt = ChatUtils.getInstance().getMessageText(selectedObject, selectedObjectGroup);
+                    if (TextUtils.isEmpty(msgTxt) && selectedObject.messageOwner != null) {
+                        msgTxt = selectedObject.messageOwner.message;
+                    }
+                    if (!TextUtils.isEmpty(msgTxt)) {
+                        String rawTxt = msgTxt.toString();
+                        if (ExteraConfig.getShowCopyMarkdownButton()) {
+                            items.add(LocaleController.getString(R.string.WgCopyAsMarkdown));
+                            options.add(OPTION_COPY_MARKDOWN);
+                            icons.add(R.drawable.msg_copy);
+                        }
+                        if (ExteraConfig.getShowPrettyJsonButton() && com.exteragram.messenger.utils.text.JsonPrettyPrinter.isLikelyJson(rawTxt)) {
+                            items.add(LocaleController.getString(R.string.WgPrettyJson));
+                            options.add(OPTION_PRETTY_JSON);
+                            icons.add(R.drawable.msg_info);
+                        }
+                    }
+                }
                 if (!selectedObject.isSponsored() && selectedObject.isEdited() && ExteraConfig.getShowEditHistoryButton()) {
                     items.add(LocaleController.getString(R.string.WgEditHistory));
                     options.add(OPTION_EDIT_HISTORY);
@@ -50849,11 +50954,45 @@ public class ChatActivity extends BaseFragment implements
             goToNextOrPrevSearchMessage(true);
         } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_SEARCH_DOWN) {
             goToNextOrPrevSearchMessage(false);
+        } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_UP) {
+            scrollPageUp();
         } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_ATTACH) {
             if (chatAttachAlert != null) {
                 chatAttachAlert.setEditingMessageObject(0, null);
             }
             openAttachMenu();
+        }
+    }
+
+    private void scrollPageUp() {
+        if (chatLayoutManager == null || chatAdapter == null || messages.isEmpty()) {
+            return;
+        }
+        int lastVisible = chatLayoutManager.findLastVisibleItemPosition();
+        if (lastVisible == RecyclerView.NO_POSITION) {
+            return;
+        }
+        int index = Math.min(lastVisible, chatAdapter.messagesEndRow - 1) - chatAdapter.messagesStartRow;
+        if (index < 0) {
+            index = 0;
+        }
+        int targetIndex = -1;
+        int remaining = 100;
+        for (int i = index + 1; i < messages.size(); i++) {
+            MessageObject m = messages.get(i);
+            if (m != null && m.getId() != 0 && !m.isDateObject && !m.isSponsored()) {
+                targetIndex = i;
+                if (--remaining == 0) {
+                    break;
+                }
+            }
+        }
+        wasManualScroll = true;
+        if (remaining == 0 && targetIndex >= 0) {
+            MessageObject target = messages.get(targetIndex);
+            scrollToMessageId(target.getId(), 0, false, mergeDialogId != 0 && target.getDialogId() == mergeDialogId ? 1 : 0, true, 0);
+        } else {
+            scrollToMessageId(1, 0, false, 0, true, 0);
         }
     }
 
@@ -50922,6 +51061,11 @@ public class ChatActivity extends BaseFragment implements
 
     private boolean onSideControlButtonOnLongClick(int buttonId, View view) {
         if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_ATTACH) return showQuickAttach(view);
+        if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_UP) {
+            wasManualScroll = true;
+            scrollToMessageId(1, 0, false, 0, true, 0);
+            return true;
+        }
         final Runnable onRead;
         final int type;
         if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_MENTION) {

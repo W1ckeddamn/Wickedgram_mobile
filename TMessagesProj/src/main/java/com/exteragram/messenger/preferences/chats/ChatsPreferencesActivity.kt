@@ -84,6 +84,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         DOUBLE_TAP_ACTION_OUT_OWNER,
         SWIPE_ACTIONS,
         BOTTOM_BUTTON,
+        CHAT_PAGE_UP_BUTTON,
         WIDE_POSTS,
         WIDE_POSTS_FEED,
         WIDE_POSTS_CHANNELS,
@@ -100,6 +101,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         HIDE_KEYBOARD_ON_SCROLL,
         ADD_COMMA_AFTER_MENTION,
         ALWAYS_FORWARD_WITHOUT_AUTHOR,
+        SILENT_SEND_BY_DEFAULT,
         INLINE_MATH_RESULT,
         HIDE_SEND_AS_PEER,
         MESSAGES_PREVIEW,
@@ -117,6 +119,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         REPORT,
         GENERATE,
         DETAILS,
+        COPY_MARKDOWN,
+        PRETTY_JSON,
         GROUP_MESSAGE_MENU,
         GROUPS,
         CHANNELS,
@@ -229,6 +233,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             add(ChatsItem.REPORT, R.string.ReportChat, ::showReportButton)
             addIf({ AiController.canUseAI() }, ChatsItem.GENERATE, R.string.Generate, ::showGenerateButton)
             add(ChatsItem.DETAILS, R.string.Details, ::showDetailsButton)
+            add(ChatsItem.COPY_MARKDOWN, R.string.WgCopyAsMarkdown, ::showCopyMarkdownButton)
+            add(ChatsItem.PRETTY_JSON, R.string.WgPrettyJson, ::showPrettyJsonButton)
         }
 
     private val cameraSettings =
@@ -410,6 +416,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.MainTabsChats)))
         items.add(uButton(ChatsItem.BOTTOM_BUTTON, getString(R.string.BottomButton), value = bottomButtonOptions[bottomButton], linkAlias = "bottomButton"))
+        items.add(uCheck(ChatsItem.CHAT_PAGE_UP_BUTTON, getString(R.string.WgChatPageUpButton), chatPageUpButton, getString(R.string.WgChatPageUpButtonInfo), linkAlias = "chatPageUpButton"))
         widePosts.fill(items)
         aiFeatures.fill(items)
         items.add(uCheck(ChatsItem.ADMIN_SHORTCUTS, getString(R.string.AdminShortcuts), quickAdminShortcuts, linkAlias = "adminShortcuts"))
@@ -424,6 +431,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.HIDE_KEYBOARD_ON_SCROLL, getString(R.string.HideKeyboardOnScroll), hideKeyboardOnScroll, linkAlias = "hideKeyboardOnScroll"))
         items.add(uCheck(ChatsItem.ADD_COMMA_AFTER_MENTION, getString(R.string.AddCommaAfterMention), addCommaAfterMention, linkAlias = "addCommaAfterMention"))
         items.add(uCheck(ChatsItem.ALWAYS_FORWARD_WITHOUT_AUTHOR, getString(R.string.AlwaysForwardWithoutAuthor), alwaysForwardWithoutAuthor, getString(R.string.AlwaysForwardWithoutAuthorInfo), linkAlias = "alwaysForwardWithoutAuthor"))
+        items.add(uCheck(ChatsItem.SILENT_SEND_BY_DEFAULT, getString(R.string.WgSilentSendByDefault), silentSendByDefault, getString(R.string.WgSilentSendByDefaultInfo), linkAlias = "silentSendByDefault"))
         items.add(uCheck(ChatsItem.HIDE_SEND_AS_PEER, getString(R.string.HideSendAsPeer), hideSendAsPeer, linkAlias = "hideSendAsPeer"))
         items.add(UItem.asShadow(getString(R.string.HideSendAsPeerInfo)))
 
@@ -564,7 +572,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
                 toggleBooleanSettingAndRefresh(item) { hideShareButton = it }
                 messagesPreviewCell?.refreshMessages()
             }
-            ChatsItem.MESSAGE_MENU, ChatsItem.COPY_PHOTO, ChatsItem.SAVE, ChatsItem.REPEAT, ChatsItem.CLEAR, ChatsItem.HISTORY, ChatsItem.REPORT, ChatsItem.GENERATE, ChatsItem.DETAILS -> messageMenu.onClick(item)
+            ChatsItem.MESSAGE_MENU, ChatsItem.COPY_PHOTO, ChatsItem.SAVE, ChatsItem.REPEAT, ChatsItem.CLEAR, ChatsItem.HISTORY, ChatsItem.REPORT, ChatsItem.GENERATE, ChatsItem.DETAILS, ChatsItem.COPY_MARKDOWN, ChatsItem.PRETTY_JSON -> messageMenu.onClick(item)
+            ChatsItem.CHAT_PAGE_UP_BUTTON -> {
+                toggleBooleanSettingAndRefresh(item) { chatPageUpButton = it }
+                parentLayout.rebuildFragments(0)
+            }
+            ChatsItem.SILENT_SEND_BY_DEFAULT -> toggleBooleanSettingAndRefresh(item) { silentSendByDefault = it }
             ChatsItem.GROUP_MESSAGE_MENU -> toggleBooleanSettingAndRefresh(item) { groupMessageMenu = it }
             ChatsItem.SPEECH_RECOGNITION_LANGUAGE -> handleSpeechRecognitionLanguageClick(item)
             ChatsItem.POST_PROCESSING_WITH_AI -> toggleBooleanSettingAndRefresh(item) { postprocessingWithAi = it }

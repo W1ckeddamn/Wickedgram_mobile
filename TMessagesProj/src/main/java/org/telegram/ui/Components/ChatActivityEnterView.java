@@ -5170,14 +5170,17 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                 }
                 if (sendWithoutSoundButtonValue) {
+                    final boolean wgDefaultSilent = com.exteragram.messenger.utils.chats.ChatSendBehavior.shouldSendSilent(currentAccount, dialog_id);
                     ActionBarMenuSubItem sendWithoutSoundButton = new ActionBarMenuSubItem(getContext(), !scheduleButtonValue, true, resourcesProvider);
-                    sendWithoutSoundButton.setTextAndIcon(LocaleController.getString(R.string.SendWithoutSound), R.drawable.input_notify_off);
+                    sendWithoutSoundButton.setTextAndIcon(
+                            LocaleController.getString(wgDefaultSilent ? R.string.WgSendWithSound : R.string.SendWithoutSound),
+                            wgDefaultSilent ? R.drawable.input_notify_on : R.drawable.input_notify_off);
                     sendWithoutSoundButton.setMinimumWidth(dp(196));
                     sendWithoutSoundButton.setOnClickListener(v -> {
                         if (sendPopupWindow != null && sendPopupWindow.isShowing()) {
                             sendPopupWindow.dismiss();
                         }
-                        sendMessageInternal(false, 0, 0, 0, true);
+                        sendMessageInternal(wgDefaultSilent, 0, 0, 0, true);
                     });
                     sendPopupLayout.addView(sendWithoutSoundButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, DEFAULT_HEIGHT));
                 }
@@ -5579,9 +5582,13 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
 
         if (sendWithoutSoundButtonValue) {
-            options.add(R.drawable.input_notify_off, getString(R.string.SendWithoutSound), () -> {
+            final boolean wgDefaultSilent = com.exteragram.messenger.utils.chats.ChatSendBehavior.shouldSendSilent(currentAccount, dialog_id);
+            options.add(
+                    wgDefaultSilent ? R.drawable.input_notify_on : R.drawable.input_notify_off,
+                    getString(wgDefaultSilent ? R.string.WgSendWithSound : R.string.SendWithoutSound),
+                    () -> {
                 sentFromPreview = System.currentTimeMillis();
-                final boolean shownDialog = sendMessageInternal(false, 0, 0, 0, true);
+                final boolean shownDialog = sendMessageInternal(wgDefaultSilent, 0, 0, 0, true);
                 if (!containsSendMessage && messageSendPreview != null) {
                     messageSendPreview.dismiss(!shownDialog);
                     messageSendPreview = null;
@@ -7931,7 +7938,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             }, resourcesProvider);
             return true;
         } else {
-            return sendMessageInternal(true, 0, 0, 0, true);
+            boolean notify = !com.exteragram.messenger.utils.chats.ChatSendBehavior.shouldSendSilent(currentAccount, dialog_id);
+            return sendMessageInternal(notify, 0, 0, 0, true);
         }
     }
 

@@ -59,6 +59,9 @@ jobs:
       - name: Vault core tests
         run: |
           bash Tools/test-vault.sh
+      - name: Batch 1 text and send policy tests
+        run: |
+          bash Tools/test-batch1-text.sh
 
   apk:
     needs: host-checks

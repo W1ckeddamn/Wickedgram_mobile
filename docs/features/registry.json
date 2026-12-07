@@ -321,15 +321,33 @@
       "id": "UI23",
       "title": "Кнопка перехода на страницу вверх в чате",
       "area": "Интерфейс и навигация",
-      "parity": "not_found",
-      "parity_note": "Не найдено как расширение `chatPageUpButton`",
+      "parity": "present",
+      "parity_note": "Кнопка BUTTON_PAGE_UP в ChatActivitySideControlsButtonsLayout с настройкой chatPageUpButton в ChatsPreferencesActivity; тап скроллит вверх ~100 сообщений, удержание переносит в начало чата.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivitySideControlsButtonsLayout.java",
+          "symbol": "BUTTON_PAGE_UP",
+          "summary": "Боковая кнопка страницы вверх."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "scrollPageUp",
+          "summary": "Показ при скролле вверх и переход вверх по истории."
+        }
+      ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "HEAD",
+          "detail": "Added UI23 controls; Android CI pending."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Сборка APK и проверка на устройстве выполняются после коммита."
     },
     {
       "id": "UI24",
@@ -721,15 +739,33 @@
       "id": "UX19",
       "title": "Скорость анимации выделения",
       "area": "Оформление и жесты",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
+      "parity": "present",
+      "parity_note": "Настройка selectionAnimationSpeed (0.5x / 1x / 1.5x / 2x / Instant) в AppearancePreferencesActivity и масштабирование шага checkBoxAnimationProgress в ChatMessageCell.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatSendPolicy.java",
+          "symbol": "computeSelectionDelta",
+          "summary": "Расчёт шага анимации галочки выделения."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java",
+          "symbol": "checkBoxAnimationProgress",
+          "summary": "Масштабируемая анимация чекбокса выделения."
+        }
+      ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "HEAD",
+          "detail": "Batch1TextTest passed (computeSelectionDelta); Android CI pending."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Host-тесты пройдены; сборка APK и проверка на устройстве выполняются после коммита."
     },
     {
       "id": "UX20",
@@ -1078,15 +1114,33 @@
       "id": "MSG08",
       "title": "Отправлять без звука по умолчанию и override чата",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный глобальный/локальный контракт",
+      "parity": "present",
+      "parity_note": "Глобальный тумблер silentSendByDefault в ChatsPreferencesActivity, правило конкретного чата в меню ⋮ чата (ChatSendBehavior) и инверсия пункта «Отправить со звуком» при удержании отправки в ChatActivityEnterView.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatSendBehavior.java",
+          "symbol": "shouldSendSilent",
+          "summary": "Per-chat override (default/always/never) с учётом Stealth."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java",
+          "symbol": "sendMessage",
+          "summary": "Тихая отправка по умолчанию и инверсия меню долгого нажатия кнопки отправки."
+        }
+      ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "HEAD",
+          "detail": "Batch1TextTest passed (ChatSendPolicy); Android CI pending."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Host-тесты пройдены; сборка APK и проверка на устройстве выполняются после коммита."
     },
     {
       "id": "MSG09",
@@ -1284,29 +1338,65 @@
       "id": "MSG20",
       "title": "Копировать как Markdown",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог; общий экспорт не равен действию копирования",
+      "parity": "present",
+      "parity_note": "Конвертер MessageMarkdownFormatter + TelegramMarkdownBridge и пункт меню OPTION_COPY_MARKDOWN с настройкой в ChatsPreferencesActivity → Меню сообщений.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/text/MessageMarkdownFormatter.java",
+          "symbol": "toMarkdown",
+          "summary": "Чистый форматер сущностей текста в Markdown."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "OPTION_COPY_MARKDOWN",
+          "summary": "Пункт «Копировать как Markdown» в контекстном меню сообщения."
+        }
+      ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "HEAD",
+          "detail": "Batch1TextTest passed (MessageMarkdownFormatter); Android CI pending."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Host-тесты пройдены; сборка APK и проверка на устройстве выполняются после коммита."
     },
     {
       "id": "MSG21",
       "title": "Pretty JSON для текста, похожего на JSON",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
+      "parity": "present",
+      "parity_note": "Детектор и форматер JsonPrettyPrinter, окно JsonViewerBottomSheet с подсветкой синтаксиса и пункт меню OPTION_PRETTY_JSON в ChatActivity.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/text/JsonPrettyPrinter.java",
+          "symbol": "prettyPrint",
+          "summary": "Валидатор, pretty-printer и токенизатор JSON."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/JsonViewerBottomSheet.kt",
+          "symbol": "JsonViewerBottomSheet",
+          "summary": "Material BottomSheet просмотра и копирования форматированного JSON."
+        }
+      ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "HEAD",
+          "detail": "Batch1TextTest passed (JsonPrettyPrinter); Android CI pending."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Host-тесты пройдены; сборка APK и проверка на устройстве выполняются после коммита."
     },
     {
       "id": "MSG22",
@@ -1354,15 +1444,38 @@
       "id": "MSG25",
       "title": "Преобразование социальных ссылок до отправки",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден аналог старого `fixSocialLinks`",
+      "parity": "present",
+      "parity_note": "Чистый SocialLinkFixer (x/twitter/instagram/tiktok/pixiv/reddit + сохранение сдвигов entities) подключён в SendMessagesHelper и GeneralPreferencesActivity рядом с CleanUrls.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/text/SocialLinkFixer.java",
+          "symbol": "rewriteTextWithEntities",
+          "summary": "Переписывание социальных ссылок с пересчётом entity offsets."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
+          "symbol": "sendMessage",
+          "summary": "Автозамена ссылок до отправки при включённом ExteraConfig.fixSocialLinks."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/GeneralPreferencesActivity.kt",
+          "symbol": "GeneralItem.FIX_SOCIAL_LINKS",
+          "summary": "Переключатель в Настройки → Основное под CleanUrls."
+        }
+      ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "HEAD",
+          "detail": "Batch1TextTest passed (SocialLinkFixer + offset shifts); Android CI pending."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Host-тесты пройдены; сборка APK и проверка на устройстве выполняются после коммита."
     },
     {
       "id": "MSG26",

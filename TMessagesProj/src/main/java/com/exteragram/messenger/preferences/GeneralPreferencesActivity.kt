@@ -59,6 +59,7 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         IN_APP_VIBRATION,
         CONFIRM_CALLS,
         CLEAN_URLS,
+        FIX_SOCIAL_LINKS,
         FILTER_ZALGO,
         DOWNLOAD_SPEED_BOOST,
         UPLOAD_SPEED_BOOST,
@@ -123,6 +124,7 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(GeneralItem.DISABLE_NOTIFICATION_DELAY, getString(R.string.DisableNotificationDelay), disableNotificationDelay, linkAlias = "disableNotificationDelay"))
         items.add(uCheck(GeneralItem.CONFIRM_CALLS, getString(R.string.ConfirmCalls), confirmCalls, getString(R.string.ConfirmCallsInfo), linkAlias = "confirmCalls"))
         items.add(uCheck(GeneralItem.CLEAN_URLS, getString(R.string.CleanUrls), cleanUrls, getString(R.string.CleanUrlsInfo), linkAlias = "cleanUrls"))
+        items.add(uCheck(GeneralItem.FIX_SOCIAL_LINKS, getString(R.string.WgFixSocialLinks), fixSocialLinks, getString(R.string.WgFixSocialLinksInfo), linkAlias = "fixSocialLinks"))
         items.add(uCheck(GeneralItem.FILTER_ZALGO, getString(R.string.FilterZalgo), filterZalgo, linkAlias = "filterZalgo"))
         items.add(UItem.asShadow(LocaleController.formatString(R.string.FilterZalgoInfo, ZalgoFilter.filter("Z̷͍͌ā̸̜l̸̞̂g̷͍̝o̶̩̓"))))
 
@@ -198,6 +200,7 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
             GeneralItem.DISABLE_NOTIFICATION_DELAY -> toggleBooleanSettingAndRefresh(item) { disableNotificationDelay = it }
             GeneralItem.CONFIRM_CALLS -> toggleBooleanSettingAndRefresh(item) { confirmCalls = it }
             GeneralItem.CLEAN_URLS -> toggleBooleanSettingAndRefresh(item) { cleanUrls = it }
+            GeneralItem.FIX_SOCIAL_LINKS -> toggleBooleanSettingAndRefresh(item) { fixSocialLinks = it }
             GeneralItem.FILTER_ZALGO -> toggleBooleanSettingAndRefresh(item) { filterZalgo = it }
             GeneralItem.UPLOAD_SPEED_BOOST -> toggleBooleanSettingAndRefresh(item) { uploadSpeedBoost = it }
             GeneralItem.CUSTOM_SAVE_PATH -> showCustomSavePathDialog()

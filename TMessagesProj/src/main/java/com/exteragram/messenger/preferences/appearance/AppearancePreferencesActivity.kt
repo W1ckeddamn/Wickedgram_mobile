@@ -88,6 +88,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         USE_SYSTEM_FONTS,
         USE_SYSTEM_EMOJI,
         GOOEY_AVATAR_ANIMATION,
+        SELECTION_ANIMATION_SPEED,
         CUSTOM_THEMES,
         GLASS_OUTLINE_STYLE,
         HEADER_BLUR_STYLE,
@@ -107,6 +108,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     private lateinit var tabCounterModes: Array<CharSequence>
     private lateinit var dividerStyles: Array<CharSequence>
     private lateinit var glassOutlineStyles: Array<CharSequence>
+    private lateinit var selectionSpeedOptions: Array<CharSequence>
     private val headerBlurStyles = HeaderBlurStyle.entries.filter { it != HeaderBlurStyle.PROGRESSIVE || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
 
     private var avatarCornersPreviewCell: AvatarCornersPreviewCell? = null
@@ -162,6 +164,13 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             getString(R.string.GlassOutlineGlare),
             getString(R.string.GlassOutlineSolid),
             getString(R.string.GlassOutlineHidden)
+        )
+        selectionSpeedOptions = arrayOf(
+            getString(R.string.WgSelectionSpeed05x),
+            getString(R.string.WgSelectionSpeed1x),
+            getString(R.string.WgSelectionSpeed15x),
+            getString(R.string.WgSelectionSpeed2x),
+            getString(R.string.WgSelectionSpeedInstant)
         )
     }
 
@@ -226,6 +235,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(AppearanceItem.USE_SYSTEM_EMOJI, getString(R.string.UseSystemEmoji), SharedConfig.useSystemEmoji, linkAlias = "useSystemEmoji"))
         md3Styles.fill(items)
         items.add(uCheck(AppearanceItem.GOOEY_AVATAR_ANIMATION, getString(R.string.GooeyAvatarAnimation), gooeyAvatarAnimation, linkAlias = "gooeyAvatarAnimation"))
+        items.add(uButton(AppearanceItem.SELECTION_ANIMATION_SPEED, getString(R.string.WgSelectionSpeed), value = selectionSpeedOptions.getOrElse(selectionAnimationSpeed) { selectionSpeedOptions[1] }, linkAlias = "selectionAnimationSpeed"))
         items.add(uCheck(AppearanceItem.CUSTOM_THEMES, getString(R.string.CustomChatThemes), customThemes, linkAlias = "customThemes"))
         items.add(UItem.asShadow(getString(R.string.CustomChatThemesInfo)))
 
@@ -335,6 +345,10 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.NEW_CHAT_HEADER_STYLE, AppearanceItem.NEW_NAVIGATION_BAR_STYLE, AppearanceItem.NEW_FAB_STYLE,
             AppearanceItem.NEW_PROFILE_ACTIONS_STYLE, AppearanceItem.NEW_PLAYER_STYLE -> md3Styles.onClick(item)
             AppearanceItem.GOOEY_AVATAR_ANIMATION -> toggleBooleanSettingAndRefresh(item) { gooeyAvatarAnimation = it }
+            AppearanceItem.SELECTION_ANIMATION_SPEED ->
+                showListDialog(item, selectionSpeedOptions, getString(R.string.WgSelectionSpeed), selectionAnimationSpeed) { i ->
+                    selectionAnimationSpeed = i
+                }
             AppearanceItem.CUSTOM_THEMES -> toggleBooleanSettingAndRefresh(item) { customThemes = it }
             AppearanceItem.FORCE_SNOW -> {
                 toggleBooleanSettingAndRefresh(item) { forceSnow = it }

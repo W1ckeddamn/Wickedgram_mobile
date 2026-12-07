@@ -230,6 +230,7 @@ var disableUnarchiveSwipe by BooleanPref(true, stealthValue = false)
 var doNotUseProxy by IntegerPref(0)
 var confirmCalls by BooleanPref(false, stealthValue = false)
 var cleanUrls by BooleanPref(false, stealthValue = false)
+var fixSocialLinks by BooleanPref(false, stealthValue = false)
 
 fun isProxyDisabledOn(condition: ProxyDisableCondition) = (doNotUseProxy and condition.flag) != 0
 
@@ -299,6 +300,7 @@ var tabletMode by IntegerPref(0)
 var tabletLeftFraction by FloatPref(0.35f)
 var useSystemFonts by BooleanPref(true, stealthValue = false)
 var gooeyAvatarAnimation by BooleanPref(true, stealthValue = false)
+var selectionAnimationSpeed by IntegerPref(1, stealthValue = 1)
 var customThemes by BooleanPref(true, stealthValue = false)
 var predictiveBackIntensity by FloatPref(1.0f)
 var transitionAnimation by EnumPref(TransitionAnimation.SPRING, stealthValue = TransitionAnimation.DEFAULT)
@@ -337,6 +339,10 @@ var swipeActions by StringPref(DoubleTapUtils.ACTION_REPLY.toString(), stealthVa
 var swipeActionsLoop by BooleanPref(false, stealthValue = false)
 var swipeActionsReversed by BooleanPref(false, stealthValue = false)
 var bottomButton by IntegerPref(2, stealthValue = 0)
+var chatPageUpButton by BooleanPref(false, stealthValue = false)
+var silentSendByDefault by BooleanPref(false, stealthValue = false)
+var showCopyMarkdownButton by BooleanPref(true, stealthValue = false)
+var showPrettyJsonButton by BooleanPref(true, stealthValue = false)
 var widePostsInFeed by BooleanPref(true)
 var widePostsInChannels by BooleanPref(false, stealthValue = false)
 var telegramAiEditor by BooleanPref(true)
@@ -671,6 +677,12 @@ private fun applyStealthStockDefaults() {
     showReportButton = false
     showGenerateButton = false
     showDetailsButton = false
+    showCopyMarkdownButton = true
+    showPrettyJsonButton = true
+    fixSocialLinks = false
+    silentSendByDefault = false
+    chatPageUpButton = false
+    selectionAnimationSpeed = 1
     quickAdminShortcuts = false
     hideKeyboardOnScroll = false
     playerRhythmBackground = false
