@@ -74,6 +74,8 @@ object NowPlayingController {
 
     @JvmStatic
     fun isSeparateStylesSupported(): Boolean {
+        // Hidden build looks like stock Telegram: saved music is the plain pill under the avatar, never the extended card.
+        if (com.exteragram.messenger.utils.StealthMode.isMasked()) return true
         return forceCompactSavedMusic || RemoteUtils.getBooleanConfigValue(
             RemoteUtils.SEPARATE_MUSIC_STYLES,
             false
