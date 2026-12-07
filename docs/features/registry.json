@@ -344,6 +344,13 @@
           "result": "pass",
           "revision": "HEAD",
           "detail": "Added UI23 controls; Android CI pending."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -406,7 +413,15 @@
         "При включённой опции hideStoriesProfile индикатор и кольцо историй в профиле скрыты, не конфликтуя с hideStories.",
         "При отключённых hideStories и hideStoriesProfile отображение историй в профиле работает как в базовом клиенте."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись."
     },
@@ -449,7 +464,15 @@
         "При включённой опции hideStoriesPosting скрыты кнопка floatingButtonStories, подсказки публикации, пункты AddStory и нижняя кнопка публикации в своём профиле.",
         "При отключённой опции публикация историй доступна как в базовом клиенте."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись."
     },
@@ -731,7 +754,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Реализовано поверх Telegraher; требуется проверка отображения на устройстве."
     },
@@ -762,6 +793,13 @@
           "result": "pass",
           "revision": "HEAD",
           "detail": "Batch1TextTest passed (computeSelectionDelta); Android CI pending."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -1054,7 +1092,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Часть меню уже работает; открытие по тапу на подпись edited оставлено в очереди Пакета 6."
     },
@@ -1106,7 +1152,15 @@
         "При отключённой опции пересылка использует явный выбор пользователя (с автором или без).",
         "При включённой опции пересылка из чата и ShareAlert по умолчанию скрывает отправителя."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись."
     },
@@ -1137,6 +1191,13 @@
           "result": "pass",
           "revision": "HEAD",
           "detail": "Batch1TextTest passed (ChatSendPolicy); Android CI pending."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -1171,7 +1232,15 @@
         "При отключённой опции стикер отправляется сразу по нажатию.",
         "При включённой опции перед отправкой стикера показывается диалог подтверждения; отмена отменяет отправку."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись."
     },
@@ -1204,7 +1273,15 @@
         "При отключённой опции GIF отправляется сразу по нажатию.",
         "При включённой опции перед отправкой GIF показывается диалог подтверждения; отмена отменяет отправку."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись."
     },
@@ -1361,6 +1438,13 @@
           "result": "pass",
           "revision": "HEAD",
           "detail": "Batch1TextTest passed (MessageMarkdownFormatter); Android CI pending."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -1393,6 +1477,13 @@
           "result": "pass",
           "revision": "HEAD",
           "detail": "Batch1TextTest passed (JsonPrettyPrinter); Android CI pending."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -1472,6 +1563,13 @@
           "result": "pass",
           "revision": "HEAD",
           "detail": "Batch1TextTest passed (SocialLinkFixer + offset shifts); Android CI pending."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -1517,6 +1615,13 @@
           "result": "pass",
           "revision": "4259c18f17b58b64bcc3dbd4b4e68035807c2b7a+easy-ports",
           "detail": "Tools/test-url-cleaner.sh (JDK 17.0.21.1+2): UrlCleaner: 12 assertions passed"
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -1630,6 +1735,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: 23 behavioral assertions passed on JDK 17; runtime purge awaits device check."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -1944,7 +2056,15 @@
         "При отключённой опции confirmCalls голосовой и видеозвонок запускаются без окна подтверждения.",
         "При включённой опции confirmCalls перед голосовым и видеозвонком показывается диалог подтверждения; отмена не начинает вызов."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Портировано в codex/easy-ports; Android Gradle сборка и проверка на устройстве ещё не выполнялись. Зависимость от отсутствующего Streamer mode исключена."
     },
@@ -2018,7 +2138,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Обход клиентских ограничений и уведомлений о скриншоте; поведение на реальном устройстве требует ручной проверки."
     },
@@ -2048,7 +2176,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Требуется проверка на устройстве для обычных и секретных чатов."
     },
@@ -2078,7 +2214,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Требуется проверка сохранения фото, видео и .enc-кэша на реальном устройстве."
     },
@@ -2108,7 +2252,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Требуется ручная проверка съёмки скриншота в SecretMediaViewer на устройстве."
     },
@@ -2161,7 +2313,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Реализовано; ожидает прогона host-тестов (Tools/test-batch2-media.sh), сборки APK в CI и проверки на устройстве."
     },
@@ -2191,7 +2351,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Требуется визуальная проверка перемешивания PIN-клавиатуры на устройстве."
     },
@@ -2226,7 +2394,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Требуется проверка 4- и 16-значного PIN на устройстве."
     },
@@ -2251,7 +2427,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Запрещает совпадение duress-кода с основным паролем; требуется проверка на устройстве."
     },
@@ -2276,7 +2460,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Деструктивное поведение: обязательно перепроверить на тестовом устройстве."
     },
@@ -2306,7 +2498,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Требуется проверка счётчика ошибок на тестовом устройстве."
     },
@@ -2336,7 +2536,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Требуется проверка Toast на реальном устройстве."
     },
@@ -2382,7 +2590,15 @@
       "acceptance": [
         "При включённой опции экран PIN принимает только ручной ввод кода без разблокировки по отпечатку/биометрии."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [
         "PIN01",
         "PIN02"
@@ -2537,7 +2753,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Защита окна через FLAG_SECURE; проверка на физическом устройстве выполняется после сборки APK."
     },
@@ -2579,6 +2803,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: 23 policy & rotation assertions passed on JDK 17."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2613,6 +2844,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; UI badge rendering awaits device test."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2642,6 +2880,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: EditDiffModel disambiguation & change checks passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2671,6 +2916,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: per-media type assertions passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2700,6 +2952,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: preset policies verified."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2729,6 +2988,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: chat scopes & archived check passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2758,6 +3024,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: bot isolation assertion passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2787,6 +3060,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; background sync awaits device verification."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2816,6 +3096,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; runtime check awaits APK test."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2845,6 +3132,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: Wi-Fi & size limit guards passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2874,6 +3168,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: archive & channel comments assertions passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2903,6 +3204,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: TTL and GB quota eviction preserves neverExpire."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2932,6 +3240,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: per-chat override precedence verified."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2961,6 +3276,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; UI verification awaits APK check."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -2990,6 +3312,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; gallery UI awaits APK test."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3019,6 +3348,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; UI verification awaits APK check."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3048,6 +3384,13 @@
           "result": "pass",
           "revision": "91eacb8a7",
           "detail": "VaultCoreTest passed; UI multi-select awaits device verification."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3077,6 +3420,13 @@
           "result": "pass",
           "revision": "91eacb8a7",
           "detail": "VaultCoreTest passed; file intents await device verification."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3106,6 +3456,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; purge tested in Android runtime later."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3135,6 +3492,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; network scan awaits APK check."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3164,6 +3528,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; filesystem verification awaits APK."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3193,6 +3564,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; FileLoader resolution awaits device test."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3222,6 +3600,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; reply & secret paths await device test."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3251,6 +3636,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; ZIP share intent awaits device check."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3280,6 +3672,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: rotation logic assertions passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3309,6 +3708,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; SQLite prune awaits device test."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3338,6 +3744,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest: 25 behavioral assertions on ActivityLogModel/ProfileChangeModel/LogsCodec passed on JDK 17."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3367,6 +3780,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest: typing 6s window & reaction single-event rules passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3396,6 +3816,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest: midnight clipping & no double-count verified."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3425,6 +3852,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest: session duration and today tally assertions passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3454,6 +3888,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest passed; UI verification awaits APK build."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3483,6 +3924,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest passed; notification delivery awaits device verification."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3512,6 +3960,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest passed; UI verification awaits APK build."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3541,6 +3996,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest passed; read-date runtime behavior awaits device check."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3570,6 +4032,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest: JSON roundtrip for group read dates passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3599,6 +4068,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest: ProfileChangeModel normalization & diff assertions passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3628,6 +4104,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest passed; file capture awaits device verification."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3657,6 +4140,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest passed; UI verification awaits APK build."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3686,6 +4176,13 @@
           "result": "pass",
           "revision": "9c0fd6cec",
           "detail": "LogsCoreTest: LRU eviction & serialization roundtrip passed."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3883,6 +4380,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3912,6 +4416,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3941,6 +4452,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3970,6 +4488,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -3999,6 +4524,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -4028,6 +4560,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -4057,6 +4596,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -4086,6 +4632,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -4115,6 +4668,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -4144,6 +4704,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -4173,6 +4740,13 @@
           "result": "pass",
           "revision": "b52d61849",
           "detail": "bash Tools/test-automation.sh: 18 behavioral assertions passed (ContentFilterPolicy, AntiSpamPolicy, AutomationRuleModel, DeduplicationWindow)."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -4241,7 +4815,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Реализовано; ожидает сборки APK в CI и проверки на реальной камере устройства."
     },
@@ -4373,7 +4955,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Реализовано; ожидает сборки APK в CI и проверки записи кружка на устройстве."
     },
@@ -4459,7 +5049,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Требуется проверка отправки фото в 4K (3840px) на устройстве."
     },
@@ -4484,7 +5082,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Реализовано; ожидает прогона host-тестов (Tools/test-batch2-media.sh), сборки APK в CI и проверки на устройстве."
     },
@@ -4590,7 +5196,15 @@
       "acceptance": [
         "При включённой настройке создать, переименовать и удалить локальный плейлист в современном и классическом плеере."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [
         "MUS04",
         "MUS05",
@@ -4618,7 +5232,15 @@
         "Один и тот же трек не добавляется повторно; одинаковый message ID в разных диалогах допустим.",
         "Недоступная выбранная строка не подменяется соседним треком."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [
         "MUS03",
         "MUS05",
@@ -4646,7 +5268,15 @@
         "После перезапуска сохранить названия, порядок и состав; слот другого владельца не раскрывает старую библиотеку.",
         "Backup/restore принимает только библиотеку активного владельца; reset опции не удаляет плейлисты."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [
         "MUS03",
         "MUS04",
@@ -4674,7 +5304,15 @@
         "Открыть с выбранного трека; при том же текущем треке заменить очередь без сброса позиции.",
         "Проверить shuffle/reverse/repeat и возврат в обычную/профильную очередь."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [
         "MUS03",
         "MUS04",
@@ -4702,7 +5340,15 @@
         "По умолчанию меню плейлистов скрыто; включение/выключение сохраняется после restart/backup/reset.",
         "Выключение скрывает действия, сохраняя библиотеку и текущее воспроизведение."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [
         "MUS03",
         "MUS04",
@@ -4760,7 +5406,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Реализовано; ожидает прогона host-тестов (Tools/test-batch2-media.sh), сборки APK в CI и проверки на устройстве."
     },
@@ -5636,7 +6290,15 @@
       "acceptance": [
         "При входе по номеру с APP_ID == 4 не возникает API_ID_PUBLISHED_FLOOD и сессия успешно авторизуется."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [
         "SYS17",
         "SYS18"
@@ -5720,7 +6382,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Оставшийся ярлык Streamer отложен до реализации Streamer Mode."
     },
@@ -5768,7 +6438,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Реализовано как изолированное действие в Прочее (скрыто в заблокированном stealth-режиме вместе с меню настроек)."
     },
@@ -5798,7 +6476,15 @@
         }
       ],
       "acceptance": [],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Реализовано; ожидает прогона host-тестов (Tools/test-batch2-media.sh), сборки APK в CI и проверки на устройстве."
     },
@@ -5862,7 +6548,15 @@
       "acceptance": [
         "Манифест собранного APK содержит allowBackup=false без BackupAgent; локальный экспорт настроек в файл продолжает работать."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [
         "SET04"
       ],
@@ -5891,7 +6585,15 @@
       "acceptance": [
         "Приложение запускается и получает уведомления без google-services.json и без отправки аналитики/крашей в Firebase."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [
         "SYS04"
       ],
@@ -5925,7 +6627,15 @@
       "acceptance": [
         "Можно войти в дополнительный слот аккаунта тем же номером телефона без блокировки UI."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [
         "SYS01"
       ],
@@ -5949,7 +6659,15 @@
       "acceptance": [
         "Отправка файлов, медиа и работа контактов не падают на Android 16/17 и GrapheneOS."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        }
+      ],
       "related_ids": [],
       "notes": "Требуется проверка выбора и отправки документов на Android 16/17 / GrapheneOS."
     },
@@ -6061,6 +6779,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest: override precedence verified."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
@@ -6104,6 +6829,13 @@
           "result": "pass",
           "revision": "89f9f87b4",
           "detail": "VaultCoreTest passed; ExportController HTML/JSON output awaits APK test."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
+          "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
         }
       ],
       "related_ids": [],
