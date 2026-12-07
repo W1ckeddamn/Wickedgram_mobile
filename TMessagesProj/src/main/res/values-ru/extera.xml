@@ -1723,6 +1723,9 @@
     <string name="WgStealthChangePin">Сменить PIN доступа</string>
     <string name="WgStealthAutoLock">Скрывать при сворачивании</string>
     <string name="WgStealthAutoLockInfo">Возвращаться к обычному виду, как только приложение уходит с экрана. Выключите, чтобы скрывать только вручную.</string>
+    <string name="WgExteraServerHeader">Сервер exteraGram</string>
+    <string name="WgExteraServer">Значки и «сейчас играет»</string>
+    <string name="WgExteraServerInfo">Загружает значки exteraGram и то, что слушают контакты, с api.exteragram.app. Сервер узнаёт, чьи профили вы открываете. По умолчанию выключено.</string>
     <string name="WgBypassContentProtection">Обход запрета копирования и сохранения</string>
     <string name="WgBypassContentProtectionInfo">Разрешает копирование текста/кода, пересылку, сохранение медиа и скриншоты в закрытых каналах, чатах и историях.</string>
     <string name="WgAntiScreenshotNotify">Скрывать уведомления о скриншоте</string>

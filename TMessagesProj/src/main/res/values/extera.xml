@@ -1769,6 +1769,9 @@
     <string name="WgStealthChangePin">Change access PIN</string>
     <string name="WgStealthAutoLock">Hide when minimized</string>
     <string name="WgStealthAutoLockInfo">Return to the plain look as soon as the app leaves the screen. Turn off to hide only manually.</string>
+    <string name="WgExteraServerHeader">exteraGram server</string>
+    <string name="WgExteraServer">Badges and now playing</string>
+    <string name="WgExteraServerInfo">Loads exteraGram badges and what contacts are playing from api.exteragram.app. The server learns which profiles you open. Off by default.</string>
     <string name="WgBypassContentProtection">Bypass Save &amp; Copy Restrictions</string>
     <string name="WgBypassContentProtectionInfo">Allow saving, forwarding, copying text/code, and taking screenshots in protected chats, channels, stories, and secret media.</string>
     <string name="WgAntiScreenshotNotify">Hide Screenshot Notifications</string>

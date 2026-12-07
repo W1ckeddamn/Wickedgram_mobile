@@ -44,6 +44,7 @@ class OtherPreferencesActivity : BasePreferencesActivity() {
     enum class OtherItem {
         CRASHLYTICS,
         ANALYTICS,
+        EXTERA_SERVER,
         EXPORT_SETTINGS,
         EXPORT_DATA,
         RESET_SETTINGS,
@@ -60,6 +61,10 @@ class OtherPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(OtherItem.CRASHLYTICS, "Crashlytics", useGoogleCrashlytics, icon = R.drawable.msg_report, linkAlias = "crashlytics"))
         items.add(uCheck(OtherItem.ANALYTICS, "Analytics", useGoogleAnalytics, icon = R.drawable.msg_data, linkAlias = "analytics"))
         items.add(UItem.asShadow(getString(R.string.AnalyticsInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.WgExteraServerHeader)))
+        items.add(uCheck(OtherItem.EXTERA_SERVER, getString(R.string.WgExteraServer), exteraServerRequests, icon = R.drawable.msg_info, linkAlias = "exteraServer"))
+        items.add(UItem.asShadow(getString(R.string.WgExteraServerInfo)))
 
         items.add(uButton(OtherItem.EXPORT_DATA, getString(R.string.ExportData), R.drawable.msg_archive, linkAlias = "exportData"))
         items.add(uButton(OtherItem.EXPORT_SETTINGS, getString(R.string.ExportSettings), R.drawable.msg_settings, linkAlias = "exportSettings"))
@@ -82,6 +87,7 @@ class OtherPreferencesActivity : BasePreferencesActivity() {
                 toggleBooleanSettingAndRefresh(item) { useGoogleAnalytics = it }
                 handleAnalyticsClick()
             }
+            OtherItem.EXTERA_SERVER -> toggleBooleanSettingAndRefresh(item) { exteraServerRequests = it }
             OtherItem.RESET_SETTINGS -> handleResetSettingsClick()
             OtherItem.KILL_APP -> {
                 parentActivity?.finishAndRemoveTask()

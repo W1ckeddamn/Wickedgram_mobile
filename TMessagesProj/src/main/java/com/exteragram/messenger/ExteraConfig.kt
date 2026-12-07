@@ -417,6 +417,9 @@ var messageExportTime by BooleanPref(true)
 // Other
 var useGoogleCrashlytics by BooleanPref(BuildVars.isBetaApp())
 var useGoogleAnalytics by BooleanPref(false)
+
+/** Opt-in: badges and "now playing" fetched from the exteraGram server reveal which profiles you open. */
+var exteraServerRequests by BooleanPref(false)
 var enableAdBlock by BooleanPref(true)
 
 // Data export
@@ -689,6 +692,7 @@ private fun applyStealthStockDefaults() {
     showPrettyJsonButton = true
     fixSocialLinks = false
     silentSendByDefault = false
+    exteraServerRequests = false
     chatPageUpButton = false
     selectionAnimationSpeed = 1
     quickAdminShortcuts = false
