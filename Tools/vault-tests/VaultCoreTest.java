@@ -33,6 +33,12 @@ public final class VaultCoreTest {
 
         smart.archiveChannelComments = true;
         check(VaultPolicy.isAntiDeleteActive(smart, null, ChatKind.CHANNEL, false, true), true, "Channel comments included when enabled");
+        check(VaultPolicy.canVaultMedia(smart, null, ChatKind.GROUP, MediaKind.PHOTO, 1024L, false, true, true), true, "Channel comments media vaulted when enabled");
+
+        PolicyConfig dmsOnly = VaultPolicy.configForPreset(VaultPolicy.PRESET_DMS_ONLY);
+        dmsOnly.archiveChannelComments = true;
+        check(VaultPolicy.isAntiDeleteActive(dmsOnly, null, ChatKind.GROUP, false, true), true, "Channel comments work even when scopeGroups is off");
+        check(VaultPolicy.canVaultMedia(dmsOnly, null, ChatKind.GROUP, MediaKind.PHOTO, 1024L, false, true, true), true, "Channel comments media work when scopeGroups is off");
     }
 
     private static void testOverridesAndWifiAndSize() {

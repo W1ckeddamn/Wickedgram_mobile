@@ -1626,6 +1626,7 @@
     <string name="WgDeletedMarkColor">Цвет метки удаления</string>
     <string name="WgDeletedMarkColorTheme">В цвет темы чата</string>
     <string name="WgDeletedMarkColorRed">Красная метка</string>
+    <string name="WgDeletedMarkOpacity">Прозрачность метки удаления</string>
     <string name="WgVaultScopesHeader">Области сохранения</string>
     <string name="WgVaultScopeDms">Личные чаты</string>
     <string name="WgVaultScopeGroups">Группы и супергруппы</string>
@@ -1687,6 +1688,17 @@
     <string name="WgVaultTabFiles">Файлы</string>
     <string name="WgVaultEmpty">В хранилище Vault пока пусто.</string>
     <string name="WgVaultGoToMessage">Показать в чате</string>
+    <string name="WgVaultSelect">Выбрать файлы</string>
+    <string name="WgVaultSelectAll">Выбрать всё</string>
+    <string name="WgVaultDetails">Свойства файла</string>
+    <string name="WgVaultOpenWith">Открыть с помощью…</string>
+    <string name="WgVaultNoExternalApp">Не найдено приложение для открытия файла.</string>
+    <string name="WgVaultBatchSaved">Сохранено в галерею: %1$d</string>
+    <string name="WgVaultBatchDeleteConfirm">Удалить выбранные файлы (%1$d) из Vault?</string>
+    <string name="WgVaultDetailsBody">Файл: %1$s\nТип: %2$s\nРазмер: %3$s\nДата: %4$s\nЧат: %5$s (%6$d)\nID сообщения: %7$d\nПуть: %8$s</string>
+    <string name="WgVaultCopyPath">Копировать путь</string>
+    <string name="WgVaultPathCopied">Путь скопирован</string>
+    <string name="WgVaultShortcut">Медиа-хранилище Vault</string>
     <string name="WgVaultDashboardCleanupBtn">Очистка</string>
     <string name="WgVaultDashboardUsed">Занято: %1$s</string>
     <string name="WgStealthUnlocked">Расширенные функции открыты на эту сессию</string>

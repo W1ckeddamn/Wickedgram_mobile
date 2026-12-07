@@ -21650,18 +21650,49 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
             }
             if (clearHistoryMessagesFinal != null) {
+                com.exteragram.messenger.vault.VaultPreferences vaultPrefs = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount);
+                com.exteragram.messenger.vault.VaultManager vaultMgr = com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount);
+                long nowSec = System.currentTimeMillis() / 1000L;
                 for (int a = 0, size = clearHistoryMessagesFinal.size(); a < size; a++) {
                     long key = clearHistoryMessagesFinal.keyAt(a);
                     int id = clearHistoryMessagesFinal.valueAt(a);
                     long did = -key;
-                    getNotificationCenter().postNotificationName(NotificationCenter.historyCleared, did, id);
-                    ArrayList<MessageObject> objs = dialogMessage.get(did);
-                    if (objs != null) {
-                        for (int i = 0; i < objs.size(); ++i) {
-                            MessageObject obj = objs.get(i);
-                            if (obj != null && obj.getId() <= id) {
-                                obj.deleted = true;
-                                break;
+                    long vaultDid = key < 0 ? key : did;
+                    if (vaultPrefs.isChatAntiDelete(vaultDid)) {
+                        ArrayList<MessageObject> objs = dialogMessage.get(vaultDid);
+                        if (objs != null) {
+                            for (int i = 0; i < objs.size(); ++i) {
+                                MessageObject obj = objs.get(i);
+                                if (obj != null && obj.getId() <= id) {
+                                    vaultMgr.markDeletedInCache(vaultDid, obj.getId(), nowSec);
+                                    vaultMgr.isolateMediaForMessage(obj);
+                                }
+                            }
+                        }
+                        if (vaultPrefs.shouldKeepDeletedVisibleInChat(vaultDid)) {
+                            updateMask |= UPDATE_MASK_CHAT;
+                        } else {
+                            getNotificationCenter().postNotificationName(NotificationCenter.historyCleared, did, id);
+                            if (objs != null) {
+                                for (int i = 0; i < objs.size(); ++i) {
+                                    MessageObject obj = objs.get(i);
+                                    if (obj != null && obj.getId() <= id) {
+                                        obj.deleted = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        getNotificationCenter().postNotificationName(NotificationCenter.historyCleared, did, id);
+                        ArrayList<MessageObject> objs = dialogMessage.get(did);
+                        if (objs != null) {
+                            for (int i = 0; i < objs.size(); ++i) {
+                                MessageObject obj = objs.get(i);
+                                if (obj != null && obj.getId() <= id) {
+                                    obj.deleted = true;
+                                    break;
+                                }
                             }
                         }
                     }
@@ -21739,13 +21770,25 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         }
         if (clearHistoryMessages != null) {
+            com.exteragram.messenger.vault.VaultPreferences vaultPrefs = com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount);
             for (int a = 0, size = clearHistoryMessages.size(); a < size; a++) {
                 long key = clearHistoryMessages.keyAt(a);
                 int id = clearHistoryMessages.valueAt(a);
-                getMessagesStorage().getStorageQueue().postRunnable(() -> {
-                    ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, id, false, true);
-                    getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, new ArrayList<>(), dialogIds);
-                });
+                long vaultDid = key < 0 ? key : -key;
+                if (vaultPrefs.isChatAntiDelete(vaultDid)) {
+                    boolean keepVisible = vaultPrefs.shouldKeepDeletedVisibleInChat(vaultDid);
+                    getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                        ArrayList<Long> dialogIds = getMessagesStorage().markWickedgramMessagesDeletedUpTo(vaultDid, id);
+                        if (!keepVisible) {
+                            getMessagesStorage().updateDialogsWithDeletedMessages(vaultDid, 0, new ArrayList<>(), dialogIds);
+                        }
+                    });
+                } else {
+                    getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                        ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, id, false, true);
+                        getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, new ArrayList<>(), dialogIds);
+                    });
+                }
             }
         }
         if (tasks != null) {

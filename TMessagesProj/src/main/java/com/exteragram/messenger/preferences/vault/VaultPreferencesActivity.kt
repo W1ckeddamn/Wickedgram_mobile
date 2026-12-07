@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.FileProvider
 import androidx.core.graphics.ColorUtils
+import kotlin.math.roundToInt
 import com.exteragram.messenger.*
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import com.exteragram.messenger.vault.BackgroundArchiver
@@ -54,6 +55,7 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
         HIGHLIGHT_DELETED,
         DELETED_ICON,
         DELETED_COLOR,
+        DELETED_OPACITY,
         SCOPE_DMS,
         SCOPE_GROUPS,
         SCOPE_CHANNELS,
@@ -408,6 +410,8 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
         if (highlightDeletedMessages) {
             items.add(uButton(VaultItem.DELETED_ICON, getString(R.string.WgDeletedMarkIcon), R.drawable.msg_delete, value = iconLabels.getOrElse(deletedMarkIcon) { iconLabels[0] }, linkAlias = "deletedMarkIcon"))
             items.add(uButton(VaultItem.DELETED_COLOR, getString(R.string.WgDeletedMarkColor), R.drawable.msg_photoeditor, value = colorLabels.getOrElse(deletedMarkColor) { colorLabels[0] }, linkAlias = "deletedMarkColor"))
+            val opacityPercent = ((deletedMarkAlpha.coerceIn(25, 255) * 100f) / 255f).roundToInt()
+            items.add(uButton(VaultItem.DELETED_OPACITY, getString(R.string.WgDeletedMarkOpacity), R.drawable.msg_stats, value = "$opacityPercent%", linkAlias = "deletedMarkAlpha"))
         }
         items.add(UItem.asShadow())
 
@@ -511,6 +515,17 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
                     .setTitle(getString(R.string.WgDeletedMarkColor))
                     .setItems(labels) { _, which ->
                         deletedMarkColor = which
+                        listView.adapter?.update(true)
+                    }
+                    .show()
+            }
+            VaultItem.DELETED_OPACITY -> {
+                val alphaVals = intArrayOf(255, 191, 128, 64)
+                val labels = arrayOf<CharSequence>("100%", "75%", "50%", "25%")
+                AlertDialog.Builder(act, resourceProvider)
+                    .setTitle(getString(R.string.WgDeletedMarkOpacity))
+                    .setItems(labels) { _, which ->
+                        deletedMarkAlpha = alphaVals[which]
                         listView.adapter?.update(true)
                     }
                     .show()

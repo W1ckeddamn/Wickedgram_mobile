@@ -20024,6 +20024,61 @@ public class MessagesStorage extends BaseController {
         }
     }
 
+    public ArrayList<Long> markWickedgramMessagesDeletedUpTo(long dialogId, int maxId) {
+        ArrayList<Long> dialogsToUpdate = new ArrayList<>();
+        if (database == null || dialogId == 0L || maxId <= 0) {
+            return dialogsToUpdate;
+        }
+        long owner = getWickedgramOwnerId();
+        long now = System.currentTimeMillis() / 1000L;
+        com.exteragram.messenger.vault.VaultManager vault = com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount);
+        SQLiteCursor cursor = null;
+        SQLitePreparedStatement ins = null;
+        try {
+            cursor = database.queryFinalized("SELECT mid, data FROM messages_v2 WHERE uid = ? AND mid <= ?", dialogId, maxId);
+            ins = database.executeFast("INSERT OR REPLACE INTO wg_message_deletions VALUES(?, ?, ?, ?);");
+            while (cursor.next()) {
+                int mid = cursor.intValue(0);
+                if (vault.isUserInitiatedDelete(dialogId, mid)) {
+                    continue;
+                }
+                ins.requery();
+                ins.bindLong(1, owner);
+                ins.bindInteger(2, mid);
+                ins.bindLong(3, dialogId);
+                ins.bindLong(4, now);
+                ins.step();
+                vault.markDeletedInCache(dialogId, mid, now);
+                if (!dialogsToUpdate.contains(dialogId)) {
+                    dialogsToUpdate.add(dialogId);
+                }
+                NativeByteBuffer data = cursor.byteBufferValue(1);
+                if (data != null) {
+                    try {
+                        TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                        if (message != null) {
+                            message.readAttachPath(data, getUserConfig().clientUserId);
+                            if (message.ttl > 0 || DialogObject.isEncryptedDialog(dialogId)) {
+                                vault.archiveSecretMediaSync(message);
+                            }
+                            vault.isolateMediaForMessage(new MessageObject(currentAccount, message, false, false));
+                        }
+                    } catch (Exception e) {
+                        FileLog.e(e);
+                    } finally {
+                        data.reuse();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        } finally {
+            if (ins != null) ins.dispose();
+            if (cursor != null) cursor.dispose();
+        }
+        return dialogsToUpdate;
+    }
+
     public ArrayList<Long> markWickedgramMessagesIsDeleted(long dialogId, java.util.List<Integer> messages, boolean useQueue) {
         if (messages == null || messages.isEmpty()) {
             return new ArrayList<>();
@@ -20400,6 +20455,25 @@ public class MessagesStorage extends BaseController {
     public void deleteWickedgramMessagePermanently(int mid, long uid) {
         long owner = getWickedgramOwnerId();
         storageQueue.postRunnable(() -> {
+            SQLiteCursor pathCursor = null;
+            try {
+                if (database != null) {
+                    pathCursor = database.queryFinalized("SELECT vault_path FROM wg_vault WHERE owner_id = ? AND mid = ? AND uid = ?;", owner, mid, uid);
+                    while (pathCursor.next()) {
+                        String vp = pathCursor.stringValue(0);
+                        if (!TextUtils.isEmpty(vp)) {
+                            File vf = new File(vp);
+                            if (vf.exists()) {
+                                vf.delete();
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                checkSQLException(e);
+            } finally {
+                if (pathCursor != null) pathCursor.dispose();
+            }
             String[] sqls = {
                     "DELETE FROM wg_message_deletions WHERE owner_id = ? AND mid = ? AND uid = ?;",
                     "DELETE FROM wg_message_edits WHERE owner_id = ? AND mid = ? AND uid = ?;",

@@ -1672,6 +1672,7 @@
     <string name="WgDeletedMarkColor">Deletion Mark Color</string>
     <string name="WgDeletedMarkColorTheme">Match Chat Theme</string>
     <string name="WgDeletedMarkColorRed">Red Highlight</string>
+    <string name="WgDeletedMarkOpacity">Deletion Mark Opacity</string>
     <string name="WgVaultScopesHeader">Chat Scopes</string>
     <string name="WgVaultScopeDms">Private Chats</string>
     <string name="WgVaultScopeGroups">Groups &amp; Supergroups</string>
@@ -1733,6 +1734,17 @@
     <string name="WgVaultTabFiles">Files</string>
     <string name="WgVaultEmpty">No isolated media files found.</string>
     <string name="WgVaultGoToMessage">Show in Chat</string>
+    <string name="WgVaultSelect">Select Items</string>
+    <string name="WgVaultSelectAll">Select All</string>
+    <string name="WgVaultDetails">File Details</string>
+    <string name="WgVaultOpenWith">Open With…</string>
+    <string name="WgVaultNoExternalApp">No app installed to open this file.</string>
+    <string name="WgVaultBatchSaved">Saved to gallery: %1$d</string>
+    <string name="WgVaultBatchDeleteConfirm">Delete %1$d selected files from Vault?</string>
+    <string name="WgVaultDetailsBody">File: %1$s\nType: %2$s\nSize: %3$s\nDate: %4$s\nChat: %5$s (%6$d)\nMessage ID: %7$d\nPath: %8$s</string>
+    <string name="WgVaultCopyPath">Copy Path</string>
+    <string name="WgVaultPathCopied">Path copied</string>
+    <string name="WgVaultShortcut">Media Vault</string>
     <string name="WgVaultDashboardCleanupBtn">Cleanup</string>
     <string name="WgVaultDashboardUsed">%1$s used</string>
     <string name="WgStealthUnlocked">Extended features unlocked for this session</string>

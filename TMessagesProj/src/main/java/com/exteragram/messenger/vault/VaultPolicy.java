@@ -208,7 +208,7 @@ public final class VaultPolicy {
             }
             boolean inChatScope = switch (kind) {
                 case DM, BOT -> cfg.scopeDms;
-                case GROUP -> cfg.scopeGroups;
+                case GROUP -> cfg.scopeGroups || (isChannelComment && cfg.archiveChannelComments);
                 case CHANNEL -> cfg.scopeChannels || (isChannelComment && cfg.archiveChannelComments);
             };
             if (!inChatScope) {

@@ -228,6 +228,31 @@ public final class VaultPreferences {
         return VaultPolicy.MediaKind.NONE;
     }
 
+    public boolean isChannelComment(long dialogId, TLRPC.Message message) {
+        if (dialogId >= 0L || DialogObject.isEncryptedDialog(dialogId)) {
+            return false;
+        }
+        TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
+        if (chat == null || !chat.megagroup) {
+            return false;
+        }
+        TLRPC.ChatFull full = MessagesController.getInstance(currentAccount).getChatFull(chat.id);
+        if (full != null && full.linked_chat_id != 0L) {
+            return true;
+        }
+        if (message != null) {
+            if (message.reply_to != null && message.reply_to.reply_to_top_id != 0 && !chat.forum) {
+                return true;
+            }
+            if (message.from_id instanceof TLRPC.TL_peerChannel
+                    && message.fwd_from != null
+                    && message.fwd_from.channel_post != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean isChatAntiDelete(long dialogId) {
         if (dialogId == 0L) {
             return false;
@@ -236,7 +261,8 @@ public final class VaultPreferences {
         VaultPolicy.ChatOverride override = getChatOverride(dialogId);
         VaultPolicy.ChatKind kind = resolveChatKind(dialogId, null);
         boolean archived = isDialogArchived(dialogId);
-        return VaultPolicy.isAntiDeleteActive(cfg, override, kind, archived, false);
+        boolean comment = isChannelComment(dialogId, null);
+        return VaultPolicy.isAntiDeleteActive(cfg, override, kind, archived, comment);
     }
 
     public boolean shouldKeepDeletedVisibleInChat(long dialogId) {
@@ -261,9 +287,10 @@ public final class VaultPreferences {
         VaultPolicy.ChatKind kind = resolveChatKind(dialogId, message);
         VaultPolicy.MediaKind media = resolveMediaKind(message);
         boolean archived = isDialogArchived(dialogId);
+        boolean comment = isChannelComment(dialogId, message);
         boolean wifi = ApplicationLoader.getAutodownloadNetworkType() == StatsController.TYPE_WIFI;
         MessageObject obj = new MessageObject(currentAccount, message, false, false);
         long size = obj.getSize();
-        return VaultPolicy.canVaultMedia(cfg, override, kind, media, size, archived, false, wifi);
+        return VaultPolicy.canVaultMedia(cfg, override, kind, media, size, archived, comment, wifi);
     }
 }

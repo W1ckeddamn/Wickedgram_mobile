@@ -2454,18 +2454,23 @@
       "title": "Метка удаления: вид, цвет, прозрачность",
       "area": "Vault и архивирование",
       "parity": "present",
-      "parity_note": "Отрисовка настраиваемого значка удаления (корзина/крестик/глаз, цвет, прозрачность) в ChatMessageCell.",
+      "parity_note": "Инлайн-значок удалённого сообщения у времени в ChatMessageCell с настройками стиля, цвета и прозрачности в VaultPreferencesActivity.",
       "target_revision": "89f9f87b4",
       "readiness": "in_progress",
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java",
-          "symbol": "wgDeletedBadgeDrawable",
-          "summary": "Значок удалённого сообщения у времени с настройками стиля, цвета и прозрачности."
+          "symbol": "measureTime",
+          "summary": "Инлайн-значок удалённого сообщения у времени с настройками стиля, цвета и прозрачности."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/vault/VaultPreferencesActivity.kt",
+          "symbol": "VaultItem.DELETED_OPACITY",
+          "summary": "UI выбора иконки, цвета и прозрачности (deletedMarkAlpha) метки удаления."
         }
       ],
       "acceptance": [
-        "Проверить изменение иконки и цвета метки на удалённых сообщениях через VaultPreferencesActivity."
+        "Проверить изменение иконки, цвета и прозрачности метки на удалённых сообщениях через VaultPreferencesActivity."
       ],
       "checks": [
         {
@@ -2888,29 +2893,59 @@
       "id": "V17",
       "title": "Выбор нескольких медиа и удаление/очистка",
       "area": "Vault и архивирование",
-      "parity": "needs_review",
-      "parity_note": "Штатная галерея есть; отдельного Vault нет",
+      "parity": "present",
+      "parity_note": "Мультивыбор элементов в VaultViewerActivity (долгое нажатие / меню) с пакетным сохранением в галерею, экспортом выбранных в ZIP и удалением.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/vault/VaultViewerActivity.kt",
+          "symbol": "enterSelectionMode",
+          "summary": "Режим мультивыбора через ActionBar ActionMode, выбрать всё, сохранить, ZIP и удалить выбранные."
+        }
+      ],
+      "acceptance": [
+        "Долгое нажатие в галерее Vault переводит в режим выбора и выполняет массовые операции."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "91eacb8a7",
+          "detail": "VaultCoreTest passed; UI multi-select awaits device verification."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V18",
       "title": "Детали файла, сохранение наружу и открытие",
       "area": "Vault и архивирование",
-      "parity": "needs_review",
-      "parity_note": "Штатные действия есть; адаптация к Vault потребуется",
+      "parity": "present",
+      "parity_note": "Свойства файла (размер, путь, дата, чат, mid, копирование пути) и открытие через внешнее приложение (ACTION_VIEW) в VaultViewerActivity.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/vault/VaultViewerActivity.kt",
+          "symbol": "showFileDetails",
+          "summary": "Окно свойств файла и openExternally через FileProvider + ACTION_VIEW."
+        }
+      ],
+      "acceptance": [
+        "Проверить диалог свойств файла и открытие внешним приложением из меню и полноэкранного просмотра Vault."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "91eacb8a7",
+          "detail": "VaultCoreTest passed; file intents await device verification."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
     },
     {
       "id": "V19",
@@ -5494,15 +5529,26 @@
       "id": "SYS09",
       "title": "Ярлыки launcher: невидимка, streamer, Vault",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "not_found",
-      "parity_note": "Не найден этот комплект",
+      "parity": "partial",
+      "parity_note": "Реализованы динамические launcher-ярлыки безопасного режима плагинов и Vault (скрываются в Stealth-сборке); ярлык Streamer отложен до переноса Streamer Mode.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java",
+          "symbol": "vaultShortcut",
+          "summary": "Динамический ярлык vault_gallery с изоляцией от Stealth-сборки."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java",
+          "symbol": "open_vault",
+          "summary": "Открытие VaultViewerActivity по VAULT_INTENT после проверки StealthMode.isUnlocked()."
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Оставшийся ярлык Streamer отложен до реализации Streamer Mode."
     },
     {
       "id": "SYS10",

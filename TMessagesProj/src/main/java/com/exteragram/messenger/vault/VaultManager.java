@@ -596,6 +596,14 @@ public final class VaultManager implements NotificationCenter.NotificationCenter
             if (!TextUtils.isEmpty(path)) {
                 safeDelete(new File(path));
             }
+            for (String key : new ArrayList<>(vaultCache.keySet())) {
+                if (key.startsWith(prefix + did + "_" + mid + "_edit_")) {
+                    String editPath = vaultCache.remove(key);
+                    if (!TextUtils.isEmpty(editPath)) {
+                        safeDelete(new File(editPath));
+                    }
+                }
+            }
             if (messageObject.getDocument() != null) {
                 String fn = FileLoader.getAttachFileName(messageObject.getDocument());
                 if (!TextUtils.isEmpty(fn)) {

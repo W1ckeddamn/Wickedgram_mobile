@@ -1780,6 +1780,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         int open_widget_edit = -1;
         int open_widget_edit_type = -1;
         int open_new_dialog = 0;
+        int open_vault = 0;
         long dialogId = 0;
         boolean checkUpdates = false;
         boolean showDialogsList = false;
@@ -3117,6 +3118,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     open_settings = 1;
                 } else if (intent.getAction().equals("new_dialog")) {
                     open_new_dialog = 1;
+                } else if (intent.getAction().equals(IntentsController.VAULT_INTENT)) {
+                    if (com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+                        open_vault = 1;
+                    }
                 } else if (intent.getAction().startsWith("com.tmessages.openchat")) {
 //                    Integer chatIdInt = intent.getIntExtra("chatId", 0);
                     long chatId = intent.getLongExtra("chatId", 0);
@@ -3426,6 +3431,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 } else {
                     AndroidUtilities.runOnUIThread(() -> presentFragment(fragment, closePreviousFinal, false));
                 }
+                if (AndroidUtilities.isTablet()) {
+                    actionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
+                    rightActionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
+                }
+                pushOpened = true;
+            } else if (open_vault != 0) {
+                getActionBarLayout().presentFragment(new INavigationLayout.NavigationParams(new com.exteragram.messenger.preferences.vault.VaultViewerActivity()).setNoAnimation(true));
                 if (AndroidUtilities.isTablet()) {
                     actionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
                     rightActionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);

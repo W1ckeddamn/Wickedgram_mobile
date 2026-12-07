@@ -5183,6 +5183,7 @@ public class MediaDataController extends BaseController {
                 ArrayList<String> newShortcutsIds = new ArrayList<>();
                 ArrayList<String> shortcutsToDelete = new ArrayList<>();
                 final boolean allowSafeModeShortcut = PluginsController.isPluginEngineSupported() && !com.exteragram.messenger.utils.StealthMode.isStealthBuild();
+                final boolean allowVaultShortcut = !com.exteragram.messenger.utils.StealthMode.isStealthBuild();
 
                 if (recreateShortcuts) {
                     ShortcutManagerCompat.removeAllDynamicShortcuts(ApplicationLoader.applicationContext);
@@ -5191,6 +5192,7 @@ public class MediaDataController extends BaseController {
                     if (currentShortcuts != null && !currentShortcuts.isEmpty()) {
                         newShortcutsIds.add("compose");
                         if (allowSafeModeShortcut) newShortcutsIds.add("plugins_safemode");
+                        if (allowVaultShortcut) newShortcutsIds.add("vault_gallery");
                         for (int a = 0; a < hintsFinal.size(); a++) {
                             TLRPC.TL_topPeer hint = hintsFinal.get(a);
                             newShortcutsIds.add("did3_" + MessageObject.getPeerId(hint.peer));
@@ -5241,8 +5243,24 @@ public class MediaDataController extends BaseController {
                             .setIntent(safeModeIntent)
                             .build();
                 }
+                ShortcutInfoCompat vaultShortcut = null;
+                if (allowVaultShortcut) {
+                    Intent vaultIntent = new Intent(ApplicationLoader.applicationContext, LaunchActivity.class);
+                    vaultIntent.setAction(IntentsController.VAULT_INTENT);
+                    vaultShortcut = new ShortcutInfoCompat.Builder(ApplicationLoader.applicationContext, "vault_gallery")
+                            .setShortLabel(LocaleController.getString(R.string.WgVaultShortcut))
+                            .setLongLabel(LocaleController.getString(R.string.WgVaultOpenGallery))
+                            .setIcon(IconCompat.createWithAdaptiveBitmap(UIUtil.drawableToBitmap(new CombinedDrawable(
+                                    UIUtil.createFabBackground(56, 0xFF58A3DD, 0xFF58A3DD),
+                                    ContextCompat.getDrawable(ApplicationLoader.applicationContext, R.drawable.msg_archive).mutate()
+                            ).setIconSize(dp(24), dp(24)), 192, 192)))
+                            .setRank(2)
+                            .setIntent(vaultIntent)
+                            .build();
+                }
                 if (recreateShortcuts) {
                     if (safeModeShortcut != null) ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, safeModeShortcut);
+                    if (vaultShortcut != null) ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, vaultShortcut);
                     ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, shortcut);
                 } else {
                     if (safeModeShortcut != null) {
@@ -5250,6 +5268,13 @@ public class MediaDataController extends BaseController {
                             ShortcutManagerCompat.updateShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(safeModeShortcut));
                         } else {
                             ShortcutManagerCompat.addDynamicShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(safeModeShortcut));
+                        }
+                    }
+                    if (vaultShortcut != null) {
+                        if (shortcutsToUpdate.contains("vault_gallery")) {
+                            ShortcutManagerCompat.updateShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(vaultShortcut));
+                        } else {
+                            ShortcutManagerCompat.addDynamicShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(vaultShortcut));
                         }
                     }
                     arrayList.add(shortcut);
