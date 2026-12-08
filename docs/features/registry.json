@@ -1821,127 +1821,297 @@
       "id": "PRIV01",
       "title": "Не отправлять read acknowledgment текста",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Ghost: отметки о прочтении текста не отправляются",
+      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "markDialogAsRead",
+          "summary": "Блок создания ReadTask при ghostRead; локальное прочтение остаётся"
+        }
+      ],
+      "acceptance": [
+        "При включённой невидимке чат читается локально, readHistory на сервер не уходит"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV02",
       "title": "Читать автоматически при ответе при включённой невидимке",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Ghost: чтение при ответе",
+      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
+          "symbol": "sendMessage",
+          "summary": "Перед отправкой помечает входящие прочитанными на сервере"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "markIncomingDialogMessagesAsReadServer",
+          "summary": "Определяет максимальный входящий id и шлёт readHistory"
+        }
+      ],
+      "acceptance": [
+        "Ответ в чате отправляет отметку о прочтении, если включено «Читать при ответе»"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV03",
       "title": "Отдельно подавлять отметку прослушивания/просмотра медиа",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Ghost: отметка прослушивания/просмотра медиа",
+      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "markMessageContentAsRead",
+          "summary": "Не шлёт readMessageContents при ghostRead+ghostReadMedia"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "markMessageAsRead2",
+          "summary": "То же для задач с TTL"
+        }
+      ],
+      "acceptance": [
+        "Голосовые, кружки и медиа с TTL не помечаются прослушанными на сервере"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV04",
       "title": "Ручной Mark as Read при невидимке",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден такой режим",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Ghost: ручное «Прочитано»",
+      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "OPTION_MARK_AS_READ",
+          "summary": "Пункт меню сообщения шлёт readHistory вне невидимки"
+        }
+      ],
+      "acceptance": [
+        "Пункт «Прочитано» отправляет отметку до выбранного сообщения несмотря на ghostRead"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV05",
       "title": "Не отправлять typing",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Ghost: не отправлять typing",
+      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "sendTyping",
+          "summary": "Подавление всех chat actions при ghostTyping"
+        }
+      ],
+      "acceptance": [
+        "Статус набора текста и другие действия не отправляются"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV06",
       "title": "Не отправлять upload progress action",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Ghost: не отправлять прогресс загрузки",
+      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "sendTyping",
+          "summary": "Подавление upload-actions (3,4,5,8,9) при ghostUpload"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ghost/GhostPolicy.java",
+          "symbol": "GhostPolicy.isUploadAction",
+          "summary": "Список upload-actions"
+        }
+      ],
+      "acceptance": [
+        "Upload-действия не отправляются, typing остаётся"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV07",
       "title": "Управление online и отправка offline после активности",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Ghost: online/offline",
+      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "updateTimerProc",
+          "summary": "Периодический online не отправляется при ghostOnline"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "sendOffline",
+          "summary": "Немедленный offline"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
+          "symbol": "processSentMessage",
+          "summary": "Offline сразу после отправки"
+        }
+      ],
+      "acceptance": [
+        "Статус «в сети» не отправляется; опционально клиент уходит офлайн после отправки"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV08",
       "title": "Не раскрывать дату прочтения",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный режим",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Ghost: скрыть дату прочтения",
+      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "showPrivateMessageSeen",
+          "summary": "Строка «прочитано в» скрывается при ghostHideReadDate"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PollItemMenu.java",
+          "symbol": "showPrivateMessageSeen",
+          "summary": "То же для меню опроса"
+        }
+      ],
+      "acceptance": [
+        "Пункт с датой прочтения скрыт в меню сообщений"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV09",
       "title": "Невидимые Stories: выключено, всегда, спрашивать; запомнить выбор",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Ghost: анонимные истории",
+      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java",
+          "symbol": "markStoryAsRead",
+          "summary": "readStories/incrementStoryViews не отправляются"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java",
+          "symbol": "open",
+          "summary": "Режимы выкл./всегда/спрашивать с запоминанием выбора"
+        }
+      ],
+      "acceptance": [
+        "История открывается без отметки просмотра; режим «спрашивать» показывает выбор"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV10",
@@ -1961,15 +2131,35 @@
       "id": "PRIV11",
       "title": "Главный быстрый переключатель невидимки",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найдено; зависит от перечисленных режимов",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Ghost: главный быстрый переключатель",
+      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/drawer/MainMenuHelper.java",
+          "symbol": "GHOST",
+          "summary": "Пункт бокового меню (скрыт по умолчанию, только при открытом Stealth)"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ghost/GhostController.java",
+          "symbol": "toggleMaster",
+          "summary": "Включает/выключает read, typing, online вместе"
+        }
+      ],
+      "acceptance": [
+        "Пункт меню переключает невидимку; состояние отражено в подписи"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV12",
@@ -4317,57 +4507,137 @@
       "id": "BG01",
       "title": "Быстро включить симуляцию online на заданную длительность",
       "area": "Симулятор присутствия и фон",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Симулятор: быстро включить онлайн на заданное время",
+      "target_revision": "3654503b57908d1cca6ebcfe8c4467e92c7c33cd",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/simulator/ActivitySimulator.java",
+          "symbol": "ActivitySimulator.start",
+          "summary": "Сохраняет сессию, шлёт online, ставит будильники остановки и пинга"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "updateTimerProc",
+          "summary": "Онлайн шлётся и при свёрнутом приложении, пока идёт симуляция"
+        }
+      ],
+      "acceptance": [
+        "Переключатель «Быть в сети сейчас» держит аккаунт онлайн заданное время и сам останавливается"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "3654503b57908d1cca6ebcfe8c4467e92c7c33cd",
+          "detail": "Tools/test-simulator.sh: правила расписания, пауз и восстановления (ActivitySimulatorPolicy) на JDK 17; будильники, уведомления, boot-приёмник и сетевые запросы не проверены."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Нужен разрешённый «Точный будильник» для точного времени, иначе срабатывает неточно. Фоновая работа зависит от ограничений батареи производителя. Настройки только при открытом Stealth, сам симулятор работает и в скрытом режиме."
     },
     {
       "id": "BG02",
       "title": "Запланировать время, длительность и разовый/ежедневный запуск",
       "area": "Симулятор присутствия и фон",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Симулятор: расписание",
+      "target_revision": "3654503b57908d1cca6ebcfe8c4467e92c7c33cd",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/simulator/ActivitySimulator.java",
+          "symbol": "ActivitySimulator.configureSchedule",
+          "summary": "Время, длительность и повтор (один раз/ежедневно) отдельно для аккаунта"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/simulator/ActivitySimulatorPolicy.java",
+          "symbol": "nextTrigger",
+          "summary": "Ближайший запуск по локальному времени"
+        }
+      ],
+      "acceptance": [
+        "Расписание запускает сессию в заданное время; разовое отключается, ежедневное переносится на следующий день"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "3654503b57908d1cca6ebcfe8c4467e92c7c33cd",
+          "detail": "Tools/test-simulator.sh: правила расписания, пауз и восстановления (ActivitySimulatorPolicy) на JDK 17; будильники, уведомления, boot-приёмник и сетевые запросы не проверены."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Нужен разрешённый «Точный будильник» для точного времени, иначе срабатывает неточно. Фоновая работа зависит от ограничений батареи производителя. Настройки только при открытом Stealth, сам симулятор работает и в скрытом режиме."
     },
     {
       "id": "BG03",
       "title": "Микропаузы и уведомления симулятора",
       "area": "Симулятор присутствия и фон",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Симулятор: микропаузы и уведомление",
+      "target_revision": "3654503b57908d1cca6ebcfe8c4467e92c7c33cd",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/simulator/ActivitySimulatorPolicy.java",
+          "symbol": "BreakTracker",
+          "summary": "Пауза 90 с после 15 минут онлайна"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/simulator/ActivitySimulator.java",
+          "symbol": "updateNotification",
+          "summary": "Постоянное уведомление с остатком времени и кнопкой остановки"
+        }
+      ],
+      "acceptance": [
+        "Во время сессии бывают короткие офлайн-паузы; уведомление показывает остаток и паузу"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "3654503b57908d1cca6ebcfe8c4467e92c7c33cd",
+          "detail": "Tools/test-simulator.sh: правила расписания, пауз и восстановления (ActivitySimulatorPolicy) на JDK 17; будильники, уведомления, boot-приёмник и сетевые запросы не проверены."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Нужен разрешённый «Точный будильник» для точного времени, иначе срабатывает неточно. Фоновая работа зависит от ограничений батареи производителя. Настройки только при открытом Stealth, сам симулятор работает и в скрытом режиме."
     },
     {
       "id": "BG04",
       "title": "Сохранённое состояние, остановка и восстановление после boot",
       "area": "Симулятор присутствия и фон",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный модуль",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Симулятор: восстановление и остановка",
+      "target_revision": "3654503b57908d1cca6ebcfe8c4467e92c7c33cd",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/simulator/ActivitySimulator.java",
+          "symbol": "ActivitySimulator.restore",
+          "summary": "Восстановление сессии и расписания после перезагрузки"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/simulator/ActivitySimulatorReceiver.java",
+          "symbol": "ActivitySimulatorReceiver",
+          "summary": "BOOT_COMPLETED, QUICKBOOT, MY_PACKAGE_REPLACED и будильники"
+        }
+      ],
+      "acceptance": [
+        "После перезагрузки активная сессия продолжается, истёкшая сбрасывается; состояние хранится по аккаунтам"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "3654503b57908d1cca6ebcfe8c4467e92c7c33cd",
+          "detail": "Tools/test-simulator.sh: правила расписания, пауз и восстановления (ActivitySimulatorPolicy) на JDK 17; будильники, уведомления, boot-приёмник и сетевые запросы не проверены."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Устройство не проверялось. Нужен разрешённый «Точный будильник» для точного времени, иначе срабатывает неточно. Фоновая работа зависит от ограничений батареи производителя. Настройки только при открытом Stealth, сам симулятор работает и в скрытом режиме."
     },
     {
       "id": "BG05",
