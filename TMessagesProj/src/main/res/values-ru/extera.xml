@@ -1938,4 +1938,10 @@
     <string name="WgSimStop">Остановить</string>
     <string name="WgSimBreak">Короткая офлайн-пауза</string>
     <string name="WgSimRemaining">Осталось: %1$s</string>
+    <string name="WgGhostChatRead">Невидимка: прочтение</string>
+    <string name="WgGhostChatTyping">Невидимка: набор текста</string>
+    <string name="WgGhostChatDefault">Как в общих настройках</string>
+    <string name="WgGhostChatHidden">Скрыто в этом чате</string>
+    <string name="WgGhostChatVisible">Видно в этом чате</string>
+    <string name="WgGhostStoriesBadge">Анонимный просмотр</string>
 </resources>

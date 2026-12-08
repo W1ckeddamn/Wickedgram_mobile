@@ -11606,7 +11606,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean sendTyping(long dialogId, long threadMsgId, int action, String emojicon, int classGuid) {
-        if (com.exteragram.messenger.ghost.GhostPolicy.suppressTyping(ExteraConfig.getGhostTyping(), ExteraConfig.getGhostUpload(), action)) {
+        if (com.exteragram.messenger.ghost.GhostPolicy.suppressTyping(com.exteragram.messenger.ghost.GhostController.hideTyping(currentAccount, dialogId), ExteraConfig.getGhostUpload(), action)) {
             return false;
         }
         if (action < 0 || action >= sendingTypings.length || dialogId == 0) {
@@ -14705,7 +14705,7 @@ public class MessagesController extends BaseController implements NotificationCe
         getNotificationCenter().postNotificationName(NotificationCenter.messagesReadContent, dialogId, arrayList);
         if (messageObject.getId() < 0) {
             markMessageAsRead(messageObject.getDialogId(), messageObject.messageOwner.random_id, Integer.MIN_VALUE);
-        } else if (com.exteragram.messenger.ghost.GhostPolicy.suppressMediaRead(ExteraConfig.getGhostRead(), ExteraConfig.getGhostReadMedia())) {
+        } else if (com.exteragram.messenger.ghost.GhostPolicy.suppressMediaRead(com.exteragram.messenger.ghost.GhostController.hideRead(currentAccount, dialogId), ExteraConfig.getGhostReadMedia())) {
             return;
         } else {
             if (messageObject.messageOwner.peer_id.channel_id != 0) {
@@ -14812,7 +14812,7 @@ public class MessagesController extends BaseController implements NotificationCe
         if (createDeleteTask) {
             getMessagesStorage().createTaskForMid(dialogId, mid, time, time, ttl, false);
         }
-        if (com.exteragram.messenger.ghost.GhostPolicy.suppressMediaRead(ExteraConfig.getGhostRead(), ExteraConfig.getGhostReadMedia())) {
+        if (com.exteragram.messenger.ghost.GhostPolicy.suppressMediaRead(com.exteragram.messenger.ghost.GhostController.hideRead(currentAccount, dialogId), ExteraConfig.getGhostReadMedia())) {
             if (newTaskId != 0) {
                 getMessagesStorage().removePendingTask(newTaskId);
             }
@@ -15146,7 +15146,7 @@ public class MessagesController extends BaseController implements NotificationCe
         }
 
         if (createReadTask) {
-            if (com.exteragram.messenger.ghost.GhostPolicy.suppressRead(ExteraConfig.getGhostRead())) {
+            if (com.exteragram.messenger.ghost.GhostPolicy.suppressRead(com.exteragram.messenger.ghost.GhostController.hideRead(currentAccount, dialogId))) {
                 return;
             }
             Utilities.stageQueue.postRunnable(() -> {

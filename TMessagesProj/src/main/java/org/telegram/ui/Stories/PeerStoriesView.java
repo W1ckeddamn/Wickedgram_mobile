@@ -4935,6 +4935,15 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                 chatActivityEnterView.setOverrideHint(LocaleController.formatString(R.string.StealthModeActiveHint, String.format(Locale.US, "%02d:%02d", minutes, seconds)), animated);
             }
             AndroidUtilities.runOnUIThread(updateStealthModeTimer, 1000);
+        } else if (!currentStory.isLive && com.exteragram.messenger.ghost.GhostController.isStoriesAnonymous()) {
+            stealthModeIsActive = false;
+            chatActivityEnterView.setEnabled(true);
+            SpannableStringBuilder ghostHint = new SpannableStringBuilder("  " + getString(R.string.WgGhostStoriesBadge));
+            ColoredImageSpan ghostSpan = new ColoredImageSpan(R.drawable.msg_stories_stealth);
+            ghostSpan.setSize(AndroidUtilities.dp(16));
+            ghostSpan.setTopOffset(1);
+            ghostHint.setSpan(ghostSpan, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            chatActivityEnterView.setOverrideHint(ghostHint, animated);
         } else {
             stealthModeIsActive = false;
             chatActivityEnterView.setEnabled(true);

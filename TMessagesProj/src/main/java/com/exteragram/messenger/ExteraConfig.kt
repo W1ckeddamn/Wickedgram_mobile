@@ -241,6 +241,7 @@ var ghostOnline by BooleanPref(false)
 var ghostOfflineAfterSend by BooleanPref(false)
 var ghostHideReadDate by BooleanPref(false)
 var ghostStories by IntegerPref(0)
+var ghostChats by StringPref("")
 // Activity simulator (BG01-BG04): background feature, no stealthValue; per-account schedule and session live in the simulator's own prefs.
 var simNotify by BooleanPref(true)
 var simMicroBreaks by BooleanPref(true)

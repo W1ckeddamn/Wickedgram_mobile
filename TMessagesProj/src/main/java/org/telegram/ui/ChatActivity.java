@@ -1971,6 +1971,8 @@ public class ChatActivity extends BaseFragment implements
     private final static int show_pinned = 94;
     private final static int export_history = 100;
     private final static int wg_chat_lock = 101;
+    private final static int wg_ghost_read = 102;
+    private final static int wg_ghost_typing = 103;
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -4425,6 +4427,19 @@ public class ChatActivity extends BaseFragment implements
                     scrollToMessageId(1, 0, false, 0, true, 0);
                 } else if (id == wg_chat_lock) {
                     toggleWgChatLock();
+                } else if (id == wg_ghost_read || id == wg_ghost_typing) {
+                    if (getParentActivity() != null && dialog_id != 0) {
+                        final int kind = id == wg_ghost_read ? com.exteragram.messenger.ghost.GhostOverrides.KIND_READ : com.exteragram.messenger.ghost.GhostOverrides.KIND_TYPING;
+                        showChatTriStateDialog(
+                                LocaleController.getString(id == wg_ghost_read ? R.string.WgGhostChatRead : R.string.WgGhostChatTyping),
+                                new String[] {
+                                        LocaleController.getString(R.string.WgGhostChatDefault),
+                                        LocaleController.getString(R.string.WgGhostChatHidden),
+                                        LocaleController.getString(R.string.WgGhostChatVisible)
+                                },
+                                com.exteragram.messenger.ghost.GhostController.getOverride(currentAccount, dialog_id, kind),
+                                mode -> com.exteragram.messenger.ghost.GhostController.setOverride(currentAccount, dialog_id, kind, mode));
+                    }
                 } else if (id == wg_silent_send) {
                     if (getParentActivity() != null && dialog_id != 0) {
                         showChatTriStateDialog(
@@ -4962,6 +4977,8 @@ public class ChatActivity extends BaseFragment implements
             if (com.exteragram.messenger.utils.StealthMode.isUnlocked() && chatMode != MODE_SAVED && dialog_id != 0) {
                 headerItem.lazilyAddSubItem(wg_silent_send, R.drawable.input_notify_off, LocaleController.getString(R.string.WgChatSilentSend));
                 headerItem.lazilyAddSubItem(wg_video_document, R.drawable.msg_media, LocaleController.getString(R.string.WgChatVideoDocument));
+                headerItem.lazilyAddSubItem(wg_ghost_read, R.drawable.msg_markread, LocaleController.getString(R.string.WgGhostChatRead));
+                headerItem.lazilyAddSubItem(wg_ghost_typing, R.drawable.input_notify_off, LocaleController.getString(R.string.WgGhostChatTyping));
                 wgChatLockItem = headerItem.lazilyAddSubItem(wg_chat_lock, R.drawable.msg_secret, wgChatLockTitle());
             }
             boolean addedSettings = false;
@@ -50478,7 +50495,7 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }
                 if (!selectedObject.isSponsored() && selectedObject.getId() > 0 && !isInScheduleMode()
-                        && com.exteragram.messenger.ghost.GhostPolicy.showMarkAsRead(ExteraConfig.getGhostRead(), ExteraConfig.getGhostMarkAsRead())
+                        && com.exteragram.messenger.ghost.GhostPolicy.showMarkAsRead(com.exteragram.messenger.ghost.GhostController.hideRead(currentAccount, dialog_id), ExteraConfig.getGhostMarkAsRead())
                         && !options.contains(OPTION_MARK_AS_READ)) {
                     items.add(LocaleController.getString(R.string.WgGhostMarkAsRead));
                     options.add(OPTION_MARK_AS_READ);

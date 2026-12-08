@@ -2261,7 +2261,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messages == null || messages.isEmpty()) {
             return 0;
         }
-        if (peer != 0 && com.exteragram.messenger.ghost.GhostPolicy.readOnReply(ExteraConfig.getGhostRead(), ExteraConfig.getGhostReadOnReply())) {
+        if (peer != 0 && com.exteragram.messenger.ghost.GhostPolicy.readOnReply(com.exteragram.messenger.ghost.GhostController.hideRead(currentAccount, peer), ExteraConfig.getGhostReadOnReply())) {
             getMessagesController().markIncomingDialogMessagesAsReadServer(peer);
         }
         int sendResult = 0;
@@ -4473,7 +4473,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             return;
         }
 
-        if (sendMessageParams.peer != 0 && com.exteragram.messenger.ghost.GhostPolicy.readOnReply(ExteraConfig.getGhostRead(), ExteraConfig.getGhostReadOnReply())) {
+        if (sendMessageParams.peer != 0 && com.exteragram.messenger.ghost.GhostPolicy.readOnReply(com.exteragram.messenger.ghost.GhostController.hideRead(currentAccount, sendMessageParams.peer), ExteraConfig.getGhostReadOnReply())) {
             getMessagesController().markIncomingDialogMessagesAsReadServer(sendMessageParams.peer);
         }
         LocaleUtils.replaceCustomEmojis(currentAccount, sendMessageParams.peer, sendMessageParams.entities);

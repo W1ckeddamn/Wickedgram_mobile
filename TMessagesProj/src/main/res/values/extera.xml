@@ -1984,4 +1984,10 @@
     <string name="WgSimStop">Stop</string>
     <string name="WgSimBreak">Short offline break</string>
     <string name="WgSimRemaining">Remaining: %1$s</string>
+    <string name="WgGhostChatRead">Ghost: read receipts</string>
+    <string name="WgGhostChatTyping">Ghost: typing status</string>
+    <string name="WgGhostChatDefault">Follow global setting</string>
+    <string name="WgGhostChatHidden">Hidden in this chat</string>
+    <string name="WgGhostChatVisible">Visible in this chat</string>
+    <string name="WgGhostStoriesBadge">Anonymous viewing</string>
 </resources>
