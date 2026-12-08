@@ -1823,28 +1823,34 @@
       "area": "Приватность и невидимка",
       "parity": "present",
       "parity_note": "Реализовано заново (идея донора): Ghost: отметки о прочтении текста не отправляются",
-      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "target_revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
       "readiness": "in_progress",
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
           "symbol": "markDialogAsRead",
           "summary": "Блок создания ReadTask при ghostRead; локальное прочтение остаётся"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ghost/GhostOverrides.java",
+          "symbol": "GhostOverrides",
+          "summary": "Переопределение для отдельного чата: как в общих настройках / скрыто / видно, хранится по аккаунтам"
         }
       ],
       "acceptance": [
-        "При включённой невидимке чат читается локально, readHistory на сервер не уходит"
+        "При включённой невидимке чат читается локально, readHistory на сервер не уходит",
+        "Для отдельного чата можно принудительно скрыть или показать прочтение независимо от общего переключателя"
       ],
       "checks": [
         {
           "kind": "unit",
           "result": "pass",
-          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
           "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
         }
       ],
       "related_ids": [],
-      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
+      "notes": "Устройство не проверялось. Настройки и пункты меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV02",
@@ -1852,7 +1858,7 @@
       "area": "Приватность и невидимка",
       "parity": "present",
       "parity_note": "Реализовано заново (идея донора): Ghost: чтение при ответе",
-      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "target_revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
       "readiness": "in_progress",
       "target_evidence": [
         {
@@ -1873,12 +1879,12 @@
         {
           "kind": "unit",
           "result": "pass",
-          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
           "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
         }
       ],
       "related_ids": [],
-      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
+      "notes": "Устройство не проверялось. Настройки и пункты меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV03",
@@ -1886,7 +1892,7 @@
       "area": "Приватность и невидимка",
       "parity": "present",
       "parity_note": "Реализовано заново (идея донора): Ghost: отметка прослушивания/просмотра медиа",
-      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "target_revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
       "readiness": "in_progress",
       "target_evidence": [
         {
@@ -1907,12 +1913,12 @@
         {
           "kind": "unit",
           "result": "pass",
-          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
           "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
         }
       ],
       "related_ids": [],
-      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
+      "notes": "Устройство не проверялось. Настройки и пункты меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV04",
@@ -1920,7 +1926,7 @@
       "area": "Приватность и невидимка",
       "parity": "present",
       "parity_note": "Реализовано заново (идея донора): Ghost: ручное «Прочитано»",
-      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "target_revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
       "readiness": "in_progress",
       "target_evidence": [
         {
@@ -1936,12 +1942,12 @@
         {
           "kind": "unit",
           "result": "pass",
-          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
           "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
         }
       ],
       "related_ids": [],
-      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
+      "notes": "Устройство не проверялось. Настройки и пункты меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV05",
@@ -1949,28 +1955,34 @@
       "area": "Приватность и невидимка",
       "parity": "present",
       "parity_note": "Реализовано заново (идея донора): Ghost: не отправлять typing",
-      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "target_revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
       "readiness": "in_progress",
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
           "symbol": "sendTyping",
           "summary": "Подавление всех chat actions при ghostTyping"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ghost/GhostOverrides.java",
+          "symbol": "GhostOverrides",
+          "summary": "Переопределение для отдельного чата: как в общих настройках / скрыто / видно, хранится по аккаунтам"
         }
       ],
       "acceptance": [
-        "Статус набора текста и другие действия не отправляются"
+        "Статус набора текста и другие действия не отправляются",
+        "Для отдельного чата можно принудительно скрыть или показать набор текста независимо от общего переключателя"
       ],
       "checks": [
         {
           "kind": "unit",
           "result": "pass",
-          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
           "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
         }
       ],
       "related_ids": [],
-      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
+      "notes": "Устройство не проверялось. Настройки и пункты меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV06",
@@ -2085,7 +2097,7 @@
       "area": "Приватность и невидимка",
       "parity": "present",
       "parity_note": "Реализовано заново (идея донора): Ghost: анонимные истории",
-      "target_revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+      "target_revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
       "readiness": "in_progress",
       "target_evidence": [
         {
@@ -2097,6 +2109,11 @@
           "path": "TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java",
           "symbol": "open",
           "summary": "Режимы выкл./всегда/спрашивать с запоминанием выбора"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java",
+          "symbol": "checkStealthMode",
+          "summary": "Плашка «Анонимный просмотр» в поле ответа"
         }
       ],
       "acceptance": [
@@ -2106,12 +2123,12 @@
         {
           "kind": "unit",
           "result": "pass",
-          "revision": "48390c0b717dd8f53603bec7ec8ce9db2d929568",
+          "revision": "fc5d15fbb09ebc827805aaa9867efd0b0baff989",
           "detail": "Tools/test-ghost.sh: проверки GhostPolicy на JDK 17; перехват сетевых запросов и экраны Android не покрыты, сборка в CI."
         }
       ],
       "related_ids": [],
-      "notes": "Устройство не проверялось. Без индивидуальных настроек чатов (донор имеет per-chat override). Настройки и пункт меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
+      "notes": "Устройство не проверялось. Настройки и пункты меню доступны только при открытом Stealth; подавление работает и в скрытом режиме."
     },
     {
       "id": "PRIV10",
