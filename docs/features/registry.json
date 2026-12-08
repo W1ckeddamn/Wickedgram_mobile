@@ -2003,15 +2003,27 @@
       "id": "PRIV14",
       "title": "Временно раскрыть скрытый номер или username с подтверждением",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден аналог этих пользовательских масок",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново: разовое раскрытие своего скрытого номера (долгое нажатие на строку номера, подтверждение, скрывается при уходе с экрана). Скрытие чужих номеров и username (PRIV13) и маски Streamer пока не сделаны.",
+      "target_revision": "38403a198305251b1c9ba4c5cbd41188dd2227cb",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
+          "symbol": "ownPhoneRevealed",
+          "summary": "Долгое нажатие на скрытый номер → диалог подтверждения → показ до onPause"
+        }
+      ],
+      "acceptance": [
+        "При включённом «Скрыть номер» долгое нажатие на строку номера в своём профиле запрашивает подтверждение",
+        "После подтверждения номер виден до ухода с экрана, затем снова скрыт",
+        "Отказ в диалоге ничего не раскрывает"
+      ],
       "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "related_ids": [
+        "PRIV13"
+      ],
+      "notes": "Устройство не проверялось. Раскрытие username и чужих номеров не реализовано: для них пока нет масок (PRIV13, STR02)."
     },
     {
       "id": "PRIV15",
@@ -2268,29 +2280,100 @@
       "id": "PRIV22",
       "title": "Защитить отдельные чаты, архив, избранное и secret-раздел",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден аналог поверх общего пароля Telegram",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): блокировка отдельных чатов, архива, секретных чатов и Избранного через экран блокировки/биометрию устройства.",
+      "target_revision": "38403a198305251b1c9ba4c5cbd41188dd2227cb",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/ChatLockPolicy.java",
+          "symbol": "ChatLockPolicy.isLocked",
+          "summary": "Какие диалоги считаются заблокированными; хранение набора по аккаунту"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/security/ChatLocks.java",
+          "symbol": "ChatLocks.guardChat",
+          "summary": "Системный запрос, оверлей блокировки, окно после разблокировки"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "toggleWgChatLock",
+          "summary": "Пункт меню чата включает/снимает блокировку; onResume показывает оверлей"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+          "symbol": "guardArchive",
+          "summary": "Оверлей на экране архива"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/GeneralPreferencesActivity.kt",
+          "symbol": "toggleChatLock",
+          "summary": "Переключатели архива, секретных чатов, Избранного; снятие требует подтверждения"
+        }
+      ],
+      "acceptance": [
+        "Заблокированный чат при открытии закрыт оверлеем до подтверждения экраном блокировки или биометрией",
+        "Архив, секретные чаты и Избранное блокируются отдельными переключателями",
+        "Набор заблокированных чатов хранится отдельно для каждого аккаунта",
+        "Снять блокировку чата или переключатель можно только после подтверждения",
+        "Без экрана блокировки на устройстве блокировку включить нельзя"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "38403a198305251b1c9ba4c5cbd41188dd2227cb",
+          "detail": "Tools/test-chatlock.sh: 23 проверки ChatLockPolicy (окно, набор заблокированных, хранение по аккаунтам) на JDK 17; оверлей, системный запрос и интеграция с экранами Android не покрыты."
+        }
+      ],
+      "related_ids": [
+        "PRIV23"
+      ],
+      "notes": "Устройство не проверялось. Не скрывает превью последнего сообщения в списке чатов и уведомления заблокированного чата. Пункт меню чата и настройки доступны только при открытом Stealth; сама защита работает и в скрытом режиме."
     },
     {
       "id": "PRIV23",
       "title": "Дополнительная проверка перед удалением и grace period блокировок",
       "area": "Приватность и невидимка",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный локальный слой",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "parity": "present",
+      "parity_note": "Реализовано заново: подтверждение перед удалением или очисткой чатов в списке и настраиваемое время, в течение которого после разблокировки повторный запрос не нужен.",
+      "target_revision": "38403a198305251b1c9ba4c5cbd41188dd2227cb",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/ChatLockPolicy.java",
+          "symbol": "ChatLockPolicy.shouldAsk",
+          "summary": "Окно после разблокировки: 0, 1, 5, 15 мин, 1 ч; защита от перевода часов назад"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+          "symbol": "performSelectedDialogsAction",
+          "summary": "Удаление и очистка из списка идут через подтверждение при включённой настройке"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java",
+          "symbol": "onStop",
+          "summary": "Окно после разблокировки сбрасывается при уходе приложения с экрана"
+        }
+      ],
+      "acceptance": [
+        "При включённом «Подтверждать удаление чатов» удаление и очистка в списке требуют подтверждения",
+        "В пределах выбранного времени повторный запрос не показывается",
+        "Уход приложения с экрана сбрасывает окно",
+        "«Каждый раз» спрашивает при каждом действии"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "38403a198305251b1c9ba4c5cbd41188dd2227cb",
+          "detail": "Tools/test-chatlock.sh: 23 проверки ChatLockPolicy (окно, набор заблокированных, хранение по аккаунтам) на JDK 17; оверлей, системный запрос и интеграция с экранами Android не покрыты."
+        }
+      ],
+      "related_ids": [
+        "PRIV22"
+      ],
+      "notes": "Устройство не проверялось. Удаление из экрана самого чата и удаление сообщений не защищены: чат уже открыт после разблокировки."
     },
     {
       "id": "PRIV24",
