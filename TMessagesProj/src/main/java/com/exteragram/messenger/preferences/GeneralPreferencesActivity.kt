@@ -25,6 +25,8 @@ import com.exteragram.messenger.translator.TranslatorUtils
 import com.exteragram.messenger.ghost.GhostController
 import com.exteragram.messenger.ghost.GhostPolicy
 import com.exteragram.messenger.security.ChatLocks
+import com.exteragram.messenger.simulator.ActivitySimulator
+import com.exteragram.messenger.simulator.ActivitySimulatorPolicy
 import com.exteragram.messenger.vault.ChatLockPolicy
 import com.exteragram.messenger.utils.addIf
 import com.exteragram.messenger.utils.text.ZalgoFilter
@@ -99,7 +101,15 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         GHOST_ONLINE,
         GHOST_OFFLINE_SEND,
         GHOST_READ_DATE,
-        GHOST_STORIES;
+        GHOST_STORIES,
+        SIM_RUN,
+        SIM_DURATION,
+        SIM_SCHEDULE,
+        SIM_TIME,
+        SIM_SCHEDULE_DURATION,
+        SIM_REPEAT,
+        SIM_BREAKS,
+        SIM_NOTIFY;
 
         val id: Int = ordinal + 1
     }
@@ -212,6 +222,35 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(GeneralItem.GHOST_READ_DATE, getString(R.string.WgGhostReadDate), ghostHideReadDate, linkAlias = "ghostHideReadDate"))
         items.add(uButton(GeneralItem.GHOST_STORIES, getString(R.string.WgGhostStories), value = ghostStoriesLabel(ghostStories), linkAlias = "ghostStories"))
         items.add(UItem.asShadow(getString(R.string.WgGhostInfo)))
+
+        val sim = ActivitySimulator.getInstance(currentAccount)
+        items.add(UItem.asHeader(getString(R.string.WgSimSection)))
+        items.add(uCheck(GeneralItem.SIM_RUN, getString(R.string.WgSimRun), sim.isRunning, if (sim.isRunning) LocaleController.formatString(R.string.WgSimRemaining, ActivitySimulatorPolicy.formatRemaining(sim.remainingSeconds())) else null, linkAlias = "simRun"))
+        items.add(uButton(GeneralItem.SIM_DURATION, getString(R.string.WgSimDuration), value = simDurationLabel(simQuickDuration), linkAlias = "simQuickDuration"))
+        items.add(uCheck(GeneralItem.SIM_SCHEDULE, getString(R.string.WgSimSchedule), sim.scheduleEnabled(), linkAlias = "simSchedule"))
+        items.add(uButton(GeneralItem.SIM_TIME, getString(R.string.WgSimStartTime), value = ActivitySimulatorPolicy.formatTime(sim.scheduleHour(), sim.scheduleMinute()), linkAlias = "simStartTime"))
+        items.add(uButton(GeneralItem.SIM_SCHEDULE_DURATION, getString(R.string.WgSimScheduleDuration), value = simDurationLabel(sim.scheduleDuration()), linkAlias = "simScheduleDuration"))
+        items.add(uButton(GeneralItem.SIM_REPEAT, getString(R.string.WgSimRepeat), value = getString(if (sim.scheduleRepeat() == ActivitySimulatorPolicy.REPEAT_DAILY) R.string.WgSimRepeatDaily else R.string.WgSimRepeatOnce), linkAlias = "simRepeat"))
+        items.add(uCheck(GeneralItem.SIM_BREAKS, getString(R.string.WgSimBreaks), simMicroBreaks, linkAlias = "simMicroBreaks"))
+        items.add(uCheck(GeneralItem.SIM_NOTIFY, getString(R.string.WgSimNotify), simNotify, linkAlias = "simNotify"))
+        items.add(UItem.asShadow(getString(R.string.WgSimInfo)))
+    }
+
+    private fun simDurationLabel(minutes: Int): String {
+        val m = ActivitySimulatorPolicy.sanitizeDuration(minutes)
+        return if (m % 60 == 0) LocaleController.formatPluralString("Hours", m / 60) else LocaleController.formatPluralString("Minutes", m)
+    }
+
+    private fun simDurationOptions(): Array<CharSequence> =
+        ActivitySimulatorPolicy.DURATION_MINUTES.map { simDurationLabel(it) as CharSequence }.toTypedArray()
+
+    private fun pickSimStartTime(item: UItem) {
+        val activity = parentActivity ?: return
+        val sim = ActivitySimulator.getInstance(currentAccount)
+        android.app.TimePickerDialog(activity, { _, hour, minute ->
+            sim.configureSchedule(hour, minute, sim.scheduleDuration(), sim.scheduleRepeat())
+            listView.adapter?.update(true)
+        }, sim.scheduleHour(), sim.scheduleMinute(), true).show()
     }
 
     private fun ghostStoriesLabel(mode: Int): String = when (GhostPolicy.normalizeStoriesMode(mode)) {
@@ -289,6 +328,40 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
             GeneralItem.GHOST_ONLINE -> toggleBooleanSettingAndRefresh(item) { ghostOnline = it }
             GeneralItem.GHOST_OFFLINE_SEND -> toggleBooleanSettingAndRefresh(item) { ghostOfflineAfterSend = it }
             GeneralItem.GHOST_READ_DATE -> toggleBooleanSettingAndRefresh(item) { ghostHideReadDate = it }
+            GeneralItem.SIM_RUN -> {
+                val sim = ActivitySimulator.getInstance(currentAccount)
+                if (sim.isRunning) sim.stop(false) else sim.start(simQuickDuration)
+                listView.adapter?.update(true)
+            }
+            GeneralItem.SIM_DURATION ->
+                showListDialog(item, simDurationOptions(), getString(R.string.WgSimDuration), ActivitySimulatorPolicy.durationIndex(simQuickDuration)) { i ->
+                    simQuickDuration = ActivitySimulatorPolicy.DURATION_MINUTES[i]
+                }
+            GeneralItem.SIM_SCHEDULE -> {
+                val sim = ActivitySimulator.getInstance(currentAccount)
+                sim.setScheduleEnabled(!sim.scheduleEnabled())
+                listView.adapter?.update(true)
+            }
+            GeneralItem.SIM_TIME -> pickSimStartTime(item)
+            GeneralItem.SIM_SCHEDULE_DURATION -> {
+                val sim = ActivitySimulator.getInstance(currentAccount)
+                showListDialog(item, simDurationOptions(), getString(R.string.WgSimScheduleDuration), ActivitySimulatorPolicy.durationIndex(sim.scheduleDuration())) { i ->
+                    sim.configureSchedule(sim.scheduleHour(), sim.scheduleMinute(), ActivitySimulatorPolicy.DURATION_MINUTES[i], sim.scheduleRepeat())
+                }
+            }
+            GeneralItem.SIM_REPEAT -> {
+                val sim = ActivitySimulator.getInstance(currentAccount)
+                showListDialog(
+                    item,
+                    arrayOf<CharSequence>(getString(R.string.WgSimRepeatOnce), getString(R.string.WgSimRepeatDaily)),
+                    getString(R.string.WgSimRepeat),
+                    sim.scheduleRepeat()
+                ) { i ->
+                    sim.configureSchedule(sim.scheduleHour(), sim.scheduleMinute(), sim.scheduleDuration(), i)
+                }
+            }
+            GeneralItem.SIM_BREAKS -> toggleBooleanSettingAndRefresh(item) { simMicroBreaks = it }
+            GeneralItem.SIM_NOTIFY -> toggleBooleanSettingAndRefresh(item) { simNotify = it }
             GeneralItem.GHOST_STORIES ->
                 showListDialog(
                     item,

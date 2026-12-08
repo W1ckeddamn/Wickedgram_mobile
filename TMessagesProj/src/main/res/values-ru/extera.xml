@@ -1920,4 +1920,22 @@
     <string name="WgGhostMenuOff">Невидимка: выкл.</string>
     <string name="WgGhostEnabled">Невидимка включена</string>
     <string name="WgGhostDisabled">Невидимка выключена</string>
+    <string name="WgSimSection">Симулятор активности</string>
+    <string name="WgSimTitle">Симулятор активности</string>
+    <string name="WgSimRun">Быть в сети сейчас</string>
+    <string name="WgSimDuration">Длительность</string>
+    <string name="WgSimSchedule">Запускать по расписанию</string>
+    <string name="WgSimStartTime">Время начала</string>
+    <string name="WgSimScheduleDuration">Длительность по расписанию</string>
+    <string name="WgSimRepeat">Повтор</string>
+    <string name="WgSimRepeatOnce">Один раз</string>
+    <string name="WgSimRepeatDaily">Каждый день</string>
+    <string name="WgSimBreaks">Короткие офлайн-паузы</string>
+    <string name="WgSimNotify">Уведомление и подсказки</string>
+    <string name="WgSimInfo">Показывает этот аккаунт «в сети» заданное время, даже когда приложение закрыто. Восстанавливается после перезапуска. Настройки относятся к текущему аккаунту.</string>
+    <string name="WgSimStarted">Симуляция онлайна запущена</string>
+    <string name="WgSimFinished">Симуляция онлайна завершена</string>
+    <string name="WgSimStop">Остановить</string>
+    <string name="WgSimBreak">Короткая офлайн-пауза</string>
+    <string name="WgSimRemaining">Осталось: %1$s</string>
 </resources>

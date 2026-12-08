@@ -10707,8 +10707,9 @@ public class MessagesController extends BaseController implements NotificationCe
         checkReadTasks();
 
         if (getUserConfig().isClientActivated()) {
-            if (!ignoreSetOnline && !com.exteragram.messenger.ghost.GhostPolicy.suppressOnline(ExteraConfig.getGhostOnline()) && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
-                if (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
+            final boolean simulateOnline = com.exteragram.messenger.simulator.ActivitySimulator.getInstance(currentAccount).isSimulationActive();
+            if (simulateOnline || (!ignoreSetOnline && !com.exteragram.messenger.ghost.GhostPolicy.suppressOnline(ExteraConfig.getGhostOnline()) && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue)) {
+                if (simulateOnline || (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000)) {
                     if (statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
                         statusSettingState = 1;
 
@@ -11583,6 +11584,9 @@ public class MessagesController extends BaseController implements NotificationCe
 
     /** PRIV07: tells the server this client is offline right now. */
     public void sendOffline() {
+        if (com.exteragram.messenger.simulator.ActivitySimulator.getInstance(currentAccount).isSimulationActive()) {
+            return;
+        }
         if (statusRequest != 0) {
             getConnectionsManager().cancelRequest(statusRequest, true);
         }

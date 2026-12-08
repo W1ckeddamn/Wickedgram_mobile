@@ -1796,7 +1796,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (prevSize != 0 && unsentMessages.size() == 0) {
             checkUnsentMessages();
         }
-        if (com.exteragram.messenger.ghost.GhostPolicy.offlineAfterSend(ExteraConfig.getGhostOnline(), ExteraConfig.getGhostOfflineAfterSend(), false)) {
+        if (com.exteragram.messenger.ghost.GhostPolicy.offlineAfterSend(ExteraConfig.getGhostOnline(), ExteraConfig.getGhostOfflineAfterSend(), com.exteragram.messenger.simulator.ActivitySimulator.getInstance(currentAccount).isSimulationActive())) {
             MessagesController.getInstance(currentAccount).sendOffline();
         }
     }

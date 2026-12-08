@@ -62,6 +62,9 @@ jobs:
       - name: Stealth access policy tests
         run: |
           bash Tools/test-stealth.sh
+      - name: Activity simulator policy tests
+        run: |
+          bash Tools/test-simulator.sh
       - name: Ghost mode policy tests
         run: |
           bash Tools/test-ghost.sh

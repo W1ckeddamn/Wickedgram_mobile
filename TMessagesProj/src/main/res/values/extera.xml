@@ -1966,4 +1966,22 @@
     <string name="WgGhostMenuOff">Ghost mode: off</string>
     <string name="WgGhostEnabled">Ghost mode on</string>
     <string name="WgGhostDisabled">Ghost mode off</string>
+    <string name="WgSimSection">Activity simulator</string>
+    <string name="WgSimTitle">Activity simulator</string>
+    <string name="WgSimRun">Stay online now</string>
+    <string name="WgSimDuration">Duration</string>
+    <string name="WgSimSchedule">Run on a schedule</string>
+    <string name="WgSimStartTime">Start time</string>
+    <string name="WgSimScheduleDuration">Scheduled duration</string>
+    <string name="WgSimRepeat">Repeat</string>
+    <string name="WgSimRepeatOnce">Once</string>
+    <string name="WgSimRepeatDaily">Every day</string>
+    <string name="WgSimBreaks">Short offline breaks</string>
+    <string name="WgSimNotify">Notification and toasts</string>
+    <string name="WgSimInfo">Keeps this account shown as online for the chosen time, even while the app is closed. Restored after a restart. Settings apply to the current account.</string>
+    <string name="WgSimStarted">Simulating online status</string>
+    <string name="WgSimFinished">Online simulation finished</string>
+    <string name="WgSimStop">Stop</string>
+    <string name="WgSimBreak">Short offline break</string>
+    <string name="WgSimRemaining">Remaining: %1$s</string>
 </resources>
