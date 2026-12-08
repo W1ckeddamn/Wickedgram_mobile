@@ -85,7 +85,8 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         LOCK_SECRET,
         LOCK_SAVED,
         LOCK_DELETE,
-        LOCK_GRACE;
+        LOCK_GRACE,
+        LOCK_MASKED;
 
         val id: Int = ordinal + 1
     }
@@ -182,6 +183,7 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(GeneralItem.LOCK_SAVED, getString(R.string.WgLockSaved), lockSaved, linkAlias = "lockSaved"))
         items.add(uCheck(GeneralItem.LOCK_DELETE, getString(R.string.WgLockDelete), lockDelete, linkAlias = "lockDelete"))
         items.add(uButton(GeneralItem.LOCK_GRACE, getString(R.string.WgLockGrace), value = lockGraceLabel(lockGraceSeconds), linkAlias = "lockGrace"))
+        items.add(uCheck(GeneralItem.LOCK_MASKED, getString(R.string.WgLockMasked), lockMasked, linkAlias = "lockMasked"))
         items.add(UItem.asShadow(getString(R.string.WgChatLocksInfo)))
     }
 
@@ -243,6 +245,7 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
             GeneralItem.LOCK_SECRET -> toggleChatLock(item, lockSecret) { lockSecret = it }
             GeneralItem.LOCK_SAVED -> toggleChatLock(item, lockSaved) { lockSaved = it }
             GeneralItem.LOCK_DELETE -> toggleChatLock(item, lockDelete) { lockDelete = it }
+            GeneralItem.LOCK_MASKED -> toggleBooleanSettingAndRefresh(item) { lockMasked = it }
             GeneralItem.LOCK_GRACE ->
                 showListDialog(
                     item,

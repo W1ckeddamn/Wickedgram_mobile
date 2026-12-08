@@ -1768,6 +1768,7 @@
     <string name="WgLockArchive">Блокировать архив</string>
     <string name="WgLockSecret">Блокировать секретные чаты</string>
     <string name="WgLockSaved">Блокировать «Избранное»</string>
+    <string name="WgLockMasked">Держать блокировки в виде Telegram</string>
     <string name="WgLockDelete">Подтверждать удаление чатов</string>
     <string name="WgLockGrace">Спрашивать снова через</string>
     <string name="WgLockGraceOff">Каждый раз</string>

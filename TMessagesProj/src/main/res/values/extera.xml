@@ -1814,6 +1814,7 @@
     <string name="WgLockArchive">Lock archive</string>
     <string name="WgLockSecret">Lock secret chats</string>
     <string name="WgLockSaved">Lock Saved Messages</string>
+    <string name="WgLockMasked">Keep locks in the Telegram view</string>
     <string name="WgLockDelete">Confirm before deleting chats</string>
     <string name="WgLockGrace">Ask again after</string>
     <string name="WgLockGraceOff">Every time</string>

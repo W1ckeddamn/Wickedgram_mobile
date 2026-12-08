@@ -68,6 +68,9 @@ public final class ChatLocks {
     }
 
     public static boolean shouldAsk() {
+        if (com.exteragram.messenger.utils.StealthMode.isMasked() && !ExteraConfig.getLockMasked()) {
+            return false;
+        }
         return ChatLockPolicy.shouldAsk(isDeviceSecure(), ExteraConfig.getLockGraceSeconds(),
                 lastUnlockElapsed, SystemClock.elapsedRealtime());
     }
