@@ -4946,7 +4946,8 @@ public class ChatActivity extends BaseFragment implements
             if (com.exteragram.messenger.utils.StealthMode.isUnlocked() && chatMode != MODE_SAVED && dialog_id != 0) {
                 headerItem.lazilyAddSubItem(wg_silent_send, R.drawable.input_notify_off, LocaleController.getString(R.string.WgChatSilentSend));
                 headerItem.lazilyAddSubItem(wg_video_document, R.drawable.msg_media, LocaleController.getString(R.string.WgChatVideoDocument));
-                headerItem.lazilyAddSubItem(wg_chat_lock, R.drawable.msg_secret, LocaleController.getString(R.string.WgChatLock));
+                headerItem.lazilyAddSubItem(wg_chat_lock, R.drawable.msg_secret, LocaleController.getString(
+                    com.exteragram.messenger.security.ChatLocks.isExplicitlyLocked(currentAccount, dialog_id) ? R.string.WgChatLockRemove : R.string.WgChatLock));
             }
             boolean addedSettings = false;
             if (!isTopic) {

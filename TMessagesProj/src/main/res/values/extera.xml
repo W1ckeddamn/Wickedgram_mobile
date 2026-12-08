@@ -1819,6 +1819,7 @@
     <string name="WgLockGraceOff">Every time</string>
     <string name="WgChatLocksInfo">Uses your device screen lock or biometrics. Lock a single chat from the menu inside it.</string>
     <string name="WgChatLock">Chat lock</string>
+    <string name="WgChatLockRemove">Remove chat lock</string>
     <string name="WgChatLocked">Chat locked</string>
     <string name="WgChatUnlocked">Chat unlocked</string>
     <string name="WgLockChatLocked">This chat is locked</string>

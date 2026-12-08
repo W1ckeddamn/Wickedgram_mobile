@@ -1773,6 +1773,7 @@
     <string name="WgLockGraceOff">Каждый раз</string>
     <string name="WgChatLocksInfo">Используется экран блокировки или биометрия устройства. Отдельный чат можно заблокировать из меню внутри него.</string>
     <string name="WgChatLock">Блокировка чата</string>
+    <string name="WgChatLockRemove">Снять блокировку чата</string>
     <string name="WgChatLocked">Чат заблокирован</string>
     <string name="WgChatUnlocked">Чат разблокирован</string>
     <string name="WgLockChatLocked">Этот чат заблокирован</string>

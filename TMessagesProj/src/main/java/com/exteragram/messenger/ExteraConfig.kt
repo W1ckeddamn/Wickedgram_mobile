@@ -653,7 +653,7 @@ fun loadConfig() {
     }
 }
 
-private const val STEALTH_DEFAULTS_VERSION = 4
+private const val STEALTH_DEFAULTS_VERSION = 5
 
 private fun applyStealthStockDefaults() {
     titleText = 0
