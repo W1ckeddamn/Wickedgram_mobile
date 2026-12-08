@@ -1,0 +1,252 @@
+package com.exteragram.messenger.security;
+
+import android.app.KeyguardManager;
+import android.content.Context;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.os.Build;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.vault.ChatLockPolicy;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.DialogObject;
+import org.telegram.messenger.FileLog;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.RLottieImageView;
+import org.telegram.ui.LaunchActivity;
+
+import java.util.Set;
+
+/**
+ * Chat locks (PRIV22/PRIV23): the device credential or biometrics guard chosen chats, Saved Messages,
+ * secret chats, the archive and chat deletion. One unlock opens a grace window.
+ * Rules live in {@link ChatLockPolicy}; the PIN of the Stealth disguise is a separate mechanism.
+ */
+public final class ChatLocks {
+
+    /** The credential screen resumes the host activity right after success; do not re-lock inside that moment. */
+    private static final long SETTLE_MS = 2500L;
+
+    private static long lastUnlockElapsed;
+
+    private ChatLocks() {
+    }
+
+    public static boolean isDeviceSecure() {
+        try {
+            KeyguardManager km = (KeyguardManager) ApplicationLoader.applicationContext.getSystemService(Context.KEYGUARD_SERVICE);
+            if (km != null && km.isDeviceSecure()) {
+                return true;
+            }
+        } catch (Throwable ignore) {
+        }
+        try {
+            return BiometricManager.from(ApplicationLoader.applicationContext)
+                    .canAuthenticate(BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS;
+        } catch (Throwable ignore) {
+            return false;
+        }
+    }
+
+    public static boolean shouldAsk() {
+        return ChatLockPolicy.shouldAsk(isDeviceSecure(), ExteraConfig.getLockGraceSeconds(),
+                lastUnlockElapsed, SystemClock.elapsedRealtime());
+    }
+
+    /** Called when the app goes to the background: the next protected action asks again. */
+    public static void resetGrace() {
+        lastUnlockElapsed = 0L;
+    }
+
+    private static long ownerId(int account) {
+        return UserConfig.getInstance(account).getClientUserId();
+    }
+
+    public static Set<Long> lockedChats(int account) {
+        return ChatLockPolicy.parse(ExteraConfig.getLockedChats(), ownerId(account));
+    }
+
+    public static boolean isChatLocked(int account, long dialogId) {
+        return ChatLockPolicy.isLocked(lockedChats(account), ExteraConfig.getLockSecret(), ExteraConfig.getLockSaved(),
+                dialogId, DialogObject.isEncryptedDialog(dialogId), ownerId(account));
+    }
+
+    public static boolean isExplicitlyLocked(int account, long dialogId) {
+        return lockedChats(account).contains(dialogId);
+    }
+
+    public static void setChatLocked(int account, long dialogId, boolean locked) {
+        Set<Long> set = lockedChats(account);
+        if (locked) {
+            set.add(dialogId);
+        } else {
+            set.remove(dialogId);
+        }
+        ExteraConfig.setLockedChats(ChatLockPolicy.serialize(ExteraConfig.getLockedChats(), ownerId(account), set));
+    }
+
+    /** Shows the system prompt; {@code onSuccess} runs only after a successful unlock. */
+    public static void authenticate(CharSequence title, CharSequence subtitle, Runnable onSuccess) {
+        final LaunchActivity activity = LaunchActivity.instance;
+        if (activity == null) {
+            return;
+        }
+        BiometricPrompt.PromptInfo.Builder builder = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle(title)
+                .setSubtitle(subtitle);
+        if (Build.VERSION.SDK_INT >= 30) {
+            builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK
+                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+        } else {
+            builder.setDeviceCredentialAllowed(true);
+        }
+        try {
+            new BiometricPrompt(activity, ContextCompat.getMainExecutor(activity),
+                    new BiometricPrompt.AuthenticationCallback() {
+                        @Override
+                        public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                            lastUnlockElapsed = SystemClock.elapsedRealtime();
+                            onSuccess.run();
+                        }
+                    }).authenticate(builder.build());
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+    }
+
+    /** Runs {@code action} now when nothing is guarded, otherwise after authentication. */
+    public static void runProtected(boolean guarded, CharSequence title, CharSequence subtitle, Runnable action) {
+        if (!guarded || !shouldAsk()) {
+            action.run();
+            return;
+        }
+        authenticate(title, subtitle, action);
+    }
+
+    private static boolean justUnlocked() {
+        return lastUnlockElapsed > 0L && SystemClock.elapsedRealtime() - lastUnlockElapsed < SETTLE_MS;
+    }
+
+    public static void guardChat(BaseFragment fragment, long dialogId) {
+        if (fragment == null || justUnlocked() || !isChatLocked(fragment.getCurrentAccount(), dialogId) || !shouldAsk()) {
+            return;
+        }
+        showOverlay(fragment, LocaleController.getString(R.string.WgLockChatLocked));
+    }
+
+    public static void guardArchive(BaseFragment fragment) {
+        if (fragment == null || justUnlocked() || !ExteraConfig.getLockArchive() || !shouldAsk()) {
+            return;
+        }
+        showOverlay(fragment, LocaleController.getString(R.string.WgLockArchiveLocked));
+    }
+
+    private static void showOverlay(BaseFragment fragment, CharSequence text) {
+        if (fragment.getParentActivity() == null || !(fragment.getFragmentView() instanceof ViewGroup)) {
+            return;
+        }
+        ViewGroup parent = (ViewGroup) fragment.getFragmentView();
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            if (parent.getChildAt(i) instanceof LockOverlay) {
+                return;
+            }
+        }
+        final int previousActionBarVisibility = fragment.getActionBar() != null ? fragment.getActionBar().getVisibility() : View.VISIBLE;
+        if (fragment.getActionBar() != null) {
+            fragment.getActionBar().setVisibility(View.INVISIBLE);
+        }
+        LockOverlay overlay = new LockOverlay(fragment.getParentActivity(), fragment, text, previousActionBarVisibility);
+        parent.addView(overlay, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        overlay.requestUnlock();
+    }
+
+    private static final class LockOverlay extends FrameLayout {
+
+        private final BaseFragment fragment;
+        private final int actionBarVisibility;
+
+        LockOverlay(Context context, BaseFragment fragment, CharSequence text, int actionBarVisibility) {
+            super(context);
+            this.fragment = fragment;
+            this.actionBarVisibility = actionBarVisibility;
+            setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite, fragment.getResourceProvider()));
+            setClickable(true);
+            setFocusable(true);
+
+            ImageView back = new ImageView(context);
+            back.setScaleType(ImageView.ScaleType.CENTER);
+            back.setImageResource(R.drawable.ic_ab_back);
+            back.setColorFilter(new PorterDuffColorFilter(
+                    Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, fragment.getResourceProvider()), PorterDuff.Mode.SRC_IN));
+            back.setOnClickListener(v -> fragment.finishFragment());
+            addView(back, LayoutHelper.createFrame(54, 54, Gravity.TOP | Gravity.LEFT, 3, 3, 0, 0));
+
+            LinearLayout box = new LinearLayout(context);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setGravity(Gravity.CENTER_HORIZONTAL);
+
+            RLottieImageView icon = new RLottieImageView(context);
+            icon.setAutoRepeat(false);
+            icon.setAnimation(R.raw.passcode_lock_close, 112, 112);
+            icon.setColorFilter(new PorterDuffColorFilter(
+                    Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon, fragment.getResourceProvider()), PorterDuff.Mode.SRC_IN));
+            box.addView(icon, LayoutHelper.createLinear(112, 112, Gravity.CENTER_HORIZONTAL));
+
+            TextView title = new TextView(context);
+            title.setTextSize(16);
+            title.setTypeface(AndroidUtilities.bold());
+            title.setGravity(Gravity.CENTER);
+            title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, fragment.getResourceProvider()));
+            title.setText(text);
+            box.addView(title, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT,
+                    Gravity.CENTER_HORIZONTAL, 24, 10, 24, 0));
+
+            TextView button = new TextView(context);
+            button.setTextSize(15);
+            button.setTypeface(AndroidUtilities.bold());
+            button.setGravity(Gravity.CENTER);
+            button.setText(LocaleController.getString(R.string.WgLockUnlock));
+            button.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText, fragment.getResourceProvider()));
+            button.setBackground(Theme.createSimpleSelectorRoundRectDrawable(AndroidUtilities.dp(8),
+                    Theme.getColor(Theme.key_featuredStickers_addButton, fragment.getResourceProvider()),
+                    Theme.getColor(Theme.key_featuredStickers_addButtonPressed, fragment.getResourceProvider())));
+            button.setPadding(AndroidUtilities.dp(24), 0, AndroidUtilities.dp(24), 0);
+            button.setOnClickListener(v -> requestUnlock());
+            box.addView(button, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 44, Gravity.CENTER_HORIZONTAL, 24, 16, 24, 0));
+
+            addView(box, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
+        }
+
+        void requestUnlock() {
+            authenticate(LocaleController.getString(R.string.WgLockUnlockTitle), null, this::dismiss);
+        }
+
+        private void dismiss() {
+            if (getParent() instanceof ViewGroup) {
+                ((ViewGroup) getParent()).removeView(this);
+            }
+            if (fragment.getActionBar() != null) {
+                fragment.getActionBar().setVisibility(actionBarVisibility);
+            }
+        }
+    }
+}

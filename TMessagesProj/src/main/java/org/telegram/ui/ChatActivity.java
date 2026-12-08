@@ -1968,9 +1968,31 @@ public class ChatActivity extends BaseFragment implements
     private final static int members = 92;
     private final static int recent_actions = 93;
     private final static int show_pinned = 94;
-    private final static int export_history = 98;
+    private final static int export_history = 100;
+    private final static int wg_chat_lock = 101;
 
     private final static int id_chat_compose_panel = 1000;
+
+    /** PRIV22: lock this chat behind the device credential, or unlock it after authenticating. */
+    private void toggleWgChatLock() {
+        if (dialog_id == 0 || getParentActivity() == null) {
+            return;
+        }
+        final int account = currentAccount;
+        final long did = dialog_id;
+        if (com.exteragram.messenger.security.ChatLocks.isExplicitlyLocked(account, did)) {
+            com.exteragram.messenger.security.ChatLocks.runProtected(true,
+                    LocaleController.getString(R.string.WgLockUnlockTitle), null, () -> {
+                        com.exteragram.messenger.security.ChatLocks.setChatLocked(account, did, false);
+                        BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.WgChatUnlocked)).show();
+                    });
+        } else if (!com.exteragram.messenger.security.ChatLocks.isDeviceSecure()) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.WgLockUnavailable)).show();
+        } else {
+            com.exteragram.messenger.security.ChatLocks.setChatLocked(account, did, true);
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.WgChatLocked)).show();
+        }
+    }
 
     RecyclerListView.OnItemLongClickListenerExtended onItemLongClickListener = new RecyclerListView.OnItemLongClickListenerExtended() {
         @Override
@@ -4385,6 +4407,8 @@ public class ChatActivity extends BaseFragment implements
                     }
                 } else if (id == to_beginning) {
                     scrollToMessageId(1, 0, false, 0, true, 0);
+                } else if (id == wg_chat_lock) {
+                    toggleWgChatLock();
                 } else if (id == wg_silent_send) {
                     if (getParentActivity() != null && dialog_id != 0) {
                         showChatTriStateDialog(
@@ -4922,6 +4946,7 @@ public class ChatActivity extends BaseFragment implements
             if (com.exteragram.messenger.utils.StealthMode.isUnlocked() && chatMode != MODE_SAVED && dialog_id != 0) {
                 headerItem.lazilyAddSubItem(wg_silent_send, R.drawable.input_notify_off, LocaleController.getString(R.string.WgChatSilentSend));
                 headerItem.lazilyAddSubItem(wg_video_document, R.drawable.msg_media, LocaleController.getString(R.string.WgChatVideoDocument));
+                headerItem.lazilyAddSubItem(wg_chat_lock, R.drawable.msg_secret, LocaleController.getString(R.string.WgChatLock));
             }
             boolean addedSettings = false;
             if (!isTopic) {
@@ -32606,6 +32631,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        com.exteragram.messenger.security.ChatLocks.guardChat(this, dialog_id);
         ChatScreenshotExportBridge.onChatResumed(this);
         if (quickAttachOnResume != null) {
             Runnable action = quickAttachOnResume;

@@ -62,6 +62,9 @@ jobs:
       - name: Stealth access policy tests
         run: |
           bash Tools/test-stealth.sh
+      - name: Chat lock policy tests
+        run: |
+          bash Tools/test-chatlock.sh
       - name: Batch 1 text and send policy tests
         run: |
           bash Tools/test-batch1-text.sh

@@ -5857,6 +5857,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         glassEngine.setPositionsMerger(new GlassPositionsMerger(Float.POSITIVE_INFINITY, dp(48)));
 
         ViewCompat.setOnApplyWindowInsetsListener(fragmentView, this::onApplyWindowInsets);
+        if (isArchive()) {
+            com.exteragram.messenger.security.ChatLocks.guardArchive(this);
+        }
         return fragmentView;
     }
 
@@ -9630,8 +9633,25 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         performSelectedDialogsAction(selectedDialogs, action, alert, longPress, null);
     }
 
+    private boolean wgDeleteAuthorized;
+
     private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int action, boolean alert, boolean longPress, HashSet<Long> dialogsIdsToRevoke) {
         if (getParentActivity() == null) {
+            return;
+        }
+        if ((action == delete || action == clear) && com.exteragram.messenger.ExteraConfig.getLockDelete() && !wgDeleteAuthorized
+                && com.exteragram.messenger.security.ChatLocks.shouldAsk()) {
+            com.exteragram.messenger.security.ChatLocks.authenticate(
+                    LocaleController.getString(R.string.WgLockDeleteTitle),
+                    LocaleController.getString(R.string.WgLockDeleteSubtitle),
+                    () -> {
+                        wgDeleteAuthorized = true;
+                        try {
+                            performSelectedDialogsAction(selectedDialogs, action, alert, longPress, dialogsIdsToRevoke);
+                        } finally {
+                            wgDeleteAuthorized = false;
+                        }
+                    });
             return;
         }
         MessagesController.DialogFilter filter;

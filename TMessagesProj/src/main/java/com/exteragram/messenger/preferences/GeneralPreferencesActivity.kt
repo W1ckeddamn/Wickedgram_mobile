@@ -22,6 +22,8 @@ import android.widget.LinearLayout
 import com.exteragram.messenger.*
 import com.exteragram.messenger.translator.TranslationProviders
 import com.exteragram.messenger.translator.TranslatorUtils
+import com.exteragram.messenger.security.ChatLocks
+import com.exteragram.messenger.vault.ChatLockPolicy
 import com.exteragram.messenger.utils.addIf
 import com.exteragram.messenger.utils.text.ZalgoFilter
 import org.telegram.messenger.AndroidUtilities
@@ -78,7 +80,12 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         SPOOF_BRAND,
         SPOOF_MODEL,
         SPOOF_SYSTEM,
-        SPOOF_VENDOR;
+        SPOOF_VENDOR,
+        LOCK_ARCHIVE,
+        LOCK_SECRET,
+        LOCK_SAVED,
+        LOCK_DELETE,
+        LOCK_GRACE;
 
         val id: Int = ordinal + 1
     }
@@ -168,6 +175,34 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.addIf(deviceSpoofingEnabled, uButton(GeneralItem.SPOOF_SYSTEM, getString(R.string.WgSpoofSystem), value = spoofSystemVersion.ifEmpty { getString(R.string.WgDefaultSystemValue) }, linkAlias = "spoofSystem"))
         items.add(uCheck(GeneralItem.SPOOF_VENDOR, getString(R.string.WgSpoofVendor), spoofVendorPackage, linkAlias = "spoofVendor"))
         items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.WgChatLocksSection)))
+        items.add(uCheck(GeneralItem.LOCK_ARCHIVE, getString(R.string.WgLockArchive), lockArchive, linkAlias = "lockArchive"))
+        items.add(uCheck(GeneralItem.LOCK_SECRET, getString(R.string.WgLockSecret), lockSecret, linkAlias = "lockSecret"))
+        items.add(uCheck(GeneralItem.LOCK_SAVED, getString(R.string.WgLockSaved), lockSaved, linkAlias = "lockSaved"))
+        items.add(uCheck(GeneralItem.LOCK_DELETE, getString(R.string.WgLockDelete), lockDelete, linkAlias = "lockDelete"))
+        items.add(uButton(GeneralItem.LOCK_GRACE, getString(R.string.WgLockGrace), value = lockGraceLabel(lockGraceSeconds), linkAlias = "lockGrace"))
+        items.add(UItem.asShadow(getString(R.string.WgChatLocksInfo)))
+    }
+
+    private fun lockGraceLabel(seconds: Int): String = when {
+        seconds <= 0 -> getString(R.string.WgLockGraceOff)
+        seconds % 3600 == 0 -> LocaleController.formatPluralString("Hours", seconds / 3600)
+        else -> LocaleController.formatPluralString("Minutes", seconds / 60)
+    }
+
+    /** Turning a lock on needs a secure device; turning it off needs the device credential. */
+    private fun toggleChatLock(item: UItem, current: Boolean, setter: (Boolean) -> Unit) {
+        if (!current && !ChatLocks.isDeviceSecure()) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.WgLockUnavailable)).show()
+            return
+        }
+        val apply = Runnable { toggleBooleanSettingAndRefresh(item) { setter(it) } }
+        if (current) {
+            ChatLocks.runProtected(true, getString(R.string.WgLockUnlockTitle), null, apply)
+        } else {
+            apply.run()
+        }
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -204,6 +239,19 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
             GeneralItem.FILTER_ZALGO -> toggleBooleanSettingAndRefresh(item) { filterZalgo = it }
             GeneralItem.UPLOAD_SPEED_BOOST -> toggleBooleanSettingAndRefresh(item) { uploadSpeedBoost = it }
             GeneralItem.CUSTOM_SAVE_PATH -> showCustomSavePathDialog()
+            GeneralItem.LOCK_ARCHIVE -> toggleChatLock(item, lockArchive) { lockArchive = it }
+            GeneralItem.LOCK_SECRET -> toggleChatLock(item, lockSecret) { lockSecret = it }
+            GeneralItem.LOCK_SAVED -> toggleChatLock(item, lockSaved) { lockSaved = it }
+            GeneralItem.LOCK_DELETE -> toggleChatLock(item, lockDelete) { lockDelete = it }
+            GeneralItem.LOCK_GRACE ->
+                showListDialog(
+                    item,
+                    ChatLockPolicy.GRACE_SECONDS.map { lockGraceLabel(it) as CharSequence }.toTypedArray(),
+                    getString(R.string.WgLockGrace),
+                    ChatLockPolicy.graceIndex(lockGraceSeconds)
+                ) { i ->
+                    lockGraceSeconds = ChatLockPolicy.GRACE_SECONDS[i]
+                }
             GeneralItem.HIDE_PHONE_NUMBER -> {
                 toggleBooleanSettingAndRefresh(item) { hidePhoneNumber = it }
                 handleHidePhoneNumberClick()

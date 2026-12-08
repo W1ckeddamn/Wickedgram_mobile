@@ -710,6 +710,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int channelDividerRow;
     private int numberSectionRow;
     private int numberRow;
+    /** PRIV14: own phone number revealed once after confirmation; hidden again when the screen pauses. */
+    private boolean ownPhoneRevealed;
     public int birthdayRow;
     private int setUsernameRow;
     private int bioRow;
@@ -8115,6 +8117,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (editRow(view, position)) return true;
 
             final TLRPC.User user = getMessagesController().getUser(userId);
+            if (position == numberRow && user != null && !ownPhoneRevealed && ExteraConfig.getHidePhoneNumber()
+                    && user.id == UserConfig.getInstance(currentAccount).getClientUserId()
+                    && !TextUtils.isEmpty(user.phone) && getParentActivity() != null) {
+                new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                        .setTitle(LocaleController.getString(R.string.WgRevealPhoneTitle))
+                        .setMessage(LocaleController.getString(R.string.WgRevealPhoneMessage))
+                        .setPositiveButton(LocaleController.getString(R.string.WgReveal), (dialog, which) -> {
+                            ownPhoneRevealed = true;
+                            if (listAdapter != null) {
+                                listAdapter.notifyDataSetChanged();
+                            }
+                        })
+                        .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                        .show();
+                return true;
+            }
             if (user == null || user.phone == null || user.phone.length() == 0 || getParentActivity() == null ||
                     (ExteraConfig.getHidePhoneNumber() && user.id == UserConfig.getInstance(currentAccount).getClientUserId())) {
                 return false;
@@ -10431,6 +10449,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onPause() {
         super.onPause();
+        if (ownPhoneRevealed) {
+            ownPhoneRevealed = false;
+        }
         if (undoView != null) {
             undoView.hide(true, 0);
         }
@@ -14720,7 +14741,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     } else if (position == numberRow) {
                         TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
                         String value;
-                        if (ExteraConfig.getHidePhoneNumber()) {
+                        if (ExteraConfig.getHidePhoneNumber() && !ownPhoneRevealed) {
                             value = LocaleController.getString(R.string.MobileHidden);
                         } else if (user != null && user.phone != null && user.phone.length() != 0) {
                             value = PhoneFormat.getInstance().format("+" + user.phone);

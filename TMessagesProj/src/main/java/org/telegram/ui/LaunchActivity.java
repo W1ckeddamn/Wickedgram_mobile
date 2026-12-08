@@ -7231,6 +7231,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         super.onStop();
         GramWalletStorageAuth.onActivityStopped(this);
         isStarted = false;
+        if (!isChangingConfigurations()) {
+            com.exteragram.messenger.security.ChatLocks.resetGrace();
+        }
         if (!isChangingConfigurations() && com.exteragram.messenger.utils.StealthMode.isStealthBuild()
                 && com.exteragram.messenger.utils.StealthAccess.isAutoLockEnabled()) {
             com.exteragram.messenger.utils.StealthMode.lock();
