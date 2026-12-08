@@ -10707,7 +10707,7 @@ public class MessagesController extends BaseController implements NotificationCe
         checkReadTasks();
 
         if (getUserConfig().isClientActivated()) {
-            if (!ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
+            if (!ignoreSetOnline && !com.exteragram.messenger.ghost.GhostPolicy.suppressOnline(ExteraConfig.getGhostOnline()) && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
                 if (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
                     if (statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
                         statusSettingState = 1;
@@ -11581,11 +11581,30 @@ public class MessagesController extends BaseController implements NotificationCe
         }
     }
 
+    /** PRIV07: tells the server this client is offline right now. */
+    public void sendOffline() {
+        if (statusRequest != 0) {
+            getConnectionsManager().cancelRequest(statusRequest, true);
+        }
+        TL_account.updateStatus req = new TL_account.updateStatus();
+        req.offline = true;
+        statusRequest = getConnectionsManager().sendRequest(req, (response, error) -> {
+            if (error == null) {
+                offlineSent = true;
+                statusSettingState = 2;
+            }
+            statusRequest = 0;
+        });
+    }
+
     public boolean sendTyping(long dialogId, long threadMsgId, int action, int classGuid) {
         return sendTyping(dialogId, threadMsgId, action, null, classGuid);
     }
 
     public boolean sendTyping(long dialogId, long threadMsgId, int action, String emojicon, int classGuid) {
+        if (com.exteragram.messenger.ghost.GhostPolicy.suppressTyping(ExteraConfig.getGhostTyping(), ExteraConfig.getGhostUpload(), action)) {
+            return false;
+        }
         if (action < 0 || action >= sendingTypings.length || dialogId == 0) {
             return false;
         }
@@ -14682,6 +14701,8 @@ public class MessagesController extends BaseController implements NotificationCe
         getNotificationCenter().postNotificationName(NotificationCenter.messagesReadContent, dialogId, arrayList);
         if (messageObject.getId() < 0) {
             markMessageAsRead(messageObject.getDialogId(), messageObject.messageOwner.random_id, Integer.MIN_VALUE);
+        } else if (com.exteragram.messenger.ghost.GhostPolicy.suppressMediaRead(ExteraConfig.getGhostRead(), ExteraConfig.getGhostReadMedia())) {
+            return;
         } else {
             if (messageObject.messageOwner.peer_id.channel_id != 0) {
                 TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
@@ -14786,6 +14807,12 @@ public class MessagesController extends BaseController implements NotificationCe
         int time = getConnectionsManager().getCurrentTime();
         if (createDeleteTask) {
             getMessagesStorage().createTaskForMid(dialogId, mid, time, time, ttl, false);
+        }
+        if (com.exteragram.messenger.ghost.GhostPolicy.suppressMediaRead(ExteraConfig.getGhostRead(), ExteraConfig.getGhostReadMedia())) {
+            if (newTaskId != 0) {
+                getMessagesStorage().removePendingTask(newTaskId);
+            }
+            return;
         }
         if (inputChannel != null) {
             TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
@@ -14949,6 +14976,49 @@ public class MessagesController extends BaseController implements NotificationCe
         getConnectionsManager().sendRequest(req, null);
     }
 
+    /** Sends a read acknowledgement now, ignoring Ghost Mode (PRIV04 manual mark as read, PRIV02 read on reply). */
+    public void markDialogAsReadServer(long dialogId, int maxId, int maxDate, long threadId) {
+        if (maxId <= 0 && !DialogObject.isEncryptedDialog(dialogId)) {
+            return;
+        }
+        Utilities.stageQueue.postRunnable(() -> {
+            ReadTask task = new ReadTask();
+            task.dialogId = dialogId;
+            task.replyId = threadId;
+            task.monoForumPeerId = threadId != 0 && isMonoForum(dialogId) ? threadId : 0;
+            task.maxId = maxId;
+            task.maxDate = maxDate;
+            completeReadTask(task);
+        });
+    }
+
+    /** PRIV02: marks everything incoming in this dialog as read on the server. */
+    public void markIncomingDialogMessagesAsReadServer(long dialogId) {
+        TLRPC.Dialog dialog = dialogs_dict.get(dialogId);
+        if (dialog == null || dialog.unread_count <= 0 || DialogObject.isEncryptedDialog(dialogId)) {
+            return;
+        }
+        int maxIncomingId = 0;
+        ArrayList<MessageObject> objs = dialogMessage.get(dialogId);
+        if (objs != null) {
+            for (int i = 0; i < objs.size(); i++) {
+                MessageObject obj = objs.get(i);
+                if (obj != null && !obj.isOut() && obj.getId() > 0) {
+                    maxIncomingId = Math.max(maxIncomingId, obj.getId());
+                }
+            }
+        }
+        if (maxIncomingId <= 0) {
+            maxIncomingId = getMessagesStorage().getDialogReadMaxSync(false, dialogId);
+        }
+        if (maxIncomingId <= 0 && dialog.top_message > 0 && !(objs != null && !objs.isEmpty() && objs.get(0).getId() == dialog.top_message && objs.get(0).isOut())) {
+            maxIncomingId = dialog.top_message;
+        }
+        if (maxIncomingId > 0) {
+            markDialogAsReadServer(dialogId, maxIncomingId, 0, 0);
+        }
+    }
+
     public void markDialogAsRead(long dialogId, int maxPositiveId, int maxNegativeId, int maxDate, boolean popup, long threadId, int countDiff, boolean readNow, int scheduledCount) {
         boolean createReadTask;
 
@@ -15072,6 +15142,9 @@ public class MessagesController extends BaseController implements NotificationCe
         }
 
         if (createReadTask) {
+            if (com.exteragram.messenger.ghost.GhostPolicy.suppressRead(ExteraConfig.getGhostRead())) {
+                return;
+            }
             Utilities.stageQueue.postRunnable(() -> {
                 ReadTask currentReadTask;
                 if (threadId != 0) {

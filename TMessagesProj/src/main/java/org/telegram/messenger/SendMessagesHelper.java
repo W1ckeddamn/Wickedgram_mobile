@@ -51,6 +51,7 @@ import androidx.annotation.UiThread;
 import androidx.collection.LongSparseArray;
 import androidx.core.view.inputmethod.InputContentInfoCompat;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.plugins.PluginsController;
 import com.exteragram.messenger.plugins.hooks.PluginsHooks;
 import com.exteragram.messenger.utils.text.LocaleUtils;
@@ -1795,6 +1796,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (prevSize != 0 && unsentMessages.size() == 0) {
             checkUnsentMessages();
         }
+        if (com.exteragram.messenger.ghost.GhostPolicy.offlineAfterSend(ExteraConfig.getGhostOnline(), ExteraConfig.getGhostOfflineAfterSend(), false)) {
+            MessagesController.getInstance(currentAccount).sendOffline();
+        }
     }
 
     public void processForwardFromMyName(MessageObject messageObject, long did, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams) {
@@ -2256,6 +2260,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     ) {
         if (messages == null || messages.isEmpty()) {
             return 0;
+        }
+        if (peer != 0 && com.exteragram.messenger.ghost.GhostPolicy.readOnReply(ExteraConfig.getGhostRead(), ExteraConfig.getGhostReadOnReply())) {
+            getMessagesController().markIncomingDialogMessagesAsReadServer(peer);
         }
         int sendResult = 0;
         long myId = getUserConfig().getClientUserId();
@@ -4466,6 +4473,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             return;
         }
 
+        if (sendMessageParams.peer != 0 && com.exteragram.messenger.ghost.GhostPolicy.readOnReply(ExteraConfig.getGhostRead(), ExteraConfig.getGhostReadOnReply())) {
+            getMessagesController().markIncomingDialogMessagesAsReadServer(sendMessageParams.peer);
+        }
         LocaleUtils.replaceCustomEmojis(currentAccount, sendMessageParams.peer, sendMessageParams.entities);
         if (com.exteragram.messenger.ExteraConfig.getFixSocialLinks() && sendMessageParams.retryMessageObject == null) {
             java.util.List<com.exteragram.messenger.utils.text.SocialLinkFixer.TextEntityRange> wgRanges = null;

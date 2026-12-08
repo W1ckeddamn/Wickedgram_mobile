@@ -61,6 +61,7 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.DialogObject;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FileStreamLoadOperation;
@@ -379,6 +380,44 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         open(UserConfig.selectedAccount, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
     }
     public void open(int account, Context context, TL_stories.StoryItem storyItem, ArrayList<Long> peerIds, int position, StoriesController.StoriesList storiesList, TL_stories.PeerStories userStories, PlaceProvider placeProvider, boolean reversed) {
+        final long myUserId = UserConfig.getInstance(account).clientUserId;
+        final boolean isSelf = (storyItem != null && storyItem.dialogId == myUserId)
+                || (userStories != null && DialogObject.getPeerDialogId(userStories.peer) == myUserId)
+                || (peerIds != null && peerIds.size() == 1 && peerIds.get(0) == myUserId);
+        final int ghostMode = com.exteragram.messenger.ghost.GhostPolicy.normalizeStoriesMode(com.exteragram.messenger.ExteraConfig.getGhostStories());
+        if (!isSelf && ghostMode == com.exteragram.messenger.ghost.GhostPolicy.STORIES_PROMPT && context != null && !isShowing) {
+            final org.telegram.ui.Cells.CheckBoxCell remember = new org.telegram.ui.Cells.CheckBoxCell(context, 1);
+            remember.setText(LocaleController.getString(R.string.WgGhostStoriesRemember), "", false, false);
+            remember.setOnClickListener(v -> remember.setChecked(!remember.isChecked(), true));
+            final android.widget.LinearLayout box = new android.widget.LinearLayout(context);
+            box.setOrientation(android.widget.LinearLayout.VERTICAL);
+            box.addView(remember, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT, 8, 6, 8, 4));
+            new org.telegram.ui.ActionBar.AlertDialog.Builder(context)
+                    .setTitle(LocaleController.getString(R.string.WgGhostStoriesPromptTitle))
+                    .setMessage(LocaleController.getString(R.string.WgGhostStoriesPromptMessage))
+                    .setView(box)
+                    .setPositiveButton(LocaleController.getString(R.string.WgGhostStoriesAnonymous), (d, w) -> {
+                        if (remember.isChecked()) {
+                            com.exteragram.messenger.ExteraConfig.setGhostStories(com.exteragram.messenger.ghost.GhostPolicy.STORIES_ALWAYS);
+                        }
+                        com.exteragram.messenger.ghost.GhostController.storySessionAnonymous = true;
+                        openInternal(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
+                    })
+                    .setNegativeButton(LocaleController.getString(R.string.WgGhostStoriesNormal), (d, w) -> {
+                        if (remember.isChecked()) {
+                            com.exteragram.messenger.ExteraConfig.setGhostStories(com.exteragram.messenger.ghost.GhostPolicy.STORIES_OFF);
+                        }
+                        com.exteragram.messenger.ghost.GhostController.storySessionAnonymous = false;
+                        openInternal(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
+                    })
+                    .show();
+            return;
+        }
+        com.exteragram.messenger.ghost.GhostController.storySessionAnonymous = false;
+        openInternal(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
+    }
+
+    private void openInternal(int account, Context context, TL_stories.StoryItem storyItem, ArrayList<Long> peerIds, int position, StoriesController.StoriesList storiesList, TL_stories.PeerStories userStories, PlaceProvider placeProvider, boolean reversed) {
         if (!isContextSafe(context)) {
             doOnAnimationReadyRunnables.clear();
             return;

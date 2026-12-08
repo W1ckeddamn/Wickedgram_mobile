@@ -1346,6 +1346,9 @@ public class StoriesController {
         if (storyItem == null || userStories == null) {
             return false;
         }
+        if (com.exteragram.messenger.ghost.GhostController.isStoriesAnonymous()) {
+            return false;
+        }
         final long dialogId = DialogObject.getPeerDialogId(userStories.peer);
         if (storyItem.justUploaded) {
             storyItem.justUploaded = false;
@@ -3785,6 +3788,7 @@ public class StoriesController {
 
         protected boolean markAsRead(int storyId) {
             if (seenStories.contains(storyId)) return false;
+            if (com.exteragram.messenger.ghost.GhostController.isStoriesAnonymous()) return false;
             seenStories.add(storyId);
             saveCache();
             TL_stories.TL_stories_incrementStoryViews req = new TL_stories.TL_stories_incrementStoryViews();

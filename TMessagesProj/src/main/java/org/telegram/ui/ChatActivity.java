@@ -1504,6 +1504,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_DELETE_PERMANENTLY = 212;
     private final static int OPTION_COPY_MARKDOWN = 213;
     private final static int OPTION_PRETTY_JSON = 214;
+    private final static int OPTION_MARK_AS_READ = 215;
 
     private final Client client = new Client.Builder().build();
 
@@ -34058,7 +34059,7 @@ public class ChatActivity extends BaseFragment implements
             final boolean showMessageSeen = !message.isWgDeleted() && !suggestEdit && !isEphemeral && !isReactionsViewAvailable && !isInScheduleMode() && currentChat != null && message.isOutOwner() && message.isSent() && !message.isEditing() && !message.isSending() && !message.isSendError() && !message.isContentUnread() && !message.isUnread() && (hasSavedGroupReads || (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - message.messageOwner.date < getMessagesController().chatReadMarkExpirePeriod)) && (ChatObject.isMegagroup(currentChat) || !ChatObject.isChannel(currentChat)) && chatInfo != null && chatInfo.participants_count <= getMessagesController().chatReadMarkSizeThreshold && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest) && chatMode != MODE_SAVED && message.canSetReaction() && !ChatObject.isMonoForum(currentChat);
             final boolean showMessageAuthor = !suggestEdit && !isEphemeral && currentChat != null && !message.isOut() && ChatObject.isMonoForum(currentChat) && ChatObject.canManageMonoForum(currentAccount, currentChat) && -currentChat.linked_monoforum_id == message.getFromChatId();
             final boolean hasCachedReadDate = com.exteragram.messenger.logs.ReadHistoryManager.getInstance(currentAccount).getCachedMessageReadDate(message.getDialogId(), message.getId()) > 0;
-            final boolean showPrivateMessageSeen = !message.isWgDeleted() && !suggestEdit && !isEphemeral && !isReactionsViewAvailable && currentChat == null && currentEncryptedChat == null && (currentUser != null && !UserObject.isUserSelf(currentUser) && !UserObject.isReplyUser(currentUser) && !UserObject.isAnonymous(currentUser) && !currentUser.bot && !UserObject.isService(currentUser.id)) && (hasCachedReadDate || (userInfo == null || !userInfo.read_dates_private)) && !isInScheduleMode() && message.isOutOwner() && message.isSent() && !message.isEditing() && !message.isSending() && !message.isSendError() && !message.isContentUnread() && !message.isUnread() && (hasCachedReadDate || (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - message.messageOwner.date < getMessagesController().pmReadDateExpirePeriod)) && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest);
+            final boolean showPrivateMessageSeen = !message.isWgDeleted() && !com.exteragram.messenger.ghost.GhostPolicy.hideReadDate(ExteraConfig.getGhostHideReadDate()) && !suggestEdit && !isEphemeral && !isReactionsViewAvailable && currentChat == null && currentEncryptedChat == null && (currentUser != null && !UserObject.isUserSelf(currentUser) && !UserObject.isReplyUser(currentUser) && !UserObject.isAnonymous(currentUser) && !currentUser.bot && !UserObject.isService(currentUser.id)) && (hasCachedReadDate || (userInfo == null || !userInfo.read_dates_private)) && !isInScheduleMode() && message.isOutOwner() && message.isSent() && !message.isEditing() && !message.isSending() && !message.isSendError() && !message.isContentUnread() && !message.isUnread() && (hasCachedReadDate || (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - message.messageOwner.date < getMessagesController().pmReadDateExpirePeriod)) && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest);
             final boolean showPrivateMessageEdit = !suggestEdit && !isEphemeral && (currentUser == null || !UserObject.isReplyUser(currentUser) && !UserObject.isAnonymous(currentUser)) && !isInScheduleMode() && message.isEdited() && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest);
             final boolean showPrivateMessageFwdOriginal = !suggestEdit && !isEphemeral && (currentUser == null || !UserObject.isReplyUser(currentUser) && !UserObject.isAnonymous(currentUser)) && !isInScheduleMode() && message.needDrawForwarded() && message.messageOwner.fwd_from != null && message.messageOwner.fwd_from.date > 0 && !(message.messageOwner.action instanceof TLRPC.TL_messageActionChatJoinedByRequest);
             final boolean showSponsorInfo = !suggestEdit && !isEphemeral && selectedObject != null && selectedObject.isSponsored() && (selectedObject.sponsoredInfo != null || selectedObject.sponsoredAdditionalInfo != null || selectedObject.sponsoredUrl != null && !selectedObject.sponsoredUrl.startsWith("https://" + getMessagesController().linkPrefix));
@@ -36816,6 +36817,15 @@ public class ChatActivity extends BaseFragment implements
                     if (undoView != null) {
                         undoView.showWithAction(0, UndoView.ACTION_MESSAGE_COPIED, null);
                     }
+                }
+                break;
+            }
+            case OPTION_MARK_AS_READ: {
+                if (selectedObject != null && selectedObject.getId() > 0) {
+                    final int msgDate = selectedObject.messageOwner != null ? selectedObject.messageOwner.date : 0;
+                    getMessagesController().markDialogAsRead(dialog_id, selectedObject.getId(), selectedObject.getId(), msgDate, false, getThreadId(), 0, true, 0);
+                    getMessagesController().markDialogAsReadServer(dialog_id, selectedObject.getId(), msgDate, getThreadId());
+                    BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.WgGhostMarkedAsRead)).show();
                 }
                 break;
             }
@@ -50466,6 +50476,13 @@ public class ChatActivity extends BaseFragment implements
                             icons.add(R.drawable.msg_info);
                         }
                     }
+                }
+                if (!selectedObject.isSponsored() && selectedObject.getId() > 0 && !isInScheduleMode()
+                        && com.exteragram.messenger.ghost.GhostPolicy.showMarkAsRead(ExteraConfig.getGhostRead(), ExteraConfig.getGhostMarkAsRead())
+                        && !options.contains(OPTION_MARK_AS_READ)) {
+                    items.add(LocaleController.getString(R.string.WgGhostMarkAsRead));
+                    options.add(OPTION_MARK_AS_READ);
+                    icons.add(R.drawable.msg_markread);
                 }
                 if (!selectedObject.isSponsored() && selectedObject.isEdited() && ExteraConfig.getShowEditHistoryButton()) {
                     items.add(LocaleController.getString(R.string.WgEditHistory));

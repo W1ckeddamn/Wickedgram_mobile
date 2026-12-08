@@ -22,6 +22,8 @@ import android.widget.LinearLayout
 import com.exteragram.messenger.*
 import com.exteragram.messenger.translator.TranslationProviders
 import com.exteragram.messenger.translator.TranslatorUtils
+import com.exteragram.messenger.ghost.GhostController
+import com.exteragram.messenger.ghost.GhostPolicy
 import com.exteragram.messenger.security.ChatLocks
 import com.exteragram.messenger.vault.ChatLockPolicy
 import com.exteragram.messenger.utils.addIf
@@ -86,7 +88,18 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         LOCK_SAVED,
         LOCK_DELETE,
         LOCK_GRACE,
-        LOCK_MASKED;
+        LOCK_MASKED,
+        GHOST_MASTER,
+        GHOST_READ,
+        GHOST_READ_REPLY,
+        GHOST_READ_MEDIA,
+        GHOST_MARK_OPTION,
+        GHOST_TYPING,
+        GHOST_UPLOAD,
+        GHOST_ONLINE,
+        GHOST_OFFLINE_SEND,
+        GHOST_READ_DATE,
+        GHOST_STORIES;
 
         val id: Int = ordinal + 1
     }
@@ -185,6 +198,26 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(GeneralItem.LOCK_GRACE, getString(R.string.WgLockGrace), value = lockGraceLabel(lockGraceSeconds), linkAlias = "lockGrace"))
         items.add(uCheck(GeneralItem.LOCK_MASKED, getString(R.string.WgLockMasked), lockMasked, linkAlias = "lockMasked"))
         items.add(UItem.asShadow(getString(R.string.WgChatLocksInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.WgGhostSection)))
+        items.add(uCheck(GeneralItem.GHOST_MASTER, getString(R.string.WgGhostMaster), GhostController.isMasterActive(), getString(R.string.WgGhostMasterInfo), linkAlias = "ghostMaster"))
+        items.add(uCheck(GeneralItem.GHOST_READ, getString(R.string.WgGhostRead), ghostRead, linkAlias = "ghostRead"))
+        items.addIf(ghostRead, uCheck(GeneralItem.GHOST_READ_REPLY, getString(R.string.WgGhostReadOnReply), ghostReadOnReply, linkAlias = "ghostReadOnReply"))
+        items.addIf(ghostRead, uCheck(GeneralItem.GHOST_READ_MEDIA, getString(R.string.WgGhostReadMedia), ghostReadMedia, linkAlias = "ghostReadMedia"))
+        items.addIf(ghostRead, uCheck(GeneralItem.GHOST_MARK_OPTION, getString(R.string.WgGhostMarkOption), ghostMarkAsRead, linkAlias = "ghostMarkAsRead"))
+        items.add(uCheck(GeneralItem.GHOST_TYPING, getString(R.string.WgGhostTyping), ghostTyping, linkAlias = "ghostTyping"))
+        items.add(uCheck(GeneralItem.GHOST_UPLOAD, getString(R.string.WgGhostUpload), ghostUpload, linkAlias = "ghostUpload"))
+        items.add(uCheck(GeneralItem.GHOST_ONLINE, getString(R.string.WgGhostOnline), ghostOnline, linkAlias = "ghostOnline"))
+        items.addIf(ghostOnline, uCheck(GeneralItem.GHOST_OFFLINE_SEND, getString(R.string.WgGhostOfflineSend), ghostOfflineAfterSend, linkAlias = "ghostOfflineAfterSend"))
+        items.add(uCheck(GeneralItem.GHOST_READ_DATE, getString(R.string.WgGhostReadDate), ghostHideReadDate, linkAlias = "ghostHideReadDate"))
+        items.add(uButton(GeneralItem.GHOST_STORIES, getString(R.string.WgGhostStories), value = ghostStoriesLabel(ghostStories), linkAlias = "ghostStories"))
+        items.add(UItem.asShadow(getString(R.string.WgGhostInfo)))
+    }
+
+    private fun ghostStoriesLabel(mode: Int): String = when (GhostPolicy.normalizeStoriesMode(mode)) {
+        GhostPolicy.STORIES_ALWAYS -> getString(R.string.WgGhostStoriesAlways)
+        GhostPolicy.STORIES_PROMPT -> getString(R.string.WgGhostStoriesAsk)
+        else -> getString(R.string.WgGhostStoriesOff)
     }
 
     private fun lockGraceLabel(seconds: Int): String = when {
@@ -246,6 +279,29 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
             GeneralItem.LOCK_SAVED -> toggleChatLock(item, lockSaved) { lockSaved = it }
             GeneralItem.LOCK_DELETE -> toggleChatLock(item, lockDelete) { lockDelete = it }
             GeneralItem.LOCK_MASKED -> toggleBooleanSettingAndRefresh(item) { lockMasked = it }
+            GeneralItem.GHOST_MASTER -> toggleBooleanSettingAndRefresh(item) { GhostController.setMaster(it) }
+            GeneralItem.GHOST_READ -> toggleBooleanSettingAndRefresh(item) { ghostRead = it }
+            GeneralItem.GHOST_READ_REPLY -> toggleBooleanSettingAndRefresh(item) { ghostReadOnReply = it }
+            GeneralItem.GHOST_READ_MEDIA -> toggleBooleanSettingAndRefresh(item) { ghostReadMedia = it }
+            GeneralItem.GHOST_MARK_OPTION -> toggleBooleanSettingAndRefresh(item) { ghostMarkAsRead = it }
+            GeneralItem.GHOST_TYPING -> toggleBooleanSettingAndRefresh(item) { ghostTyping = it }
+            GeneralItem.GHOST_UPLOAD -> toggleBooleanSettingAndRefresh(item) { ghostUpload = it }
+            GeneralItem.GHOST_ONLINE -> toggleBooleanSettingAndRefresh(item) { ghostOnline = it }
+            GeneralItem.GHOST_OFFLINE_SEND -> toggleBooleanSettingAndRefresh(item) { ghostOfflineAfterSend = it }
+            GeneralItem.GHOST_READ_DATE -> toggleBooleanSettingAndRefresh(item) { ghostHideReadDate = it }
+            GeneralItem.GHOST_STORIES ->
+                showListDialog(
+                    item,
+                    arrayOf<CharSequence>(
+                        getString(R.string.WgGhostStoriesOff),
+                        getString(R.string.WgGhostStoriesAlways),
+                        getString(R.string.WgGhostStoriesAsk)
+                    ),
+                    getString(R.string.WgGhostStories),
+                    GhostPolicy.normalizeStoriesMode(ghostStories)
+                ) { i ->
+                    ghostStories = i
+                }
             GeneralItem.LOCK_GRACE ->
                 showListDialog(
                     item,
