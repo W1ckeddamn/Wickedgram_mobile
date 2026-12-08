@@ -536,7 +536,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
         }
         nameString = AndroidUtilities.replaceNewLines(nameString);
         if (TextUtils.isEmpty(nameString)) {
-            if (ExteraConfig.getHidePhoneNumber()) {
+            if (com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone()) {
                 nameString = LocaleController.getString(R.string.MobileHidden);
             } else if (user != null && !TextUtils.isEmpty(user.phone)) {
                 nameString = PhoneFormat.getInstance().format("+" + user.phone);

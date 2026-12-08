@@ -332,6 +332,9 @@ public class DrawerAccountPickerView extends FrameLayout {
         this.badgeOverride = override;
         accounts.clear();
         accounts.addAll(AccountsUiHelper.activated());
+        if (com.exteragram.messenger.streamer.StreamerController.hidesOtherAccounts()) {
+            accounts.removeIf(a -> a != UserConfig.selectedAccount);
+        }
         adapter.notifyDataSetChanged();
     }
 

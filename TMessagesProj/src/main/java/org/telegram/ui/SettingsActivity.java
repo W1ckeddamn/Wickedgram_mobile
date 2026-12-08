@@ -636,10 +636,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         if (avatarUploadingRequest != -1) return;
 
         avatarDrawable.setInfo(user);
-        avatarView.setForUserOrChat(user, avatarDrawable);
-        titleView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
+        if (com.exteragram.messenger.streamer.StreamerController.hidesAvatars()) {
+            avatarView.setImageDrawable(avatarDrawable);
+        } else {
+            avatarView.setForUserOrChat(user, avatarDrawable);
+        }
+        titleView.setText(Emoji.replaceEmoji(com.exteragram.messenger.streamer.StreamerController.isActive() ? com.exteragram.messenger.streamer.StreamerController.fakeName() : UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
         final StringBuilder sb = new StringBuilder();
-        if (user != null && !ExteraConfig.getHidePhoneNumber()) {
+        if (user != null && !com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone()) {
             sb.append(PhoneFormat.getInstance().format("+" + user.phone));
         }
         final String username = UserObject.getPublicUsername(user);
@@ -647,7 +651,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             if (!TextUtils.isEmpty(sb)) {
                 sb.append(" • ");
             }
-            sb.append("@").append(username);
+            sb.append(com.exteragram.messenger.streamer.StreamerController.hidesUsernames() ? com.exteragram.messenger.streamer.StreamerPolicy.maskUsername("@" + username) : "@" + username);
         }
         subtitleView.setText(sb);
 
@@ -855,7 +859,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             String phone = PhoneFormat.getInstance().format("+" + getUserConfig().getCurrentUser().phone);
             String formattedText = formatString(R.string.CheckPhoneNumber, phone);
             CharSequence title = formattedText;
-            if (ExteraConfig.getHidePhoneNumber()) {
+            if (com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone()) {
                 int index = formattedText.indexOf(phone);
                 if (index >= 0) {
                     SpannableStringBuilder builder = new SpannableStringBuilder(formattedText);

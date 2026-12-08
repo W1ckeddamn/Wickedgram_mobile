@@ -91,7 +91,7 @@ public class VoIPHelper {
 			return;
 		}
 
-		if (!confirmed && ExteraConfig.getConfirmCalls()) {
+		if (!confirmed && (ExteraConfig.getConfirmCalls() || com.exteragram.messenger.streamer.StreamerController.guardsCalls())) {
 			final BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
 			TLRPC.User resolvedUser = user != null && lastFragment != null ? lastFragment.getMessagesController().getUser(user.id) : user;
 			if (lastFragment != null && lastFragment.getParentActivity() != null && resolvedUser != null && !UserObject.isDeleted(resolvedUser) && UserConfig.getInstance(lastFragment.getCurrentAccount()).getClientUserId() != resolvedUser.id) {

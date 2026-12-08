@@ -27,6 +27,7 @@ import com.exteragram.messenger.ghost.GhostPolicy
 import com.exteragram.messenger.security.ChatLocks
 import com.exteragram.messenger.simulator.ActivitySimulator
 import com.exteragram.messenger.simulator.ActivitySimulatorPolicy
+import com.exteragram.messenger.streamer.StreamerPolicy
 import com.exteragram.messenger.vault.ChatLockPolicy
 import com.exteragram.messenger.utils.addIf
 import com.exteragram.messenger.utils.text.ZalgoFilter
@@ -36,6 +37,7 @@ import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
+import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
@@ -109,7 +111,18 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         SIM_SCHEDULE_DURATION,
         SIM_REPEAT,
         SIM_BREAKS,
-        SIM_NOTIFY;
+        SIM_NOTIFY,
+        STREAMER_MASTER,
+        STREAMER_NAME,
+        STREAMER_PHONES,
+        STREAMER_USERNAMES,
+        STREAMER_AVATARS,
+        STREAMER_PREVIEWS,
+        STREAMER_NOTIFICATIONS,
+        STREAMER_IDS,
+        STREAMER_ACCOUNTS,
+        STREAMER_GUARD_CALLS,
+        STREAMER_GUARD_DELETE;
 
         val id: Int = ordinal + 1
     }
@@ -234,6 +247,48 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(GeneralItem.SIM_BREAKS, getString(R.string.WgSimBreaks), simMicroBreaks, linkAlias = "simMicroBreaks"))
         items.add(uCheck(GeneralItem.SIM_NOTIFY, getString(R.string.WgSimNotify), simNotify, linkAlias = "simNotify"))
         items.add(UItem.asShadow(getString(R.string.WgSimInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.WgStreamerSection)))
+        items.add(uCheck(GeneralItem.STREAMER_MASTER, getString(R.string.WgStreamerMaster), streamerMode, getString(R.string.WgStreamerMasterInfo), linkAlias = "streamerMode"))
+        items.add(uButton(GeneralItem.STREAMER_NAME, getString(R.string.WgStreamerFakeName), value = StreamerPolicy.fakeName(streamerFakeName), linkAlias = "streamerFakeName"))
+        items.add(uCheck(GeneralItem.STREAMER_PHONES, getString(R.string.WgStreamerPhones), streamerPhones, linkAlias = "streamerPhones"))
+        items.add(uCheck(GeneralItem.STREAMER_USERNAMES, getString(R.string.WgStreamerUsernames), streamerUsernames, linkAlias = "streamerUsernames"))
+        items.add(uCheck(GeneralItem.STREAMER_AVATARS, getString(R.string.WgStreamerAvatars), streamerAvatars, linkAlias = "streamerAvatars"))
+        items.add(uCheck(GeneralItem.STREAMER_PREVIEWS, getString(R.string.WgStreamerPreviews), streamerPreviews, linkAlias = "streamerPreviews"))
+        items.add(uCheck(GeneralItem.STREAMER_NOTIFICATIONS, getString(R.string.WgStreamerNotifications), streamerNotifications, linkAlias = "streamerNotifications"))
+        items.add(uCheck(GeneralItem.STREAMER_IDS, getString(R.string.WgStreamerIds), streamerIds, linkAlias = "streamerIds"))
+        items.add(uCheck(GeneralItem.STREAMER_ACCOUNTS, getString(R.string.WgStreamerAccounts), streamerAccounts, linkAlias = "streamerAccounts"))
+        items.add(uCheck(GeneralItem.STREAMER_GUARD_CALLS, getString(R.string.WgStreamerGuardCalls), streamerGuardCalls, linkAlias = "streamerGuardCalls"))
+        items.add(uCheck(GeneralItem.STREAMER_GUARD_DELETE, getString(R.string.WgStreamerGuardDelete), streamerGuardDelete, linkAlias = "streamerGuardDelete"))
+        items.add(UItem.asShadow(getString(R.string.WgStreamerInfo)))
+    }
+
+    private fun refreshStreamerViews() {
+        for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+            if (UserConfig.getInstance(account).isClientActivated) {
+                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.dialogsNeedReload)
+                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.mainUserInfoChanged)
+            }
+        }
+    }
+
+    private fun showStreamerNameDialog() {
+        val activity = parentActivity ?: return
+        val input = EditTextBoldCursor(activity).apply {
+            setText(streamerFakeName)
+            setSingleLine(true)
+            setPadding(AndroidUtilities.dp(24f), AndroidUtilities.dp(8f), AndroidUtilities.dp(24f), AndroidUtilities.dp(8f))
+        }
+        AlertDialog.Builder(activity)
+            .setTitle(getString(R.string.WgStreamerFakeName))
+            .setView(input)
+            .setPositiveButton(getString(R.string.Save)) { _, _ ->
+                streamerFakeName = StreamerPolicy.fakeName(input.text?.toString())
+                refreshStreamerViews()
+                listView.adapter?.update(true)
+            }
+            .setNegativeButton(getString(R.string.Cancel), null)
+            .show()
     }
 
     private fun simDurationLabel(minutes: Int): String {
@@ -328,6 +383,17 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
             GeneralItem.GHOST_ONLINE -> toggleBooleanSettingAndRefresh(item) { ghostOnline = it }
             GeneralItem.GHOST_OFFLINE_SEND -> toggleBooleanSettingAndRefresh(item) { ghostOfflineAfterSend = it }
             GeneralItem.GHOST_READ_DATE -> toggleBooleanSettingAndRefresh(item) { ghostHideReadDate = it }
+            GeneralItem.STREAMER_MASTER -> toggleBooleanSettingAndRefresh(item) { streamerMode = it; refreshStreamerViews() }
+            GeneralItem.STREAMER_NAME -> showStreamerNameDialog()
+            GeneralItem.STREAMER_PHONES -> toggleBooleanSettingAndRefresh(item) { streamerPhones = it; refreshStreamerViews() }
+            GeneralItem.STREAMER_USERNAMES -> toggleBooleanSettingAndRefresh(item) { streamerUsernames = it; refreshStreamerViews() }
+            GeneralItem.STREAMER_AVATARS -> toggleBooleanSettingAndRefresh(item) { streamerAvatars = it; refreshStreamerViews() }
+            GeneralItem.STREAMER_PREVIEWS -> toggleBooleanSettingAndRefresh(item) { streamerPreviews = it; refreshStreamerViews() }
+            GeneralItem.STREAMER_NOTIFICATIONS -> toggleBooleanSettingAndRefresh(item) { streamerNotifications = it }
+            GeneralItem.STREAMER_IDS -> toggleBooleanSettingAndRefresh(item) { streamerIds = it }
+            GeneralItem.STREAMER_ACCOUNTS -> toggleBooleanSettingAndRefresh(item) { streamerAccounts = it }
+            GeneralItem.STREAMER_GUARD_CALLS -> toggleBooleanSettingAndRefresh(item) { streamerGuardCalls = it }
+            GeneralItem.STREAMER_GUARD_DELETE -> toggleBooleanSettingAndRefresh(item) { streamerGuardDelete = it }
             GeneralItem.SIM_RUN -> {
                 val sim = ActivitySimulator.getInstance(currentAccount)
                 if (sim.isRunning) sim.stop(false) else sim.start(simQuickDuration)

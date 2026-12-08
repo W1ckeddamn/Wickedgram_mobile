@@ -2844,6 +2844,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             if (messageString == null) {
                 messageString = "";
             }
+            if (com.exteragram.messenger.streamer.StreamerController.hidesPreviews() && messageString.length() > 0) {
+                messageString = com.exteragram.messenger.streamer.StreamerPolicy.PREVIEW_MASK;
+            }
             CharSequence mess = messageString;
             if (mess.length() > 150) {
                 mess = mess.subSequence(0, 150);
@@ -3874,6 +3877,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     } else if (UserObject.isUserSelf(user) && !useMeForMyMessages && !isMonoForumTopicDialog) {
                         avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_SAVED);
                         avatarImage.setImage(null, null, avatarDrawable, null, user, 0);
+                    } else if (com.exteragram.messenger.streamer.StreamerController.hidesAvatars()) {
+                        avatarImage.setImage(null, null, avatarDrawable, null, user, 0);
                     } else {
                         avatarImage.setForUserOrChat(user, avatarDrawable, null, true, VectorAvatarThumbDrawable.TYPE_SMALL, false);
                     }
@@ -3882,6 +3887,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     if (chat.monoforum) {
                         ForumUtilities.setMonoForumAvatar(currentAccount, chat, avatarDrawable, avatarImage);
                         avatarDrawable.setScaleSize(1f);
+                    } else if (com.exteragram.messenger.streamer.StreamerController.hidesAvatars()) {
+                        avatarDrawable.setInfo(currentAccount, chat);
+                        avatarImage.setImage(null, null, avatarDrawable, null, chat, 0);
                     } else {
                         avatarDrawable.setInfo(currentAccount, chat);
                         avatarImage.setForUserOrChat(chat, avatarDrawable);
@@ -6571,6 +6579,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         public int lastTopicsCount;
         public boolean lastDrawnPinned;
         public boolean lastDrawnHasCall;
+        public int lastDrawnStreamer;
 
 
         public float typingProgres;
@@ -6649,6 +6658,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     draftHash == lastDrawnDraftHash &&
                     lastDrawnPinned == drawPin &&
                     lastDrawnHasCall == hasCall &&
+                    lastDrawnStreamer == com.exteragram.messenger.streamer.StreamerController.maskHash() &&
                     DialogCell.this.draftVoice == draftVoice) {
                 return false;
             }
@@ -6684,6 +6694,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             lastTopicsCount = topicCount;
             lastDrawnPinned = drawPin;
             lastDrawnHasCall = hasCall;
+            lastDrawnStreamer = com.exteragram.messenger.streamer.StreamerController.maskHash();
             lastDrawnTranslated = translated;
 
             return true;

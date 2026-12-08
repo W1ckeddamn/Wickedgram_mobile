@@ -40,7 +40,8 @@ enum class MainMenuItem(val id: Int) {
     QR(17),
     FEED(106),
     WALLET(107),
-    GHOST(108);
+    GHOST(108),
+    STREAMER(109);
 
     companion object {
         @JvmStatic fun getById(id: Int): MainMenuItem? = entries.find { it.id == id }

@@ -2941,7 +2941,7 @@ public class AlertsCreator {
         }
         builder.setPositiveButton(actionText, (dialogInterface, i) -> {
             if (!clearingCache && !second && !secret) {
-                if (UserObject.isUserSelf(user)) {
+                if (com.exteragram.messenger.streamer.StreamerController.guardsDeletion() || UserObject.isUserSelf(user)) {
                     createClearOrDeleteDialogAlert(fragment, clear, true, chat, user, false, checkDeleteForAll, deleteForAll[0], canDeleteHistory, onProcessRunnable, resourcesProvider);
                     return;
                 } else if (user != null && deleteForAll[0]) {

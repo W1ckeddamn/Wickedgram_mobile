@@ -231,6 +231,15 @@ public class MainMenuHelper {
                                         .createSimpleBulletin(R.raw.info, getString(active ? R.string.WgGhostEnabled : R.string.WgGhostDisabled)).show();
                             }, null)
                     : null;
+            case STREAMER -> StealthMode.isUnlocked()
+                    ? new MenuItemInfo(R.drawable.msg_views,
+                            getString(com.exteragram.messenger.streamer.StreamerController.isActive() ? R.string.WgStreamerMenuOn : R.string.WgStreamerMenuOff),
+                            () -> {
+                                boolean active = com.exteragram.messenger.streamer.StreamerController.toggleAndRefresh();
+                                org.telegram.ui.Components.BulletinFactory.of(fragment)
+                                        .createSimpleBulletin(R.raw.info, getString(active ? R.string.WgStreamerEnabled : R.string.WgStreamerDisabled)).show();
+                            }, null)
+                    : null;
             case QR -> new MenuItemInfo(R.drawable.msg_qrcode, getString(R.string.AuthAnotherClient), () -> {
                 if (LaunchActivity.instance != null && LaunchActivity.instance.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                     LaunchActivity.instance.requestPermissions(new String[]{Manifest.permission.CAMERA}, ActionIntroActivity.CAMERA_PERMISSION_REQUEST_CODE);
@@ -324,7 +333,7 @@ public class MainMenuHelper {
             return false;
         }
 
-        if (!StealthMode.isUnlocked() && (item == MainMenuItem.FEED || item == MainMenuItem.PLUGINS || item == MainMenuItem.BROWSER || item == MainMenuItem.GHOST)) {
+        if (!StealthMode.isUnlocked() && (item == MainMenuItem.FEED || item == MainMenuItem.PLUGINS ||item == MainMenuItem.BROWSER || item == MainMenuItem.GHOST || item == MainMenuItem.STREAMER)) {
             return false;
         }
 

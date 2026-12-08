@@ -1944,4 +1944,24 @@
     <string name="WgGhostChatHidden">Скрыто в этом чате</string>
     <string name="WgGhostChatVisible">Видно в этом чате</string>
     <string name="WgGhostStoriesBadge">Анонимный просмотр</string>
+    <string name="WgStreamerSection">Режим стримера</string>
+    <string name="WgStreamerMaster">Режим стримера</string>
+    <string name="WgStreamerMasterInfo">Скрывает личные данные на экране во время трансляции.</string>
+    <string name="WgStreamerFakeName">Имя вместо вашего</string>
+    <string name="WgStreamerPhones">Скрывать номера телефонов</string>
+    <string name="WgStreamerUsernames">Скрывать юзернеймы</string>
+    <string name="WgStreamerAvatars">Скрывать аватарки в списке чатов и меню</string>
+    <string name="WgStreamerPreviews">Скрывать текст сообщений в списке чатов</string>
+    <string name="WgStreamerNotifications">Скрывать текст уведомлений</string>
+    <string name="WgStreamerIds">Скрывать ID и DC</string>
+    <string name="WgStreamerAccounts">Скрывать другие аккаунты</string>
+    <string name="WgStreamerGuardCalls">Подтверждать звонок</string>
+    <string name="WgStreamerGuardDelete">Подтверждать удаление чатов</string>
+    <string name="WgStreamerInfo">Действует только на этом устройстве. Текст сообщений внутри открытого чата не скрывается.</string>
+    <string name="WgStreamerMenuOn">Стример: вкл.</string>
+    <string name="WgStreamerMenuOff">Стример: выкл.</string>
+    <string name="WgStreamerEnabled">Режим стримера включён</string>
+    <string name="WgStreamerDisabled">Режим стримера выключен</string>
+    <string name="WgStreamerShortcut">Стример</string>
+    <string name="WgStreamerShortcutLong">Переключить режим стримера</string>
 </resources>

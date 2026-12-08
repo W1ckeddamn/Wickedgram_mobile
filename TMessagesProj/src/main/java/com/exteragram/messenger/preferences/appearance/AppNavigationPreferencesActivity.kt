@@ -129,6 +129,7 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
 
         itemDetails[MainMenuItem.PLUGINS.id] = ItemInfo(getString(R.string.Plugins), R.drawable.msg_plugins)
         itemDetails[MainMenuItem.BROWSER.id] = ItemInfo(getString(R.string.BrowserSettingsTitle), R.drawable.msg2_language)
+        itemDetails[MainMenuItem.STREAMER.id] = ItemInfo(getString(R.string.WgStreamerMaster), R.drawable.msg_views)
         itemDetails[MainMenuItem.GHOST.id] = ItemInfo(getString(R.string.WgGhostMaster), R.drawable.msg_stories_stealth)
         itemDetails[MainMenuItem.QR.id] = ItemInfo(getString(R.string.AuthAnotherClient), R.drawable.msg_qrcode)
 

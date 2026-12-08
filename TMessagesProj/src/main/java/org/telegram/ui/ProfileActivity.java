@@ -8117,7 +8117,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (editRow(view, position)) return true;
 
             final TLRPC.User user = getMessagesController().getUser(userId);
-            if (position == numberRow && user != null && !ownPhoneRevealed && ExteraConfig.getHidePhoneNumber()
+            if (position == numberRow && user != null && !ownPhoneRevealed && com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone()
                     && user.id == UserConfig.getInstance(currentAccount).getClientUserId()
                     && !TextUtils.isEmpty(user.phone) && getParentActivity() != null) {
                 new AlertDialog.Builder(getParentActivity(), getResourceProvider())
@@ -8134,7 +8134,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return true;
             }
             if (user == null || user.phone == null || user.phone.length() == 0 || getParentActivity() == null ||
-                    (ExteraConfig.getHidePhoneNumber() && user.id == UserConfig.getInstance(currentAccount).getClientUserId())) {
+                    (com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone() && user.id == UserConfig.getInstance(currentAccount).getClientUserId())) {
                 return false;
             }
 
@@ -11612,7 +11612,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 numberSectionRow = rowCount++;
                 numberRow = rowCount++;
                 setUsernameRow = rowCount++;
-                if (ExteraConfig.getShowIdAndDc() != 0) idDcRow = rowCount++;
+                if (ExteraConfig.getShowIdAndDc() != 0 && !com.exteragram.messenger.streamer.StreamerController.hidesIds()) idDcRow = rowCount++;
                 bioRow = rowCount++;
 
                 settingsSectionRow = rowCount++;
@@ -11700,7 +11700,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                 }
                 infoStartRow = rowCount;
-                if ((!isBot && (hasPhone || !hasInfo)) && (user.id != UserConfig.getInstance(currentAccount).getClientUserId() || !ExteraConfig.getHidePhoneNumber())) {
+                if ((!isBot && (hasPhone || !hasInfo)) && (user.id != UserConfig.getInstance(currentAccount).getClientUserId() || !com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone())) {
                     phoneRow = rowCount++;
                 }
                 if (userInfo != null && !TextUtils.isEmpty(userInfo.about)) {
@@ -11709,7 +11709,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (user != null && username != null) {
                     usernameRow = rowCount++;
                 }
-                if (ExteraConfig.getShowIdAndDc() != 0) idDcRow = rowCount++;
+                if (ExteraConfig.getShowIdAndDc() != 0 && !com.exteragram.messenger.streamer.StreamerController.hidesIds()) idDcRow = rowCount++;
                 if (userInfo != null) {
                     if (userInfo.birthday != null) {
                         birthdayRow = rowCount++;
@@ -11868,7 +11868,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (ChatObject.isPublic(currentChat)) {
                     usernameRow = rowCount++;
                 }
-                if (ExteraConfig.getShowIdAndDc() != 0) {
+                if (ExteraConfig.getShowIdAndDc() != 0 && !com.exteragram.messenger.streamer.StreamerController.hidesIds()) {
                     idDcRow = rowCount++;
                 }
             }
@@ -12381,6 +12381,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             com.exteragram.messenger.logs.AvatarHistory.getInstance(currentAccount).checkAndRecordAvatar(user);
 
             CharSequence newString = UserObject.getUserName(user);
+            if (user.self && com.exteragram.messenger.streamer.StreamerController.isActive()) {
+                newString = com.exteragram.messenger.streamer.StreamerController.fakeName();
+            }
             if (com.exteragram.messenger.ExteraConfig.getShowRealName() && user.contact && !user.self) {
                 String cachedRealName = com.exteragram.messenger.logs.RealNameCache.getInstance(currentAccount).getRealName(user.id);
                 if (!TextUtils.isEmpty(cachedRealName) && !TextUtils.equals(cachedRealName, newString)) {
@@ -14625,7 +14628,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         if (user != null && !TextUtils.isEmpty(vcardPhone)) {
                             text = PhoneFormat.getInstance().format("+" + vcardPhone);
                             phoneNumber = vcardPhone;
-                        } else if (user != null && !TextUtils.isEmpty(user.phone) && !(ExteraConfig.getHidePhoneNumber() && user.id == UserConfig.getInstance(currentAccount).getClientUserId())) {
+                        } else if (user != null && !TextUtils.isEmpty(user.phone) && !(com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone() && user.id == UserConfig.getInstance(currentAccount).getClientUserId())) {
                             text = PhoneFormat.getInstance().format("+" + user.phone);
                             phoneNumber = user.phone;
                         } else {
@@ -14633,6 +14636,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             phoneNumber = null;
                         }
                         isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
+                        if (phoneNumber != null && com.exteragram.messenger.streamer.StreamerController.hidesPhones()) {
+                            text = com.exteragram.messenger.streamer.StreamerPolicy.maskPhone(text);
+                        }
                         detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), needsDivider);
                     } else if (position == idDcRow) {
                         long id = 0;
@@ -14732,6 +14738,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             value = "";
                             usernames = new ArrayList<>();
                         }
+                        if (username != null && com.exteragram.messenger.streamer.StreamerController.hidesUsernames()) {
+                            text = com.exteragram.messenger.streamer.StreamerPolicy.maskUsername(text.toString());
+                            usernames = new ArrayList<>();
+                        }
                         detailCell.setTextAndValue(text, alsoUsernamesString(username, usernames, value), needsDivider);
                     } else if (position == locationRow) {
                         if (chatInfo != null && chatInfo.location instanceof TLRPC.TL_channelLocation) {
@@ -14741,7 +14751,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     } else if (position == numberRow) {
                         TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
                         String value;
-                        if (ExteraConfig.getHidePhoneNumber() && !ownPhoneRevealed) {
+                        if (com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone() && !ownPhoneRevealed) {
                             value = LocaleController.getString(R.string.MobileHidden);
                         } else if (user != null && user.phone != null && user.phone.length() != 0) {
                             value = PhoneFormat.getInstance().format("+" + user.phone);

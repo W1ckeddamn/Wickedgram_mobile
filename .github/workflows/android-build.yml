@@ -65,6 +65,9 @@ jobs:
       - name: Activity simulator policy tests
         run: |
           bash Tools/test-simulator.sh
+      - name: Streamer mode policy tests
+        run: |
+          bash Tools/test-streamer.sh
       - name: Ghost mode policy tests
         run: |
           bash Tools/test-ghost.sh

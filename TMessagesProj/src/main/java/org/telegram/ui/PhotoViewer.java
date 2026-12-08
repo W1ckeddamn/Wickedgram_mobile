@@ -15494,7 +15494,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             CharSequence subtitle = null;
             if (!newMessageObject.isQuickReply() && !newMessageObject.isSponsored() && newMessageObject.messageOwner != null) {
                 subtitle = LocaleController.formatDateAudio(newMessageObject.messageOwner.date, false);
-                if (newMessageObject.messageOwner.media != null && ExteraConfig.getShowIdAndDc() != 0) {
+                if (newMessageObject.messageOwner.media != null && ExteraConfig.getShowIdAndDc() != 0 && !com.exteragram.messenger.streamer.StreamerController.hidesIds()) {
                     if (newMessageObject.messageOwner.media.document != null) {
                         subtitle = String.format(Locale.US, "%s, DC%d", subtitle, newMessageObject.messageOwner.media.document.dc_id);
                     } else if (newMessageObject.messageOwner.media.photo != null) {
@@ -15877,7 +15877,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 title = DialogObject.getName(avatarsDialogId);
                 ImageLocation imageLocation = imagesArrLocations.get(index);
                 if (imageLocation != null && imageLocation.photo != null) {
-                    var dc = imageLocation.photo.dc_id > 0 && ExteraConfig.getShowIdAndDc() != 0 ? ", DC" + imageLocation.photo.dc_id : "";
+                    var dc =imageLocation.photo.dc_id > 0 && ExteraConfig.getShowIdAndDc() != 0 && !com.exteragram.messenger.streamer.StreamerController.hidesIds() ? ", DC" + imageLocation.photo.dc_id : "";
                     actionBarContainer.setSubtitle(LocaleController.formatDateTime(imageLocation.photo.date, true) + dc, animated);
                 } else {
                     actionBarContainer.setSubtitle("", animated);

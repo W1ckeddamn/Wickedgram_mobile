@@ -1990,4 +1990,24 @@
     <string name="WgGhostChatHidden">Hidden in this chat</string>
     <string name="WgGhostChatVisible">Visible in this chat</string>
     <string name="WgGhostStoriesBadge">Anonymous viewing</string>
+    <string name="WgStreamerSection">Streamer mode</string>
+    <string name="WgStreamerMaster">Streamer mode</string>
+    <string name="WgStreamerMasterInfo">Masks personal data on screen while you share it.</string>
+    <string name="WgStreamerFakeName">Name shown instead of yours</string>
+    <string name="WgStreamerPhones">Hide phone numbers</string>
+    <string name="WgStreamerUsernames">Hide usernames</string>
+    <string name="WgStreamerAvatars">Hide avatars in the chat list and menu</string>
+    <string name="WgStreamerPreviews">Hide message previews in the chat list</string>
+    <string name="WgStreamerNotifications">Hide notification text</string>
+    <string name="WgStreamerIds">Hide ID and DC</string>
+    <string name="WgStreamerAccounts">Hide other accounts</string>
+    <string name="WgStreamerGuardCalls">Confirm before calling</string>
+    <string name="WgStreamerGuardDelete">Confirm before deleting chats</string>
+    <string name="WgStreamerInfo">Applies on this device only. Message text inside an open chat is not masked.</string>
+    <string name="WgStreamerMenuOn">Streamer mode: on</string>
+    <string name="WgStreamerMenuOff">Streamer mode: off</string>
+    <string name="WgStreamerEnabled">Streamer mode on</string>
+    <string name="WgStreamerDisabled">Streamer mode off</string>
+    <string name="WgStreamerShortcut">Streamer</string>
+    <string name="WgStreamerShortcutLong">Toggle streamer mode</string>
 </resources>

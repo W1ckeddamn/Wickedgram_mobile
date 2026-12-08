@@ -2899,71 +2899,171 @@
       "id": "STR01",
       "title": "Общий режим и подставное имя",
       "area": "Streamer mode",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Streamer mode",
+      "target_revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/streamer/StreamerController.java",
+          "symbol": "StreamerController",
+          "summary": "Главный переключатель, подставное имя; меню/ярлык переключают режим"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/drawer/DrawerHeaderView.java",
+          "symbol": "updateUserInfo",
+          "summary": "Подставное имя в шапке меню"
+        }
+      ],
+      "acceptance": [
+        "Режим и подставное имя вместо своего"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+          "detail": "Tools/test-streamer.sh: проверки StreamerPolicy на JDK 17; экраны и уведомления Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Миниатюры медиа в превью списка чатов не маскируются; текст внутри открытого чата не скрывается."
     },
     {
       "id": "STR02",
       "title": "Маскировать телефоны и usernames",
       "area": "Streamer mode",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Streamer mode",
+      "target_revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/streamer/StreamerPolicy.java",
+          "symbol": "maskPhone",
+          "summary": "Маски телефона и username"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
+          "symbol": "phoneRow",
+          "summary": "Маска телефона и username в профиле"
+        }
+      ],
+      "acceptance": [
+        "Телефоны и username маскируются"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+          "detail": "Tools/test-streamer.sh: проверки StreamerPolicy на JDK 17; экраны и уведомления Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Миниатюры медиа в превью списка чатов не маскируются; текст внутри открытого чата не скрывается."
     },
     {
       "id": "STR03",
       "title": "Маскировать аватарки",
       "area": "Streamer mode",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Streamer mode",
+      "target_revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java",
+          "symbol": "hidesAvatars",
+          "summary": "Заглушка аватара в списке чатов"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java",
+          "symbol": "setInfo",
+          "summary": "Заглушка своего аватара"
+        }
+      ],
+      "acceptance": [
+        "Аватарки скрываются в списке, меню и настройках"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+          "detail": "Tools/test-streamer.sh: проверки StreamerPolicy на JDK 17; экраны и уведомления Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Миниатюры медиа в превью списка чатов не маскируются; текст внутри открытого чата не скрывается."
     },
     {
       "id": "STR04",
       "title": "Маскировать превью сообщений списка чатов",
       "area": "Streamer mode",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Streamer mode",
+      "target_revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java",
+          "symbol": "PREVIEW_MASK",
+          "summary": "Превью последнего сообщения заменяется маской"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java",
+          "symbol": "hidesNotificationPreviews",
+          "summary": "Текст уведомлений скрывается"
+        }
+      ],
+      "acceptance": [
+        "Превью в списке чатов и уведомлениях маскируются"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+          "detail": "Tools/test-streamer.sh: проверки StreamerPolicy на JDK 17; экраны и уведомления Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Миниатюры медиа в превью списка чатов не маскируются; текст внутри открытого чата не скрывается."
     },
     {
       "id": "STR05",
       "title": "Маскировать ID/DC",
       "area": "Streamer mode",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Streamer mode",
+      "target_revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
+          "symbol": "hidesIds",
+          "summary": "Строка ID/DC не показывается"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java",
+          "symbol": "hidesIds",
+          "summary": "ID/DC скрыты в просмотрщике"
+        }
+      ],
+      "acceptance": [
+        "ID и DC скрываются"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+          "detail": "Tools/test-streamer.sh: проверки StreamerPolicy на JDK 17; экраны и уведомления Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Миниатюры медиа в превью списка чатов не маскируются; текст внутри открытого чата не скрывается."
     },
     {
       "id": "STR06",
@@ -2983,29 +3083,69 @@
       "id": "STR07",
       "title": "Скрывать другие аккаунты",
       "area": "Streamer mode",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Streamer mode",
+      "target_revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/drawer/DrawerAccountPickerView.java",
+          "symbol": "hidesOtherAccounts",
+          "summary": "Остаётся только текущий аккаунт"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+          "symbol": "hidesOtherAccounts",
+          "summary": "Переключатель аккаунтов скрыт"
+        }
+      ],
+      "acceptance": [
+        "Другие аккаунты скрываются"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+          "detail": "Tools/test-streamer.sh: проверки StreamerPolicy на JDK 17; экраны и уведомления Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Миниатюры медиа в превью списка чатов не маскируются; текст внутри открытого чата не скрывается."
     },
     {
       "id": "STR08",
       "title": "Защита от случайного звонка и удаления",
       "area": "Streamer mode",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный режим",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Streamer mode",
+      "target_revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java",
+          "symbol": "guardsCalls",
+          "summary": "Подтверждение звонка"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java",
+          "symbol": "guardsDeletion",
+          "summary": "Дополнительное подтверждение удаления чата"
+        }
+      ],
+      "acceptance": [
+        "Подтверждение звонка и удаления"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+          "detail": "Tools/test-streamer.sh: проверки StreamerPolicy на JDK 17; экраны и уведомления Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Миниатюры медиа в превью списка чатов не маскируются; текст внутри открытого чата не скрывается."
     },
     {
       "id": "STR09",
@@ -3059,15 +3199,35 @@
       "id": "STR10",
       "title": "Быстрое переключение из списка чатов и launcher shortcut",
       "area": "Streamer mode",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново (идея донора): Streamer mode",
+      "target_revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/drawer/MainMenuHelper.java",
+          "symbol": "STREAMER",
+          "summary": "Пункт меню-шторки переключает режим"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java",
+          "symbol": "streamer_toggle",
+          "summary": "Динамический ярлык launcher"
+        }
+      ],
+      "acceptance": [
+        "Быстрое переключение из меню и ярлыка"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+          "detail": "Tools/test-streamer.sh: проверки StreamerPolicy на JDK 17; экраны и уведомления Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Миниатюры медиа в превью списка чатов не маскируются; текст внутри открытого чата не скрывается."
     },
     {
       "id": "V01",
@@ -6736,7 +6896,7 @@
       "title": "Ярлыки launcher: невидимка, streamer, Vault",
       "area": "Аккаунты уведомления значки и служебные действия",
       "parity": "partial",
-      "parity_note": "Реализованы динамические launcher-ярлыки безопасного режима плагинов и Vault (скрываются в Stealth-сборке); ярлык Streamer отложен до переноса Streamer Mode.",
+      "parity_note": "Реализованы динамические ярлыки безопасного режима плагинов, Vault и Streamer (скрываются в Stealth-сборке).",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
       "readiness": "in_progress",
       "target_evidence": [
@@ -6749,6 +6909,11 @@
           "path": "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java",
           "symbol": "open_vault",
           "summary": "Открытие VaultViewerActivity по VAULT_INTENT после проверки StealthMode.isUnlocked()."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java",
+          "symbol": "streamer_toggle",
+          "summary": "Ярлык переключения режима стримера; обработка STREAMER_INTENT в LaunchActivity после проверки StealthMode.isUnlocked()."
         }
       ],
       "acceptance": [],
@@ -6759,6 +6924,12 @@
           "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
           "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
           "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        },
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
+          "detail": "Tools/test-streamer.sh: проверки StreamerPolicy на JDK 17; экраны и уведомления Android не покрыты, сборка в CI; на устройстве не проверено."
         }
       ],
       "related_ids": [],

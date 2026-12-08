@@ -5193,6 +5193,7 @@ public class MediaDataController extends BaseController {
                         newShortcutsIds.add("compose");
                         if (allowSafeModeShortcut) newShortcutsIds.add("plugins_safemode");
                         if (allowVaultShortcut) newShortcutsIds.add("vault_gallery");
+                        if (allowVaultShortcut) newShortcutsIds.add("streamer_toggle");
                         for (int a = 0; a < hintsFinal.size(); a++) {
                             TLRPC.TL_topPeer hint = hintsFinal.get(a);
                             newShortcutsIds.add("did3_" + MessageObject.getPeerId(hint.peer));
@@ -5258,7 +5259,23 @@ public class MediaDataController extends BaseController {
                             .setIntent(vaultIntent)
                             .build();
                 }
+                ShortcutInfoCompat streamerShortcut = null;
+                if (allowVaultShortcut) {
+                    Intent streamerIntent = new Intent(ApplicationLoader.applicationContext, LaunchActivity.class);
+                    streamerIntent.setAction(IntentsController.STREAMER_INTENT);
+                    streamerShortcut = new ShortcutInfoCompat.Builder(ApplicationLoader.applicationContext, "streamer_toggle")
+                            .setShortLabel(LocaleController.getString(R.string.WgStreamerShortcut))
+                            .setLongLabel(LocaleController.getString(R.string.WgStreamerShortcutLong))
+                            .setIcon(IconCompat.createWithAdaptiveBitmap(UIUtil.drawableToBitmap(new CombinedDrawable(
+                                    UIUtil.createFabBackground(56, 0xFF58A3DD, 0xFF58A3DD),
+                                    ContextCompat.getDrawable(ApplicationLoader.applicationContext, R.drawable.msg_views).mutate()
+                            ).setIconSize(dp(24), dp(24)), 192, 192)))
+                            .setRank(3)
+                            .setIntent(streamerIntent)
+                            .build();
+                }
                 if (recreateShortcuts) {
+                    if (streamerShortcut != null) ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, streamerShortcut);
                     if (safeModeShortcut != null) ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, safeModeShortcut);
                     if (vaultShortcut != null) ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, vaultShortcut);
                     ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, shortcut);
@@ -5268,6 +5285,13 @@ public class MediaDataController extends BaseController {
                             ShortcutManagerCompat.updateShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(safeModeShortcut));
                         } else {
                             ShortcutManagerCompat.addDynamicShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(safeModeShortcut));
+                        }
+                    }
+                    if (streamerShortcut != null) {
+                        if (shortcutsToUpdate.contains("streamer_toggle")) {
+                            ShortcutManagerCompat.updateShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(streamerShortcut));
+                        } else {
+                            ShortcutManagerCompat.addDynamicShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(streamerShortcut));
                         }
                     }
                     if (vaultShortcut != null) {

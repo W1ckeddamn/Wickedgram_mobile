@@ -275,17 +275,21 @@ public class DrawerHeaderView extends FrameLayout {
         avatarDrawable.setInfo(currentAccount, user);
         avatarView.setRoundRadius(ExteraConfig.getAvatarCorners(AVATAR_SIZE_DP));
         avatarView.getImageReceiver().setCurrentAccount(currentAccount);
-        avatarView.setForUserOrChat(user, avatarDrawable);
+        if (com.exteragram.messenger.streamer.StreamerController.hidesAvatars()) {
+            avatarView.setImageDrawable(avatarDrawable);
+        } else {
+            avatarView.setForUserOrChat(user, avatarDrawable);
+        }
 
-        nameView.setText(ContactsController.formatName(user.first_name, user.last_name));
+        nameView.setText(com.exteragram.messenger.streamer.StreamerController.isActive() ? com.exteragram.messenger.streamer.StreamerController.fakeName() : ContactsController.formatName(user.first_name, user.last_name));
         premiumStatusDrawable.setCurrentAccount(currentAccount);
         exteraBadgeDrawable.setCurrentAccount(currentAccount);
 
         var publicUsername = DialogObject.getPublicUsername(user);
         if (publicUsername != null && !publicUsername.isEmpty()) {
-            subtitleView.setText("@" + publicUsername);
+            subtitleView.setText(com.exteragram.messenger.streamer.StreamerController.hidesUsernames() ? com.exteragram.messenger.streamer.StreamerPolicy.maskUsername("@" + publicUsername) : "@" + publicUsername);
         } else if (user.phone != null && !user.phone.isEmpty()) {
-            if (ExteraConfig.getHidePhoneNumber()) {
+            if (com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone()) {
                 subtitleView.setText(LocaleController.getString(R.string.MobileHidden));
             } else {
                 subtitleView.setText(PhoneFormat.getInstance().format("+" + user.phone));

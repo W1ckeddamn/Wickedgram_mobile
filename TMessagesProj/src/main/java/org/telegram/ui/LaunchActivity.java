@@ -3118,6 +3118,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     open_settings = 1;
                 } else if (intent.getAction().equals("new_dialog")) {
                     open_new_dialog = 1;
+                } else if (intent.getAction().equals(IntentsController.STREAMER_INTENT)) {
+                    if (com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+                        final boolean streamerOn = com.exteragram.messenger.streamer.StreamerController.toggleAndRefresh();
+                        Toast.makeText(this, LocaleController.getString(streamerOn ? R.string.WgStreamerEnabled : R.string.WgStreamerDisabled), Toast.LENGTH_SHORT).show();
+                    }
                 } else if (intent.getAction().equals(IntentsController.VAULT_INTENT)) {
                     if (com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
                         open_vault = 1;
