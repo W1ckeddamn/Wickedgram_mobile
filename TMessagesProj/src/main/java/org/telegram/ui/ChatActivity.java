@@ -1974,6 +1974,19 @@ public class ChatActivity extends BaseFragment implements
     private final static int id_chat_compose_panel = 1000;
 
     /** PRIV22: lock this chat behind the device credential, or unlock it after authenticating. */
+    private ActionBarMenuItem.Item wgChatLockItem;
+
+    private String wgChatLockTitle() {
+        return LocaleController.getString(com.exteragram.messenger.security.ChatLocks.isExplicitlyLocked(currentAccount, dialog_id)
+                ? R.string.WgChatLockRemove : R.string.WgChatLock);
+    }
+
+    private void updateWgChatLockItem() {
+        if (wgChatLockItem != null) {
+            wgChatLockItem.setText(wgChatLockTitle());
+        }
+    }
+
     private void toggleWgChatLock() {
         if (dialog_id == 0 || getParentActivity() == null) {
             return;
@@ -1985,12 +1998,14 @@ public class ChatActivity extends BaseFragment implements
                     LocaleController.getString(R.string.WgLockUnlockTitle), null, () -> {
                         com.exteragram.messenger.security.ChatLocks.setChatLocked(account, did, false);
                         BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.WgChatUnlocked)).show();
+                        updateWgChatLockItem();
                     });
         } else if (!com.exteragram.messenger.security.ChatLocks.isDeviceSecure()) {
             BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.WgLockUnavailable)).show();
         } else {
             com.exteragram.messenger.security.ChatLocks.setChatLocked(account, did, true);
             BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.WgChatLocked)).show();
+            updateWgChatLockItem();
         }
     }
 
@@ -4946,8 +4961,7 @@ public class ChatActivity extends BaseFragment implements
             if (com.exteragram.messenger.utils.StealthMode.isUnlocked() && chatMode != MODE_SAVED && dialog_id != 0) {
                 headerItem.lazilyAddSubItem(wg_silent_send, R.drawable.input_notify_off, LocaleController.getString(R.string.WgChatSilentSend));
                 headerItem.lazilyAddSubItem(wg_video_document, R.drawable.msg_media, LocaleController.getString(R.string.WgChatVideoDocument));
-                headerItem.lazilyAddSubItem(wg_chat_lock, R.drawable.msg_secret, LocaleController.getString(
-                    com.exteragram.messenger.security.ChatLocks.isExplicitlyLocked(currentAccount, dialog_id) ? R.string.WgChatLockRemove : R.string.WgChatLock));
+                wgChatLockItem = headerItem.lazilyAddSubItem(wg_chat_lock, R.drawable.msg_secret, wgChatLockTitle());
             }
             boolean addedSettings = false;
             if (!isTopic) {
