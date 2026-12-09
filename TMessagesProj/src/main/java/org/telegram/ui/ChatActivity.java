@@ -17291,6 +17291,9 @@ public class ChatActivity extends BaseFragment implements
         if (messageObject == null || messageObject.isOut() || !messageObject.isSecretMedia() || messageObject.messageOwner.ttl != 0x7FFFFFFF) {
             return null;
         }
+        if (com.exteragram.messenger.vault.StealthBurnedMedia.keepsUnlocked(currentAccount, dialog_id, messageObject.getId())) {
+            return null;
+        }
         final long taskId = getMessagesController().createDeleteShowOnceTask(dialog_id, messageObject.getId());
         messageObject.forceExpired = true;
         if (messageObject.isOutOwner() || !messageObject.isRoundOnce() && !messageObject.isVoiceOnce()) {
@@ -25935,7 +25938,8 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                 }
-                if (message.media.ttl_seconds != 0 && (message.media.photo instanceof TLRPC.TL_photoEmpty || message.media.document instanceof TLRPC.TL_documentEmpty)) {
+                if (message.media.ttl_seconds != 0 && (message.media.photo instanceof TLRPC.TL_photoEmpty || message.media.document instanceof TLRPC.TL_documentEmpty
+                        || com.exteragram.messenger.vault.StealthBurnedMedia.hidesAsExpired(currentAccount, existMessageObject.getDialogId(), existMessageObject.getId()))) {
                     existMessageObject.setType();
                     if (chatAdapter != null) {
                         chatAdapter.updateRowWithMessageObject(existMessageObject, false, false);

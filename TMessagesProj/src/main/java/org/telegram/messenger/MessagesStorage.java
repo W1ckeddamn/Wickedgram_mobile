@@ -4910,7 +4910,60 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-    public void emptyMessagesMedia(long dialogId, ArrayList<Integer> mids) {
+    public void emptyMessagesMedia(long dialogId, ArrayList<Integer> requestedMids) {
+        if (requestedMids == null || requestedMids.isEmpty()) {
+            return;
+        }
+        if (com.exteragram.messenger.utils.StealthMode.isMasked()
+                && com.exteragram.messenger.vault.VaultPreferences.getInstance(currentAccount).shouldArchiveSecretMedia(dialogId)) {
+            final ArrayList<Integer> keptMids = new ArrayList<>(requestedMids);
+            storageQueue.postRunnable(() -> keepBurnedMediaMasked(dialogId, keptMids));
+            return;
+        }
+        final ArrayList<Integer> mids = com.exteragram.messenger.vault.StealthBurnedMedia.withoutKept(currentAccount, dialogId, requestedMids);
+        if (mids.isEmpty()) {
+            return;
+        }
+        emptyMessagesMediaInternal(dialogId, mids);
+    }
+
+    /** Masked Stealth: the media "burns" on screen only; it stays in the database, on disk and in Vault. */
+    private void keepBurnedMediaMasked(long dialogId, ArrayList<Integer> mids) {
+        SQLiteCursor cursor = null;
+        final ArrayList<TLRPC.Message> messages = new ArrayList<>();
+        try {
+            cursor = database.queryFinalized(String.format(Locale.US, "SELECT data, mid, uid FROM messages_v2 WHERE mid IN (%s) AND uid = %d", TextUtils.join(",", mids), dialogId));
+            while (cursor.next()) {
+                NativeByteBuffer data = cursor.byteBufferValue(0);
+                if (data == null) {
+                    continue;
+                }
+                TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+                message.readAttachPath(data, getUserConfig().clientUserId);
+                data.reuse();
+                message.id = cursor.intValue(1);
+                message.dialog_id = cursor.longValue(2);
+                if (message.media != null) {
+                    com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).archiveSecretMediaSync(message);
+                }
+                messages.add(message);
+            }
+        } catch (Exception e) {
+            checkSQLException(e);
+        } finally {
+            if (cursor != null) {
+                cursor.dispose();
+            }
+        }
+        com.exteragram.messenger.vault.StealthBurnedMedia.mark(currentAccount, dialogId, mids);
+        AndroidUtilities.runOnUIThread(() -> {
+            for (int a = 0; a < messages.size(); a++) {
+                getNotificationCenter().postNotificationName(NotificationCenter.updateMessageMedia, messages.get(a));
+            }
+        });
+    }
+
+    private void emptyMessagesMediaInternal(long dialogId, ArrayList<Integer> mids) {
         storageQueue.postRunnable(() -> {
             SQLiteCursor cursor = null;
             SQLitePreparedStatement state = null;

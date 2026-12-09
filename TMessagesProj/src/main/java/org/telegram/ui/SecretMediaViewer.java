@@ -1584,7 +1584,8 @@ public class SecretMediaViewer implements NotificationCenter.NotificationCenterD
         final boolean keepSecretUi = com.exteragram.messenger.vault.StealthPolicy.shouldKeepSecretMediaInUi(
                 com.exteragram.messenger.utils.StealthMode.isStealthBuild(),
                 com.exteragram.messenger.utils.StealthMode.isUnlocked(),
-                ExteraConfig.getKeepSecretMedia());
+                ExteraConfig.getKeepSecretMedia())
+                || com.exteragram.messenger.vault.StealthBurnedMedia.keepsUnlocked(currentAccount, messageObject.getDialogId(), messageObject.getId());
         ignoreDelete = messageObject.messageOwner.ttl == 0x7FFFFFFF || keepSecretUi;
         this.onClose = keepSecretUi ? null : onClose;
         if (windowLayoutParams != null) {
