@@ -2392,6 +2392,11 @@
           "path": "TMessagesProj/src/main/java/org/telegram/messenger/SecretChatHelper.java",
           "symbol": "processDecryptedObject",
           "summary": "Пропуск создания задачи локального удаления по TL_decryptedMessageActionReadMessages"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/vault/VaultManager.java",
+          "symbol": "archiveSecretMediaWithRetry",
+          "summary": "Повторные попытки сохранить view-once/TTL-медиа в Vault, пока файл догружается; в замаскированном Stealth сохранение включено всегда, а на экране работает обычный таймер сгорания"
         }
       ],
       "acceptance": [],
@@ -2405,7 +2410,7 @@
         }
       ],
       "related_ids": [],
-      "notes": "Требуется проверка на устройстве для обычных и секретных чатов."
+      "notes": "Требуется проверка на устройстве для обычных и секретных чатов. Сохранение в Vault в замаскированном Stealth не проверено на устройстве."
     },
     {
       "id": "PRIV20",

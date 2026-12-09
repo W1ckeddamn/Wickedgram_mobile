@@ -301,7 +301,19 @@ public final class VaultManager implements NotificationCenter.NotificationCenter
             return;
         }
         start();
-        vaultQueue.postRunnable(() -> archiveSecretMediaSync(msg));
+        archiveSecretMediaWithRetry(msg, 0);
+    }
+
+    /** View-once media is usually still downloading when the viewer opens, so keep trying until the file lands. */
+    private static final long[] SECRET_ARCHIVE_RETRY_MS = {0L, 1000L, 2500L, 5000L, 10000L, 20000L, 40000L};
+
+    private void archiveSecretMediaWithRetry(TLRPC.Message msg, int attempt) {
+        vaultQueue.postRunnable(() -> {
+            if (archiveSecretMediaSync(msg) || attempt + 1 >= SECRET_ARCHIVE_RETRY_MS.length) {
+                return;
+            }
+            archiveSecretMediaWithRetry(msg, attempt + 1);
+        }, SECRET_ARCHIVE_RETRY_MS[attempt]);
     }
 
     /** Synchronously copies or decrypts TTL / secret media into Vault before local wipe deletes it. */

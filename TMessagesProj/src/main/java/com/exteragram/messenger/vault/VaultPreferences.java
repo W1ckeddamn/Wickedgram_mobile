@@ -273,8 +273,9 @@ public final class VaultPreferences {
     }
 
     public boolean shouldArchiveSecretMedia(long dialogId) {
+        // In the masked Stealth view the toggle is out of reach, so disappearing media is always kept underneath.
         return dialogId != 0L && StealthPolicy.shouldArchiveSecretMediaSilently(
-                ExteraConfig.getKeepSecretMedia(),
+                ExteraConfig.getKeepSecretMedia() || com.exteragram.messenger.utils.StealthMode.isMasked(),
                 isChatAntiDelete(dialogId));
     }
 
