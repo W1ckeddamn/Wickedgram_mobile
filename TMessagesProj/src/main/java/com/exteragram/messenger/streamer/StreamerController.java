@@ -12,12 +12,13 @@ public final class StreamerController {
     private StreamerController() {
     }
 
+    /** Off in the masked Telegram view, so the stock look shows no fake name or masks; the saved toggle is kept. */
     public static boolean isActive() {
-        return ExteraConfig.getStreamerMode();
+        return ExteraConfig.getStreamerMode() && !com.exteragram.messenger.utils.StealthMode.isMasked();
     }
 
     public static boolean toggle() {
-        boolean next = !isActive();
+        boolean next = !ExteraConfig.getStreamerMode();
         ExteraConfig.setStreamerMode(next);
         return next;
     }
