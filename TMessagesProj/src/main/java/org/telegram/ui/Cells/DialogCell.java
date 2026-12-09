@@ -3178,7 +3178,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     }
 
     private CharSequence addSenderAvatar(CharSequence name, MessageObject messageObject) {
-        if (!ExteraConfig.getSenderMiniAvatars() || messageObject == null || TextUtils.isEmpty(name)) {
+        if (!ExteraConfig.getSenderMiniAvatars() || com.exteragram.messenger.streamer.StreamerController.hidesAvatars() || messageObject == null || TextUtils.isEmpty(name)) {
             return name;
         }
 

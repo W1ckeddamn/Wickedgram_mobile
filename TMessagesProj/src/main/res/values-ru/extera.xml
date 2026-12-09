@@ -1902,7 +1902,7 @@
     <string name="WgGhostTyping">Не отправлять статус набора текста</string>
     <string name="WgGhostUpload">Не отправлять прогресс загрузки</string>
     <string name="WgGhostOnline">Не показывать «в сети»</string>
-    <string name="WgGhostOfflineSend">Уходить офлайн сразу после отправки</string>
+    <string name="WgGhostOfflineSend">Уходить офлайн сразу после отправки или прочтения</string>
     <string name="WgGhostReadDate">Скрыть «Прочитано в» в меню сообщения</string>
     <string name="WgGhostStories">Анонимный просмотр историй</string>
     <string name="WgGhostStoriesOff">Выкл.</string>

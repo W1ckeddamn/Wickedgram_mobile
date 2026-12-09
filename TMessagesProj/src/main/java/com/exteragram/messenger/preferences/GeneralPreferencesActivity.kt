@@ -264,12 +264,7 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
     }
 
     private fun refreshStreamerViews() {
-        for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-            if (UserConfig.getInstance(account).isClientActivated) {
-                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.dialogsNeedReload)
-                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.mainUserInfoChanged)
-            }
-        }
+        com.exteragram.messenger.streamer.StreamerController.refreshUi()
     }
 
     private fun showStreamerNameDialog() {

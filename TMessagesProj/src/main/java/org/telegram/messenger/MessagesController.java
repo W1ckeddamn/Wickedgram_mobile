@@ -14993,6 +14993,9 @@ public class MessagesController extends BaseController implements NotificationCe
             task.maxId = maxId;
             task.maxDate = maxDate;
             completeReadTask(task);
+            if (com.exteragram.messenger.ghost.GhostPolicy.offlineAfterSend(ExteraConfig.getGhostOnline(), ExteraConfig.getGhostOfflineAfterSend(), com.exteragram.messenger.simulator.ActivitySimulator.getInstance(currentAccount).isSimulationActive())) {
+                AndroidUtilities.runOnUIThread(this::sendOffline, 1200);
+            }
         });
     }
 

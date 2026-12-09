@@ -2,6 +2,7 @@ package com.exteragram.messenger.streamer;
 
 import com.exteragram.messenger.ExteraConfig;
 
+import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 
@@ -24,13 +25,20 @@ public final class StreamerController {
     /** Flips the master switch and asks the visible lists and headers to redraw with or without the masks. */
     public static boolean toggleAndRefresh() {
         boolean next = toggle();
+        refreshUi();
+        return next;
+    }
+
+    /** Redraws chat lists, drawer header and settings so masks appear or disappear at once. */
+    public static void refreshUi() {
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
             if (UserConfig.getInstance(a).isClientActivated()) {
-                NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.dialogsNeedReload);
-                NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.mainUserInfoChanged);
+                NotificationCenter center = NotificationCenter.getInstance(a);
+                center.postNotificationName(NotificationCenter.dialogsNeedReload);
+                center.postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
+                center.postNotificationName(NotificationCenter.mainUserInfoChanged);
             }
         }
-        return next;
     }
 
     public static String fakeName() {

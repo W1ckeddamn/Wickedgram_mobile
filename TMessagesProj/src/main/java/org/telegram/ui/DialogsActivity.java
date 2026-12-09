@@ -7334,9 +7334,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    private int lastStreamerMaskHash = com.exteragram.messenger.streamer.StreamerController.maskHash();
+
+    private void refreshForStreamerChange() {
+        int hash = com.exteragram.messenger.streamer.StreamerController.maskHash();
+        if (hash == lastStreamerMaskHash) {
+            return;
+        }
+        lastStreamerMaskHash = hash;
+        if (viewPages != null) {
+            for (ViewPage page : viewPages) {
+                if (page != null && page.dialogsAdapter != null) {
+                    page.dialogsAdapter.notifyDataSetChanged();
+                }
+            }
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        refreshForStreamerChange();
         mainTabsHiddenByScroll = false;
         hideOnScrollTracker.reset();
         checkUi_mainTabsVisible();

@@ -1948,7 +1948,7 @@
     <string name="WgGhostTyping">Don\'t send typing status</string>
     <string name="WgGhostUpload">Don\'t send upload progress</string>
     <string name="WgGhostOnline">Don\'t go online</string>
-    <string name="WgGhostOfflineSend">Go offline right after sending</string>
+    <string name="WgGhostOfflineSend">Go offline right after sending or reading</string>
     <string name="WgGhostReadDate">Hide \"seen at\" in message menu</string>
     <string name="WgGhostStories">Anonymous stories</string>
     <string name="WgGhostStoriesOff">Off</string>
