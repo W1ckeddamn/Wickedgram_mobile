@@ -53,7 +53,7 @@ import org.telegram.ui.RestrictedLanguagesSelectActivity
 import java.util.ArrayList
 import java.util.regex.Pattern
 
-class GeneralPreferencesActivity : BasePreferencesActivity() {
+open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL) : BasePreferencesActivity() {
 
     enum class GeneralItem {
         SHOW_TRANSLATE_BUTTON,
@@ -122,7 +122,12 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         STREAMER_IDS,
         STREAMER_ACCOUNTS,
         STREAMER_GUARD_CALLS,
-        STREAMER_GUARD_DELETE;
+        STREAMER_GUARD_DELETE,
+        OPEN_GHOST,
+        OPEN_STREAMER,
+        OPEN_LOCKS,
+        OPEN_SIMULATOR,
+        OPEN_DEVICE;
 
         val id: Int = ordinal + 1
     }
@@ -133,6 +138,13 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
     private val fiveMinutesAgo by lazy { ConnectionsManager.getInstance(currentAccount).currentTime - 60 * 5 }
 
     companion object {
+        const val SECTION_GENERAL = 0
+        const val SECTION_PRIVACY = 1
+        const val SECTION_DEVICE = 2
+        const val SECTION_LOCKS = 3
+        const val SECTION_GHOST = 4
+        const val SECTION_SIMULATOR = 5
+        const val SECTION_STREAMER = 6
         private val SAVE_PATH_PATTERN = Pattern.compile("^(?!\\.{1,2}$)[A-Za-z0-9._ -]{1,255}$")
     }
 
@@ -150,9 +162,40 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         translationProviders = TranslationProviders.names()
     }
 
-    override fun getTitle(): String = getString(R.string.General)
+    override fun getTitle(): String = when (section) {
+        SECTION_PRIVACY -> getString(R.string.WgPrivacyCategory)
+        SECTION_DEVICE -> getString(R.string.WgDeviceSpoofing)
+        SECTION_LOCKS -> getString(R.string.WgChatLocksSection)
+        SECTION_GHOST -> getString(R.string.WgGhostSection)
+        SECTION_SIMULATOR -> getString(R.string.WgSimSection)
+        SECTION_STREAMER -> getString(R.string.WgStreamerSection)
+        else -> getString(R.string.General)
+    }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        when (section) {
+            SECTION_PRIVACY -> fillPrivacyHub(items)
+            SECTION_DEVICE -> fillDeviceItems(items)
+            SECTION_LOCKS -> fillLockItems(items)
+            SECTION_GHOST -> fillGhostItems(items)
+            SECTION_SIMULATOR -> fillSimulatorItems(items)
+            SECTION_STREAMER -> fillStreamerItems(items)
+            else -> fillGeneralItems(items)
+        }
+    }
+
+    /** One entry per Wickedgram privacy tool, so each tool gets its own short screen. */
+    private fun fillPrivacyHub(items: ArrayList<UItem>) {
+        items.add(UItem.asHeader(getString(R.string.WgPrivacyCategory)))
+        items.add(uButton(GeneralItem.OPEN_GHOST, getString(R.string.WgGhostSection), R.drawable.msg_stories_stealth, subtext = getString(if (GhostController.isMasterActive()) R.string.WgGhostEnabled else R.string.WgGhostDisabled), linkAlias = "ghostSection"))
+        items.add(uButton(GeneralItem.OPEN_STREAMER, getString(R.string.WgStreamerSection), R.drawable.msg_views, subtext = getString(if (streamerMode) R.string.WgStreamerEnabled else R.string.WgStreamerDisabled), linkAlias = "streamerSection"))
+        items.add(uButton(GeneralItem.OPEN_LOCKS, getString(R.string.WgChatLocksSection), R.drawable.msg_secret, subtext = getString(R.string.WgPrivacyLocksInfo), linkAlias = "chatLocksSection"))
+        items.add(uButton(GeneralItem.OPEN_SIMULATOR, getString(R.string.WgSimSection), R.drawable.msg_online, subtext = getString(R.string.WgPrivacySimInfo), linkAlias = "simulatorSection"))
+        items.add(uButton(GeneralItem.OPEN_DEVICE, getString(R.string.WgDeviceSpoofing), R.drawable.msg_policy, subtext = getString(R.string.WgPrivacyDeviceInfo), linkAlias = "deviceSection"))
+        items.add(UItem.asShadow())
+    }
+
+    private fun fillGeneralItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.TranslateMessages)))
         items.add(uCheck(GeneralItem.SHOW_TRANSLATE_BUTTON, getString(R.string.ShowTranslateButton), contextTranslateValue, linkAlias = "showTranslateButton"))
         items.add(uCheck(GeneralItem.SHOW_TRANSLATE_CHAT_BUTTON, getString(R.string.ShowTranslateChatButton), chatTranslateValue, checkBoxIcon = if (isChatTranslateLocked) R.drawable.permission_locked else 0, linkAlias = "showTranslateChatButton"))
@@ -201,7 +244,9 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.addIf(!hideArchiveFolder, uCheck(GeneralItem.ARCHIVE_ON_PULL, getString(R.string.ArchiveOnPull), archiveOnPull, linkAlias = "archiveOnPull"))
         items.add(uCheck(GeneralItem.DISABLE_UNARCHIVE_SWIPE, getString(R.string.DisableUnarchiveSwipe), disableUnarchiveSwipe, linkAlias = "disableUnarchiveSwipe"))
         items.add(UItem.asShadow(getString(R.string.DisableUnarchiveSwipeInfo)))
+    }
 
+    private fun fillDeviceItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.WgDeviceSpoofing)))
         items.add(uCheck(GeneralItem.ALLOW_SAME_PHONE_LOGIN, getString(R.string.WgAllowSamePhoneLogin), allowSamePhoneLogin, getString(R.string.WgAllowSamePhoneLoginInfo), linkAlias = "allowSamePhoneLogin"))
         items.add(uCheck(GeneralItem.BYPASS_EMU_DETECTOR, getString(R.string.WgBypassEmuDetector), bypassEmuDetector, getString(R.string.WgBypassEmuDetectorInfo), linkAlias = "bypassEmuDetector"))
@@ -212,7 +257,9 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.addIf(deviceSpoofingEnabled, uButton(GeneralItem.SPOOF_SYSTEM, getString(R.string.WgSpoofSystem), value = spoofSystemVersion.ifEmpty { getString(R.string.WgDefaultSystemValue) }, linkAlias = "spoofSystem"))
         items.add(uCheck(GeneralItem.SPOOF_VENDOR, getString(R.string.WgSpoofVendor), spoofVendorPackage, linkAlias = "spoofVendor"))
         items.add(UItem.asShadow())
+    }
 
+    private fun fillLockItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.WgChatLocksSection)))
         items.add(uCheck(GeneralItem.LOCK_ARCHIVE, getString(R.string.WgLockArchive), lockArchive, linkAlias = "lockArchive"))
         items.add(uCheck(GeneralItem.LOCK_SECRET, getString(R.string.WgLockSecret), lockSecret, linkAlias = "lockSecret"))
@@ -221,7 +268,9 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(GeneralItem.LOCK_GRACE, getString(R.string.WgLockGrace), value = lockGraceLabel(lockGraceSeconds), linkAlias = "lockGrace"))
         items.add(uCheck(GeneralItem.LOCK_MASKED, getString(R.string.WgLockMasked), lockMasked, linkAlias = "lockMasked"))
         items.add(UItem.asShadow(getString(R.string.WgChatLocksInfo)))
+    }
 
+    private fun fillGhostItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.WgGhostSection)))
         items.add(uCheck(GeneralItem.GHOST_MASTER, getString(R.string.WgGhostMaster), GhostController.isMasterActive(), getString(R.string.WgGhostMasterInfo), linkAlias = "ghostMaster"))
         items.add(uCheck(GeneralItem.GHOST_READ, getString(R.string.WgGhostRead), ghostRead, linkAlias = "ghostRead"))
@@ -235,7 +284,9 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(GeneralItem.GHOST_READ_DATE, getString(R.string.WgGhostReadDate), ghostHideReadDate, linkAlias = "ghostHideReadDate"))
         items.add(uButton(GeneralItem.GHOST_STORIES, getString(R.string.WgGhostStories), value = ghostStoriesLabel(ghostStories), linkAlias = "ghostStories"))
         items.add(UItem.asShadow(getString(R.string.WgGhostInfo)))
+    }
 
+    private fun fillSimulatorItems(items: ArrayList<UItem>) {
         val sim = ActivitySimulator.getInstance(currentAccount)
         items.add(UItem.asHeader(getString(R.string.WgSimSection)))
         items.add(uCheck(GeneralItem.SIM_RUN, getString(R.string.WgSimRun), sim.isRunning, if (sim.isRunning) LocaleController.formatString(R.string.WgSimRemaining, ActivitySimulatorPolicy.formatRemaining(sim.remainingSeconds())) else null, linkAlias = "simRun"))
@@ -247,7 +298,9 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(GeneralItem.SIM_BREAKS, getString(R.string.WgSimBreaks), simMicroBreaks, linkAlias = "simMicroBreaks"))
         items.add(uCheck(GeneralItem.SIM_NOTIFY, getString(R.string.WgSimNotify), simNotify, linkAlias = "simNotify"))
         items.add(UItem.asShadow(getString(R.string.WgSimInfo)))
+    }
 
+    private fun fillStreamerItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.WgStreamerSection)))
         items.add(uCheck(GeneralItem.STREAMER_MASTER, getString(R.string.WgStreamerMaster), streamerMode, getString(R.string.WgStreamerMasterInfo), linkAlias = "streamerMode"))
         items.add(uButton(GeneralItem.STREAMER_NAME, getString(R.string.WgStreamerFakeName), value = StreamerPolicy.fakeName(streamerFakeName), linkAlias = "streamerFakeName"))
@@ -338,6 +391,11 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
                 handleContextTranslateClick()
             }
             GeneralItem.SHOW_TRANSLATE_CHAT_BUTTON -> handleChatTranslateClick(item)
+            GeneralItem.OPEN_GHOST -> presentFragment(GhostPreferencesActivity())
+            GeneralItem.OPEN_STREAMER -> presentFragment(StreamerPreferencesActivity())
+            GeneralItem.OPEN_LOCKS -> presentFragment(ChatLocksPreferencesActivity())
+            GeneralItem.OPEN_SIMULATOR -> presentFragment(SimulatorPreferencesActivity())
+            GeneralItem.OPEN_DEVICE -> presentFragment(DeviceSpoofPreferencesActivity())
             GeneralItem.TRANSLATION_PROVIDERS ->
                 showListDialog(item, translationProviders, getString(R.string.TranslationProvider), translationProvider) { i ->
                     translationProvider = i
@@ -642,3 +700,10 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         showDialog(dialog)
     }
 }
+
+class PrivacyPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_PRIVACY)
+class GhostPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_GHOST)
+class StreamerPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_STREAMER)
+class ChatLocksPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_LOCKS)
+class SimulatorPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_SIMULATOR)
+class DeviceSpoofPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_DEVICE)

@@ -49,7 +49,8 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         LOCK_STEALTH,
         AUTO_LOCK_STEALTH,
         CHANGE_STEALTH_PIN,
-        SOURCE_CODE;
+        SOURCE_CODE,
+        PRIVACY_CATEGORY;
 
         val id: Int = ordinal + 1
     }
@@ -71,6 +72,7 @@ class MainPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.Categories)))
         items.add(uButton(PreferenceItem.GENERAL_CATEGORY, getString(R.string.General), R.drawable.msg_media, linkAlias = "general"))
+        items.add(uButton(PreferenceItem.PRIVACY_CATEGORY, getString(R.string.WgPrivacyCategory), R.drawable.msg_secret, linkAlias = "privacy"))
         items.add(uButton(PreferenceItem.APPEARANCE_CATEGORY, getString(R.string.Appearance), R.drawable.msg_theme, linkAlias = "appearance"))
         items.add(uButton(PreferenceItem.CHATS_CATEGORY, getString(R.string.SearchAllChatsShort), R.drawable.msg_discussion, linkAlias = "chats"))
         items.addIf(PluginsController.isPluginEngineSupported(), uButton(PreferenceItem.PLUGINS_CATEGORY, getString(R.string.Plugins), R.drawable.msg_plugins, linkAlias = "plugins"))
@@ -93,6 +95,7 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         when (clickedItem) {
             PreferenceItem.HEADER_CELL -> Unit
             PreferenceItem.GENERAL_CATEGORY -> presentFragment(GeneralPreferencesActivity())
+            PreferenceItem.PRIVACY_CATEGORY -> presentFragment(PrivacyPreferencesActivity())
             PreferenceItem.APPEARANCE_CATEGORY -> presentFragment(AppearancePreferencesActivity())
             PreferenceItem.CHATS_CATEGORY -> presentFragment(ChatsPreferencesActivity())
             PreferenceItem.PLUGINS_CATEGORY -> presentFragment(PluginsActivity())

@@ -62,6 +62,12 @@ public class SettingsRegistry {
     private static final Map<Class<? extends BaseFragment>, Integer> categoriesIcons = Map.ofEntries(
             Map.entry(MainPreferencesActivity.class, R.drawable.extera_outline),
             Map.entry(GeneralPreferencesActivity.class, R.drawable.msg_media),
+            Map.entry(com.exteragram.messenger.preferences.PrivacyPreferencesActivity.class, R.drawable.msg_secret),
+            Map.entry(com.exteragram.messenger.preferences.GhostPreferencesActivity.class, R.drawable.msg_stories_stealth),
+            Map.entry(com.exteragram.messenger.preferences.StreamerPreferencesActivity.class, R.drawable.msg_views),
+            Map.entry(com.exteragram.messenger.preferences.ChatLocksPreferencesActivity.class, R.drawable.msg_secret),
+            Map.entry(com.exteragram.messenger.preferences.SimulatorPreferencesActivity.class, R.drawable.msg_online),
+            Map.entry(com.exteragram.messenger.preferences.DeviceSpoofPreferencesActivity.class, R.drawable.msg_policy),
             Map.entry(AppearancePreferencesActivity.class, R.drawable.msg_theme),
             Map.entry(ChatsPreferencesActivity.class, R.drawable.msg_discussion),
             Map.entry(PluginsInfoActivity.class, R.drawable.msg_plugins),

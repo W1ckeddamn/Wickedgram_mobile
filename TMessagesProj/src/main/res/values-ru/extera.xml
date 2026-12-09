@@ -1964,4 +1964,8 @@
     <string name="WgStreamerDisabled">Режим стримера выключен</string>
     <string name="WgStreamerShortcut">Стример</string>
     <string name="WgStreamerShortcutLong">Переключить режим стримера</string>
+    <string name="WgPrivacyCategory">Приватность и защита</string>
+    <string name="WgPrivacyLocksInfo">Блокировка отдельных чатов, архива, секретных и Избранного</string>
+    <string name="WgPrivacySimInfo">Быть в сети по расписанию</string>
+    <string name="WgPrivacyDeviceInfo">Проверки при входе, модель устройства и установщик</string>
 </resources>

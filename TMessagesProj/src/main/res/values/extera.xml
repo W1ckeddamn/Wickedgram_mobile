@@ -2010,4 +2010,8 @@
     <string name="WgStreamerDisabled">Streamer mode off</string>
     <string name="WgStreamerShortcut">Streamer</string>
     <string name="WgStreamerShortcutLong">Toggle streamer mode</string>
+    <string name="WgPrivacyCategory">Privacy &amp; protection</string>
+    <string name="WgPrivacyLocksInfo">Lock individual chats, archive, secret and saved chats</string>
+    <string name="WgPrivacySimInfo">Look online on a schedule</string>
+    <string name="WgPrivacyDeviceInfo">Login checks, device model and installer</string>
 </resources>
