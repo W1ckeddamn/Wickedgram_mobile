@@ -50494,7 +50494,7 @@ public class ChatActivity extends BaseFragment implements
                         }
                     }
                 }
-                if (!selectedObject.isSponsored() && selectedObject.getId() > 0 && !isInScheduleMode()
+                if (!selectedObject.isSponsored() && selectedObject.getId() > 0 && !isInScheduleMode() && !com.exteragram.messenger.utils.StealthMode.isMasked()
                         && com.exteragram.messenger.ghost.GhostPolicy.showMarkAsRead(com.exteragram.messenger.ghost.GhostController.hideRead(currentAccount, dialog_id), ExteraConfig.getGhostMarkAsRead())
                         && !options.contains(OPTION_MARK_AS_READ)) {
                     items.add(LocaleController.getString(R.string.WgGhostMarkAsRead));

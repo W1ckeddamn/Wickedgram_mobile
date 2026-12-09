@@ -385,6 +385,12 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                 || (userStories != null && DialogObject.getPeerDialogId(userStories.peer) == myUserId)
                 || (peerIds != null && peerIds.size() == 1 && peerIds.get(0) == myUserId);
         final int ghostMode = com.exteragram.messenger.ghost.GhostPolicy.normalizeStoriesMode(com.exteragram.messenger.ExteraConfig.getGhostStories());
+        if (!isSelf && ghostMode == com.exteragram.messenger.ghost.GhostPolicy.STORIES_PROMPT && com.exteragram.messenger.utils.StealthMode.isMasked()) {
+            // The masked Telegram view must not show a non-stock dialog, so "ask" quietly picks the private option.
+            com.exteragram.messenger.ghost.GhostController.storySessionAnonymous = true;
+            openInternal(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
+            return;
+        }
         if (!isSelf && ghostMode == com.exteragram.messenger.ghost.GhostPolicy.STORIES_PROMPT && context != null && !isShowing) {
             final org.telegram.ui.Cells.CheckBoxCell remember = new org.telegram.ui.Cells.CheckBoxCell(context, 1);
             remember.setText(LocaleController.getString(R.string.WgGhostStoriesRemember), "", false, false);
