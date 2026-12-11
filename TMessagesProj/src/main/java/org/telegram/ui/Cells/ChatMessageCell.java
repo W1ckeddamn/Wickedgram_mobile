@@ -796,6 +796,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         default void didPressSponsoredInfo(ChatMessageCell cell, float x, float y) {
         }
 
+        default boolean canOpenEditHistory() {
+            return false;
+        }
+
         default void didPressTime(ChatMessageCell cell) {
         }
 
@@ -3590,19 +3594,25 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private boolean checkDateMotionEvent(MotionEvent event) {
-        if (!currentMessageObject.isImportedForward()) {
+        if (!currentMessageObject.isImportedForward() &&
+                !(edited && currentMessageObject.isEdited() && !currentMessageObject.isSponsored() &&
+                        ExteraConfig.getTapEditedHistory() && delegate != null && delegate.canOpenEditHistory())) {
+            timePressed = false;
             return false;
         }
         int x = (int) getEventX(event);
         int y = (int) getEventY(event);
 
+        boolean insideTime = x >= drawTimeX && x <= drawTimeX + timeWidth && y >= drawTimeY && y <= drawTimeY + dp(20);
+        if (!insideTime || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+            timePressed = false;
+            return false;
+        }
         boolean result = false;
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
-            if (x >= drawTimeX && x <= drawTimeX + timeWidth && y >= drawTimeY && y <= drawTimeY + dp(20)) {
-                timePressed = true;
-                result = true;
-                invalidate();
-            }
+            timePressed = true;
+            result = true;
+            invalidate();
         } else {
             if (event.getAction() == MotionEvent.ACTION_UP) {
                 if (timePressed) {

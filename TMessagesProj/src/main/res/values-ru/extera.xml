@@ -1968,4 +1968,24 @@
     <string name="WgPrivacyLocksInfo">Блокировка отдельных чатов, архива, секретных и Избранного</string>
     <string name="WgPrivacySimInfo">Быть в сети по расписанию</string>
     <string name="WgPrivacyDeviceInfo">Проверки при входе, модель устройства и установщик</string>
+    <string name="WgRegexSearch">Поиск по регулярному выражению в загруженных сообщениях</string>
+    <string name="WgRegexHint">Шаблон RE2, без учёта регистра</string>
+    <string name="WgRegexInvalid">Ошибочное или неподдерживаемое выражение (1–256 символов)</string>
+    <string name="WgRegexFull">Можно сохранить до 40 разных шаблонов.</string>
+    <string name="WgRegexPresets">Шаблоны</string>
+    <string name="WgRegexLinks">Ссылки</string>
+    <string name="WgRegexMentions">Упоминания</string>
+    <string name="WgRegexPhones">Номера телефонов</string>
+    <string name="WgRegexMail">Электронная почта</string>
+    <string name="WgRegexTags">Хештеги</string>
+    <string name="WgIpInfo">Информация об IP-адресе</string>
+    <string name="WgIpAsk">Запросить данные через ipwho.is? Сервис получит этот IP и увидит ваш сетевой адрес.</string>
+    <string name="WgIpLookup">Запросить</string>
+    <string name="WgIpLocation">Местоположение</string>
+    <string name="WgIpProvider">Провайдер</string>
+    <string name="WgIpOrg">Организация</string>
+    <string name="WgIpDomain">Домен</string>
+    <string name="WgIpZone">Часовой пояс</string>
+    <string name="WgIpFailed">Данные недоступны</string>
+    <string name="WgEditedTap">История правок по нажатию на метку изменения</string>
 </resources>

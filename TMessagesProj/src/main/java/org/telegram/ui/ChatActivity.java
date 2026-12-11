@@ -1505,6 +1505,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_COPY_MARKDOWN = 213;
     private final static int OPTION_PRETTY_JSON = 214;
     private final static int OPTION_MARK_AS_READ = 215;
+    private final static int OPTION_IP_INFO = 216;
 
     private final Client client = new Client.Builder().build();
 
@@ -1973,6 +1974,14 @@ public class ChatActivity extends BaseFragment implements
     private final static int wg_chat_lock = 101;
     private final static int wg_ghost_read = 102;
     private final static int wg_ghost_typing = 103;
+    private final static int wg_regex_search = 1104;
+    private com.exteragram.messenger.utils.chats.ChatTools wgTools;
+
+    private com.exteragram.messenger.utils.chats.ChatTools newChatTools() {
+        if (wgTools != null) wgTools.close();
+        return wgTools = new com.exteragram.messenger.utils.chats.ChatTools(this);
+    }
+
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -3738,6 +3747,7 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void onFragmentDestroy() {
+        if (wgTools != null) wgTools.close();
         if (swipeActionsHelper != null) {
             swipeActionsHelper.detach();
         }
@@ -4425,6 +4435,8 @@ public class ChatActivity extends BaseFragment implements
                     }
                 } else if (id == to_beginning) {
                     scrollToMessageId(1, 0, false, 0, true, 0);
+                } else if (id == wg_regex_search) {
+                    newChatTools().search("");
                 } else if (id == wg_chat_lock) {
                     toggleWgChatLock();
                 } else if (id == wg_ghost_read || id == wg_ghost_typing) {
@@ -4975,6 +4987,9 @@ public class ChatActivity extends BaseFragment implements
                     LocaleController.getString(UserObject.isBotForum(currentUser) ? R.string.ClearAllHistory : R.string.ClearHistory));
             }
             if (com.exteragram.messenger.utils.StealthMode.isUnlocked() && chatMode != MODE_SAVED && dialog_id != 0) {
+                if (ExteraConfig.getChatRegexSearch()) {
+                    headerItem.lazilyAddSubItem(wg_regex_search, R.drawable.outline_header_search, LocaleController.getString(R.string.WgRegexSearch));
+                }
                 headerItem.lazilyAddSubItem(wg_silent_send, R.drawable.input_notify_off, LocaleController.getString(R.string.WgChatSilentSend));
                 headerItem.lazilyAddSubItem(wg_video_document, R.drawable.msg_media, LocaleController.getString(R.string.WgChatVideoDocument));
                 headerItem.lazilyAddSubItem(wg_ghost_read, R.drawable.msg_markread, LocaleController.getString(R.string.WgGhostChatRead));
@@ -27330,6 +27345,10 @@ public class ChatActivity extends BaseFragment implements
             }
         } else if (id == NotificationCenter.wgStealthModeChanged) {
             if (!com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+                if (wgTools != null) wgTools.close();
+                if (getVisibleDialog() instanceof com.exteragram.messenger.preferences.vault.EditHistoryBottomSheet) {
+                    dismissCurrentDialog();
+                }
                 ArrayList<Integer> hiddenDeletedIds = new ArrayList<>();
                 com.exteragram.messenger.vault.VaultManager vm = com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount);
                 for (int i = 0, n = messages.size(); i < n; i++) {
@@ -27355,6 +27374,10 @@ public class ChatActivity extends BaseFragment implements
                 final boolean unlocked = com.exteragram.messenger.utils.StealthMode.isUnlocked();
                 headerItem.setSubItemShown(wg_silent_send, unlocked);
                 headerItem.setSubItemShown(wg_video_document, unlocked);
+                headerItem.setSubItemShown(wg_regex_search, unlocked && ExteraConfig.getChatRegexSearch());
+                headerItem.setSubItemShown(wg_ghost_read, unlocked);
+                headerItem.setSubItemShown(wg_ghost_typing, unlocked);
+                headerItem.setSubItemShown(wg_chat_lock, unlocked);
             }
             if (chatAdapter != null) {
                 chatAdapter.notifyDataSetChanged();
@@ -36823,6 +36846,12 @@ public class ChatActivity extends BaseFragment implements
                 }
                 break;
             }
+            case OPTION_IP_INFO: {
+                if (selectedObject != null && selectedObject.messageOwner != null && selectedObject.currentAccount == currentAccount) {
+                    newChatTools().ip(selectedObject.messageOwner.message);
+                }
+                break;
+            }
             case OPTION_EDIT_HISTORY: {
                 if (selectedObject != null) {
                     showDialog(new com.exteragram.messenger.preferences.vault.EditHistoryBottomSheet(this, selectedObject));
@@ -43423,7 +43452,20 @@ public class ChatActivity extends BaseFragment implements
         }
 
         @Override
+        public boolean canOpenEditHistory() {
+            return ExteraConfig.getTapEditedHistory() && !actionBar.isActionModeShowed() && !isReport() && !isFeedSearch();
+        }
+
+        @Override
         public void didPressTime(ChatMessageCell cell) {
+            MessageObject object = cell.getMessageObject();
+            if (object == null) return;
+            if (!object.isImportedForward()) {
+                if (canOpenEditHistory() && object.isEdited() && object.currentAccount == currentAccount) {
+                    showDialog(new com.exteragram.messenger.preferences.vault.EditHistoryBottomSheet(ChatActivity.this, object));
+                }
+                return;
+            }
             createUndoView();
             if (undoView == null) {
                 return;
@@ -50486,6 +50528,11 @@ public class ChatActivity extends BaseFragment implements
                     }
                     if (!TextUtils.isEmpty(msgTxt)) {
                         String rawTxt = msgTxt.toString();
+                        if (ExteraConfig.getChatIpInfo() && selectedObject.messageOwner != null && !com.exteragram.messenger.utils.chats.ChatPattern.addresses(selectedObject.messageOwner.message).isEmpty()) {
+                            items.add(LocaleController.getString(R.string.WgIpInfo));
+                            options.add(OPTION_IP_INFO);
+                            icons.add(R.drawable.msg_info);
+                        }
                         if (ExteraConfig.getShowCopyMarkdownButton()) {
                             items.add(LocaleController.getString(R.string.WgCopyAsMarkdown));
                             options.add(OPTION_COPY_MARKDOWN);

@@ -2014,4 +2014,24 @@
     <string name="WgPrivacyLocksInfo">Lock individual chats, archive, secret and saved chats</string>
     <string name="WgPrivacySimInfo">Look online on a schedule</string>
     <string name="WgPrivacyDeviceInfo">Login checks, device model and installer</string>
+    <string name="WgRegexSearch">Search loaded messages by regex</string>
+    <string name="WgRegexHint">RE2 pattern, case insensitive</string>
+    <string name="WgRegexInvalid">Invalid or unsupported pattern (1–256 characters)</string>
+    <string name="WgRegexFull">You can save up to 40 different patterns.</string>
+    <string name="WgRegexPresets">Patterns</string>
+    <string name="WgRegexLinks">Links</string>
+    <string name="WgRegexMentions">Mentions</string>
+    <string name="WgRegexPhones">Phone numbers</string>
+    <string name="WgRegexMail">Email addresses</string>
+    <string name="WgRegexTags">Hashtags</string>
+    <string name="WgIpInfo">IP address details</string>
+    <string name="WgIpAsk">Look up this address using ipwho.is? The service will receive this IP and see your network address.</string>
+    <string name="WgIpLookup">Look up</string>
+    <string name="WgIpLocation">Location</string>
+    <string name="WgIpProvider">Provider</string>
+    <string name="WgIpOrg">Organization</string>
+    <string name="WgIpDomain">Domain</string>
+    <string name="WgIpZone">Time zone</string>
+    <string name="WgIpFailed">No details available</string>
+    <string name="WgEditedTap">Tap the edited timestamp to see edit history</string>
 </resources>

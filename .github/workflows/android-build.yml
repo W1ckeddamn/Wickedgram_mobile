@@ -77,6 +77,8 @@ jobs:
       - name: Batch 1 text and send policy tests
         run: |
           bash Tools/test-batch1-text.sh
+      - name: Chat tools tests
+        run: bash Tools/test-chat-tools.sh
       - name: Batch 2 media and diagnostics tests
         run: |
           bash Tools/test-batch2-media.sh

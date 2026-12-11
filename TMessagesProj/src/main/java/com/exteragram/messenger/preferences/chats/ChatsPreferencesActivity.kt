@@ -85,6 +85,9 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         SWIPE_ACTIONS,
         BOTTOM_BUTTON,
         CHAT_PAGE_UP_BUTTON,
+        EDIT_TAP,
+        IP_INFO,
+        REGEX_SEARCH,
         WIDE_POSTS,
         WIDE_POSTS_FEED,
         WIDE_POSTS_CHANNELS,
@@ -434,6 +437,9 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.MainTabsChats)))
         items.add(uButton(ChatsItem.BOTTOM_BUTTON, getString(R.string.BottomButton), value = bottomButtonOptions[bottomButton], linkAlias = "bottomButton"))
+        items.add(uCheck(ChatsItem.REGEX_SEARCH, getString(R.string.WgRegexSearch), chatRegexSearch, linkAlias = "chatRegexSearch"))
+        items.add(uCheck(ChatsItem.IP_INFO, getString(R.string.WgIpInfo), chatIpInfo, linkAlias = "chatIpInfo"))
+        items.add(uCheck(ChatsItem.EDIT_TAP, getString(R.string.WgEditedTap), tapEditedHistory, linkAlias = "tapEditedHistory"))
         items.add(uCheck(ChatsItem.CHAT_PAGE_UP_BUTTON, getString(R.string.WgChatPageUpButton), chatPageUpButton, getString(R.string.WgChatPageUpButtonInfo), linkAlias = "chatPageUpButton"))
         widePosts.fill(items)
         aiFeatures.fill(items)
@@ -597,6 +603,9 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
                 messagesPreviewCell?.refreshMessages()
             }
             ChatsItem.MESSAGE_MENU, ChatsItem.COPY_PHOTO, ChatsItem.SAVE, ChatsItem.REPEAT, ChatsItem.CLEAR, ChatsItem.HISTORY, ChatsItem.REPORT, ChatsItem.GENERATE, ChatsItem.DETAILS, ChatsItem.COPY_MARKDOWN, ChatsItem.PRETTY_JSON -> messageMenu.onClick(item)
+            ChatsItem.REGEX_SEARCH -> toggleBooleanSettingAndRefresh(item) { chatRegexSearch = it }
+            ChatsItem.IP_INFO -> toggleBooleanSettingAndRefresh(item) { chatIpInfo = it }
+            ChatsItem.EDIT_TAP -> toggleBooleanSettingAndRefresh(item) { tapEditedHistory = it }
             ChatsItem.CHAT_PAGE_UP_BUTTON -> {
                 toggleBooleanSettingAndRefresh(item) { chatPageUpButton = it }
                 parentLayout.rebuildFragments(0)

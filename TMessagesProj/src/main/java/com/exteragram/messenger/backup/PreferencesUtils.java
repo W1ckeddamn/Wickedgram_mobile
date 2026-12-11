@@ -360,6 +360,9 @@ public class PreferencesUtils {
             return false;
         }
         switch (key) {
+            case "chatRegexPresets" -> {
+                return value.equals(String.join("\n", com.exteragram.messenger.utils.chats.ChatPattern.presets(value)));
+            }
             case "targetLang", "targetLangSend" -> {
                 return value.equalsIgnoreCase("app")
                         || value.matches("^[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*$");
