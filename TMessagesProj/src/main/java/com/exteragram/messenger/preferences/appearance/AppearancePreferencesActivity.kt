@@ -98,6 +98,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         NEW_FAB_STYLE,
         NEW_PROFILE_ACTIONS_STYLE,
         NEW_PLAYER_STYLE,
+        MUSIC_TAB,
         CUSTOM_PLAYLISTS;
 
         val id: Int = ordinal + 1
@@ -248,6 +249,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(AppearanceItem.DIVIDER_STYLE, getString(R.string.DividerStyle), value = dividerStyles[dividerStyle.ordinal], linkAlias = "dividerStyle"))
         items.add(UItem.asShadow())
 
+        items.add(uCheck(AppearanceItem.MUSIC_TAB, getString(R.string.WgMusicTab), showMusicTab, subtext = getString(R.string.WgMusicTabInfo), linkAlias = "showMusicTab"))
         items.add(uCheck(AppearanceItem.CUSTOM_PLAYLISTS, getString(R.string.WgPlaylists), customPlaylistsEnabled, subtext = getString(R.string.WgPlaylistsInfo), linkAlias = "customPlaylistsEnabled"))
         items.add(UItem.asShadow())
 
@@ -262,6 +264,10 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         if (item.id <= 0 || item.id > AppearanceItem.entries.size) return
         val clickedItem = AppearanceItem.entries[item.id - 1]
         when (clickedItem) {
+            AppearanceItem.MUSIC_TAB -> toggleBooleanSettingAndRefresh(item) {
+                showMusicTab = it
+                notificationCenter.postNotificationName(org.telegram.messenger.NotificationCenter.musicTabVisibleToggled)
+            }
             AppearanceItem.CUSTOM_PLAYLISTS -> toggleBooleanSettingAndRefresh(item) { customPlaylistsEnabled = it }
             AppearanceItem.SINGLE_CORNER_RADIUS -> {
                 toggleBooleanSettingAndRefresh(item) { singleCornerRadius = it }

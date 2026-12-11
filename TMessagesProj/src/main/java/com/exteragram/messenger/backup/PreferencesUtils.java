@@ -23,6 +23,7 @@ import androidx.annotation.Nullable;
 import androidx.collection.LongSparseArray;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.player.MusicSource;
 import com.exteragram.messenger.player.playlists.PlaylistRepository;
 import com.exteragram.messenger.player.playlists.PlaylistCodec;
 import com.exteragram.messenger.player.playlists.PlaylistPolicy;
@@ -159,6 +160,7 @@ public class PreferencesUtils {
             CustomPillStore.CONFIG_NAME,
             MAIN_CONFIG,
             PlaylistRepository.CONFIG_NAME,
+            MusicSource.CONFIG,
     };
     private static PreferencesUtils instance;
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
@@ -174,6 +176,7 @@ public class PreferencesUtils {
         AiConfig.getEditor().clear().apply();
         PillStackConfig.getEditor().clear().apply();
         ExteraConfig.getEditor().clear().apply();
+        getPreferences(MusicSource.CONFIG).edit().clear().apply();
         ExteraConfig.reloadConfig();
         PillStackConfig.reloadConfig();
     }
@@ -203,7 +206,7 @@ public class PreferencesUtils {
         if (TextUtils.isEmpty(config) || TextUtils.isEmpty(key)) {
             return null;
         }
-        if (PlaylistRepository.CONFIG_NAME.equals(config)) {
+        if (PlaylistRepository.CONFIG_NAME.equals(config) || MusicSource.CONFIG.equals(config)) {
             for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
                 UserConfig user = UserConfig.getInstance(account);
                 if (user.isClientActivated() && key.equals("owner_" + user.getClientUserId())) return new BackupItem(key, String.class);
@@ -356,6 +359,7 @@ public class PreferencesUtils {
     }
 
     private boolean isExpectedString(String config, String key, String value) {
+        if (MusicSource.CONFIG.equals(config)) return MusicSource.valid(value);
         if (value == null || value.length() > MAX_STRING_LENGTH) {
             return false;
         }
@@ -616,6 +620,7 @@ public class PreferencesUtils {
         currentAccount.postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_CHAT);
         currentAccount.postNotificationName(NotificationCenter.mainUserInfoChanged);
         currentAccount.postNotificationName(NotificationCenter.dialogFiltersUpdated);
+        currentAccount.postNotificationName(NotificationCenter.musicTabVisibleToggled);
     }
 
     private void importConfig(JsonObject jsonObject, String configType) {

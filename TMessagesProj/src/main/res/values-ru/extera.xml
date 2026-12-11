@@ -1988,4 +1988,9 @@
     <string name="WgIpZone">Часовой пояс</string>
     <string name="WgIpFailed">Данные недоступны</string>
     <string name="WgEditedTap">История правок по нажатию на метку изменения</string>
+    <string name="WgMusicTab">Вкладка «Музыка»</string>
+    <string name="WgMusicTabInfo">Показывать музыку из Избранного или выбранного чата. У каждого аккаунта свой источник.</string>
+    <string name="WgMusicSource">Источник музыки</string>
+    <string name="WgMusicMore">Загрузить ещё</string>
+    <string name="WgMusicEmpty">Здесь нет музыки. Нажмите на источник сверху, чтобы выбрать другой чат.</string>
 </resources>

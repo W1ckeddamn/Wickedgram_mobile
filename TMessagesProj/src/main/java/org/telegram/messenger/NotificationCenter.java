@@ -385,6 +385,7 @@ public class NotificationCenter {
     public static final int callTabsVisibleToggled = totalEvents++;
     public static final int contactsTabVisibleToggled = totalEvents++;
     public static final int feedTabVisibleToggled = totalEvents++;
+    public static final int musicTabVisibleToggled = totalEvents++;
     public static final int feedNeedReload = totalEvents++;
     public static final int contactsPermissionBadgeCheck = totalEvents++;
     public static final int guardBotDecisionResult = totalEvents++;

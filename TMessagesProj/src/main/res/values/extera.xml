@@ -2034,4 +2034,9 @@
     <string name="WgIpZone">Time zone</string>
     <string name="WgIpFailed">No details available</string>
     <string name="WgEditedTap">Tap the edited timestamp to see edit history</string>
+    <string name="WgMusicTab">Music tab</string>
+    <string name="WgMusicTabInfo">Show songs from Saved Messages or a chat of your choice. Each account has its own source.</string>
+    <string name="WgMusicSource">Music source</string>
+    <string name="WgMusicMore">Load more songs</string>
+    <string name="WgMusicEmpty">No music here. Tap the source above to choose another chat.</string>
 </resources>
