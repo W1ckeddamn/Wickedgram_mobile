@@ -25924,7 +25924,31 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         );
     }
 
+    private Paint glowStroke;
+
+    private void drawGlow(Canvas canvas) {
+        int level = Math.min(3, ExteraConfig.getMediaGlow());
+        if (level <= 0 || currentMessageObject == null || currentMessagesGroup != null ||
+                (currentMessageObject.type != MessageObject.TYPE_PHOTO && currentMessageObject.type != MessageObject.TYPE_VIDEO
+                        && currentMessageObject.type != MessageObject.TYPE_GIF)) return;
+        float x = photoImage.getImageX(), y = photoImage.getImageY();
+        float w = photoImage.getImageWidth(), h = photoImage.getImageHeight();
+        if (w <= 0 || h <= 0) return;
+        if (glowStroke == null) {
+            glowStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            glowStroke.setStyle(Paint.Style.STROKE);
+        }
+        glowStroke.setColor(getThemedColor(Theme.key_windowBackgroundWhiteBlueText));
+        float radius = photoImage.getRoundRadius()[0];
+        for (int ring = 3; ring > 0; --ring) {
+            glowStroke.setAlpha((int) (photoImage.getAlpha() * level * (4 - ring) * 7));
+            glowStroke.setStrokeWidth(dp(ring * (level + 1)));
+            canvas.drawRoundRect(x, y, x + w, y + h, radius, radius, glowStroke);
+        }
+    }
+
     protected boolean drawPhotoImage(Canvas canvas) {
+        drawGlow(canvas);
         if (currentMessageObject != null && currentMessageObject.isLivePhoto()) {
             final AnimatedFileDrawable animation = photoImage.getAnimation();
             if (animation != null && animation.getDurationMs() > 0) {

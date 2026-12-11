@@ -823,15 +823,28 @@
       "id": "UX21",
       "title": "Свечение медиа и уровень эффекта",
       "area": "Оформление и жесты",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново: рамка-свечение вокруг фото, видео и GIF с уровнем 0–3; в замаскированном Stealth выключено.",
+      "target_revision": "cef80632125a4f51a58167760f180b62ac31af63",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java",
+          "symbol": "drawGlow",
+          "summary": "Отрисовка свечения вокруг медиа по уровню настройки"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "mediaGlow",
+          "summary": "Уровень свечения, в Stealth всегда 0"
+        }
+      ],
+      "acceptance": [
+        "Уровень свечения меняется в настройках чатов и применяется к фото, видео и GIF"
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Для альбомов (группы медиа) свечение не рисуется."
     },
     {
       "id": "UX22",
@@ -1075,9 +1088,9 @@
       "id": "MSG05",
       "title": "Просмотреть историю редактирования из меню/нажатия Edited",
       "area": "Действия с сообщениями",
-      "parity": "partial",
+      "parity": "present",
       "parity_note": "Пункт меню «История правок» (EditHistoryBottomSheet + showEditHistoryButton) уже реализован; остаётся опциональное открытие по тапу на подпись edited.",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
+      "target_revision": "cef80632125a4f51a58167760f180b62ac31af63",
       "readiness": "in_progress",
       "target_evidence": [
         {
@@ -1089,6 +1102,11 @@
           "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/vault/EditHistoryBottomSheet.kt",
           "symbol": "EditHistoryBottomSheet",
           "summary": "Диалог истории правок со сравнением word-diff и медиа."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "didPressTime",
+          "summary": "Тап по метке «изменено» открывает историю правок"
         }
       ],
       "acceptance": [],
@@ -1099,10 +1117,16 @@
           "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
           "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
           "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        },
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "cef80632125a4f51a58167760f180b62ac31af63",
+          "detail": "Tools/test-chat-tools.sh: ChatPattern (RE2) и MusicSource на JDK 17; экраны Android не покрыты, сборка в CI; на устройстве не проверено."
         }
       ],
       "related_ids": [],
-      "notes": "Часть меню уже работает; открытие по тапу на подпись edited оставлено в очереди Пакета 6."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "MSG06",
@@ -1507,15 +1531,28 @@
       "id": "MSG23",
       "title": "IP-меню: копирование IP, страна, регион/город, ISP, организация, domain, timezone",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог; использует внешнюю справочную службу",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity": "present",
+      "parity_note": "Уже есть в базе exteraGram: долгое нажатие на IP-адрес в сообщении (копирование, страна, регион/город, ISP, организация, домен, часовой пояс). Повторную реализацию убрали.",
+      "target_revision": "cef80632125a4f51a58167760f180b62ac31af63",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/proxy/IpAddressInfoController.kt",
+          "symbol": "IpAddressInfoController",
+          "summary": "Запрос данных об IP через ipwho.is"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "didLongPressIpAddress",
+          "summary": "Меню с копированием и данными об адресе"
+        }
+      ],
+      "acceptance": [
+        "Долгое нажатие на IP-адрес в сообщении показывает копирование и данные об адресе"
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "MSG24",
@@ -1631,29 +1668,70 @@
       "id": "MSG27",
       "title": "Regex-поиск по сообщениям, переключатель режима",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново на RE2: поиск по загруженным сообщениям чата, выключается переключателем, в замаскированном Stealth недоступен.",
+      "target_revision": "cef80632125a4f51a58167760f180b62ac31af63",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatTools.java",
+          "symbol": "search",
+          "summary": "Диалог regex-поиска по сообщениям чата, не уходит в серверный поиск"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatPattern.java",
+          "symbol": "compile",
+          "summary": "Проверка и компиляция шаблона RE2, ограничения длины"
+        }
+      ],
+      "acceptance": [
+        "Поиск находит сообщения по регулярному выражению и прокручивает чат к выбранному",
+        "Невалидный шаблон отклоняется, сложный шаблон не вешает приложение"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "cef80632125a4f51a58167760f180b62ac31af63",
+          "detail": "Tools/test-chat-tools.sh: ChatPattern (RE2) и MusicSource на JDK 17; экраны Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "MSG28",
       "title": "Встроенные и свои regex-шаблоны, сохранение/удаление/валидация",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найдено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализовано заново: пять встроенных шаблонов и до 40 своих, сохранение и удаление, проверка при восстановлении из бэкапа.",
+      "target_revision": "cef80632125a4f51a58167760f180b62ac31af63",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatTools.java",
+          "symbol": "presets",
+          "summary": "Список шаблонов, сохранение и удаление"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatPattern.java",
+          "symbol": "presets",
+          "summary": "Валидация и ограничение числа шаблонов"
+        }
+      ],
+      "acceptance": [
+        "Шаблон можно сохранить, выбрать и удалить; невалидные строки отбрасываются"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "cef80632125a4f51a58167760f180b62ac31af63",
+          "detail": "Tools/test-chat-tools.sh: ChatPattern (RE2) и MusicSource на JDK 17; экраны Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "MSG29",
@@ -5694,29 +5772,64 @@
       "id": "MUS01",
       "title": "Отдельный музыкальный раздел и вкладка",
       "area": "Плеер и музыкальная библиотека",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный экран локальной библиотеки",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Реализована отдельная вкладка «Музыка» в нижней панели, включается в настройках оформления.",
+      "target_revision": "cef80632125a4f51a58167760f180b62ac31af63",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/player/MusicLibraryActivity.java",
+          "symbol": "MusicLibraryActivity",
+          "summary": "Экран музыки на общем плеере"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java",
+          "symbol": "INDEX_MUSIC",
+          "summary": "Вкладка и пересчёт позиций при переключении вкладок"
+        }
+      ],
+      "acceptance": [
+        "Вкладка появляется и скрывается без перескока на другую вкладку"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "cef80632125a4f51a58167760f180b62ac31af63",
+          "detail": "Tools/test-chat-tools.sh: ChatPattern (RE2) и MusicSource на JDK 17; экраны Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "MUS02",
       "title": "Выбор источника музыки по аккаунту",
       "area": "Плеер и музыкальная библиотека",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный контракт старой библиотеки",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "present",
+      "parity_note": "Источник музыки выбирается отдельно для каждого аккаунта и хранится в своих настройках.",
+      "target_revision": "cef80632125a4f51a58167760f180b62ac31af63",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/player/MusicSource.java",
+          "symbol": "MusicSource",
+          "summary": "Проверка и чтение выбранного чата-источника по владельцу аккаунта"
+        }
+      ],
+      "acceptance": [
+        "У каждого аккаунта свой источник музыки"
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "cef80632125a4f51a58167760f180b62ac31af63",
+          "detail": "Tools/test-chat-tools.sh: ChatPattern (RE2) и MusicSource на JDK 17; экраны Android не покрыты, сборка в CI; на устройстве не проверено."
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "MUS03",

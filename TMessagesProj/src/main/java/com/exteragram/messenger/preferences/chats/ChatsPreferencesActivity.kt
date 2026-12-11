@@ -86,7 +86,6 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         BOTTOM_BUTTON,
         CHAT_PAGE_UP_BUTTON,
         EDIT_TAP,
-        IP_INFO,
         REGEX_SEARCH,
         WIDE_POSTS,
         WIDE_POSTS_FEED,
@@ -172,6 +171,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         SHOW_UNSUPPORTED_DETAILS,
         CAMERA_PERFORMANCE_MODE,
         CAMERA_ROUND_DISABLE_BLUR,
+        MEDIA_GLOW,
         SEND_VIDEO_AS_DOCUMENT,
         AUTOPLAY_NEXT,
         AUTOPLAY_VOICE,
@@ -190,6 +190,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
     private lateinit var cameraTypeOptions: Array<CharSequence>
     private lateinit var recognitionLanguageOptions: Array<CharSequence>
     private lateinit var photoMaxResolutionOptions: Array<CharSequence>
+    private lateinit var glowOptions: Array<CharSequence>
 
     private var resetItem: ActionBarMenuItem? = null
     private var stickerSizeCell: SliderPreviewCell? = null
@@ -312,6 +313,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         recognitionLanguageOptions = languageCodes.map {
             RecognitionModelDialogs.getRecognitionLanguageOption(it)
         }.toTypedArray()
+        glowOptions = arrayOf(getString(R.string.WgGlowOff), getString(R.string.WgGlowSoft), getString(R.string.WgGlowMedium), getString(R.string.WgGlowStrong))
         photoMaxResolutionOptions = arrayOf(
             getString(R.string.WgPhotoMax1280),
             getString(R.string.WgPhotoMax2560),
@@ -396,6 +398,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asCustom(ChatsItem.STICKER_SIZE.id, stickerSizeCell).setLinkAlias("stickerSize", this))
+        items.add(uButton(ChatsItem.MEDIA_GLOW, getString(R.string.WgMediaGlow), value = glowOptions[mediaGlow.coerceIn(0, 3)], linkAlias = "mediaGlow"))
         items.add(uButton(ChatsItem.STICKER_TIME, getString(R.string.StickerTimeMode), value = stickerTimeModes[stickerTimeMode.ordinal], linkAlias = "stickerTime"))
         replyElements.fill(items)
         items.add(UItem.asShadow())
@@ -438,7 +441,6 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asHeader(getString(R.string.MainTabsChats)))
         items.add(uButton(ChatsItem.BOTTOM_BUTTON, getString(R.string.BottomButton), value = bottomButtonOptions[bottomButton], linkAlias = "bottomButton"))
         items.add(uCheck(ChatsItem.REGEX_SEARCH, getString(R.string.WgRegexSearch), chatRegexSearch, linkAlias = "chatRegexSearch"))
-        items.add(uCheck(ChatsItem.IP_INFO, getString(R.string.WgIpInfo), chatIpInfo, linkAlias = "chatIpInfo"))
         items.add(uCheck(ChatsItem.EDIT_TAP, getString(R.string.WgEditedTap), tapEditedHistory, linkAlias = "tapEditedHistory"))
         items.add(uCheck(ChatsItem.CHAT_PAGE_UP_BUTTON, getString(R.string.WgChatPageUpButton), chatPageUpButton, getString(R.string.WgChatPageUpButtonInfo), linkAlias = "chatPageUpButton"))
         widePosts.fill(items)
@@ -604,7 +606,6 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             }
             ChatsItem.MESSAGE_MENU, ChatsItem.COPY_PHOTO, ChatsItem.SAVE, ChatsItem.REPEAT, ChatsItem.CLEAR, ChatsItem.HISTORY, ChatsItem.REPORT, ChatsItem.GENERATE, ChatsItem.DETAILS, ChatsItem.COPY_MARKDOWN, ChatsItem.PRETTY_JSON -> messageMenu.onClick(item)
             ChatsItem.REGEX_SEARCH -> toggleBooleanSettingAndRefresh(item) { chatRegexSearch = it }
-            ChatsItem.IP_INFO -> toggleBooleanSettingAndRefresh(item) { chatIpInfo = it }
             ChatsItem.EDIT_TAP -> toggleBooleanSettingAndRefresh(item) { tapEditedHistory = it }
             ChatsItem.CHAT_PAGE_UP_BUTTON -> {
                 toggleBooleanSettingAndRefresh(item) { chatPageUpButton = it }
@@ -618,6 +619,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.CAMERA_TYPE -> showListDialog(item, cameraTypeOptions, getString(R.string.CameraType), cameraType.ordinal) { i -> cameraType = CameraType.entries[i] }
             ChatsItem.CAMERA_SETTINGS, ChatsItem.DUAL_CAMERA, ChatsItem.EXTENDED_FRAMES_PER_SECOND, ChatsItem.CAMERA_STABILIZATION,
             ChatsItem.CAMERA_MIRROR_MODE, ChatsItem.START_WITH_WIDE_ANGLE_CAMERA, ChatsItem.CAMERA_PERFORMANCE_MODE -> cameraSettings.onClick(item)
+            ChatsItem.MEDIA_GLOW -> showListDialog(item, glowOptions, getString(R.string.WgMediaGlow), mediaGlow.coerceIn(0, 3)) { mediaGlow = it }
             ChatsItem.CAMERA_ROUND_DISABLE_BLUR -> toggleBooleanSettingAndRefresh(item) { cameraRoundDisableBlur = it }
             ChatsItem.SHOW_UNSUPPORTED_DETAILS -> {
                 toggleBooleanSettingAndRefresh(item) { showUnsupportedDetails = it }

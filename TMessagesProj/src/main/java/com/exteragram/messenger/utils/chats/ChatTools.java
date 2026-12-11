@@ -12,7 +12,6 @@ import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.utils.StealthMode;
 import com.google.re2j.Pattern;
 
-import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
@@ -22,18 +21,11 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ChatActivity;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.net.ssl.HttpsURLConnection;
-
 /** Local search never enters Telegram's server-side search field. */
 public final class ChatTools {
-    private static final org.telegram.messenger.DispatchQueue LOOKUPS = new org.telegram.messenger.DispatchQueue("wgIpLookup");
     private final ChatActivity chat;
     private final int account;
     private final long owner;
@@ -196,80 +188,4 @@ public final class ChatTools {
         show(list);
     }
 
-    public void ip(String text) {
-        if (!live() || !ExteraConfig.getChatIpInfo()) return;
-        List<String> ips = ChatPattern.addresses(text);
-        if (ips.size() == 1) confirm(ips.get(0));
-        else if (!ips.isEmpty()) show(builder(R.string.WgIpInfo).setItems(ips.toArray(new String[0]), (d, i) -> confirm(ips.get(i))));
-    }
-
-    private void confirm(String ip) {
-        show(builder(R.string.WgIpInfo).setMessage(ip + "\n\n" + getString(R.string.WgIpAsk))
-                .setNeutralButton(getString(R.string.Copy), (d, i) -> {
-                    if (live()) AndroidUtilities.addToClipboard(ip);
-                })
-                .setNegativeButton(getString(R.string.Cancel), null)
-                .setPositiveButton(getString(R.string.WgIpLookup), (d, i) -> lookup(ip)));
-    }
-
-    private void lookup(String ip) {
-        if (!live() || !ExteraConfig.getChatIpInfo()) return;
-        show(builder(R.string.WgIpInfo).setMessage(ip + "…").setNegativeButton(getString(R.string.Cancel), null));
-        AlertDialog pending = active;
-        if (pending == null) return;
-        LOOKUPS.postRunnable(() -> {
-            JSONObject response = request(ip);
-            AndroidUtilities.runOnUIThread(() -> {
-                if (!live() || !ExteraConfig.getChatIpInfo() || pending != active || !pending.isShowing()) return;
-                List<String> labels = new ArrayList<>(), values = new ArrayList<>();
-                labels.add(ip);
-                values.add(ip);
-                if (response != null && response.optBoolean("success")) {
-                    List<String> location = new ArrayList<>();
-                    for (String field : new String[]{"country", "region", "city"}) {
-                        if (!response.optString(field).isEmpty()) location.add(response.optString(field));
-                    }
-                    JSONObject network = response.optJSONObject("connection"), zone = response.optJSONObject("timezone");
-                    int[] keys = {R.string.WgIpLocation, R.string.WgIpProvider, R.string.WgIpOrg, R.string.WgIpDomain, R.string.WgIpZone};
-                    String[] info = {String.join(", ", location), network == null ? "" : network.optString("isp"),
-                            network == null ? "" : network.optString("org"), network == null ? "" : network.optString("domain"),
-                            zone == null ? "" : zone.optString("id")};
-                    for (int i = 0; i < keys.length; i++) {
-                        if (!info[i].isEmpty() && !"null".equals(info[i])) {
-                            labels.add(getString(keys[i]) + " · " + info[i]);
-                            values.add(info[i]);
-                        }
-                    }
-                }
-                show(builder(values.size() == 1 ? R.string.WgIpFailed : R.string.WgIpInfo)
-                        .setItems(labels.toArray(new String[0]), (d, i) -> {
-                            if (live()) AndroidUtilities.addToClipboard(values.get(i));
-                        }));
-            });
-        });
-    }
-
-    private static JSONObject request(String ip) {
-        HttpsURLConnection connection = null;
-        try {
-            connection = (HttpsURLConnection) new URL("https://ipwho.is/" + ip).openConnection();
-            connection.setConnectTimeout(5000);
-            connection.setReadTimeout(5000);
-            connection.setInstanceFollowRedirects(false);
-            if (connection.getResponseCode() != 200) return null;
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
-                StringBuilder body = new StringBuilder();
-                char[] data = new char[2048];
-                for (int n; (n = reader.read(data)) != -1;) {
-                    if (body.length() + n > 65536) return null;
-                    body.append(data, 0, n);
-                }
-                return new JSONObject(body.toString());
-            }
-        } catch (Exception ignored) {
-            return null;
-        } finally {
-            if (connection != null) connection.disconnect();
-        }
-    }
 }

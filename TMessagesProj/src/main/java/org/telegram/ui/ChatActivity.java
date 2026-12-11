@@ -1505,7 +1505,6 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_COPY_MARKDOWN = 213;
     private final static int OPTION_PRETTY_JSON = 214;
     private final static int OPTION_MARK_AS_READ = 215;
-    private final static int OPTION_IP_INFO = 216;
 
     private final Client client = new Client.Builder().build();
 
@@ -36846,12 +36845,6 @@ public class ChatActivity extends BaseFragment implements
                 }
                 break;
             }
-            case OPTION_IP_INFO: {
-                if (selectedObject != null && selectedObject.messageOwner != null && selectedObject.currentAccount == currentAccount) {
-                    newChatTools().ip(selectedObject.messageOwner.message);
-                }
-                break;
-            }
             case OPTION_EDIT_HISTORY: {
                 if (selectedObject != null) {
                     showDialog(new com.exteragram.messenger.preferences.vault.EditHistoryBottomSheet(this, selectedObject));
@@ -50528,11 +50521,6 @@ public class ChatActivity extends BaseFragment implements
                     }
                     if (!TextUtils.isEmpty(msgTxt)) {
                         String rawTxt = msgTxt.toString();
-                        if (ExteraConfig.getChatIpInfo() && selectedObject.messageOwner != null && !com.exteragram.messenger.utils.chats.ChatPattern.addresses(selectedObject.messageOwner.message).isEmpty()) {
-                            items.add(LocaleController.getString(R.string.WgIpInfo));
-                            options.add(OPTION_IP_INFO);
-                            icons.add(R.drawable.msg_info);
-                        }
                         if (ExteraConfig.getShowCopyMarkdownButton()) {
                             items.add(LocaleController.getString(R.string.WgCopyAsMarkdown));
                             options.add(OPTION_COPY_MARKDOWN);

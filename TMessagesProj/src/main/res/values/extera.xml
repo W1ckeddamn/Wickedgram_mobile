@@ -2024,19 +2024,15 @@
     <string name="WgRegexPhones">Phone numbers</string>
     <string name="WgRegexMail">Email addresses</string>
     <string name="WgRegexTags">Hashtags</string>
-    <string name="WgIpInfo">IP address details</string>
-    <string name="WgIpAsk">Look up this address using ipwho.is? The service will receive this IP and see your network address.</string>
-    <string name="WgIpLookup">Look up</string>
-    <string name="WgIpLocation">Location</string>
-    <string name="WgIpProvider">Provider</string>
-    <string name="WgIpOrg">Organization</string>
-    <string name="WgIpDomain">Domain</string>
-    <string name="WgIpZone">Time zone</string>
-    <string name="WgIpFailed">No details available</string>
     <string name="WgEditedTap">Tap the edited timestamp to see edit history</string>
     <string name="WgMusicTab">Music tab</string>
     <string name="WgMusicTabInfo">Show songs from Saved Messages or a chat of your choice. Each account has its own source.</string>
     <string name="WgMusicSource">Music source</string>
     <string name="WgMusicMore">Load more songs</string>
     <string name="WgMusicEmpty">No music here. Tap the source above to choose another chat.</string>
+    <string name="WgMediaGlow">Media glow</string>
+    <string name="WgGlowOff">Off</string>
+    <string name="WgGlowSoft">Subtle</string>
+    <string name="WgGlowMedium">Medium</string>
+    <string name="WgGlowStrong">Strong</string>
 </resources>
