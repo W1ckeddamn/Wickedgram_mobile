@@ -5787,29 +5787,109 @@
       "id": "CAM16",
       "title": "Отправить видео из галереи как кружок",
       "area": "Камера и отправка медиа",
-      "parity": "needs_review",
-      "parity_note": "Сверить новую отправку/транскодер; в 100gram отдельные пункты в album/photo picker и attachment",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "parity": "present",
+      "parity_note": "Долгое нажатие отправки в просмотрщике галереи открывает пункт «Отправить как кружок». Один локальный ролик, до 60 секунд, с проверкой прав и без подстановки исходника.",
+      "target_revision": "b7b0d32e4104caf73c2510814b8d05a81f204e73",
+      "readiness": "implemented",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java",
+          "symbol": "canOfferGalleryRound",
+          "summary": "Долгое нажатие отправки в просмотрщике галереи открывает пункт «Отправить как кружок». Один локальный ролик, до 60 секунд, с проверкой прав и без подстановки исходника."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java",
+          "symbol": "supportsGalleryRound",
+          "summary": "Долгое нажатие отправки в просмотрщике галереи открывает пункт «Отправить как кружок». Один локальный ролик, до 60 секунд, с проверкой прав и без подстановки исходника."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PhotoPickerActivity.java",
+          "symbol": "supportsGalleryRound",
+          "summary": "Долгое нажатие отправки в просмотрщике галереи открывает пункт «Отправить как кружок». Один локальный ролик, до 60 секунд, с проверкой прав и без подстановки исходника."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
+          "symbol": "isValidGalleryNote",
+          "summary": "Долгое нажатие отправки в просмотрщике галереи открывает пункт «Отправить как кружок». Один локальный ролик, до 60 секунд, с проверкой прав и без подстановки исходника."
+        }
+      ],
+      "acceptance": [
+        "Проверить из вложений и альбома, с выбором и без предварительного выбора. Получатель видит кружок, звук соответствует переключателю.",
+        "Проверить запрет кружков, ролик длиннее минуты, несколько файлов и отмену подтверждения оплаты. Исходник не должен отправляться."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b7b0d32e4104caf73c2510814b8d05a81f204e73",
+          "detail": "Tools/test-gallery-round.sh — время фрагмента, повороты и размеры области кодирования."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "b7b0d32e4104caf73c2510814b8d05a81f204e73",
+          "detail": "Full, Lite и Stealth arm64 debug. Проверка на устройстве отложена.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/48949151133"
+        }
+      ],
+      "related_ids": [
+        "CAM17"
+      ],
+      "notes": "Ручные проверки отложены. Без подписи, TTL, спойлера, цены медиа, рисунка, обложки и ранее применённого кадрирования. В режиме запланированных сообщений действие скрыто."
     },
     {
       "id": "CAM17",
       "title": "Интерактивный круговой crop перед отправкой",
       "area": "Камера и отправка медиа",
-      "parity": "partial",
-      "parity_note": "Частично: crop/transcoder есть, точный сценарий старого интерфейса сравнить",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "parity": "present",
+      "parity_note": "Штатный редактор показывает круговую маску, поддерживает перенос и масштабирование. Квадрат для кодирования вычисляется с учётом поворота.",
+      "target_revision": "b7b0d32e4104caf73c2510814b8d05a81f204e73",
+      "readiness": "implemented",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java",
+          "symbol": "sendGalleryRound",
+          "summary": "Штатный редактор показывает круговую маску, поддерживает перенос и масштабирование. Квадрат для кодирования вычисляется с учётом поворота."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropView.java",
+          "symbol": "applyToCropState",
+          "summary": "Штатный редактор показывает круговую маску, поддерживает перенос и масштабирование. Квадрат для кодирования вычисляется с учётом поворота."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropAreaView.java",
+          "symbol": "circleCanvas.drawCircle",
+          "summary": "Штатный редактор показывает круговую маску, поддерживает перенос и масштабирование. Квадрат для кодирования вычисляется с учётом поворота."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/GalleryRoundPolicy.java",
+          "symbol": "static Size size",
+          "summary": "Штатный редактор показывает круговую маску, поддерживает перенос и масштабирование. Квадрат для кодирования вычисляется с учётом поворота."
+        }
+      ],
+      "acceptance": [
+        "Для портретного и горизонтального видео проверить совпадение результата с маской после перемещения и увеличения.",
+        "Отменить обрезку, затем отправить обычное видео. Скругление и кадрирование не должны сохраниться."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "b7b0d32e4104caf73c2510814b8d05a81f204e73",
+          "detail": "Tools/test-gallery-round.sh — время фрагмента, повороты и размеры области кодирования."
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "b7b0d32e4104caf73c2510814b8d05a81f204e73",
+          "detail": "Full, Lite и Stealth arm64 debug. Проверка на устройстве отложена.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/48949151133"
+        }
+      ],
+      "related_ids": [
+        "CAM16"
+      ],
+      "notes": "Ручные проверки отложены. Без подписи, TTL, спойлера, цены медиа, рисунка, обложки и ранее применённого кадрирования. В режиме запланированных сообщений действие скрыто."
     },
     {
       "id": "CAM18",
