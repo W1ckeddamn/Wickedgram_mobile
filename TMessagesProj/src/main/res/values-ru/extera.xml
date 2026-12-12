@@ -2002,4 +2002,6 @@
     <string name="WgBigReactionsInfo">Показывать большую анимацию при каждой вашей реакции</string>
     <string name="WgSimBattery">Оптимизация батареи</string>
     <string name="WgSimBatteryInfo">Открыть системный экран, чтобы исключить приложение, иначе фоновая работа симулятора может остановиться</string>
+    <string name="WgSelectionNoLimit">Без лимита выделения</string>
+    <string name="WgSelectionNoLimitInfo">Разрешить выделять больше 100 сообщений. Ограничения сервера на удаление и пересылку остаются</string>
 </resources>

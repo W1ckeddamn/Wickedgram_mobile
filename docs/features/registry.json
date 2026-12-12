@@ -842,15 +842,26 @@
       "id": "UX20",
       "title": "Снятие клиентского лимита выделения",
       "area": "Оформление и жесты",
-      "parity": "needs_review",
-      "parity_note": "Сверить; не снимает ограничения серверных действий",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Клиентский лимит в 100 выделенных сообщений снимается настройкой; ограничения сервера не меняются.",
+      "target_revision": "2967186e94622d857c4c54b79a6ae9aab11bcd32",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "getSelectionNoLimit",
+          "summary": "Проверки лимита выделения"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "selectionNoLimit",
+          "summary": "Настройка"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "UX21",
@@ -1182,15 +1193,21 @@
       "id": "MSG06",
       "title": "Переслать без автора отдельным пунктом",
       "area": "Действия с сообщениями",
-      "parity": "partial",
-      "parity_note": "Частично: штатное действие есть; постоянное правило и отдельный пункт сверить",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Постоянная пересылка без автора уже есть: alwaysForwardWithoutAuthor применяется в предпросмотре, ShareAlert и отправке.",
+      "target_revision": "2967186e94622d857c4c54b79a6ae9aab11bcd32",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "getAlwaysForwardWithoutAuthor",
+          "summary": "Применяется при пересылке"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "MSG07",
@@ -2839,9 +2856,9 @@
       "title": "Отдельный duress PIN/пароль: установка, изменение, отключение",
       "area": "PIN и изменения защиты приложения вне HundredGramConfig",
       "parity": "present",
-      "parity_note": "Реализован отдельный duress-код (SharedConfig.duressHash, TYPE_SETUP_DURESS в PasscodeActivity) с установкой, сменой и удалением.",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "in_progress",
+      "parity_note": "Числовой аварийный код должен иметь длину основного PIN. При смене основного кода старый аварийный сбрасывается.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+      "readiness": "implemented",
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java",
@@ -2852,9 +2869,16 @@
           "path": "TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java",
           "symbol": "TYPE_SETUP_DURESS, changeDuressRow, disableDuressRow",
           "summary": "UI настройки и удаления duress-кода"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/PasscodeActivity.java",
+          "symbol": "duressHash",
+          "summary": "Числовой аварийный код должен иметь длину основного PIN. При смене основного кода старый аварийный сбрасывается."
         }
       ],
-      "acceptance": [],
+      "acceptance": [
+        "После смены основного PIN появляется уведомление о сбросе настроенного аварийного кода. Повторное назначение принимает только отличный PIN той же длины."
+      ],
       "checks": [
         {
           "kind": "build",
@@ -2862,19 +2886,25 @@
           "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
           "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
           "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        },
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "Tools/test-pin-entry.sh"
         }
       ],
       "related_ids": [],
-      "notes": "Запрещает совпадение duress-кода с основным паролем; требуется проверка на устройстве."
+      "notes": "Старый аварийный PIN другой длины потребуется задать заново. Ручные проверки отложены."
     },
     {
       "id": "PIN04",
       "title": "Очистка данных приложения при duress-коде",
       "area": "PIN и изменения защиты приложения вне HundredGramConfig",
       "parity": "present",
-      "parity_note": "При вводе duress-кода в PasscodeView/PasscodeActivity вызывается SharedConfig.triggerKaboom с очисткой Vault и ActivityManager.clearApplicationUserData().",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "in_progress",
+      "parity_note": "PasscodeView проверяет код при отправке. PinEntryPolicy исключает проверку неполного цифрового ввода.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+      "readiness": "implemented",
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java",
@@ -2885,9 +2915,16 @@
           "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java",
           "symbol": "processDone",
           "summary": "Триггер triggerKaboom при совпадении duress-кода"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java",
+          "symbol": "checkDuress",
+          "summary": "PasscodeView проверяет код при отправке. PinEntryPolicy исключает проверку неполного цифрового ввода."
         }
       ],
-      "acceptance": [],
+      "acceptance": [
+        "В тестовой среде с заглушкой очистки проверить, что префикс основного PIN не запускает очистку."
+      ],
       "checks": [
         {
           "kind": "build",
@@ -2895,10 +2932,16 @@
           "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
           "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
           "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        },
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "Tools/test-pin-entry.sh"
         }
       ],
       "related_ids": [],
-      "notes": "Деструктивное поведение: обязательно перепроверить на тестовом устройстве."
+      "notes": "Очистка на устройстве не запускалась. Для проверки нужны изолированные тестовые данные. Ручные проверки отложены."
     },
     {
       "id": "PIN05",
@@ -3207,24 +3250,30 @@
       "id": "STR06",
       "title": "Скрывать превью уведомлений",
       "area": "Streamer mode",
-      "parity": "needs_review",
-      "parity_note": "Штатная приватность уведомлений есть; связанный streamer-переключатель не найден",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Превью уведомлений скрываются в режиме стримера через StreamerController.hidesNotificationPreviews.",
+      "target_revision": "2967186e94622d857c4c54b79a6ae9aab11bcd32",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java",
+          "symbol": "hidesNotificationPreviews",
+          "summary": "Три точки показа уведомлений"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "STR07",
       "title": "Скрывать другие аккаунты",
       "area": "Streamer mode",
-      "parity": "present",
-      "parity_note": "Реализовано заново (идея донора): Streamer mode",
-      "target_revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
-      "readiness": "in_progress",
+      "parity": "partial",
+      "parity_note": "Меню учитывает режим стримера и закрывается при его включении. MainTabsActivity скрывает переключатель и подсказку.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+      "readiness": "implemented",
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/com/exteragram/messenger/drawer/DrawerAccountPickerView.java",
@@ -3235,10 +3284,16 @@
           "path": "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
           "symbol": "hidesOtherAccounts",
           "summary": "Переключатель аккаунтов скрыт"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/ui/AccountsUiHelper.kt",
+          "symbol": "canOpenAccountMenu",
+          "summary": "Меню учитывает режим стримера и закрывается при его включении. MainTabsActivity скрывает переключатель и подсказку."
         }
       ],
       "acceptance": [
-        "Другие аккаунты скрываются"
+        "Другие аккаунты скрываются",
+        "Открыть список аккаунтов, включить режим стримера ярлыком и проверить закрытие меню, затем восстановление доступа при отключении."
       ],
       "checks": [
         {
@@ -3246,10 +3301,16 @@
           "result": "pass",
           "revision": "7d3974ad8cce109c1dddfb6720ecffa9951ac384",
           "detail": "Tools/test-streamer.sh: проверки StreamerPolicy на JDK 17; экраны и уведомления Android не покрыты, сборка в CI; на устройстве не проверено."
+        },
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "Tools/test-streamer.sh"
         }
       ],
       "related_ids": [],
-      "notes": "Не проверено на устройстве. Миниатюры медиа в превью списка чатов не маскируются; текст внутри открытого чата не скрывается. В замаскированном виде «Telegram» режим стримера не действует (переключатель сохраняется и снова работает после разблокировки)."
+      "notes": "Проверка относится к переключению аккаунтов в приложении. Ручные проверки отложены."
     },
     {
       "id": "STR08",
@@ -6232,14 +6293,22 @@
       "title": "Подсветка текущей строки lyrics и копирование/просмотр полного текста",
       "area": "Плеер и музыкальная библиотека",
       "parity": "present",
-      "parity_note": "Есть основа; точный UX и синхронизацию сравнить",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "parity_note": "Меню открытого текста песни позволяет скопировать основные строки и бэк-вокал без временных меток.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+      "readiness": "implemented",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/player/MusicPlayerSheet.java",
+          "symbol": "canCopyLyrics",
+          "summary": "Меню открытого текста песни позволяет скопировать основные строки и бэк-вокал без временных меток."
+        }
+      ],
+      "acceptance": [
+        "Проверить копирование, смену трека или аккаунта при открытом меню и запрет пересылки."
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Реализовано в MusicPlayerSheet. Перевод и транслитерация не добавляются в буфер. Ручные проверки отложены."
     },
     {
       "id": "FEED01",
@@ -7453,15 +7522,30 @@
       "id": "SET04",
       "title": "Экспорт/импорт настроек и сброс",
       "area": "Настройки экспорт и данные отдельных чатов",
-      "parity": "present",
-      "parity_note": "Есть; схемы preference storage несовместимы автоматически",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
-      "checks": [],
+      "parity": "partial",
+      "parity_note": "Импорт и экспорт дополнительно проверяют диапазоны 15 числовых настроек.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+      "readiness": "implemented",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/backup/PreferencesUtils.java",
+          "symbol": "BackupOptionPolicy",
+          "summary": "Импорт и экспорт дополнительно проверяют диапазоны 15 числовых настроек."
+        }
+      ],
+      "acceptance": [
+        "Проверить цикл экспорта, сброса и восстановления допустимых значений. Повреждённые значения не должны применяться."
+      ],
+      "checks": [
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "Tools/test-backup-options.sh"
+        }
+      ],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Полнота переноса остальных настроек, в том числе Vault, требует отдельной проверки. Ручные проверки отложены."
     },
     {
       "id": "SET05",
@@ -7546,18 +7630,24 @@
       "title": "Включить удалённые сообщения и версии редакций в экспорт",
       "area": "Настройки экспорт и данные отдельных чатов",
       "parity": "present",
-      "parity_note": "Интегрировано в ExportActivity (exportLocalVaultHistory) и ExportController.appendLocalVaultHistory (HTML и JSON).",
-      "target_revision": "89f9f87b4",
-      "readiness": "in_progress",
+      "parity_note": "Обе локальные выборки Vault учитывают владельца, тему и автора.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+      "readiness": "implemented",
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/com/exteragram/messenger/export/ExportController.java",
           "symbol": "appendLocalVaultHistory",
           "summary": "Дописывает локально сохранённые удалённые сообщения и ревизии правок в HTML/JSON экспорт."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/export/ExportController.java",
+          "symbol": "includeLocalMessage",
+          "summary": "Обе локальные выборки Vault учитывают владельца, тему и автора."
         }
       ],
       "acceptance": [
-        "Включить 'Включить удалённые и историю правок (Vault)' в ExportActivity и проверить наличие тегов в результате."
+        "Включить 'Включить удалённые и историю правок (Vault)' в ExportActivity и проверить наличие тегов в результате.",
+        "Сравнить HTML и JSON для двух тем и двух авторов с фильтром своих сообщений, включая редакции."
       ],
       "checks": [
         {
@@ -7572,10 +7662,16 @@
           "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
           "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
           "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        },
+        {
+          "kind": "unit",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "Tools/test-export-scope.sh"
         }
       ],
       "related_ids": [],
-      "notes": "Android-сборка и runtime на устройстве проверяются после коммита."
+      "notes": "При недостатке сведений для фильтра запись пропускается. Возможны пропуски в общей теме и при отправке от имени канала. Ручные проверки отложены."
     },
     {
       "id": "SET10",

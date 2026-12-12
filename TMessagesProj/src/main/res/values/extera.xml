@@ -2048,4 +2048,6 @@
     <string name="WgBigReactionsInfo">Play the large reaction animation every time you react</string>
     <string name="WgSimBattery">Battery optimization</string>
     <string name="WgSimBatteryInfo">Open the system screen to exempt the app so the simulator is not stopped in the background</string>
+    <string name="WgSelectionNoLimit">No selection limit</string>
+    <string name="WgSelectionNoLimitInfo">Allow selecting more than 100 messages. Server limits on delete and forward still apply</string>
 </resources>
