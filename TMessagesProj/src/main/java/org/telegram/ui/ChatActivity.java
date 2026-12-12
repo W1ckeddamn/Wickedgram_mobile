@@ -7862,6 +7862,11 @@ public class ChatActivity extends BaseFragment implements
                     chatActivityEnterView.addStickerToRecent(document);
                     chatActivityEnterView.setFieldText("");
                 });
+            } else if (object instanceof com.exteragram.messenger.utils.chats.MentionAll.Action) {
+                com.exteragram.messenger.utils.chats.MentionAll.Action action = (com.exteragram.messenger.utils.chats.MentionAll.Action) object;
+                chatActivityEnterView.replaceWithText(start, len, "", false);
+                openMentionAllSheet(action.action == com.exteragram.messenger.utils.chats.MentionAll.Action.ACTION_ADMINS ? com.exteragram.messenger.utils.chats.MentionAll.TARGET_ADMINS : com.exteragram.messenger.utils.chats.MentionAll.TARGET_ALL);
+                return;
             } else if (object instanceof TLRPC.Chat) {
                 TLRPC.Chat chat = (TLRPC.Chat) object;
                 if (searchingForUser && searchContainer != null && searchContainer.getVisibility() == View.VISIBLE) {
@@ -42876,6 +42881,20 @@ public class ChatActivity extends BaseFragment implements
 
     private boolean isSupportedTags() {
         return getUserConfig().getClientUserId() == getDialogId() && !getMessagesController().getSavedMessagesController().unsupported && getUserConfig().isPremium();
+    }
+
+    public void openMentionAllSheet(int defaultTarget) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        TLRPC.Chat chat = getCurrentChat();
+        TLRPC.ChatFull full = getMessagesController().getChatFull(chat != null ? chat.id : 0);
+        showDialog(new MentionAllSheet(getParentActivity(), currentAccount, chat, full, defaultTarget, mentions -> {
+            if (chatActivityEnterView != null && chatActivityEnterView.getEditField() != null && mentions != null && mentions.length() > 0) {
+                int start = Math.max(0, chatActivityEnterView.getEditField().getSelectionStart());
+                chatActivityEnterView.getEditField().getText().insert(start, mentions);
+            }
+        }, themeDelegate));
     }
 
     private ChatMessageCellDelegate chatMessageCellDelegate;

@@ -1368,6 +1368,14 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                 threadId = 0;
             }
             TLRPC.User me = UserConfig.getInstance(currentAccount).getCurrentUser();
+            if (com.exteragram.messenger.ExteraConfig.getMentionAll() && chat != null && (!ChatObject.isChannel(chat) || chat.megagroup) && !forSearch && !usernameOnly) {
+                if (usernameString.isEmpty() || "all".startsWith(usernameString) || "everyone".startsWith(usernameString)) {
+                    newResult.add(new com.exteragram.messenger.utils.chats.MentionAll.Action(com.exteragram.messenger.utils.chats.MentionAll.Action.ACTION_ALL, LocaleController.getString(R.string.WgMentionAll), "@all"));
+                }
+                if (usernameString.isEmpty() || "admins".startsWith(usernameString) || "admin".startsWith(usernameString)) {
+                    newResult.add(new com.exteragram.messenger.utils.chats.MentionAll.Action(com.exteragram.messenger.utils.chats.MentionAll.Action.ACTION_ADMINS, LocaleController.getString(R.string.WgMentionAdmins), "@admins"));
+                }
+            }
             if (chat != null && info != null && info.participants != null && (!ChatObject.isChannel(chat) || chat.megagroup)) {
                 for (int a = -2; a < info.participants.participants.size(); a++) {
                     String username;
@@ -1492,6 +1500,9 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
             Collections.sort(newResult, new Comparator<TLObject>() {
 
                 private long getId(TLObject object) {
+                    if (object instanceof com.exteragram.messenger.utils.chats.MentionAll.Action) {
+                        return Long.MIN_VALUE;
+                    }
                     if (object instanceof TLRPC.User) {
                         return ((TLRPC.User) object).id;
                     } else {
@@ -1501,6 +1512,12 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
 
                 @Override
                 public int compare(TLObject lhs, TLObject rhs) {
+                    if (lhs instanceof com.exteragram.messenger.utils.chats.MentionAll.Action) {
+                        return rhs instanceof com.exteragram.messenger.utils.chats.MentionAll.Action ? 0 : -1;
+                    }
+                    if (rhs instanceof com.exteragram.messenger.utils.chats.MentionAll.Action) {
+                        return 1;
+                    }
                     long id1 = getId(lhs);
                     long id2 = getId(rhs);
                     if (newMap.indexOfKey(id1) >= 0 && newMap.indexOfKey(id2) >= 0) {
@@ -2113,7 +2130,10 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
             MentionCell cell = (MentionCell) holder.itemView;
             if (searchResultUsernames != null) {
                 TLObject object = searchResultUsernames.get(position);
-                if (object instanceof TLRPC.User) {
+                if (object instanceof com.exteragram.messenger.utils.chats.MentionAll.Action) {
+                    com.exteragram.messenger.utils.chats.MentionAll.Action action = (com.exteragram.messenger.utils.chats.MentionAll.Action) object;
+                    cell.setCustom(action.title, action.tag, action.action == com.exteragram.messenger.utils.chats.MentionAll.Action.ACTION_ALL ? R.drawable.msg_groups : R.drawable.msg_admins);
+                } else if (object instanceof TLRPC.User) {
                     cell.setUser((TLRPC.User) object);
                 } else if (object instanceof TLRPC.Chat) {
                     cell.setChat((TLRPC.Chat) object);

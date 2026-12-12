@@ -50,4 +50,23 @@
     <string name="WgSlowmodeQueue">Queue messages in slow mode</string>
     <string name="WgSlowmodeQueueInfo">Tap the timer to queue typed text; it is sent when the delay ends. The queue is lost if you leave the chat</string>
     <string name="WgSlowmodeQueued">Queued, sends in %1$s (%2$d waiting)</string>
+    <string name="WgMentionAllSetting">Mention everyone or admins</string>
+    <string name="WgMentionAllSettingInfo">Type @all or @admins in a group to pick who to mention. Telegram allows up to 50 mentions per message</string>
+    <string name="WgMentionAll">Mention everyone</string>
+    <string name="WgMentionAdmins">Mention admins</string>
+    <string name="WgMentionTitle">Mention members</string>
+    <string name="WgMentionAudience">Audience</string>
+    <string name="WgMentionStyle">Mention style</string>
+    <string name="WgMentionTargetAll">All members (%1$d)</string>
+    <string name="WgMentionTargetOnline">Online or recent (%1$d)</string>
+    <string name="WgMentionTargetAdmins">Admins only (%1$d)</string>
+    <string name="WgMentionAllSub">Everyone in the group</string>
+    <string name="WgMentionAdminsSub">Only group admins</string>
+    <string name="WgMentionStyleHidden">Hidden</string>
+    <string name="WgMentionStyleHiddenDesc">Invisible characters, so the message stays short</string>
+    <string name="WgMentionStyleVisible">Visible</string>
+    <string name="WgMentionStyleVisibleDesc">Usernames or first names in the text</string>
+    <string name="WgMentionInsert">Insert into message</string>
+    <string name="WgMentionNoMembers">No members found for this choice</string>
+    <string name="WgMentionBatches">Only the first 50 will be mentioned. Send %1$d messages to reach everyone</string>
 </resources>

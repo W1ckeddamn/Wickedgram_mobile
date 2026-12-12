@@ -591,6 +591,7 @@ var showJoinDate by BooleanPref(false, stealthValue = false)
 var bigReactions by BooleanPref(false, stealthValue = false)
 var selectionNoLimit by BooleanPref(false, stealthValue = false)
 var slowmodeQueue by BooleanPref(false, stealthValue = false)
+var mentionAll by BooleanPref(false, stealthValue = false)
 var photoMaxResolution by IntegerPref(0)
 
 fun init() {
@@ -817,6 +818,7 @@ private fun applyStealthStockDefaults() {
     bigReactions = false
     selectionNoLimit = false
     slowmodeQueue = false
+    mentionAll = false
     photoMaxResolution = 0
 
     var menuChanged = mainMenuLayout.remove(MainMenuItem.FEED.id)

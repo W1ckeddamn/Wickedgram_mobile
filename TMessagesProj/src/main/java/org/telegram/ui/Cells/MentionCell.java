@@ -95,6 +95,23 @@ public class MentionCell extends LinearLayout {
         super.onMeasure(MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(36), MeasureSpec.EXACTLY));
     }
 
+    public void setCustom(String name, String username, int iconRes) {
+        resetEmojiSuggestion();
+        if (iconRes != 0) {
+            imageView.setImageResource(iconRes);
+            imageView.setVisibility(VISIBLE);
+        } else {
+            imageView.setVisibility(INVISIBLE);
+        }
+        nameTextView.setText(name);
+        if (!TextUtils.isEmpty(username)) {
+            usernameTextView.setText(username);
+            usernameTextView.setVisibility(VISIBLE);
+        } else {
+            usernameTextView.setVisibility(INVISIBLE);
+        }
+    }
+
     public void setUser(TLRPC.User user) {
         resetEmojiSuggestion();
         if (user == null) {

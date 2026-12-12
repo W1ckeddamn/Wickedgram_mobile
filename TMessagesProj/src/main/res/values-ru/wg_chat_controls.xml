@@ -50,4 +50,23 @@
     <string name="WgSlowmodeQueue">Очередь сообщений в медленном режиме</string>
     <string name="WgSlowmodeQueueInfo">Нажмите на таймер, чтобы поставить набранный текст в очередь; он уйдёт после окончания задержки. Очередь пропадёт, если выйти из чата</string>
     <string name="WgSlowmodeQueued">В очереди, отправится через %1$s (ждут: %2$d)</string>
+    <string name="WgMentionAllSetting">Упоминание всех или админов</string>
+    <string name="WgMentionAllSettingInfo">Введите @all или @admins в группе, чтобы выбрать, кого упомянуть. Telegram разрешает до 50 упоминаний в сообщении</string>
+    <string name="WgMentionAll">Упомянуть всех</string>
+    <string name="WgMentionAdmins">Упомянуть администраторов</string>
+    <string name="WgMentionTitle">Упоминание участников</string>
+    <string name="WgMentionAudience">Аудитория</string>
+    <string name="WgMentionStyle">Стиль упоминаний</string>
+    <string name="WgMentionTargetAll">Все участники (%1$d)</string>
+    <string name="WgMentionTargetOnline">Онлайн или недавние (%1$d)</string>
+    <string name="WgMentionTargetAdmins">Только администраторы (%1$d)</string>
+    <string name="WgMentionAllSub">Все участники группы</string>
+    <string name="WgMentionAdminsSub">Только администраторы группы</string>
+    <string name="WgMentionStyleHidden">Скрытые</string>
+    <string name="WgMentionStyleHiddenDesc">Невидимые символы, сообщение остаётся коротким</string>
+    <string name="WgMentionStyleVisible">Видимые</string>
+    <string name="WgMentionStyleVisibleDesc">Имена пользователей или имена в тексте</string>
+    <string name="WgMentionInsert">Вставить в сообщение</string>
+    <string name="WgMentionNoMembers">Для этого выбора участников не найдено</string>
+    <string name="WgMentionBatches">Будут упомянуты только первые 50. Чтобы охватить всех, нужно %1$d сообщений</string>
 </resources>

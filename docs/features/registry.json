@@ -1831,15 +1831,31 @@
       "id": "MSG29",
       "title": "Массовое упоминание всех участников/админов с выбором получателей",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "При включённой настройке в группах по @all и @admins открывается выбор аудитории (все, онлайн, админы) и стиля (скрытые или видимые упоминания); до 50 упоминаний в сообщении.",
+      "target_revision": "b531b7c4941aea15a45da45814516c51a2091d82",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/MentionAll.java",
+          "symbol": "loadGroupParticipants",
+          "summary": "Загрузка участников по выбору"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/MentionAllSheet.java",
+          "symbol": "MentionAllSheet",
+          "summary": "Окно выбора"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java",
+          "symbol": "MentionAll.Action",
+          "summary": "Пункты в подсказках"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Настройка выключена по умолчанию. Скрытый стиль добавляет невидимые символы с упоминаниями: используйте осознанно, это уведомляет участников."
     },
     {
       "id": "MSG30",
