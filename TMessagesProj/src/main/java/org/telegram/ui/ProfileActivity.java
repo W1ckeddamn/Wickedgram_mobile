@@ -758,6 +758,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int channelInfoRow;
     private int usernameRow;
     private int idDcRow;
+    private int joinDateRow;
     private int notificationsDividerRow;
     private int notificationsRow;
     private int bizHoursRow;
@@ -11442,6 +11443,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         birthdayRow = -1;
         setUsernameRow = -1;
         idDcRow = -1;
+        joinDateRow = -1;
         bioRow = -1;
         channelRow = -1;
         channelDividerRow = -1;
@@ -11845,7 +11847,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 sharedMediaRow = rowCount++;
             }
         } else if (chatId != 0) {
-            if (chatInfo != null && (!TextUtils.isEmpty(chatInfo.about) || chatInfo.location instanceof TLRPC.TL_channelLocation) || ChatObject.isPublic(currentChat) || ExteraConfig.getShowIdAndDc() != 0) {
+            if (!isTopic) {
+                com.exteragram.messenger.utils.chats.JoinDate.load(currentAccount, currentChat, chatInfo, () -> {
+                    if (listAdapter != null && joinDateRow < 0) {
+                        updateListAnimated(false);
+                    }
+                });
+            }
+            final boolean hasJoinDate = !isTopic && com.exteragram.messenger.utils.chats.JoinDate.has(currentAccount, chatId);
+            if (chatInfo != null && (!TextUtils.isEmpty(chatInfo.about) || chatInfo.location instanceof TLRPC.TL_channelLocation) || ChatObject.isPublic(currentChat) || ExteraConfig.getShowIdAndDc() != 0 || hasJoinDate) {
                 if (emptyRow < 0 && emptyRow2 < 0) {
                     if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
                         emptyRow2 = rowCount++;
@@ -11870,6 +11880,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 if (ExteraConfig.getShowIdAndDc() != 0 && !com.exteragram.messenger.streamer.StreamerController.hidesIds()) {
                     idDcRow = rowCount++;
+                }
+                if (hasJoinDate) {
+                    joinDateRow = rowCount++;
                 }
             }
             if (emptyRow < 0 && emptyRow2 < 0) {
@@ -14640,6 +14653,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             text = com.exteragram.messenger.streamer.StreamerPolicy.maskPhone(text);
                         }
                         detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), needsDivider);
+                    } else if (position == joinDateRow) {
+                        detailCell.setImage(null);
+                        detailCell.setImageClickListener(null);
+                        detailCell.setTextAndValue(com.exteragram.messenger.utils.chats.JoinDate.format(com.exteragram.messenger.utils.chats.JoinDate.get(currentAccount, chatId)), LocaleController.getString(R.string.WgJoinDate), false);
                     } else if (position == idDcRow) {
                         long id = 0;
                         String dc = "";
@@ -15507,7 +15524,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
-            } else if (position == idDcRow || position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
+            } else if (position == idDcRow || position == joinDateRow || position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;

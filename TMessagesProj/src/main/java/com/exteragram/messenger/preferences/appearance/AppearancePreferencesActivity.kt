@@ -99,7 +99,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         NEW_PROFILE_ACTIONS_STYLE,
         NEW_PLAYER_STYLE,
         MUSIC_TAB,
-        CUSTOM_PLAYLISTS;
+        CUSTOM_PLAYLISTS,
+        REMEMBER_LAST_FOLDER;
 
         val id: Int = ordinal + 1
     }
@@ -210,6 +211,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asCustom(AppearanceItem.FOLDERS_PREVIEW.id, filterTabsPreviewCell))
         items.add(uButton(AppearanceItem.TAB_TITLE, getString(R.string.TabTitleStyle), value = tabIconsOptions[TabIconsMode.entries.indexOf(tabIcons)], linkAlias = "tabTitleStyle"))
         items.add(uButton(AppearanceItem.TAB_COUNTER, getString(R.string.TabCounter), value = tabCounterModes[tabCounterMode.ordinal], linkAlias = "tabCounter"))
+        items.add(uCheck(AppearanceItem.REMEMBER_LAST_FOLDER, getString(R.string.WgRememberLastFolder), rememberLastFolder, getString(R.string.WgRememberLastFolderInfo), linkAlias = "rememberLastFolder"))
         items.add(uCheck(AppearanceItem.HIDE_ALL_CHATS, LocaleController.formatString(R.string.HideAllChats, getString(R.string.FilterAllChats)), hideAllChats, linkAlias = "hideAllChats"))
         items.add(UItem.asShadow(getString(R.string.FoldersInfo)))
 
@@ -324,6 +326,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                     tabCounterMode = TabCounterMode.entries[i]
                     handleTabCounterClick()
                 }
+            AppearanceItem.REMEMBER_LAST_FOLDER -> toggleBooleanSettingAndRefresh(item) { rememberLastFolder = it }
             AppearanceItem.HIDE_ALL_CHATS -> {
                 toggleBooleanSettingAndRefresh(item) { hideAllChats = it }
                 handleHideAllChatsClick()

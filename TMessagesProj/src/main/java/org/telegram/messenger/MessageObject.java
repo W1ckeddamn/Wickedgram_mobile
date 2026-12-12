@@ -6893,7 +6893,7 @@ public class MessageObject {
         isRoundVideoCached = 0;
         if (isSponsored()) {
             type = TYPE_TEXT;
-        } else if (channelJoined) {
+        } else if (channelJoined && !com.exteragram.messenger.ExteraConfig.getHideSimilarChannels()) {
             contentType = 0;
             type = TYPE_JOINED_CHANNEL;
             channelJoinedExpanded = MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("c" + getDialogId() + "_rec", true);

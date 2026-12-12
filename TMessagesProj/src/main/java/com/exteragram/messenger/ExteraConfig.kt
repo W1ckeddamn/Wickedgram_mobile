@@ -581,6 +581,11 @@ var autoplayVoice by BooleanPref(true, stealthValue = true)
 var autoplayRound by BooleanPref(true, stealthValue = true)
 var autoplayMusic by BooleanPref(true, stealthValue = true)
 var showUnsupportedDetails by BooleanPref(false, stealthValue = false)
+var rememberLastFolder by BooleanPref(false, stealthValue = false)
+var showWeekdayInDate by BooleanPref(false, stealthValue = false)
+var hideSimilarChannels by BooleanPref(false, stealthValue = false)
+var showJoinDate by BooleanPref(false, stealthValue = false)
+var bigReactions by BooleanPref(false, stealthValue = false)
 var photoMaxResolution by IntegerPref(0)
 
 fun init() {
@@ -797,6 +802,11 @@ private fun applyStealthStockDefaults() {
     autoplayRound = true
     autoplayMusic = true
     showUnsupportedDetails = false
+    rememberLastFolder = false
+    showWeekdayInDate = false
+    hideSimilarChannels = false
+    showJoinDate = false
+    bigReactions = false
     photoMaxResolution = 0
 
     var menuChanged = mainMenuLayout.remove(MainMenuItem.FEED.id)

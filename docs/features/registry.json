@@ -195,15 +195,26 @@
       "id": "UI14",
       "title": "Запоминать последнюю открытую папку",
       "area": "Интерфейс и навигация",
-      "parity": "needs_review",
-      "parity_note": "Сверить; отдельный аналог `rememberLastFolder` не найден",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Папка запоминается по идентификатору в настройках аккаунта; восстанавливается при первой загрузке вкладок.",
+      "target_revision": "06f2c89816afcdadf1d0d60240883db2c6c59403",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+          "symbol": "restoreLastFolder",
+          "summary": "Восстановление и сохранение последней папки"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "rememberLastFolder",
+          "summary": "Настройка"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено из 100gram. Не проверено на устройстве."
     },
     {
       "id": "UI15",
@@ -279,15 +290,26 @@
       "id": "UI20",
       "title": "День недели в дате",
       "area": "Интерфейс и навигация",
-      "parity": "needs_review",
-      "parity_note": "Сверить",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Дата в списке чатов получает формат «день недели, число месяц».",
+      "target_revision": "06f2c89816afcdadf1d0d60240883db2c6c59403",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java",
+          "symbol": "getFormatterWeekdayDayMonth",
+          "summary": "Формат с днём недели"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "showWeekdayInDate",
+          "summary": "Настройка"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено из 100gram. Не проверено на устройстве."
     },
     {
       "id": "UI21",
@@ -480,15 +502,26 @@
       "id": "UI28",
       "title": "Скрыть блок похожих каналов",
       "area": "Интерфейс и навигация",
-      "parity": "needs_review",
-      "parity_note": "Сверить текущие рекомендации новой базы",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Скрывает рекомендации каналов после вступления и в профилях; запросы не отправляются.",
+      "target_revision": "06f2c89816afcdadf1d0d60240883db2c6c59403",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "getChannelRecommendations",
+          "summary": "Пустой результат при включённой настройке"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java",
+          "symbol": "setType",
+          "summary": "Не создаёт блок рекомендаций"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено из 100gram. Не проверено на устройстве."
     },
     {
       "id": "UX01",
@@ -864,15 +897,26 @@
       "id": "UX23",
       "title": "Большие реакции",
       "area": "Оформление и жесты",
-      "parity": "needs_review",
-      "parity_note": "Сверить",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Большая анимация реакции при каждой новой реакции.",
+      "target_revision": "06f2c89816afcdadf1d0d60240883db2c6c59403",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "selectReaction",
+          "summary": "Принудительный bigEmoji при включённой настройке"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "bigReactions",
+          "summary": "Настройка"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено из 100gram. Не проверено на устройстве."
     },
     {
       "id": "UX24",
@@ -4730,15 +4774,26 @@
       "id": "LOG14",
       "title": "Дата вступления в группу/канал",
       "area": "Журналы активности и профиля",
-      "parity": "needs_review",
-      "parity_note": "Сверить; в старом коде отдельный `HundredGramJoinDate`",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Дата вступления в группу или канал показывается в профиле чата; для каналов нужен один запрос на чат.",
+      "target_revision": "06f2c89816afcdadf1d0d60240883db2c6c59403",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/JoinDate.java",
+          "symbol": "load",
+          "summary": "Запрос и кэш даты вступления"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
+          "symbol": "joinDateRow",
+          "summary": "Строка в профиле"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Перенесено из 100gram. Не проверено на устройстве."
     },
     {
       "id": "LOG15",

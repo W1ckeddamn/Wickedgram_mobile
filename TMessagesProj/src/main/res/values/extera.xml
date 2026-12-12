@@ -2035,4 +2035,15 @@
     <string name="WgGlowSoft">Subtle</string>
     <string name="WgGlowMedium">Medium</string>
     <string name="WgGlowStrong">Strong</string>
+    <string name="WgRememberLastFolder">Remember last folder</string>
+    <string name="WgRememberLastFolderInfo">Open the folder you used last when the app starts</string>
+    <string name="WgWeekdayInDate">Weekday in dates</string>
+    <string name="WgWeekdayInDateInfo">Show the day of the week in chat list dates, e.g. "Tue, 9 Dec"</string>
+    <string name="WgHideSimilarChannels">Hide similar channels</string>
+    <string name="WgHideSimilarChannelsInfo">Remove channel recommendations after joining and in channel profiles</string>
+    <string name="WgJoinDate">Joined</string>
+    <string name="WgShowJoinDate">Join date in groups and channels</string>
+    <string name="WgShowJoinDateInfo">Show when you joined, in the chat profile (one extra request per chat)</string>
+    <string name="WgBigReactions">Big reactions</string>
+    <string name="WgBigReactionsInfo">Play the large reaction animation every time you react</string>
 </resources>

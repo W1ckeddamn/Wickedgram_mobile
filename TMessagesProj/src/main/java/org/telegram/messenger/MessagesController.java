@@ -24411,13 +24411,16 @@ public class MessagesController extends BaseController implements NotificationCe
 
     private HashMap<Long, ChannelRecommendations> cachedChannelRecommendations;
     public ChannelRecommendations getCachedChannelRecommendations(long dialogId) {
-        if (cachedChannelRecommendations == null) {
+        if (dialogId != 0 && com.exteragram.messenger.ExteraConfig.getHideSimilarChannels() || cachedChannelRecommendations == null) {
             return null;
         }
         return cachedChannelRecommendations.get(dialogId);
     }
 
     public ChannelRecommendations getChannelRecommendations(long dialogId) {
+        if (dialogId != 0 && com.exteragram.messenger.ExteraConfig.getHideSimilarChannels()) {
+            return null;
+        }
         if (cachedChannelRecommendations == null) {
             cachedChannelRecommendations = new HashMap<>();
         }

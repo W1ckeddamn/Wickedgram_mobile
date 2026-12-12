@@ -36085,6 +36085,9 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
 
+        if (!bigEmoji && com.exteragram.messenger.ExteraConfig.getBigReactions() && visibleReaction != null && !primaryMessage.hasChosenReaction(visibleReaction)) {
+            bigEmoji = true;
+        }
         ReactionsEffectOverlay.removeCurrent(false);
         final int currentChosenReactions = primaryMessage.getChoosenReactions().size();
         final boolean added = primaryMessage.selectReaction(visibleReaction, bigEmoji, fromDoubleTap);

@@ -1989,4 +1989,15 @@
     <string name="WgGlowSoft">Слабое</string>
     <string name="WgGlowMedium">Среднее</string>
     <string name="WgGlowStrong">Сильное</string>
+    <string name="WgRememberLastFolder">Запоминать последнюю папку</string>
+    <string name="WgRememberLastFolderInfo">При запуске открывать папку, в которой вы были в прошлый раз</string>
+    <string name="WgWeekdayInDate">День недели в датах</string>
+    <string name="WgWeekdayInDateInfo">Показывать день недели в датах списка чатов, например «вт, 9 дек.»</string>
+    <string name="WgHideSimilarChannels">Скрыть похожие каналы</string>
+    <string name="WgHideSimilarChannelsInfo">Убрать рекомендации каналов после вступления и в профилях каналов</string>
+    <string name="WgJoinDate">Вступил</string>
+    <string name="WgShowJoinDate">Дата вступления в группы и каналы</string>
+    <string name="WgShowJoinDateInfo">Показывать, когда вы вступили, в профиле чата (один дополнительный запрос на чат)</string>
+    <string name="WgBigReactions">Большие реакции</string>
+    <string name="WgBigReactionsInfo">Показывать большую анимацию при каждой вашей реакции</string>
 </resources>

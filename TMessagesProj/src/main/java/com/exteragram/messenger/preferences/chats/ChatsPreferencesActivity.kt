@@ -176,7 +176,11 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         AUTOPLAY_NEXT,
         AUTOPLAY_VOICE,
         AUTOPLAY_ROUND,
-        AUTOPLAY_MUSIC;
+        AUTOPLAY_MUSIC,
+        WEEKDAY_IN_DATE,
+        HIDE_SIMILAR_CHANNELS,
+        SHOW_JOIN_DATE,
+        BIG_REACTIONS;
 
         val id: Int = ordinal + 1
     }
@@ -471,6 +475,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.SHOW_RESULTS_BEFORE_VOTING, getString(R.string.ShowPollResultsBeforeVoting), showResultsBeforeVoting, getString(R.string.ShowPollResultsBeforeVotingHint), linkAlias = "showResultsBeforeVoting"))
         messageMenu.fill(items)
         items.add(uCheck(ChatsItem.GROUP_MESSAGE_MENU, getString(R.string.GroupMessageMenu), groupMessageMenu, linkAlias = "groupMessageMenu"))
+        items.add(uCheck(ChatsItem.WEEKDAY_IN_DATE, getString(R.string.WgWeekdayInDate), showWeekdayInDate, getString(R.string.WgWeekdayInDateInfo), linkAlias = "showWeekdayInDate"))
+        items.add(uCheck(ChatsItem.BIG_REACTIONS, getString(R.string.WgBigReactions), bigReactions, getString(R.string.WgBigReactionsInfo), linkAlias = "bigReactions"))
+        items.add(uCheck(ChatsItem.SHOW_JOIN_DATE, getString(R.string.WgShowJoinDate), showJoinDate, getString(R.string.WgShowJoinDateInfo), linkAlias = "showJoinDate"))
+        items.add(uCheck(ChatsItem.HIDE_SIMILAR_CHANNELS, getString(R.string.WgHideSimilarChannels), hideSimilarChannels, getString(R.string.WgHideSimilarChannelsInfo), linkAlias = "hideSimilarChannels"))
         items.add(uCheck(ChatsItem.SHOW_UNSUPPORTED_DETAILS, getString(R.string.WgShowUnsupportedDetails), showUnsupportedDetails, getString(R.string.WgShowUnsupportedDetailsInfo), linkAlias = "showUnsupportedDetails"))
         items.add(UItem.asShadow(getString(R.string.GroupMessageMenuInfo)))
 
@@ -621,6 +629,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.CAMERA_MIRROR_MODE, ChatsItem.START_WITH_WIDE_ANGLE_CAMERA, ChatsItem.CAMERA_PERFORMANCE_MODE -> cameraSettings.onClick(item)
             ChatsItem.MEDIA_GLOW -> showListDialog(item, glowOptions, getString(R.string.WgMediaGlow), mediaGlow.coerceIn(0, 3)) { mediaGlow = it }
             ChatsItem.CAMERA_ROUND_DISABLE_BLUR -> toggleBooleanSettingAndRefresh(item) { cameraRoundDisableBlur = it }
+            ChatsItem.WEEKDAY_IN_DATE -> toggleBooleanSettingAndRefresh(item) { showWeekdayInDate = it }
+            ChatsItem.HIDE_SIMILAR_CHANNELS -> toggleBooleanSettingAndRefresh(item) { hideSimilarChannels = it }
+            ChatsItem.SHOW_JOIN_DATE -> toggleBooleanSettingAndRefresh(item) { showJoinDate = it }
+            ChatsItem.BIG_REACTIONS -> toggleBooleanSettingAndRefresh(item) { bigReactions = it }
             ChatsItem.SHOW_UNSUPPORTED_DETAILS -> {
                 toggleBooleanSettingAndRefresh(item) { showUnsupportedDetails = it }
                 parentLayout.rebuildFragments(0)
