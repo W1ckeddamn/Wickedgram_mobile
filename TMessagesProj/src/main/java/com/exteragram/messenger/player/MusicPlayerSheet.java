@@ -290,6 +290,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
     private boolean swipeDismissAllowed;
     private int pendingDirection;
     private String lyricsKey;
+    private MessageObject lyricsTrack;
     private int lyricsRequest;
     private int motionRequest;
     private HintView2 speedHintView;
@@ -1189,6 +1190,14 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         o.show();
     }
 
+    private boolean canCopyLyrics(MessageObject track) {
+        return !noforwards && mode == MODE_LYRICS && lyricsTrack == track
+                && track == MediaController.getInstance().getPlayingMessageObject()
+                && track.currentAccount == org.telegram.messenger.UserConfig.selectedAccount
+                && com.exteragram.messenger.utils.StealthMode.isUnlocked()
+                && lyricsView.getState() == LyricsView.STATE_READY && lyricsView.getLyrics() != null;
+    }
+
     private void showMenu() {
         final MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
         if (messageObject == null) {
@@ -1196,6 +1205,23 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         }
         final boolean serviceTrack = PlayerActions.isServiceTrack(messageObject);
         final ItemOptions o = makeMenu(moreButton, true, false);
+        if (canCopyLyrics(messageObject)) {
+            final Lyrics visible = lyricsView.getLyrics();
+            o.add(R.drawable.msg_copy, getString(R.string.WgCopyLyrics), () -> {
+                if (!canCopyLyrics(messageObject) || visible != lyricsView.getLyrics()) return;
+                StringBuilder text = new StringBuilder();
+                for (Lyrics.Line line : visible.lines) {
+                    if (text.length() > 0) text.append('\n');
+                    text.append(line.text);
+                    if (line.background != null && !line.background.isBlank()) {
+                        text.append("\n(").append(line.background.text).append(')');
+                    }
+                }
+                if (text.length() > 0 && AndroidUtilities.addToClipboard(text.toString()) && AndroidUtilities.shouldShowClipboardToast()) {
+                    bulletins().createCopyBulletin(getString(R.string.TextCopied)).show();
+                }
+            });
+        }
         com.exteragram.messenger.player.playlists.PlaylistsSheet.addMenu(o, getContext(), getThemedResourcesProvider(), messageObject, !noforwards, playerLayout);
         if (!serviceTrack) {
             if (!isMyList() && !noforwards) {
@@ -1678,9 +1704,10 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         }
         final TrackQuery query = TrackQuery.forMessage(messageObject);
         final String key = (query != null ? LyricsRepository.key(query) : "") + "\u0002" + messageObject.getId() + "\u0002" + ExteraConfig.getLyricsOnline();
-        if (!force && key.equals(lyricsKey)) {
+        if (!force && lyricsTrack == messageObject && key.equals(lyricsKey)) {
             return;
         }
+        lyricsTrack = messageObject;
         lyricsKey = key;
         final int request = ++lyricsRequest;
         final Lyrics fromTags = LyricsRepository.fromTags(messageObject);
