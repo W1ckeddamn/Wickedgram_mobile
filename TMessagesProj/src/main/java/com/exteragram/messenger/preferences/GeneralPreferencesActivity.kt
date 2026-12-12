@@ -112,6 +112,7 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         SIM_REPEAT,
         SIM_BREAKS,
         SIM_NOTIFY,
+        SIM_BATTERY,
         STREAMER_MASTER,
         STREAMER_NAME,
         STREAMER_PHONES,
@@ -286,6 +287,27 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         items.add(UItem.asShadow(getString(R.string.WgGhostInfo)))
     }
 
+    private fun openBatterySettings() {
+        val activity = parentActivity ?: return
+        try {
+            val pkg = activity.packageName
+            val pm = activity.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager
+            val intent = if (pm != null && pm.isIgnoringBatteryOptimizations(pkg)) {
+                android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            } else {
+                android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                    .setData(android.net.Uri.parse("package:$pkg"))
+            }
+            activity.startActivity(intent)
+        } catch (e: Throwable) {
+            try {
+                activity.startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (t: Throwable) {
+                org.telegram.messenger.FileLog.e(t)
+            }
+        }
+    }
+
     private fun fillSimulatorItems(items: ArrayList<UItem>) {
         val sim = ActivitySimulator.getInstance(currentAccount)
         items.add(UItem.asHeader(getString(R.string.WgSimSection)))
@@ -297,6 +319,7 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         items.add(uButton(GeneralItem.SIM_REPEAT, getString(R.string.WgSimRepeat), value = getString(if (sim.scheduleRepeat() == ActivitySimulatorPolicy.REPEAT_DAILY) R.string.WgSimRepeatDaily else R.string.WgSimRepeatOnce), linkAlias = "simRepeat"))
         items.add(uCheck(GeneralItem.SIM_BREAKS, getString(R.string.WgSimBreaks), simMicroBreaks, linkAlias = "simMicroBreaks"))
         items.add(uCheck(GeneralItem.SIM_NOTIFY, getString(R.string.WgSimNotify), simNotify, linkAlias = "simNotify"))
+        items.add(uButton(GeneralItem.SIM_BATTERY, getString(R.string.WgSimBattery), subtext = getString(R.string.WgSimBatteryInfo), linkAlias = "simBattery"))
         items.add(UItem.asShadow(getString(R.string.WgSimInfo)))
     }
 
@@ -481,6 +504,7 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
             }
             GeneralItem.SIM_BREAKS -> toggleBooleanSettingAndRefresh(item) { simMicroBreaks = it }
             GeneralItem.SIM_NOTIFY -> toggleBooleanSettingAndRefresh(item) { simNotify = it }
+            GeneralItem.SIM_BATTERY -> openBatterySettings()
             GeneralItem.GHOST_STORIES ->
                 showListDialog(
                     item,

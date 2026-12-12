@@ -883,15 +883,21 @@
       "id": "UX22",
       "title": "Выбор эффекта удаления Thanos",
       "area": "Оформление и жесты",
-      "parity": "needs_review",
-      "parity_note": "Сверить штатные эффекты Telegram",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "В базе уже есть эффект Thanos при удалении, включается флагом Lite mode FLAG_CHAT_THANOS. Отдельный переключатель донора не переносился: он по умолчанию выключал бы штатный эффект.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "getChatThanosEffect",
+          "summary": "Эффект управляется Lite mode"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "UX23",
@@ -5019,15 +5025,26 @@
       "id": "BG09",
       "title": "Переход к исключению приложения из оптимизации батареи",
       "area": "Симулятор присутствия и фон",
-      "parity": "needs_review",
-      "parity_note": "Сверить штатные системные настройки; в старом UI отдельный пункт",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Пункт в настройках симулятора открывает запрос исключения из оптимизации батареи или системный список, если исключение уже выдано.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/GeneralPreferencesActivity.kt",
+          "symbol": "openBatterySettings",
+          "summary": "Intent REQUEST_IGNORE_BATTERY_OPTIMIZATIONS с запасным системным экраном"
+        },
+        {
+          "path": "TMessagesProj/src/main/AndroidManifest.xml",
+          "symbol": "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+          "summary": "Разрешение добавлено как в доноре"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "AUTO01",

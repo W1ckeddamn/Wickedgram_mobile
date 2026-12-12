@@ -2000,4 +2000,6 @@
     <string name="WgShowJoinDateInfo">Показывать, когда вы вступили, в профиле чата (один дополнительный запрос на чат)</string>
     <string name="WgBigReactions">Большие реакции</string>
     <string name="WgBigReactionsInfo">Показывать большую анимацию при каждой вашей реакции</string>
+    <string name="WgSimBattery">Оптимизация батареи</string>
+    <string name="WgSimBatteryInfo">Открыть системный экран, чтобы исключить приложение, иначе фоновая работа симулятора может остановиться</string>
 </resources>
