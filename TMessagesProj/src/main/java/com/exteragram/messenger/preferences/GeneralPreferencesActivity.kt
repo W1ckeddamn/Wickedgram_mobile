@@ -128,7 +128,8 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         OPEN_STREAMER,
         OPEN_LOCKS,
         OPEN_SIMULATOR,
-        OPEN_DEVICE;
+        OPEN_DEVICE,
+        OPEN_LOCAL_BADGES;
 
         val id: Int = ordinal + 1
     }
@@ -245,6 +246,9 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         items.addIf(!hideArchiveFolder, uCheck(GeneralItem.ARCHIVE_ON_PULL, getString(R.string.ArchiveOnPull), archiveOnPull, linkAlias = "archiveOnPull"))
         items.add(uCheck(GeneralItem.DISABLE_UNARCHIVE_SWIPE, getString(R.string.DisableUnarchiveSwipe), disableUnarchiveSwipe, linkAlias = "disableUnarchiveSwipe"))
         items.add(UItem.asShadow(getString(R.string.DisableUnarchiveSwipeInfo)))
+
+        items.add(uButton(GeneralItem.OPEN_LOCAL_BADGES, getString(R.string.WgLocalBadges), R.drawable.msg_stories_stealth, subtext = getString(R.string.WgLocalBadgesEntryInfo), linkAlias = "localBadges"))
+        items.add(UItem.asShadow())
     }
 
     private fun fillDeviceItems(items: ArrayList<UItem>) {
@@ -419,6 +423,7 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
             GeneralItem.OPEN_LOCKS -> presentFragment(ChatLocksPreferencesActivity())
             GeneralItem.OPEN_SIMULATOR -> presentFragment(SimulatorPreferencesActivity())
             GeneralItem.OPEN_DEVICE -> presentFragment(DeviceSpoofPreferencesActivity())
+            GeneralItem.OPEN_LOCAL_BADGES -> presentFragment(LocalBadgesPreferencesActivity())
             GeneralItem.TRANSLATION_PROVIDERS ->
                 showListDialog(item, translationProviders, getString(R.string.TranslationProvider), translationProvider) { i ->
                     translationProvider = i

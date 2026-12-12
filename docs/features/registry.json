@@ -7240,42 +7240,75 @@
       "title": "Свои значки пользователей: icon/title/description, vector/custom emoji",
       "area": "Аккаунты уведомления значки и служебные действия",
       "parity": "partial",
-      "parity_note": "Частично: badges новой базы есть; произвольное локальное управление отличается",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity_note": "Личные метки пользователей (заголовок, описание, пользовательский эмодзи или значок по умолчанию) показываются как значок на этом устройстве; серверные профили не меняются.",
+      "target_revision": "965ae93790f764de55dc4a4af187224507430aee",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/badges/BadgesController.kt",
+          "symbol": "getLocalBadge",
+          "summary": "Подмешивает локальную метку в getBadge"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/badges/LocalBadgeFile.java",
+          "symbol": "parse",
+          "summary": "Проверка формата"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Работает только в разблокированном приложении. Не проверено на устройстве; хост-тестов нет, так как разбор использует org.json Android."
     },
     {
       "id": "SYS06",
       "title": "Назначать/снимать значки через admin UI",
       "area": "Аккаунты уведомления значки и служебные действия",
       "parity": "partial",
-      "parity_note": "Частично: роль и backend новой базы отличаются",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity_note": "Владелец и редакторы списка меняют метки на экране «Локальные значки» по ID пользователя; серверных прав это не даёт.",
+      "target_revision": "965ae93790f764de55dc4a4af187224507430aee",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/LocalBadgesPreferencesActivity.kt",
+          "symbol": "addLabel",
+          "summary": "Добавление и удаление меток"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/LocalBadgesPreferencesActivity.kt",
+          "symbol": "saveCopy",
+          "summary": "Проверка через разбор перед записью"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Работает только в разблокированном приложении. Не проверено на устройстве; хост-тестов нет, так как разбор использует org.json Android."
     },
     {
       "id": "SYS07",
       "title": "Синхронизировать реестр badges JSON по своему URL и автоматически",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный пользовательский JSON-реестр",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Список можно загружать по собственному HTTPS-адресу вручную и автоматически не чаще раза в 6 часов; без перенаправлений, до 512 КБ.",
+      "target_revision": "965ae93790f764de55dc4a4af187224507430aee",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/badges/LocalBadgeRegistry.kt",
+          "symbol": "sync",
+          "summary": "Загрузка и проверка"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/LocalBadgesPreferencesActivity.kt",
+          "symbol": "onClick",
+          "summary": "Адрес, автообновление, обновить сейчас"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены. Есть только слой данных LocalBadgeFile/LocalBadgeRegistry (разбор, URL, синхронизация, права владельца и админов); экрана и подключения к показу значков нет."
+      "notes": "Работает только в разблокированном приложении. Не проверено на устройстве; хост-тестов нет, так как разбор использует org.json Android."
     },
     {
       "id": "SYS08",
@@ -7455,29 +7488,46 @@
       "id": "SYS15",
       "title": "Управление списком администраторов локального реестра значков",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный пользовательский механизм; это не серверные права Telegram",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Список редакторов локального реестра управляется владельцем на экране «Локальные значки»; это не права администратора Telegram.",
+      "target_revision": "965ae93790f764de55dc4a4af187224507430aee",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/LocalBadgesPreferencesActivity.kt",
+          "symbol": "addAdmin",
+          "summary": "Добавление и удаление редактора"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены. Есть только слой данных LocalBadgeFile/LocalBadgeRegistry (разбор, URL, синхронизация, права владельца и админов); экрана и подключения к показу значков нет."
+      "notes": "Работает только в разблокированном приложении. Не проверено на устройстве; хост-тестов нет, так как разбор использует org.json Android."
     },
     {
       "id": "SYS16",
       "title": "Экспорт badges JSON, просмотр времени/статуса последней синхронизации",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "not_found",
-      "parity_note": "Не найден равнозначный пользовательский JSON-реестр",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Экспорт списка в JSON через буфер обмена и импорт из него; показываются время и результат последней попытки синхронизации.",
+      "target_revision": "965ae93790f764de55dc4a4af187224507430aee",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/LocalBadgesPreferencesActivity.kt",
+          "symbol": "statusText",
+          "summary": "Статус синхронизации"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/LocalBadgesPreferencesActivity.kt",
+          "symbol": "importFromClipboard",
+          "summary": "Импорт"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены. Есть только слой данных LocalBadgeFile/LocalBadgeRegistry (разбор, URL, синхронизация, права владельца и админов); экрана и подключения к показу значков нет."
+      "notes": "Работает только в разблокированном приложении. Не проверено на устройстве; хост-тестов нет, так как разбор использует org.json Android."
     },
     {
       "id": "SYS17",

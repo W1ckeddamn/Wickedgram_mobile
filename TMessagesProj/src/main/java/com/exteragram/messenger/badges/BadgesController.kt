@@ -78,9 +78,20 @@ object BadgesController {
         }
     }
 
+    /** A personal label from the user's own list; it never reaches Telegram or the server API. */
+    private fun getLocalBadge(userId: Long): BadgeDTO? {
+        val registry = LocalBadgeRegistry.get(UserConfig.selectedAccount)
+        if (!registry.valid()) return null
+        val label = registry.data().badges[userId] ?: return null
+        val text = if (label.description().isEmpty()) label.title() else label.title() + "\n" + label.description()
+        val icon = label.customEmojiDocumentId().takeIf { it != 0L } ?: SUPPORTER_BADGE.documentId
+        return BadgeDTO(icon, text)
+    }
+
     fun onProfilesSynced(profiles: List<ProfileDTO>) {
         apiBadgeSource.applySync(profiles)
         AndroidUtilities.runOnUIThread {
+            LocalBadgeRegistry.onProfile(UserConfig.selectedAccount)
             notifyBadgesChanged()
             SupporterWelcomeController.check()
         }
@@ -108,6 +119,9 @@ object BadgesController {
             val apiBadge = apiBadgeSource.getBadge(id, isUser)
             if (apiBadge != null) {
                 return apiBadge
+            }
+            if (isUser) {
+                getLocalBadge(id)?.let { return it }
             }
         } catch (e: Exception) {
             FileLog.e(e)
