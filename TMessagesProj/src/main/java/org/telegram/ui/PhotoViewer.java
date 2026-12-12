@@ -210,6 +210,7 @@ import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
+import com.exteragram.messenger.utils.chats.GalleryRoundPolicy;
 import org.telegram.messenger.VideoEditedInfo;
 import org.telegram.messenger.WebFile;
 import org.telegram.messenger.browser.Browser;
@@ -3215,6 +3216,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         int getSelectedCount();
         void updatePhotoAtIndex(int index);
         boolean allowSendingSubmenu();
+
+        default boolean supportsGalleryRound() {
+            return false;
+        }
         boolean allowCaption();
         boolean scaleToFill();
         ArrayList<Object> getSelectedPhotosOrder();
@@ -7872,6 +7877,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             final boolean multipleSelected = placeProvider != null && placeProvider.getSelectedCount() > 1;
 
             final ItemOptions options = ItemOptions.makeOptions(containerView, new DarkThemeResourceProvider(), view)
+                .addIf(canOfferGalleryRound(), R.drawable.msg_video, getString(R.string.WgSendRound), this::beginGalleryRound)
                 .addIf(showSendAsFile, R.drawable.msg_sendfile, getString(multipleSelected ? R.string.SendAsFiles : R.string.SendAsFile), () -> sendPressed(true, 0, 0, false, true, false))
                 .addIf(canReplace, R.drawable.msg_send, getString(R.string.SendAsNewPhoto), () -> sendPressed(true, 0, 0))
                 .addIf(canReplace, R.drawable.msg_replace, getString(R.string.ReplacePhoto), this::replacePressed)
@@ -8248,6 +8254,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             if (currentEditMode == EDIT_MODE_CROP && !photoCropView.isReady()) {
                 return;
             }
+            if (currentEditMode == EDIT_MODE_CROP && roundCropEntry != null) {
+                sendGalleryRound();
+                return;
+            }
             applyCurrentEditMode();
             switchToEditMode(EDIT_MODE_NONE);
         });
@@ -8551,6 +8561,92 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
         final AlertsCreator.ScheduleDatePickerColors colors = new AlertsCreator.ScheduleDatePickerColors(0xffffffff, 0xff252525, 0xffffffff, 0x1effffff, 0xffffffff, 0xf9222222, 0x24ffffff);
         AlertsCreator.createScheduleDatePickerDialog(parentActivity, dialogId, (notify, scheduleDate, scheduleRepeatPeriod) -> sendPressed(notify, scheduleDate, scheduleRepeatPeriod), colors);
+    }
+
+    private MediaController.PhotoEntry roundCropEntry;
+
+    private boolean canOfferGalleryRound() {
+        if (parentChatActivity == null || parentChatActivity.getCurrentAccount() != currentAccount
+                || parentChatActivity.isInScheduleMode() || parentChatActivity.editingMessageObject != null
+                || placeProvider == null || !placeProvider.supportsGalleryRound() || isDocumentsPicker
+                || sendPhotoType != 0 || !isCurrentVideo || currentIndex < 0 || currentIndex >= imagesArrLocals.size()
+                || !(imagesArrLocals.get(currentIndex) instanceof MediaController.PhotoEntry entry)
+                || !entry.isVideo || entry.isLivePhoto() || TextUtils.isEmpty(entry.path)) return false;
+        HashMap<Object, Object> selected = placeProvider.getSelectedPhotos();
+        return selected != null && (selected.isEmpty() || selected.size() == 1 && selected.get(entry.imageId) == entry);
+    }
+
+    private void roundError(int stringId) {
+        BulletinFactory.of(containerView, resourcesProvider).createErrorBulletin(getString(stringId)).show();
+    }
+
+    private boolean checkGalleryRound(MediaController.PhotoEntry entry) {
+        if (!canOfferGalleryRound() || imagesArrLocals.get(currentIndex) != entry) return false;
+        TLRPC.UserFull user = parentChatActivity.getCurrentUserInfo();
+        TLRPC.Chat chat = parentChatActivity.getCurrentChat();
+        if (user != null && user.voice_messages_forbidden || chat != null && !ChatObject.canSendRoundVideo(chat)) {
+            roundError(R.string.GlobalAttachRoundRestricted);
+            return false;
+        }
+        if (!TextUtils.isEmpty(entry.caption) || !TextUtils.isEmpty(captionEdit.getText())
+                || hasCaptionForAllMedia && !TextUtils.isEmpty(captionForAllMedia)
+                || parentAlert != null && parentAlert.getCommentView() != null && !TextUtils.isEmpty(parentAlert.getCommentView().getText())
+                || entry.hasSpoiler || entry.starsAmount != 0 || entry.ttl != 0 || captionEdit.hasTimer()
+                || entry.cropState != null || entry.paintPath != null || entry.coverPhoto != null || entry.coverPath != null) {
+            roundError(R.string.WgRoundOriginal);
+            return false;
+        }
+        if (!videoConvertSupported || !(videoTextureView instanceof VideoEditTextureView texture)
+                || texture.getVideoWidth() <= 0 || texture.getVideoHeight() <= 0 || compressionsCount == 0) {
+            roundError(R.string.WgRoundUnavailable);
+            return false;
+        }
+        if (GalleryRoundPolicy.durationMs(startTime, endTime, (long) (videoDuration * 1000)) == 0) {
+            roundError(R.string.WgRoundTrim);
+            return false;
+        }
+        return true;
+    }
+
+    private void beginGalleryRound() {
+        if (!canOfferGalleryRound() || currentEditMode != EDIT_MODE_NONE || changeModeAnimation != null
+                || imageMoveAnimation != null || isCaptionOpen()) return;
+        MediaController.PhotoEntry entry = (MediaController.PhotoEntry) imagesArrLocals.get(currentIndex);
+        if (!checkGalleryRound(entry)) return;
+        roundCropEntry = entry;
+        switchToEditMode(EDIT_MODE_CROP);
+    }
+
+    private void sendGalleryRound() {
+        if (doneButtonPressed || imageMoveAnimation != null || !checkGalleryRound(roundCropEntry)) return;
+        // Keep the regular gallery item untouched until the user confirms sending.
+        MediaController.MediaEditState draft = new MediaController.MediaEditState();
+        photoCropView.makeCrop(draft);
+        MediaController.CropState crop = draft.cropState;
+        VideoEditedInfo info = getCurrentVideoEditedInfo();
+        if (info == null || crop == null || crop.freeform || !crop.initied) {
+            roundError(R.string.WgRoundUnavailable);
+            return;
+        }
+        MessagesController controller = MessagesController.getInstance(currentAccount);
+        info.rotationValue = (info.rotationValue + crop.transformRotation) % 360;
+        GalleryRoundPolicy.Size size = GalleryRoundPolicy.size(controller.roundVideoSize, crop.cropPw, crop.cropPh, info.rotationValue);
+        if (size == null) {
+            roundError(R.string.WgRoundUnavailable);
+            return;
+        }
+        info.roundVideo = true;
+        info.cropState = crop;
+        crop.transformWidth = crop.transformHeight = size.side();
+        info.resultWidth = size.width();
+        info.resultHeight = size.height();
+        info.estimatedDuration = GalleryRoundPolicy.durationMs(info.startTime, info.endTime, info.originalDuration);
+        int kbps = controller.roundVideoBitrate;
+        info.bitrate = info.muted ? -1 : (kbps > 0 && kbps <= 10000 ? kbps : 1000) * 1000;
+        info.estimatedSize = (Math.max(0, info.bitrate) + (info.muted ? 1000000 : 128000)) * info.estimatedDuration / 8000;
+        doneButtonPressed = true;
+        placeProvider.sendButtonPressed(currentIndex, info, true, 0, 0, false);
+        if (closePhotoAfterSelect) closePhoto(closePhotoAfterSelectWithAnimation, true);
     }
 
     private void sendPressed(boolean notify, int scheduleDate, int scheduleRepeatPeriod) {
@@ -12826,6 +12922,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         if (placeProvider != null && (currentEditMode == EDIT_MODE_NONE || mode == EDIT_MODE_NONE)) {
             placeProvider.onEditModeChanged(mode != EDIT_MODE_NONE);
         }
+        if (mode != EDIT_MODE_CROP) roundCropEntry = null;
         windowView.setClipChildren(mode == EDIT_MODE_FILTER);
         int navigationBarColorFrom = 0x7f000000;
         if (navigationBar.getBackground() instanceof ColorDrawable) {
@@ -13200,7 +13297,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             previousCropMirrored = cropTransform.isMirrored();
             photoCropView.onAppear();
 
-            editorDoneLayout.doneButton.setText(getString(R.string.Crop));
+            editorDoneLayout.doneButton.setText(getString(roundCropEntry != null ? R.string.Send : R.string.Crop));
             ThemeBind.textColor(editorDoneLayout.doneButton, Theme.key_chat_editMediaButton, resourcesProvider);
 
             changeModeAnimation = new AnimatorSet();
@@ -13274,7 +13371,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
                     final Bitmap bitmap = centerImage.getBitmap();
                     if (bitmap != null || isCurrentVideo) {
-                        photoCropView.setBitmap(bitmap, centerImage.getOrientation(), sendPhotoType != SELECT_TYPE_AVATAR, false, paintingOverlay, cropTransform, isCurrentVideo ? (VideoEditTextureView) videoTextureView : null, editState.cropState);
+                        photoCropView.setBitmap(bitmap, centerImage.getOrientation(), sendPhotoType != SELECT_TYPE_AVATAR && roundCropEntry == null, false, paintingOverlay, cropTransform, isCurrentVideo ? (VideoEditTextureView) videoTextureView : null, editState.cropState);
                         photoCropView.onDisappear();
                         int bitmapWidth = centerImage.getBitmapWidth();
                         int bitmapHeight = centerImage.getBitmapHeight();
@@ -13294,7 +13391,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         float newScaleY = (float) getContainerViewHeight(1) / (float) bitmapHeight;
                         float scale = Math.min(scaleX, scaleY);
                         float newScale = Math.min(newScaleX, newScaleY);
-                        if (sendPhotoType == SELECT_TYPE_AVATAR) {
+                        if (sendPhotoType == SELECT_TYPE_AVATAR || roundCropEntry != null) {
                             float minSide = Math.min(getContainerViewWidth(1), getContainerViewHeight(1));
                             newScaleX = minSide / (float) bitmapWidth;
                             newScaleY = minSide / (float) bitmapHeight;
@@ -20044,6 +20141,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         sendPhotoTypeIsGif = false;
         sendPhotoTypeIsPollMedia = false;
         sendPhotoTypeIsPollMediaEdit = false;
+        roundCropEntry = null;
         isDocumentsPicker = false;
         if (currentThumb != null) {
             currentThumb.release();

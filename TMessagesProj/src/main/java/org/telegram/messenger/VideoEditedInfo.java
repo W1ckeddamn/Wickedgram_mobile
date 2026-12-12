@@ -724,7 +724,7 @@ public class VideoEditedInfo {
     }
 
     public boolean canAutoPlaySourceVideo() {
-        return roundVideo;
+        return roundVideo && cropState == null;
     }
 
     public static class Part extends TLObject {

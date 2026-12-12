@@ -393,6 +393,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
 
     public PhotoViewer.PhotoViewerProvider photoViewerProvider = new BasePhotoProvider() {
         @Override
+        public boolean supportsGalleryRound() {
+            return true;
+        }
+
+        @Override
         public void onOpen() {
             pauseCameraPreview();
             setCurrentSpoilerVisible(-1, true);
@@ -537,7 +542,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean forceDocument) {
             parentAlert.sent = true;
             MediaController.PhotoEntry photoEntry = getPhotoEntryAtPosition(index);
-            if (photoEntry != null) {
+            final boolean round = videoEditedInfo != null && videoEditedInfo.roundVideo;
+            if (round && (photoEntry == null || !android.text.TextUtils.equals(photoEntry.path, videoEditedInfo.originalPath))) return;
+            if (photoEntry != null && !round) {
                 photoEntry.editedInfo = videoEditedInfo;
             }
             if (selectedPhotos.isEmpty() && photoEntry != null) {
@@ -580,13 +587,19 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 if (parentAlert != null) {
                     parentAlert.setButtonPressed(true);
                 }
+                // Cancelling the paid-message dialog must not turn a later ordinary upload into a note.
+                if (round) {
+                    if (selectedPhotos.size() != 1 || selectedPhotos.get(photoEntry.imageId) != photoEntry) return;
+                    photoEntry.editedInfo = videoEditedInfo;
+                }
                 parentAlert.delegate.didPressedButton(7, true, notify, scheduleDate, 0, 0, parentAlert.isCaptionAbove(), forceDocument, payStars);
                 selectedPhotos.clear();
                 cameraPhotos.clear();
                 selectedPhotosOrder.clear();
                 selectedPhotos.clear();
                 if (PhotoViewer.getInstance() != null) {
-                    PhotoViewer.getInstance().closePhoto(PhotoViewer.getInstance().closePhotoAfterSelectWithAnimation, false);
+                    if (round) PhotoViewer.getInstance().doneButtonPressed = true;
+                    PhotoViewer.getInstance().closePhoto(PhotoViewer.getInstance().closePhotoAfterSelectWithAnimation, round);
                     PhotoViewer.getInstance().doneButtonPressed = true;
                 }
             });

@@ -1,0 +1,6 @@
+<resources>
+    <string name="WgSendRound">Отправить как кружок</string>
+    <string name="WgRoundTrim">Сначала выберите на шкале фрагмент до 60 секунд.</string>
+    <string name="WgRoundOriginal">Выберите одно видео без подписи, таймера, спойлера, цены, обложки, рисунка и предыдущего кадрирования.</string>
+    <string name="WgRoundUnavailable">Это видео пока недоступно для круглого кадрирования.</string>
+</resources>

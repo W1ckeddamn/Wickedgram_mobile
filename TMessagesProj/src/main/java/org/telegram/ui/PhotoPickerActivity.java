@@ -394,6 +394,12 @@ public class PhotoPickerActivity extends BaseFragment implements NotificationCen
             return true;
         }
 
+
+        @Override
+        public boolean supportsGalleryRound() {
+            return selectedAlbum != null && (commentTextView == null || commentTextView.length() == 0);
+        }
+
         @Override
         public int getSelectedCount() {
             return selectedPhotos.size();
@@ -417,6 +423,10 @@ public class PhotoPickerActivity extends BaseFragment implements NotificationCen
                     searchImage.editedInfo = videoEditedInfo;
                     addToSelectedPhotos(searchImage, -1);
                 }
+            } else if (videoEditedInfo != null && videoEditedInfo.roundVideo) {
+                MediaController.PhotoEntry entry = selectedAlbum.photos.get(index);
+                if (selectedPhotos.size() != 1 || selectedPhotos.get(entry.imageId) != entry) return;
+                entry.editedInfo = videoEditedInfo;
             }
             sendSelectedPhotos(notify, scheduleDate, 0);
         }

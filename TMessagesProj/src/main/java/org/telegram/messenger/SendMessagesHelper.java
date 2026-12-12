@@ -11004,10 +11004,26 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (media.isEmpty()) {
             return;
         }
-        for (int a = 0, N = media.size(); a < N; a++) {
-            if (media.get(a).ttl > 0) {
+        for (SendingMediaInfo item : media) {
+            if (item.videoEditedInfo != null && item.videoEditedInfo.roundVideo) {
+                // A gallery note must never fall through to the album or send-as-file paths:
+                // both could upload the original, uncropped source.
+                if (media.size() != 1 || item.isLivePhoto || item.stars != 0 || item.videoEditedInfo.cropState == null
+                        || pollSendParams != null || pollToAddOptionMessageObject != null || inputContent != null) {
+                    if (inputContent != null) {
+                        inputContent.releasePermission();
+                    }
+                    handleError(ERROR_TYPE_UNSUPPORTED, accountInstance);
+                    return;
+                }
+                prepareSendingVideo(accountInstance, item.path, item.videoEditedInfo, null, null, dialogId,
+                        replyToMsg, replyToTopMsg, storyItem, quote, null, item.ttl, editingMessageObject, notify,
+                        scheduleDate, scheduleRepeatPeriod, forceDocument, item.hasMediaSpoilers, item.caption,
+                        sendMessageChatArguments, effectId, payStars, monoForumPeerId, suggestionParams, false);
+                return;
+            }
+            if (item.ttl > 0) {
                 groupMedia = false;
-                break;
             }
         }
         final long forcedPollGroupId = pollSendParams != null ? pollSendParams.groupId : 0;
@@ -12224,6 +12240,16 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         return videoEditedInfo;
     }
 
+    private static boolean isValidGalleryNote(VideoEditedInfo info) {
+        // Editor timestamps are in microseconds; estimatedDuration is in milliseconds.
+        long duration = com.exteragram.messenger.utils.chats.GalleryRoundPolicy.durationMs(
+                info.startTime, info.endTime, info.originalDuration);
+        int side = info.cropState.transformWidth;
+        return side > 0 && side <= 1280 && side == info.cropState.transformHeight
+                && duration > 0 && info.estimatedDuration == duration
+                && !TextUtils.isEmpty(info.originalPath) && !info.isSticker && !info.notReadyYet && info.needConvert();
+    }
+
     @UiThread
     public static void prepareSendingVideo(AccountInstance accountInstance, String videoPath, VideoEditedInfo info, String coverPath, TLRPC.Photo coverPhoto, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, ArrayList<TLRPC.MessageEntity> entities, int ttl, MessageObject editingMessageObject, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean forceDocument, boolean hasMediaSpoilers, CharSequence caption, SendMessageChatArguments sendMessageChatArguments, long effectId, long stars) {
         prepareSendingVideo(accountInstance, videoPath, info, coverPath, coverPhoto, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, entities, ttl, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, forceDocument, hasMediaSpoilers, caption, sendMessageChatArguments, effectId, stars, 0, null);
@@ -12234,6 +12260,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public static void prepareSendingVideo(AccountInstance accountInstance, String videoPath, VideoEditedInfo info, String coverPath, TLRPC.Photo coverPhoto, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, ArrayList<TLRPC.MessageEntity> entities, int ttl, MessageObject editingMessageObject, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean forceDocument, boolean hasMediaSpoilers, CharSequence caption, SendMessageChatArguments sendMessageChatArguments, long effectId, long stars, long monoForumPeerId, MessageSuggestionParams suggestionParams, boolean invertMedia) {
+        // Recorder notes are already square and do not use the gallery crop state.
+        final boolean galleryNote = info != null && info.roundVideo && info.cropState != null;
+        if (galleryNote && (TextUtils.isEmpty(videoPath) || !isValidGalleryNote(info) || editingMessageObject != null
+                || forceDocument || hasMediaSpoilers || !TextUtils.isEmpty(caption))) {
+            handleError(ERROR_TYPE_UNSUPPORTED, accountInstance);
+            return;
+        }
         if (videoPath == null || videoPath.length() == 0) {
             return;
         }
@@ -12264,7 +12297,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 }
                 TLRPC.TL_document document = null;
                 String parentObject = null;
-                if (!isEncrypted && ttl == 0 && (videoEditedInfo == null || videoEditedInfo.filterState == null && videoEditedInfo.paintPath == null && videoEditedInfo.mediaEntities == null && videoEditedInfo.cropState == null)) {
+                if (!galleryNote && !isEncrypted && ttl == 0 && (videoEditedInfo == null || videoEditedInfo.filterState == null && videoEditedInfo.paintPath == null && videoEditedInfo.mediaEntities == null && videoEditedInfo.cropState == null)) {
                     Object[] sentData = accountInstance.getMessagesStorage().getSentFile(originalPath, !isEncrypted ? MessagesStorage.SENT_FILE_TYPE_VIDEO : MessagesStorage.SENT_FILE_TYPE_VIDEO_ENCRYPTED);
                     if (sentData != null && sentData[0] instanceof TLRPC.TL_document) {
                         document = (TLRPC.TL_document) sentData[0];
@@ -12276,11 +12309,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     if (videoEditedInfo != null && videoEditedInfo.notReadyYet) {
                         thumb = videoEditedInfo.thumb;
                     }
-                    if (thumb == null) {
+                    // A frame extracted before conversion may expose content outside the chosen crop.
+                    if (!galleryNote && thumb == null) {
                         thumb = createVideoThumbnailAtTime(videoPath, startTime);
-                    }
-                    if (thumb == null) {
-                        thumb = createVideoThumbnail(videoPath, MediaStore.Video.Thumbnails.MINI_KIND);
+                        if (thumb == null) {
+                            thumb = createVideoThumbnail(videoPath, MediaStore.Video.Thumbnails.MINI_KIND);
+                        }
                     }
                     int side = isEncrypted || ttl != 0 ? 90 : 320;
                     TLRPC.PhotoSize size = ImageLoader.scaleAndSaveImage(thumb, side, side, side > 90 ? 80 : 55, isEncrypted);
@@ -12328,7 +12362,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         attributeVideo.duration = videoEditedInfo.estimatedDuration / 1000.0;
                         document.size = videoEditedInfo.estimatedSize;
                     } else if (videoEditedInfo != null && videoEditedInfo.needConvert()) {
-                        if (videoEditedInfo.muted) {
+                        if (videoEditedInfo.muted && !galleryNote) {
                             document.attributes.add(new TLRPC.TL_documentAttributeAnimated());
                             fillVideoAttribute(videoPath, attributeVideo, videoEditedInfo);
                             videoEditedInfo.originalWidth = attributeVideo.w;
@@ -12394,10 +12428,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     }
                 }
                 TLRPC.PhotoSize cover = null;
-                if (cover == null) {
+                if (!galleryNote) {
                     cover = ImageLoader.fileToSize(coverPath, false);
                 }
-                if (cover == null && coverPhoto != null) {
+                if (!galleryNote && cover == null && coverPhoto != null) {
                     cover = new ImageLoader.PhotoSizeFromPhoto(coverPhoto);
                 }
                 if (videoEditedInfo != null && videoEditedInfo.needConvert()) {
@@ -12416,7 +12450,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 final String thumbKeyFinal = thumbKey;
                 final String captionFinal = caption != null ? caption.toString() : "";
                 final TLRPC.PhotoSize coverFinal = cover;
-                if (originalPath != null) {
+                if (!galleryNote && originalPath != null) {
                     params.put("originalPath", originalPath);
                 }
                 if (parentFinal != null) {
@@ -12429,7 +12463,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     if (editingMessageObject != null) {
                         accountInstance.getSendMessagesHelper().editMessage(editingMessageObject, null, videoEditedInfo, videoFinal, finalPath, coverFinal, params, false, hasMediaSpoilers, parentFinal);
                     } else {
-                        SendMessageParams sendMessageParams = SendMessageParams.of(videoFinal, videoEditedInfo, finalPath, dialogId, replyToMsg, replyToTopMsg, captionFinal, entities, null, params, notify, scheduleDate, scheduleRepeatPeriod, ttl, parentFinal, null, false, hasMediaSpoilers);
+                        SendMessageParams sendMessageParams = SendMessageParams.of(videoFinal, videoEditedInfo, finalPath, dialogId, replyToMsg, replyToTopMsg, captionFinal, galleryNote ? null : entities, null, params, notify, scheduleDate, scheduleRepeatPeriod, ttl, parentFinal, null, false, hasMediaSpoilers);
                         sendMessageParams.replyToStoryItem = storyItem;
                         sendMessageParams.replyQuote = quote;
                         sendMessageParams.sendMessageChatArguments = sendMessageChatArguments;
@@ -12438,7 +12472,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         sendMessageParams.payStars = stars;
                         sendMessageParams.monoForumPeer = monoForumPeerId;
                         sendMessageParams.suggestionParams = suggestionParams;
-                        sendMessageParams.invert_media = invertMedia;
+                        sendMessageParams.invert_media = !galleryNote && invertMedia;
                         accountInstance.getSendMessagesHelper().sendMessage(sendMessageParams);
                     }
                 });
