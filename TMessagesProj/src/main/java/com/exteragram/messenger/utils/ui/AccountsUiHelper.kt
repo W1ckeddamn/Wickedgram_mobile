@@ -27,6 +27,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.exteragram.messenger.getAvatarCorners
+import com.exteragram.messenger.streamer.StreamerController
+import com.exteragram.messenger.streamer.StreamerPolicy
 import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.Emoji
@@ -215,10 +217,12 @@ object AccountsUiHelper {
 
         @SuppressLint("ClickableViewAccessibility")
         fun show(): Boolean {
+            val hidden = StreamerController.hidesOtherAccounts()
+            if (!StreamerPolicy.canOpenAccountMenu(hidden, extraItems != null)) return false
             val context = fragment.context ?: return false
             val resourcesProvider = fragment.resourceProvider
             val currentAccount = fragment.currentAccount
-            val accounts = activated(filter).let { if (fromBottom) it.asReversed() else it }
+            val accounts = if (hidden) emptyList() else activated(filter).let { if (fromBottom) it.asReversed() else it }
 
             val container = container
             val options = if (container != null) {
@@ -226,7 +230,7 @@ object AccountsUiHelper {
             } else {
                 ItemOptions.makeOptions(fragment, anchor)
             }
-            val addAccount = withAddAccount && hasFreeSlot()
+            val addAccount = !hidden && withAddAccount && hasFreeSlot()
             if (addAccount && !fromBottom) {
                 addAccountItem(options)
             }
@@ -253,7 +257,7 @@ object AccountsUiHelper {
                     row.setOnClickListener {
                         if (currentAccount != account) {
                             options.dismiss()
-                            onSelected.accept(account)
+                            if (!StreamerController.hidesOtherAccounts()) onSelected.accept(account)
                         }
                     }
                     options.addView(row, LayoutHelper.createLinear(ROW_WIDTH_DP, ROW_HEIGHT_DP))
@@ -273,6 +277,15 @@ object AccountsUiHelper {
             gravity?.let { options.setGravity(it) }
             if (container == null) {
                 options.setScrimViewBackground(MainTabsUiHelper.createMainTabsScrimBackground(resourcesProvider, fromBottom))
+            }
+            if (!hidden) {
+                // The launcher shortcut can enable Streamer while this popup is still attached.
+                val center = NotificationCenter.getInstance(currentAccount)
+                for (event in intArrayOf(NotificationCenter.mainUserInfoChanged, NotificationCenter.wgStealthModeChanged)) {
+                    center.listen(options.layout, event) {
+                        if (StreamerController.hidesOtherAccounts()) options.dismiss()
+                    }
+                }
             }
             options.show()
             return true

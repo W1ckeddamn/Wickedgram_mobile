@@ -59,6 +59,11 @@ public final class StreamerPolicy {
         return master && option;
     }
 
+    /** STR07: an unrelated action (e.g. a transfer link) may remain without any local account rows. */
+    public static boolean canOpenAccountMenu(boolean hideOtherAccounts, boolean hasExtraActions) {
+        return !hideOtherAccounts || hasExtraActions;
+    }
+
     /** STR08: the confirmation guard is applied only while Streamer Mode is on. */
     public static boolean needsConfirmation(boolean master, boolean guardOption) {
         return master && guardOption;

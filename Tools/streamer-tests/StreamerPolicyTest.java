@@ -24,6 +24,11 @@ public class StreamerPolicyTest {
 
         check(StreamerPolicy.active(true, true) && !StreamerPolicy.active(false, true) && !StreamerPolicy.active(true, false), "active");
         check(StreamerPolicy.needsConfirmation(true, true) && !StreamerPolicy.needsConfirmation(false, true), "guard");
+        boolean hideAccounts = StreamerPolicy.active(true, true);
+        check(!StreamerPolicy.canOpenAccountMenu(hideAccounts, false), "hidden account switcher");
+        check(StreamerPolicy.canOpenAccountMenu(hideAccounts, true), "standalone actions can remain");
+        check(StreamerPolicy.canOpenAccountMenu(StreamerPolicy.active(true, false), false), "account masking opted out");
+        check(StreamerPolicy.canOpenAccountMenu(StreamerPolicy.active(false, true), false), "inactive or masked Streamer");
         check(StreamerPolicy.PREVIEW_MASK.length() == 16, "preview mask");
         System.out.println("StreamerPolicyTest OK");
     }

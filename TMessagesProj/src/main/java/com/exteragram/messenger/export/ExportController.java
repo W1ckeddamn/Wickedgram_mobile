@@ -190,6 +190,7 @@ public class ExportController {
     private class Process implements ExportApi.Listener {
 
         private final ExportSettings settings;
+        private final long vaultOwnerId;
         private final OutputFile.Stats stats = new OutputFile.Stats();
         private final ArrayList<ExportState.Processing.Step> steps = new ArrayList<>();
         private final ExportApi api;
@@ -219,6 +220,7 @@ public class ExportController {
 
         Process(ExportSettings settings) {
             this.settings = settings;
+            vaultOwnerId = settings.includeLocalVaultHistory ? UserConfig.getInstance(account).getClientUserId() : 0;
             this.api = new ExportApi(account, queue(), this);
         }
 
@@ -721,22 +723,29 @@ public class ExportController {
         }
 
         private Result appendLocalVaultHistory(ExportData.DialogInfo info) {
-            if (!settings.includeLocalVaultHistory || info == null) {
+            if (!settings.includeLocalVaultHistory || info == null || vaultOwnerId <= 0
+                    || UserConfig.getInstance(account).getClientUserId() != vaultOwnerId) {
                 return Result.SUCCESS;
             }
             long dialogId = info.peerId != 0L ? info.peerId : DialogObject.getPeerDialogId(info.input);
             if (dialogId == 0L) {
                 return Result.SUCCESS;
             }
+            // A monoforum export searches as the linked broadcast peer. We cannot
+            // attribute a local broadcast post to the individual account owner.
+            if (info.onlyMyMessages && info.isMonoforum) return Result.SUCCESS;
+            VaultExportScope scope = new VaultExportScope(dialogId, settings.singleTopicRootId, info.onlyMyMessages, vaultOwnerId);
             MessagesStorage.WickedgramExportSupplement sup = MessagesStorage.getInstance(account).getWickedgramExportSupplementSync(dialogId);
             if (sup == null || (sup.deletedMessages.isEmpty() && sup.editRevisions.isEmpty())) {
                 return Result.SUCCESS;
             }
             ExportData.MessagesSlice slice = new ExportData.MessagesSlice();
             long selfId = UserConfig.getInstance(account).getClientUserId();
+            if (selfId != vaultOwnerId) return Result.SUCCESS;
             MessagesController mc = MessagesController.getInstance(account);
 
             for (TLRPC.Message tlMsg : sup.deletedMessages) {
+                if (!includeLocalMessage(scope, tlMsg)) continue;
                 Long delSec = sup.deletedDates.get(tlMsg.id);
                 String tag = LocaleController.formatString(
                         R.string.WgExportDeletedTag,
@@ -746,6 +755,7 @@ public class ExportController {
                 ensureExportPeer(mc, slice.peers, em.fromId);
             }
             for (TLRPC.Message tlMsg : sup.editRevisions) {
+                if (!includeLocalMessage(scope, tlMsg)) continue;
                 int vDate = tlMsg.edit_date != 0 ? tlMsg.edit_date : tlMsg.date;
                 String tag = LocaleController.formatString(
                         R.string.WgExportEditTag,
@@ -759,6 +769,21 @@ public class ExportController {
                 return Result.SUCCESS;
             }
             return writer.writeDialogSlice(slice);
+        }
+
+        private boolean includeLocalMessage(VaultExportScope scope, TLRPC.Message message) {
+            if (message == null) return false;
+            long topic = 0;
+            if (scope.topicRoot() != 0 && message.reply_to != null && message.reply_to.forum_topic) {
+                if (message.reply_to.reply_to_peer_id != null
+                        && DialogObject.getPeerDialogId(message.reply_to.reply_to_peer_id) != scope.dialogId()) {
+                    return false;
+                }
+                // Do not infer General (1) for records that lack a forum reply header.
+                topic = MessageObject.getTopicId(account, message);
+            }
+            return scope.accepts(DialogObject.getPeerDialogId(message.peer_id),
+                    MessageObject.getFromChatId(message), message.id, topic);
         }
 
         private ExportData.Message buildLocalExportMessage(TLRPC.Message tlMsg, long dialogId, long selfId, String tag) {

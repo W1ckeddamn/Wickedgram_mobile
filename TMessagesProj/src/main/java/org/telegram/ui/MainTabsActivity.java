@@ -40,6 +40,7 @@ import com.exteragram.messenger.feed.ui.FeedChannelsActivity;
 import com.exteragram.messenger.drawer.MainMenuItem;
 import com.exteragram.messenger.utils.chats.ChatUtils;
 import com.exteragram.messenger.drawer.MainMenuHelper;
+import com.exteragram.messenger.streamer.StreamerController;
 import com.exteragram.messenger.utils.ui.AccountsUiHelper;
 import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
 import com.exteragram.messenger.utils.ui.tabs.TabsVisibilityAnimator;
@@ -630,6 +631,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private boolean openAccountSelectorInternal(View button, View touchRelayView, boolean addAccountAtBottom) {
+        if (StreamerController.hidesOtherAccounts()) return false;
         final boolean shown = AccountsUiHelper.menu(this, button)
                 .fromBottom(addAccountAtBottom)
                 .touchRelay(touchRelayView)
@@ -1197,6 +1199,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
+        if ((id == NotificationCenter.mainUserInfoChanged || id == NotificationCenter.wgStealthModeChanged)
+                && accountSwitchHint != null && StreamerController.hidesOtherAccounts()) {
+            accountSwitchHint.hide();
+        }
         if (id == NotificationCenter.notificationsCountUpdated || id == NotificationCenter.updateInterfaces || id == NotificationCenter.dialogsNeedReload) {
             checkUnreadCount(fragmentView != null && fragmentView.isAttachedToWindow());
         } else if (id == NotificationCenter.appUpdateLoading) {
@@ -1485,13 +1491,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private boolean accountSwitchHintShown;
 
     private void showAccountChangeHint() {
-        if (accountSwitchHintShown) return;
+        if (accountSwitchHintShown || StreamerController.hidesOtherAccounts()) return;
         if (isDrawerAccountPreview()) return;
         if (!isBottomTabsEnabled()) return;
 
         if (accountSwitchHint == null && HintsController.Hint.AccountSwitchHint.show()) {
             AndroidUtilities.runOnUIThread(() -> {
-                if (getContext() == null || tabs == null) return;
+                if (getContext() == null || tabs == null || StreamerController.hidesOtherAccounts()) return;
 
                 final View v = tabs[INDEX_PROFILE];
                 final float translate = (contentView.getWidth() - ((tabsView.getX() + v.getX()) + v.getWidth()) + v.getWidth() / 2f) / AndroidUtilities.density;

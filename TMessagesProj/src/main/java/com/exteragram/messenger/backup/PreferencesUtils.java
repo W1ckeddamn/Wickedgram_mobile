@@ -332,6 +332,7 @@ public class PreferencesUtils {
             case "sectionRadius" -> f >= 0 && f <= ExteraConfig.SECTION_RADIUS_MAX_DP;
             case "stickerSize" -> f >= 4 && f <= 20f;
             case "predictiveBackIntensity" -> f >= 0 && f <= 5f;
+            case "tabletLeftFraction" -> BackupOptionPolicy.acceptsTabletFraction(f);
             case "flashWarmth", "flashIntensity" -> f >= 0 && f <= 1;
             default -> false;
         };
@@ -354,7 +355,7 @@ public class PreferencesUtils {
             case "mediaColumnsCount" -> n >= 2 && n <= 9;
             case "bubbleRadius" -> n >= 0 && n <= 17;
             case "fons_size" -> n >= 12 && n <= 30;
-            default -> false;
+            default -> BackupOptionPolicy.acceptsInteger(key, n);
         };
     }
 
