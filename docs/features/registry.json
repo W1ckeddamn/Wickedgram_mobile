@@ -7080,46 +7080,29 @@
       "id": "NET04",
       "title": "Скорость upload/download и диагностические счётчики",
       "area": "Сеть и диагностика",
-      "parity": "partial",
-      "parity_note": "Экран «Тест сети» показывает три времени ответа и скорость по трафику приложения; счётчиков по типам нет.",
+      "parity": "not_found",
+      "parity_note": "Не найден равноценный старый экран диагностики",
       "target_revision": "b21874636ab80dbb45ba6c39ee4bea38279a384f",
-      "readiness": "in_progress",
-      "target_evidence": [
-        {
-          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/NetworkDiagnosticsActivity.kt",
-          "symbol": "runTest",
-          "summary": "Экран замера"
-        },
-        {
-          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/network/NetworkDiagnosticsPolicy.java",
-          "symbol": "bytesPerSecond",
-          "summary": "Расчёт скорости"
-        }
-      ],
+      "readiness": "unverified",
+      "target_evidence": [],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Не проверено на устройстве."
+      "notes": "Экран «Тест сети» убран по решению пользователя; перенос не выполнялся."
     },
     {
       "id": "NET05",
       "title": "Ping DC и сетевой экран",
       "area": "Сеть и диагностика",
-      "parity": "partial",
-      "parity_note": "Замер идёт до ближайшего DC через help.getNearestDc, а не отдельный ping каждого DC.",
+      "parity": "not_found",
+      "parity_note": "Не найден равноценный инструмент",
       "target_revision": "b21874636ab80dbb45ba6c39ee4bea38279a384f",
-      "readiness": "in_progress",
-      "target_evidence": [
-        {
-          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/NetworkDiagnosticsActivity.kt",
-          "symbol": "measure",
-          "summary": "Три запроса"
-        }
-      ],
+      "readiness": "unverified",
+      "target_evidence": [],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Не проверено на устройстве."
+      "notes": "Экран «Тест сети» убран по решению пользователя; перенос не выполнялся."
     },
     {
       "id": "NET06",
@@ -7167,26 +7150,15 @@
       "id": "NET09",
       "title": "Запуск сетевого теста и применение рекомендуемого режима boost",
       "area": "Сеть и диагностика",
-      "parity": "partial",
-      "parity_note": "Тест рекомендует режим Download/Upload boost и применяет его только по нажатию; скорость берётся из трафика приложения, а не из отдельного benchmark.",
+      "parity": "not_found",
+      "parity_note": "Не найден равноценный помощник; старую методику измерения не считать объективным benchmark без проверки",
       "target_revision": "b21874636ab80dbb45ba6c39ee4bea38279a384f",
-      "readiness": "in_progress",
-      "target_evidence": [
-        {
-          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/network/NetworkDiagnosticsPolicy.java",
-          "symbol": "recommend",
-          "summary": "Правила рекомендации"
-        },
-        {
-          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/NetworkDiagnosticsActivity.kt",
-          "symbol": "applyRecommendation",
-          "summary": "Применение"
-        }
-      ],
+      "readiness": "unverified",
+      "target_evidence": [],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Не проверено на устройстве."
+      "notes": "Экран «Тест сети» убран по решению пользователя; перенос не выполнялся."
     },
     {
       "id": "SYS01",

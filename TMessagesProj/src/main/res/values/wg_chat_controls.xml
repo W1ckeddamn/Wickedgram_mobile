@@ -7,20 +7,4 @@
     <string name="WgClearDraftActionInfo">Hold Send to clear the text after confirmation.</string>
     <string name="WgClearCurrentDraft">Clear draft</string>
     <string name="WgClearCurrentDraftAsk">Remove all text from the message field in this chat?</string>
-    <string name="WgNetworkDiagnostics">Network test</string>
-    <string name="WgNetworkRun">Run test</string>
-    <string name="WgNetworkRunning">Testing…</string>
-    <string name="WgNetworkRunInfo">Three requests to Telegram servers; speed comes from the traffic the app moves meanwhile</string>
-    <string name="WgNetworkResult">Result</string>
-    <string name="WgNetworkPingN">Response %1$d</string>
-    <string name="WgNetworkDownload">Received</string>
-    <string name="WgNetworkUpload">Sent</string>
-    <string name="WgNetworkRateInfo">Speed is measured from your own traffic during the test, not the maximum capacity of the connection</string>
-    <string name="WgNetworkRecommendation">Recommended mode</string>
-    <string name="WgNetworkOn">On</string>
-    <string name="WgNetworkOff">Off</string>
-    <string name="WgNetworkApply">Apply recommendation</string>
-    <string name="WgNetworkApplyInfo">Changes Download and Upload speed boost. You can revert them in the same settings</string>
-    <string name="WgNetworkApplied">Speed boost updated</string>
-    <string name="WgNetworkFailed">The test failed. Check the connection and try again</string>
 </resources>

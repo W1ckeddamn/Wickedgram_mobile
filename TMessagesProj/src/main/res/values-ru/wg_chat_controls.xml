@@ -7,20 +7,4 @@
     <string name="WgClearDraftActionInfo">Удерживайте кнопку отправки, чтобы очистить текст после подтверждения.</string>
     <string name="WgClearCurrentDraft">Очистить черновик</string>
     <string name="WgClearCurrentDraftAsk">Удалить весь текст из поля ввода в этом чате?</string>
-    <string name="WgNetworkDiagnostics">Тест сети</string>
-    <string name="WgNetworkRun">Запустить тест</string>
-    <string name="WgNetworkRunning">Проверяем…</string>
-    <string name="WgNetworkRunInfo">Три запроса к серверам Telegram; скорость считается по трафику приложения за это время</string>
-    <string name="WgNetworkResult">Результат</string>
-    <string name="WgNetworkPingN">Ответ %1$d</string>
-    <string name="WgNetworkDownload">Получено</string>
-    <string name="WgNetworkUpload">Отправлено</string>
-    <string name="WgNetworkRateInfo">Скорость считается по вашему трафику во время теста, это не максимум канала</string>
-    <string name="WgNetworkRecommendation">Рекомендуемый режим</string>
-    <string name="WgNetworkOn">Вкл</string>
-    <string name="WgNetworkOff">Выкл</string>
-    <string name="WgNetworkApply">Применить рекомендацию</string>
-    <string name="WgNetworkApplyInfo">Меняет ускорение загрузки и отправки. Вернуть можно в тех же настройках</string>
-    <string name="WgNetworkApplied">Ускорение обновлено</string>
-    <string name="WgNetworkFailed">Тест не удался. Проверьте соединение и повторите</string>
 </resources>

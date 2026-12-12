@@ -83,7 +83,6 @@ jobs:
           bash Tools/test-gallery-round.sh
           bash Tools/test-backup-options.sh
           bash Tools/test-export-scope.sh
-          bash Tools/test-network-diagnostics.sh
       - name: Chat tools tests
         run: bash Tools/test-chat-tools.sh
       - name: Batch 2 media and diagnostics tests
