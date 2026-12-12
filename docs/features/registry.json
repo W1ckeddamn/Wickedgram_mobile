@@ -97,15 +97,23 @@
       "id": "UI07",
       "title": "Скрыть статус в верхней панели",
       "area": "Интерфейс и навигация",
-      "parity": "present",
-      "parity_note": "Есть: `hideActionBarStatus`",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
+      "parity": "not_found",
+      "parity_note": "В exteraGram hideActionBarStatus управляет значком Premium. В 100gram одноимённый ключ скрывал подзаголовок в ChatAvatarContainer.updateSubtitle. В Wickedgram отдельной такой настройки не найдено.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
       "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java",
+          "symbol": "getHideActionBarStatus",
+          "summary": "В exteraGram hideActionBarStatus управляет значком Premium. В 100gram одноимённый ключ скрывал подзаголовок в ChatAvatarContainer.updateSubtitle. В Wickedgram отдельной такой настройки не найдено."
+        }
+      ],
+      "acceptance": [
+        "Скрыть статус собеседника независимо от значка Premium. Сохранить служебные подсказки и восстановить подзаголовок после отключения."
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Статическая сверка. Ручные проверки отложены."
     },
     {
       "id": "UI08",
@@ -1380,15 +1388,23 @@
       "id": "MSG11",
       "title": "Подтверждать очистку поля ввода",
       "area": "Действия с сообщениями",
-      "parity": "partial",
-      "parity_note": "Частично: clear button есть, подтверждение сверить",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
+      "parity": "not_found",
+      "parity_note": "showClearButton относится к очистке локального файла. Подтверждение очистки длинного или многострочного черновика в поле ввода не найдено.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
       "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "getShowClearButton",
+          "summary": "showClearButton относится к очистке локального файла. Подтверждение очистки длинного или многострочного черновика в поле ввода не найдено."
+        }
+      ],
+      "acceptance": [
+        "При отмене очистки сохранить текст и форматирование. При подтверждении очистить только текущий черновик."
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Статическая сверка. Ручные проверки отложены."
     },
     {
       "id": "MSG12",
@@ -2892,6 +2908,13 @@
           "result": "pass",
           "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
           "detail": "Tools/test-pin-entry.sh"
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "GitHub Actions 48946924757 · Full, Lite, Stealth arm64. Без запуска на устройстве.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/48946924757"
         }
       ],
       "related_ids": [],
@@ -2938,6 +2961,13 @@
           "result": "pass",
           "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
           "detail": "Tools/test-pin-entry.sh"
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "GitHub Actions 48946924757 · Full, Lite, Stealth arm64. Без запуска на устройстве.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/48946924757"
         }
       ],
       "related_ids": [],
@@ -3307,6 +3337,13 @@
           "result": "pass",
           "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
           "detail": "Tools/test-streamer.sh"
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "GitHub Actions 48946924757 · Full, Lite, Stealth arm64. Без запуска на устройстве.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/48946924757"
         }
       ],
       "related_ids": [],
@@ -6306,7 +6343,15 @@
       "acceptance": [
         "Проверить копирование, смену трека или аккаунта при открытом меню и запрет пересылки."
       ],
-      "checks": [],
+      "checks": [
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "GitHub Actions 48946924757 · Full, Lite, Stealth arm64. Без запуска на устройстве.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/48946924757"
+        }
+      ],
       "related_ids": [],
       "notes": "Реализовано в MusicPlayerSheet. Перевод и транслитерация не добавляются в буфер. Ручные проверки отложены."
     },
@@ -7203,15 +7248,23 @@
       "id": "SYS10",
       "title": "Mute/unmute из уведомления активного VoIP-звонка",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "needs_review",
-      "parity_note": "Сверить штатное уведомление новой базы; старое действие явно добавлено",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
+      "parity": "not_found",
+      "parity_note": "В постоянном уведомлении предусмотрено завершение звонка. Отдельное действие переключения микрофона не найдено.",
+      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
       "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java",
+          "symbol": "R.string.VoipEndCall",
+          "summary": "В постоянном уведомлении предусмотрено завершение звонка. Отдельное действие переключения микрофона не найдено."
+        }
+      ],
+      "acceptance": [
+        "Проверить отражение состояния микрофона в уведомлении и на экране звонка. Устаревшее уведомление не должно влиять на новый звонок."
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Статическая сверка. Ручные проверки отложены."
     },
     {
       "id": "SYS11",
@@ -7542,6 +7595,13 @@
           "result": "pass",
           "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
           "detail": "Tools/test-backup-options.sh"
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "GitHub Actions 48946924757 · Full, Lite, Stealth arm64. Без запуска на устройстве.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/48946924757"
         }
       ],
       "related_ids": [],
@@ -7668,6 +7728,13 @@
           "result": "pass",
           "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
           "detail": "Tools/test-export-scope.sh"
+        },
+        {
+          "kind": "build",
+          "result": "pass",
+          "revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
+          "detail": "GitHub Actions 48946924757 · Full, Lite, Stealth arm64. Без запуска на устройстве.",
+          "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/48946924757"
         }
       ],
       "related_ids": [],
