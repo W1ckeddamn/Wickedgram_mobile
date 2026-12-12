@@ -10793,7 +10793,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 break;
             }
         }
-        downloadsItemVisible = getDownloadController().hasUnviewedDownloads() || showDownloads;
+        boolean hasDownloads = getDownloadController().hasUnviewedDownloads() || showDownloads;
+        boolean pinnedIdle = !hasDownloads && ExteraConfig.getPinDownloads();
+        downloadsItemVisible = hasDownloads || pinnedIdle;
+        if (downloadsItem != null && downloadProgressIcon != null) {
+            downloadProgressIcon.setVisibility(pinnedIdle ? View.GONE : View.VISIBLE);
+            downloadsItem.setIcon(pinnedIdle ? R.drawable.msg_download : 0);
+        }
         checkUi_itemDownloadsVisibility();
 
         final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);

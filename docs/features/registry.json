@@ -228,15 +228,26 @@
       "id": "UI15",
       "title": "Закрепить загрузки в интерфейсе",
       "area": "Интерфейс и навигация",
-      "parity": "needs_review",
-      "parity_note": "Сверить; отдельный аналог `pinnedDownloads` не найден",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Кнопка «Загрузки» остаётся в списке чатов, даже когда ничего не качается.",
+      "target_revision": "b21874636ab80dbb45ba6c39ee4bea38279a384f",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+          "symbol": "downloadsItemVisible",
+          "summary": "Режим закрепления кнопки"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "pinDownloads",
+          "summary": "Настройка"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "UI16",
@@ -1388,15 +1399,15 @@
       "id": "MSG11",
       "title": "Подтверждать очистку поля ввода",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "showClearButton относится к очистке локального файла. Подтверждение очистки длинного или многострочного черновика в поле ввода не найдено.",
-      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
-      "readiness": "unverified",
+      "parity": "present",
+      "parity_note": "Удержание кнопки отправки предлагает «Очистить черновик» с подтверждением; применяется только если текст не изменился.",
+      "target_revision": "b21874636ab80dbb45ba6c39ee4bea38279a384f",
+      "readiness": "in_progress",
       "target_evidence": [
         {
-          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
-          "symbol": "getShowClearButton",
-          "summary": "showClearButton относится к очистке локального файла. Подтверждение очистки длинного или многострочного черновика в поле ввода не найдено."
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java",
+          "symbol": "confirmClearCurrentDraft",
+          "summary": "Диалог подтверждения"
         }
       ],
       "acceptance": [
@@ -1404,7 +1415,7 @@
       ],
       "checks": [],
       "related_ids": [],
-      "notes": "Статическая сверка. Ручные проверки отложены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "MSG12",
@@ -7069,29 +7080,46 @@
       "id": "NET04",
       "title": "Скорость upload/download и диагностические счётчики",
       "area": "Сеть и диагностика",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный старый экран диагностики",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "partial",
+      "parity_note": "Экран «Тест сети» показывает три времени ответа и скорость по трафику приложения; счётчиков по типам нет.",
+      "target_revision": "b21874636ab80dbb45ba6c39ee4bea38279a384f",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/NetworkDiagnosticsActivity.kt",
+          "symbol": "runTest",
+          "summary": "Экран замера"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/network/NetworkDiagnosticsPolicy.java",
+          "symbol": "bytesPerSecond",
+          "summary": "Расчёт скорости"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "NET05",
       "title": "Ping DC и сетевой экран",
       "area": "Сеть и диагностика",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный инструмент",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "partial",
+      "parity_note": "Замер идёт до ближайшего DC через help.getNearestDc, а не отдельный ping каждого DC.",
+      "target_revision": "b21874636ab80dbb45ba6c39ee4bea38279a384f",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/NetworkDiagnosticsActivity.kt",
+          "symbol": "measure",
+          "summary": "Три запроса"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "NET06",
@@ -7139,15 +7167,26 @@
       "id": "NET09",
       "title": "Запуск сетевого теста и применение рекомендуемого режима boost",
       "area": "Сеть и диагностика",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный помощник; старую методику измерения не считать объективным benchmark без проверки",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "partial",
+      "parity_note": "Тест рекомендует режим Download/Upload boost и применяет его только по нажатию; скорость берётся из трафика приложения, а не из отдельного benchmark.",
+      "target_revision": "b21874636ab80dbb45ba6c39ee4bea38279a384f",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/network/NetworkDiagnosticsPolicy.java",
+          "symbol": "recommend",
+          "summary": "Правила рекомендации"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/NetworkDiagnosticsActivity.kt",
+          "symbol": "applyRecommendation",
+          "summary": "Применение"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "SYS01",
@@ -7264,7 +7303,7 @@
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены. Есть только слой данных LocalBadgeFile/LocalBadgeRegistry (разбор, URL, синхронизация, права владельца и админов); экрана и подключения к показу значков нет."
     },
     {
       "id": "SYS08",
@@ -7328,15 +7367,15 @@
       "id": "SYS10",
       "title": "Mute/unmute из уведомления активного VoIP-звонка",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "not_found",
-      "parity_note": "В постоянном уведомлении предусмотрено завершение звонка. Отдельное действие переключения микрофона не найдено.",
-      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
-      "readiness": "unverified",
+      "parity": "present",
+      "parity_note": "В уведомлении активного звонка есть действие «Выключить/Включить микрофон»; команда привязана к состоянию звонка и одноразовому коду, и работает только в разблокированном Stealth.",
+      "target_revision": "b21874636ab80dbb45ba6c39ee4bea38279a384f",
+      "readiness": "in_progress",
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java",
-          "symbol": "R.string.VoipEndCall",
-          "summary": "В постоянном уведомлении предусмотрено завершение звонка. Отдельное действие переключения микрофона не найдено."
+          "symbol": "updateOngoingCallActions",
+          "summary": "Действие в уведомлении"
         }
       ],
       "acceptance": [
@@ -7344,7 +7383,7 @@
       ],
       "checks": [],
       "related_ids": [],
-      "notes": "Статическая сверка. Ручные проверки отложены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "SYS11",
@@ -7452,7 +7491,7 @@
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены. Есть только слой данных LocalBadgeFile/LocalBadgeRegistry (разбор, URL, синхронизация, права владельца и админов); экрана и подключения к показу значков нет."
     },
     {
       "id": "SYS16",
@@ -7466,7 +7505,7 @@
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены. Есть только слой данных LocalBadgeFile/LocalBadgeRegistry (разбор, URL, синхронизация, права владельца и админов); экрана и подключения к показу значков нет."
     },
     {
       "id": "SYS17",

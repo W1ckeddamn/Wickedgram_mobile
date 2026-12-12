@@ -1214,6 +1214,22 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
 
     private boolean showingSavedMessagesHint;
 
+    private boolean subtitleHiddenByPreference;
+
+    private void syncSubtitleVisibility(boolean connecting) {
+        boolean hide = !connecting && parentFragment != null && !parentFragment.isThreadChat()
+                && parentFragment.getChatMode() == ChatActivity.MODE_DEFAULT && !parentFragment.isFeedSearch()
+                && !UserObject.isUserSelf(parentFragment.getCurrentUser())
+                && com.exteragram.messenger.ExteraConfig.getHideChatSubtitle();
+        if (hide && getSubtitleTextView().getVisibility() == VISIBLE) {
+            subtitleHiddenByPreference = true;
+            hideSubtitle();
+        } else if (!hide && subtitleHiddenByPreference) {
+            subtitleHiddenByPreference = false;
+            getSubtitleTextView().setVisibility(VISIBLE);
+        }
+    }
+
     public void updateSubtitle(boolean animated) {
         if (parentFragment == null) {
             return;
@@ -1227,6 +1243,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         }
         TLRPC.User user = parentFragment.getCurrentUser();
         TLRPC.Chat chat = parentFragment.getCurrentChat();
+        syncSubtitleVisibility(lastSubtitle != null);
         boolean showSavedMessagesHint = (
             UserObject.isUserSelf(user) &&
             parentFragment.getChatMode() == ChatActivity.MODE_DEFAULT &&
@@ -1738,6 +1755,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         } else if (currentConnectionState == ConnectionsManager.ConnectionStateConnectingToProxy) {
             title = getString(R.string.ConnectingToProxy);
         }
+        syncSubtitleVisibility(title != null);
         if (title == null) {
             if (lastSubtitle != null) {
                 if (subtitleTextView != null) {

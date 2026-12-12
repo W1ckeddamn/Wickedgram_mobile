@@ -128,7 +128,8 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         OPEN_STREAMER,
         OPEN_LOCKS,
         OPEN_SIMULATOR,
-        OPEN_DEVICE;
+        OPEN_DEVICE,
+        NETWORK_DIAGNOSTICS;
 
         val id: Int = ordinal + 1
     }
@@ -227,6 +228,7 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
             downloadSpeedBoost
         ) { downloadSpeedBoost = it }.setLinkAlias("downloadSpeedBoost", this))
         items.add(uCheck(GeneralItem.UPLOAD_SPEED_BOOST, getString(R.string.UploadSpeedBoost), uploadSpeedBoost, linkAlias = "uploadSpeedBoost"))
+        items.add(uButton(GeneralItem.NETWORK_DIAGNOSTICS, getString(R.string.WgNetworkDiagnostics), linkAlias = "networkDiagnostics"))
         items.add(UItem.asShadow(getString(R.string.SpeedBoostInfo)))
 
         items.add(UItem.asHeader(getString(R.string.StorageSettings)))
@@ -443,6 +445,7 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
             GeneralItem.FIX_SOCIAL_LINKS -> toggleBooleanSettingAndRefresh(item) { fixSocialLinks = it }
             GeneralItem.FILTER_ZALGO -> toggleBooleanSettingAndRefresh(item) { filterZalgo = it }
             GeneralItem.UPLOAD_SPEED_BOOST -> toggleBooleanSettingAndRefresh(item) { uploadSpeedBoost = it }
+            GeneralItem.NETWORK_DIAGNOSTICS -> presentFragment(NetworkDiagnosticsActivity())
             GeneralItem.CUSTOM_SAVE_PATH -> showCustomSavePathDialog()
             GeneralItem.LOCK_ARCHIVE -> toggleChatLock(item, lockArchive) { lockArchive = it }
             GeneralItem.LOCK_SECRET -> toggleChatLock(item, lockSecret) { lockSecret = it }

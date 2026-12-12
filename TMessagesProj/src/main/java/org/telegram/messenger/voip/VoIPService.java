@@ -260,7 +260,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	private boolean isBtHeadsetConnected;
 	private volatile boolean isCallEnded;
 
-	private Runnable updateNotificationRunnable;
+	private Notification.Builder ongoingCallBuilder;
+	private Notification.Action leaveCallAction;
+	private long micActionNonce;
 
 	private Runnable onDestroyRunnable;
 
@@ -581,13 +583,6 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			}
 			if (send) {
 				editCallMember(UserConfig.getInstance(currentAccount).getCurrentUser(), mute, null, null, null, null);
-				Utilities.globalQueue.postRunnable(updateNotificationRunnable = () -> {
-					if (updateNotificationRunnable == null) {
-						return;
-					}
-					updateNotificationRunnable = null;
-					showNotification(getTitle(), getRoundAvatarBitmap(this, currentAccount, chat));
-				});
 			}
 		}
 		unmutedByHold = !micMute && hold;
@@ -596,6 +591,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		} else if (tgVoip[CAPTURE_DEVICE_CAMERA] != null) {
 			tgVoip[CAPTURE_DEVICE_CAMERA].setMuteMicrophone(mute);
 		}
+		refreshMicNotification();
 		for (StateListener l : stateListeners) {
 			l.onAudioSettingsChanged();
 		}
@@ -1744,8 +1740,11 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 					switchingStream = true;
 					createGroupInstance(CAPTURE_DEVICE_CAMERA, false, true);
 				}
-				if (participant.muted) {
+				if (participant.muted && !micMute) {
 					setMicMute(true, false, false);
+				} else if (micMute) {
+					// The host may have granted or revoked permission to speak.
+					refreshMicNotification();
 				}
 			}
 		}
@@ -4139,6 +4138,58 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		}
 	}
 
+	private boolean canUseMicAction() {
+		if (sharedInstance != this || isCallEnded || currentState != STATE_ESTABLISHED
+				|| !com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
+			return false;
+		}
+		if (groupCall == null) {
+			if (getCallID() == 0) return false;
+		} else {
+			if (getGroupCallID() == 0 || groupCall.call.rtmp_stream || currentGroupModeStreaming) return false;
+			if (micMute) {
+				TLRPC.GroupCallParticipant self = groupCall.participants.get(getSelfId());
+				if (self == null || self.left || mutedByAdmin()) return false;
+			}
+		}
+		return !micMute || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+	}
+
+	private void updateOngoingCallActions() {
+		ongoingCallBuilder.setActions(leaveCallAction);
+		if (groupCall != null || isConference()) {
+			ongoingCallBuilder.setSmallIcon(micMute ? R.drawable.voicechat_muted : R.drawable.voicechat_active);
+		}
+		micActionNonce = 0;
+		if (!canUseMicAction()) return;
+
+		// Bind the displayed command to this call and this particular state. Replaying a
+		// stale "Mute" after an in-app change must never turn the microphone back on.
+		micActionNonce = Utilities.random.nextLong();
+		Intent action = new Intent(this, VoIPActionsReceiver.class)
+				.setAction(getPackageName() + ".SET_CALL_MIC")
+				.putExtra("nonce", micActionNonce)
+				.putExtra("account", currentAccount)
+				.putExtra("call", groupCall == null ? getCallID() : getGroupCallID())
+				.putExtra("mute", !micMute);
+		ongoingCallBuilder.addAction(micMute ? R.drawable.voicechat_active : R.drawable.voicechat_muted,
+				LocaleController.getString(micMute ? R.string.VoipUnmute : R.string.VoipMute),
+				PendingIntent.getBroadcast(this, 0, action, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_CANCEL_CURRENT));
+	}
+
+	private void refreshMicNotification() {
+		if (sharedInstance != this || isCallEnded || !foregroundStarted || foregroundId != ID_ONGOING_CALL_NOTIFICATION
+				|| ongoingCallBuilder == null || currentState != STATE_ESTABLISHED && currentState != STATE_RECONNECTING) return;
+		try {
+			updateOngoingCallActions();
+			// Keep the foreground service and its microphone permission alive across updates.
+			foregroundNotification = ongoingCallBuilder.setOnlyAlertOnce(true).build();
+			((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(foregroundId, foregroundNotification);
+		} catch (RuntimeException error) {
+			FileLog.e(error);
+		}
+	}
+
 	private void showNotification(String name, Bitmap photo) {
 		Intent intent = new Intent(this, LaunchActivity.class).setAction(groupCall != null ? "voip_chat" : "voip");
 		if (groupCall != null) {
@@ -4160,13 +4211,14 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		}
         Intent endIntent = new Intent(this, VoIPActionsReceiver.class);
         endIntent.setAction(getPackageName() + ".END_CALL");
-        if (isConference()) {
-            builder.addAction(R.drawable.ic_call_end_white_24dp, LocaleController.getString(R.string.VoipConferenceLeave), PendingIntent.getBroadcast(this, 0, endIntent, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        } else if (groupCall != null) {
-            builder.addAction(R.drawable.ic_call_end_white_24dp, ChatObject.isChannelOrGiga(chat) ? LocaleController.getString(R.string.VoipChannelLeaveAlertTitle) : LocaleController.getString(R.string.VoipGroupLeaveAlertTitle), PendingIntent.getBroadcast(this, 0, endIntent, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        } else {
-            builder.addAction(R.drawable.ic_call_end_white_24dp, LocaleController.getString(R.string.VoipEndCall), PendingIntent.getBroadcast(this, 0, endIntent, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        }
+		int endLabel = isConference() ? R.string.VoipConferenceLeave
+				: groupCall == null ? R.string.VoipEndCall
+				: ChatObject.isChannelOrGiga(chat) ? R.string.VoipChannelLeaveAlertTitle : R.string.VoipGroupLeaveAlertTitle;
+		leaveCallAction = new Notification.Action.Builder(R.drawable.ic_call_end_white_24dp,
+				LocaleController.getString(endLabel), PendingIntent.getBroadcast(this, 0, endIntent,
+				PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build();
+		ongoingCallBuilder = builder;
+		updateOngoingCallActions();
         builder.setPriority(Notification.PRIORITY_MAX);
         builder.setShowWhen(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -4294,6 +4346,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 				MessagesController.getInstance(currentAccount).ignoreSetOnline = false;
 			}
 			NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.appDidLogout);
+			NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.wgStealthModeChanged);
 		}
 		// fix official memory leak
 
@@ -4312,10 +4365,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		if (proximityWakelock != null && proximityWakelock.isHeld()) {
 			proximityWakelock.release();
 		}
-		if (updateNotificationRunnable != null) {
-			Utilities.globalQueue.cancelRunnable(updateNotificationRunnable);
-			updateNotificationRunnable = null;
-		}
+		ongoingCallBuilder = null;
+		leaveCallAction = null;
+		micActionNonce = 0;
 		if (switchingStreamTimeoutRunnable != null) {
 			AndroidUtilities.cancelRunOnUIThread(switchingStreamTimeoutRunnable);
 			switchingStreamTimeoutRunnable = null;
@@ -4788,6 +4840,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	private void initializeAccountRelatedThings() {
 		updateServerConfig();
 		NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.appDidLogout);
+		NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.wgStealthModeChanged);
 		ConnectionsManager.getInstance(currentAccount).setAppPaused(false, false);
 	}
 
@@ -4965,9 +5018,14 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		if (BuildVars.LOGS_ENABLED) {
 			FileLog.d("== Call " + getCallID() + " state changed to " + state + " ==");
 		}
+		boolean wasConnected = currentState == STATE_ESTABLISHED;
 		currentState = state;
 		if (currentState == STATE_ESTABLISHED) {
 			destroyConverting();
+		}
+		if (wasConnected != (state == STATE_ESTABLISHED)
+				&& (state == STATE_ESTABLISHED || state == STATE_RECONNECTING)) {
+			refreshMicNotification();
 		}
 		if (USE_CONNECTION_SERVICE && state == STATE_ESTABLISHED /*&& !wasEstablished*/ && systemCallConnection != null) {
 			systemCallConnection.setActive();
@@ -5784,7 +5842,15 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	}
 
 	public void handleNotificationAction(Intent intent) {
-		if ((getPackageName() + ".END_CALL").equals(intent.getAction())) {
+		if ((getPackageName() + ".SET_CALL_MIC").equals(intent.getAction())) {
+			boolean mute = intent.getBooleanExtra("mute", micMute);
+			if (micActionNonce != 0 && intent.getLongExtra("nonce", 0) == micActionNonce
+					&& intent.getIntExtra("account", -1) == currentAccount
+					&& intent.getLongExtra("call", 0) == (groupCall == null ? getCallID() : getGroupCallID())
+					&& mute != micMute && !micSwitching && canUseMicAction()) {
+				setMicMute(mute, false, true);
+			}
+		} else if ((getPackageName() + ".END_CALL").equals(intent.getAction())) {
 			stopForeground(true);
 			hangUp();
 		} else if ((getPackageName() + ".DECLINE_CALL").equals(intent.getAction())) {
@@ -5844,6 +5910,8 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	public void didReceivedNotification(int id, int account, Object... args) {
 		if (id == NotificationCenter.appDidLogout) {
 			callEnded();
+		} else if (id == NotificationCenter.wgStealthModeChanged) {
+			refreshMicNotification();
 		}
 	}
 

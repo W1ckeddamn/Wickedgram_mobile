@@ -177,6 +177,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         AUTOPLAY_VOICE,
         AUTOPLAY_ROUND,
         AUTOPLAY_MUSIC,
+        HIDE_CHAT_SUBTITLE,
+        CLEAR_DRAFT_ACTION,
         WEEKDAY_IN_DATE,
         HIDE_SIMILAR_CHANNELS,
         SHOW_JOIN_DATE,
@@ -476,6 +478,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.SHOW_RESULTS_BEFORE_VOTING, getString(R.string.ShowPollResultsBeforeVoting), showResultsBeforeVoting, getString(R.string.ShowPollResultsBeforeVotingHint), linkAlias = "showResultsBeforeVoting"))
         messageMenu.fill(items)
         items.add(uCheck(ChatsItem.GROUP_MESSAGE_MENU, getString(R.string.GroupMessageMenu), groupMessageMenu, linkAlias = "groupMessageMenu"))
+        items.add(uCheck(ChatsItem.HIDE_CHAT_SUBTITLE, getString(R.string.WgHideChatSubtitle), hideChatSubtitle, getString(R.string.WgHideChatSubtitleInfo), linkAlias = "hideChatSubtitle"))
+        items.add(uCheck(ChatsItem.CLEAR_DRAFT_ACTION, getString(R.string.WgClearDraftAction), clearDraftAction, getString(R.string.WgClearDraftActionInfo), linkAlias = "clearDraftAction"))
         items.add(uCheck(ChatsItem.WEEKDAY_IN_DATE, getString(R.string.WgWeekdayInDate), showWeekdayInDate, getString(R.string.WgWeekdayInDateInfo), linkAlias = "showWeekdayInDate"))
         items.add(uCheck(ChatsItem.SELECTION_NO_LIMIT, getString(R.string.WgSelectionNoLimit), selectionNoLimit, getString(R.string.WgSelectionNoLimitInfo), linkAlias = "selectionNoLimit"))
         items.add(uCheck(ChatsItem.BIG_REACTIONS, getString(R.string.WgBigReactions), bigReactions, getString(R.string.WgBigReactionsInfo), linkAlias = "bigReactions"))
@@ -631,6 +635,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.CAMERA_MIRROR_MODE, ChatsItem.START_WITH_WIDE_ANGLE_CAMERA, ChatsItem.CAMERA_PERFORMANCE_MODE -> cameraSettings.onClick(item)
             ChatsItem.MEDIA_GLOW -> showListDialog(item, glowOptions, getString(R.string.WgMediaGlow), mediaGlow.coerceIn(0, 3)) { mediaGlow = it }
             ChatsItem.CAMERA_ROUND_DISABLE_BLUR -> toggleBooleanSettingAndRefresh(item) { cameraRoundDisableBlur = it }
+            ChatsItem.HIDE_CHAT_SUBTITLE -> toggleBooleanSettingAndRefresh(item) { hideChatSubtitle = it }
+            ChatsItem.CLEAR_DRAFT_ACTION -> toggleBooleanSettingAndRefresh(item) { clearDraftAction = it }
             ChatsItem.WEEKDAY_IN_DATE -> toggleBooleanSettingAndRefresh(item) { showWeekdayInDate = it }
             ChatsItem.HIDE_SIMILAR_CHANNELS -> toggleBooleanSettingAndRefresh(item) { hideSimilarChannels = it }
             ChatsItem.SHOW_JOIN_DATE -> toggleBooleanSettingAndRefresh(item) { showJoinDate = it }

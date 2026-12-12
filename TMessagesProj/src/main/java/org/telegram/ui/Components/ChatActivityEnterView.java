@@ -4965,6 +4965,34 @@ public class ChatActivityEnterView extends FrameLayout implements
         return false;
     }
 
+    private boolean canClearCurrentDraft() {
+        return parentFragment != null && !isStories && !richDraftActive && editingMessageObject == null
+                && audioToSendMessageObject == null && videoToSendMessageObject == null
+                && messageEditText != null && !TextUtils.isEmpty(messageEditText.getText());
+    }
+
+    private void confirmClearCurrentDraft() {
+        if (!canClearCurrentDraft()) return;
+        final int account = currentAccount;
+        final long dialog = dialog_id;
+        final int thread = parentFragment.getThreadId();
+        final String draft = messageEditText.getText().toString();
+        if (messageSendPreview != null) messageSendPreview.dismiss(false);
+        new AlertDialog.Builder(getContext(), resourcesProvider)
+                .setTitle(getString(R.string.WgClearCurrentDraft))
+                .setMessage(getString(R.string.WgClearCurrentDraftAsk))
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .setPositiveButton(getString(R.string.Clear), (dialogInterface, which) -> {
+                    if (isAttachedToWindow() && canClearCurrentDraft() && currentAccount == account
+                            && dialog_id == dialog && parentFragment.getThreadId() == thread
+                            && TextUtils.equals(messageEditText.getText(), draft)) {
+                        setFieldText("", false);
+                    }
+                })
+                .makeRed(AlertDialog.BUTTON_POSITIVE)
+                .show();
+    }
+
     private boolean onSendLongClick(View view) {
         if (isInScheduleMode() || parentFragment != null && parentFragment.getChatMode() == ChatActivity.MODE_QUICK_REPLIES || animatorEphemeralMessageVisibility.getValue()) {
             return false;
@@ -5598,6 +5626,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                     AndroidUtilities.runOnUIThread(dismissSendPreview, 500);
                 }
             });
+        }
+        if (ExteraConfig.getClearDraftAction() && canClearCurrentDraft()) {
+            options.add(R.drawable.menu_delete_old, getString(R.string.WgClearCurrentDraft), this::confirmClearCurrentDraft);
         }
         options.setupSelectors();
         if (sendWhenOnlineButton != null) {
