@@ -4981,7 +4981,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (!canClearCurrentDraft()) return;
         final int account = currentAccount;
         final long dialog = dialog_id;
-        final int thread = parentFragment.getThreadId();
+        final long thread = parentFragment.getThreadId();
         final String draft = messageEditText.getText().toString();
         if (messageSendPreview != null) messageSendPreview.dismiss(false);
         new AlertDialog.Builder(getContext(), resourcesProvider)
