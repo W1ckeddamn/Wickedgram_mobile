@@ -729,10 +729,6 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
             public void afterTextChanged(Editable s) {
                 if (SharedConfig.passcodeType == SharedConfig.PASSCODE_TYPE_PIN) {
                     String val = passwordEditText.getText().toString();
-                    if (val.length() >= SharedConfig.PIN_MIN_SIZE && SharedConfig.checkDuress(val)) {
-                        SharedConfig.triggerKaboom(getContext());
-                        return;
-                    }
                     if (val.length() == Math.max(SharedConfig.PIN_MIN_SIZE, SharedConfig.pinLength)) {
                         processDone(false);
                     }
@@ -970,10 +966,6 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                 }
                 // after the background step of the last digit, so a wrong code can turn the background back smoothly
                 int curLen = passwordEditText2.length();
-                if (curLen >= SharedConfig.PIN_MIN_SIZE && SharedConfig.checkDuress(passwordEditText2.getString())) {
-                    SharedConfig.triggerKaboom(getContext());
-                    return;
-                }
                 if (curLen == Math.max(SharedConfig.PIN_MIN_SIZE, SharedConfig.pinLength)) {
                     processDone(false);
                 }

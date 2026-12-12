@@ -1,0 +1,4 @@
+<resources>
+    <string name="WgPinMatchLength">Use the same number of digits as your main PIN.</string>
+    <string name="WgPinResetDuress">Your main code changed. Set up the duress code again.</string>
+</resources>

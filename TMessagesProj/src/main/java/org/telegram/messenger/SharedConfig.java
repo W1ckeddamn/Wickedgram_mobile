@@ -870,7 +870,11 @@ public class SharedConfig {
     }
 
     public static boolean checkDuress(String passcode) {
-        return !TextUtils.isEmpty(duressHash) && checkSaltedPasscode(duressHash, passcode);
+        return !TextUtils.isEmpty(duressHash) && passcode != null
+                && com.exteragram.messenger.security.PinEntryPolicy.complete(
+                        passcodeType == PASSCODE_TYPE_PIN, pinLength, passcode.length())
+                && !duressHash.equals(passcodeHash)
+                && checkSaltedPasscode(duressHash, passcode);
     }
 
     public static void showBadPinToast(Context context, int tries, boolean kaboomEnabled) {

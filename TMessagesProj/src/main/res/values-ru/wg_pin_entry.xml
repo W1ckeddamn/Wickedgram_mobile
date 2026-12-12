@@ -1,0 +1,4 @@
+<resources>
+    <string name="WgPinMatchLength">Введите столько же цифр, сколько в основном PIN-коде.</string>
+    <string name="WgPinResetDuress">Основной код изменён. Задайте аварийный код заново.</string>
+</resources>

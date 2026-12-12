@@ -718,7 +718,7 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                         }
                     }
                 };
-                int pinCount = (type == TYPE_ENTER_CODE_TO_MANAGE_SETTINGS || type == TYPE_ENTER_CODE_TO_GRAM_WALLET)
+                int pinCount = (type == TYPE_SETUP_DURESS || type == TYPE_ENTER_CODE_TO_MANAGE_SETTINGS || type == TYPE_ENTER_CODE_TO_GRAM_WALLET)
                         ? Math.max(SharedConfig.PIN_MIN_SIZE, SharedConfig.pinLength)
                         : (com.exteragram.messenger.ExteraConfig.getExtendedPinLength() ? SharedConfig.PIN_MAX_SIZE : SharedConfig.PIN_MIN_SIZE);
                 codeFieldContainer.setNumbersCount(pinCount, CodeFieldContainer.TYPE_PASSCODE);
@@ -1051,6 +1051,14 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
     }
 
     private void processNext() {
+        if (type == TYPE_SETUP_DURESS && isPinCode() &&
+                !com.exteragram.messenger.security.PinEntryPolicy.complete(true, SharedConfig.pinLength, codeFieldContainer.getCode().length())) {
+            onPasscodeError();
+            if (getParentActivity() != null) {
+                Toast.makeText(getParentActivity(), LocaleController.getString(R.string.WgPinMatchLength), Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
         if (currentPasswordType == SharedConfig.PASSCODE_TYPE_PASSWORD && passwordEditText.getText().length() == 0 || currentPasswordType == SharedConfig.PASSCODE_TYPE_PIN && codeFieldContainer.getCode().length() < SharedConfig.PIN_MIN_SIZE) {
             onPasscodeError();
             return;
@@ -1128,9 +1136,18 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                     SharedConfig.duressHash = computedHash;
                 } else {
                     SharedConfig.passcodeHash = computedHash;
+                    // Changing the main credential rotates the salt used by both hashes.
+                    if (!TextUtils.isEmpty(SharedConfig.duressHash)) {
+                        SharedConfig.duressHash = "";
+                        if (getParentActivity() != null) {
+                            Toast.makeText(getParentActivity(), LocaleController.getString(R.string.WgPinResetDuress), Toast.LENGTH_LONG).show();
+                        }
+                    }
                 }
             } catch (Exception e) {
                 FileLog.e(e);
+                onPasscodeError();
+                return;
             }
             if (type == TYPE_SETUP_CODE) {
                 SharedConfig.allowScreenCapture = true;
