@@ -47,4 +47,7 @@
     <string name="WgLocalBadgesReset">Clear list and address</string>
     <string name="WgLocalBadgesResetAsk">Remove all labels, the address and the schedule from this device?</string>
     <string name="WgLocalBadgesFileInfo">Export includes user IDs and your labels; share it only with people you trust</string>
+    <string name="WgSlowmodeQueue">Queue messages in slow mode</string>
+    <string name="WgSlowmodeQueueInfo">Tap the timer to queue typed text; it is sent when the delay ends. The queue is lost if you leave the chat</string>
+    <string name="WgSlowmodeQueued">Queued, sends in %1$s (%2$d waiting)</string>
 </resources>

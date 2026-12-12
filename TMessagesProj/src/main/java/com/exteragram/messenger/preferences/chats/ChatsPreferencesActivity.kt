@@ -183,7 +183,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         HIDE_SIMILAR_CHANNELS,
         SHOW_JOIN_DATE,
         BIG_REACTIONS,
-        SELECTION_NO_LIMIT;
+        SELECTION_NO_LIMIT,
+        SLOWMODE_QUEUE;
 
         val id: Int = ordinal + 1
     }
@@ -481,6 +482,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.HIDE_CHAT_SUBTITLE, getString(R.string.WgHideChatSubtitle), hideChatSubtitle, getString(R.string.WgHideChatSubtitleInfo), linkAlias = "hideChatSubtitle"))
         items.add(uCheck(ChatsItem.CLEAR_DRAFT_ACTION, getString(R.string.WgClearDraftAction), clearDraftAction, getString(R.string.WgClearDraftActionInfo), linkAlias = "clearDraftAction"))
         items.add(uCheck(ChatsItem.WEEKDAY_IN_DATE, getString(R.string.WgWeekdayInDate), showWeekdayInDate, getString(R.string.WgWeekdayInDateInfo), linkAlias = "showWeekdayInDate"))
+        items.add(uCheck(ChatsItem.SLOWMODE_QUEUE, getString(R.string.WgSlowmodeQueue), slowmodeQueue, getString(R.string.WgSlowmodeQueueInfo), linkAlias = "slowmodeQueue"))
         items.add(uCheck(ChatsItem.SELECTION_NO_LIMIT, getString(R.string.WgSelectionNoLimit), selectionNoLimit, getString(R.string.WgSelectionNoLimitInfo), linkAlias = "selectionNoLimit"))
         items.add(uCheck(ChatsItem.BIG_REACTIONS, getString(R.string.WgBigReactions), bigReactions, getString(R.string.WgBigReactionsInfo), linkAlias = "bigReactions"))
         items.add(uCheck(ChatsItem.SHOW_JOIN_DATE, getString(R.string.WgShowJoinDate), showJoinDate, getString(R.string.WgShowJoinDateInfo), linkAlias = "showJoinDate"))
@@ -642,6 +644,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.SHOW_JOIN_DATE -> toggleBooleanSettingAndRefresh(item) { showJoinDate = it }
             ChatsItem.BIG_REACTIONS -> toggleBooleanSettingAndRefresh(item) { bigReactions = it }
             ChatsItem.SELECTION_NO_LIMIT -> toggleBooleanSettingAndRefresh(item) { selectionNoLimit = it }
+            ChatsItem.SLOWMODE_QUEUE -> toggleBooleanSettingAndRefresh(item) { slowmodeQueue = it }
             ChatsItem.SHOW_UNSUPPORTED_DETAILS -> {
                 toggleBooleanSettingAndRefresh(item) { showUnsupportedDetails = it }
                 parentLayout.rebuildFragments(0)

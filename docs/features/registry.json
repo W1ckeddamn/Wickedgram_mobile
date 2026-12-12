@@ -1845,15 +1845,26 @@
       "id": "MSG30",
       "title": "Очередь сообщений Slowmode",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный аналог",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Текст, набранный в медленном режиме, ставится в очередь и уходит после задержки; очередь только в памяти и очищается при выходе из чата. Только текст, без вложений.",
+      "target_revision": "6c48f4f0b7589c6a91f69e72d1613f842166e79f",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/SlowmodeQueue.java",
+          "symbol": "submit",
+          "summary": "Очередь и таймер"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "onSendSlowmodeQueued",
+          "summary": "Постановка в очередь по нажатию на таймер"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Вложения и пересланные сообщения в очередь не попадают (так же, как в доноре)."
     },
     {
       "id": "MSG31",

@@ -47,4 +47,7 @@
     <string name="WgLocalBadgesReset">Очистить список и адрес</string>
     <string name="WgLocalBadgesResetAsk">Удалить с устройства все метки, адрес и расписание?</string>
     <string name="WgLocalBadgesFileInfo">Экспорт содержит ID пользователей и ваши метки; передавайте только тем, кому доверяете</string>
+    <string name="WgSlowmodeQueue">Очередь сообщений в медленном режиме</string>
+    <string name="WgSlowmodeQueueInfo">Нажмите на таймер, чтобы поставить набранный текст в очередь; он уйдёт после окончания задержки. Очередь пропадёт, если выйти из чата</string>
+    <string name="WgSlowmodeQueued">В очереди, отправится через %1$s (ждут: %2$d)</string>
 </resources>

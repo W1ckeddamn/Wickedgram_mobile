@@ -2578,6 +2578,31 @@ public class ChatActivity extends BaseFragment implements
         }
 
         @Override
+        public void onSendSlowmodeQueued() {
+            if (chatActivityEnterView == null || !chatActivityEnterView.hasText()) {
+                return;
+            }
+            final CharSequence text = chatActivityEnterView.getFieldText();
+            if (text == null) {
+                return;
+            }
+            final String textToSend = text.toString();
+            final MessageObject replyTo = replyingMessageObject;
+            final long dialog = dialog_id;
+            chatActivityEnterView.setFieldText("");
+            com.exteragram.messenger.utils.chats.SlowmodeQueue.get(currentAccount).submit(ChatActivity.this, dialog, () -> {
+                if (isFinishing() || dialog != dialog_id) {
+                    return;
+                }
+                SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(textToSend, dialog, replyTo, getThreadMessage(), null, false, null, null, null, true, 0, 0, null, false);
+                params.sendMessageChatArguments = getMessageChatSendParams();
+                params.monoForumPeer = getSendMonoForumPeerId();
+                params.suggestionParams = messageSuggestionParams;
+                getSendMessagesHelper().sendMessage(params);
+            });
+        }
+
+        @Override
         public void onTextSelectionChanged(int start, int end) {
             if (suggestEmojiPanel != null) {
                 suggestEmojiPanel.onTextSelectionChanged(start, end);
@@ -3747,6 +3772,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onFragmentDestroy() {
         if (wgTools != null) wgTools.close();
+        com.exteragram.messenger.utils.chats.SlowmodeQueue.get(currentAccount).clear(dialog_id);
         if (swipeActionsHelper != null) {
             swipeActionsHelper.detach();
         }

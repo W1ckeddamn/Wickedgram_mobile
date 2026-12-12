@@ -377,6 +377,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             return false;
         }
 
+        default void onSendSlowmodeQueued() {}
+
         default void scrollToSendingMessage() {
 
         }
@@ -3713,6 +3715,10 @@ public class ChatActivityEnterView extends FrameLayout implements
         slowModeButton.setOnClickListener(v -> {
             if (delegate != null) {
                 if (delegate.checkCanRemoveRestrictionsByBoosts()) {
+                    return;
+                }
+                if (com.exteragram.messenger.utils.chats.SlowmodeQueue.enabled() && hasText()) {
+                    delegate.onSendSlowmodeQueued();
                     return;
                 }
                 delegate.onUpdateSlowModeButton(slowModeButton, true, slowModeButton.getText());
