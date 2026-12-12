@@ -69,4 +69,13 @@
     <string name="WgMentionInsert">Insert into message</string>
     <string name="WgMentionNoMembers">No members found for this choice</string>
     <string name="WgMentionBatches">Only the first 50 will be mentioned. Send %1$d messages to reach everyone</string>
+    <string name="WgDeleteMineSetting">Delete all my messages in a chat</string>
+    <string name="WgDeleteMineSettingInfo">Adds an item to the chat menu. It asks first, deletes for everyone where Telegram allows it, and can be stopped</string>
+    <string name="WgDeleteMine">Delete my messages</string>
+    <string name="WgDeleteMineAsk">Delete every message you sent in this chat, for everyone where possible? This cannot be undone</string>
+    <string name="WgDeleteMineBusy">Another deletion is still running</string>
+    <string name="WgDeleteMineProgress">Deleted: %1$d</string>
+    <string name="WgDeleteMineDone">Deleted messages: %1$d</string>
+    <string name="WgDeleteMineEmpty">No messages of yours were found</string>
+    <string name="WgDeleteMineFailed">Stopped because of an error. Some messages may remain</string>
 </resources>

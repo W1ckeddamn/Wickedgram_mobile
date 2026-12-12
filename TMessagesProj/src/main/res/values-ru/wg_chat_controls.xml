@@ -69,4 +69,13 @@
     <string name="WgMentionInsert">Вставить в сообщение</string>
     <string name="WgMentionNoMembers">Для этого выбора участников не найдено</string>
     <string name="WgMentionBatches">Будут упомянуты только первые 50. Чтобы охватить всех, нужно %1$d сообщений</string>
+    <string name="WgDeleteMineSetting">Удалить все мои сообщения в чате</string>
+    <string name="WgDeleteMineSettingInfo">Добавляет пункт в меню чата. Сначала спрашивает, удаляет для всех там, где это разрешает Telegram, и его можно остановить</string>
+    <string name="WgDeleteMine">Удалить мои сообщения</string>
+    <string name="WgDeleteMineAsk">Удалить все ваши сообщения в этом чате, для всех там, где возможно? Отменить это нельзя</string>
+    <string name="WgDeleteMineBusy">Другое удаление ещё идёт</string>
+    <string name="WgDeleteMineProgress">Удалено: %1$d</string>
+    <string name="WgDeleteMineDone">Удалено сообщений: %1$d</string>
+    <string name="WgDeleteMineEmpty">Ваших сообщений не найдено</string>
+    <string name="WgDeleteMineFailed">Остановлено из-за ошибки. Часть сообщений могла остаться</string>
 </resources>

@@ -1974,6 +1974,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int wg_ghost_read = 102;
     private final static int wg_ghost_typing = 103;
     private final static int wg_regex_search = 1104;
+    private final static int wg_delete_mine = 1105;
     private com.exteragram.messenger.utils.chats.ChatTools wgTools;
 
     private com.exteragram.messenger.utils.chats.ChatTools newChatTools() {
@@ -4462,6 +4463,8 @@ public class ChatActivity extends BaseFragment implements
                     scrollToMessageId(1, 0, false, 0, true, 0);
                 } else if (id == wg_regex_search) {
                     newChatTools().search("");
+                } else if (id == wg_delete_mine) {
+                    com.exteragram.messenger.utils.chats.DeleteMyMessages.show(ChatActivity.this, dialog_id);
                 } else if (id == wg_chat_lock) {
                     toggleWgChatLock();
                 } else if (id == wg_ghost_read || id == wg_ghost_typing) {
@@ -5014,6 +5017,9 @@ public class ChatActivity extends BaseFragment implements
             if (com.exteragram.messenger.utils.StealthMode.isUnlocked() && chatMode != MODE_SAVED && dialog_id != 0) {
                 if (ExteraConfig.getChatRegexSearch()) {
                     headerItem.lazilyAddSubItem(wg_regex_search, R.drawable.outline_header_search, LocaleController.getString(R.string.WgRegexSearch));
+                }
+                if (ExteraConfig.getDeleteMyMessages() && !isTopic && !ChatObject.isMonoForum(currentChat)) {
+                    headerItem.lazilyAddSubItem(wg_delete_mine, R.drawable.msg_delete, LocaleController.getString(R.string.WgDeleteMine));
                 }
                 headerItem.lazilyAddSubItem(wg_silent_send, R.drawable.input_notify_off, LocaleController.getString(R.string.WgChatSilentSend));
                 headerItem.lazilyAddSubItem(wg_video_document, R.drawable.msg_media, LocaleController.getString(R.string.WgChatVideoDocument));
@@ -27405,6 +27411,7 @@ public class ChatActivity extends BaseFragment implements
                 headerItem.setSubItemShown(wg_silent_send, unlocked);
                 headerItem.setSubItemShown(wg_video_document, unlocked);
                 headerItem.setSubItemShown(wg_regex_search, unlocked && ExteraConfig.getChatRegexSearch());
+                headerItem.setSubItemShown(wg_delete_mine, unlocked && ExteraConfig.getDeleteMyMessages());
                 headerItem.setSubItemShown(wg_ghost_read, unlocked);
                 headerItem.setSubItemShown(wg_ghost_typing, unlocked);
                 headerItem.setSubItemShown(wg_chat_lock, unlocked);

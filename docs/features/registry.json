@@ -401,15 +401,21 @@
       "id": "UI24",
       "title": "Отдельный переход к первому сообщению чата",
       "area": "Интерфейс и навигация",
-      "parity": "needs_review",
-      "parity_note": "Сверить штатную навигацию; в 100gram есть отдельное действие",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "В меню чата уже есть штатный переход к первому сообщению (to_beginning).",
+      "target_revision": "a92efb409244b0b662b58b2065a898c384f05449",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "to_beginning",
+          "summary": "scrollToMessageId(1, ...)"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "UI25",
@@ -1886,15 +1892,26 @@
       "id": "MSG31",
       "title": "Удалить все свои сообщения в одном или нескольких чатах, прогресс/Stop",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный инструмент; старый код использует поиск from=self порциями по 100",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "partial",
+      "parity_note": "Пункт меню чата удаляет все свои сообщения в одном чате порциями по 100 (поиск от своего имени), с подтверждением, счётчиком и кнопкой Stop. Выбор нескольких чатов не перенесён.",
+      "target_revision": "a92efb409244b0b662b58b2065a898c384f05449",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/DeleteMyMessages.java",
+          "symbol": "request",
+          "summary": "Поиск и удаление порциями"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "wg_delete_mine",
+          "summary": "Пункт меню"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве. Деструктивная функция, выключена по умолчанию. Несколько чатов за раз не поддерживается."
     },
     {
       "id": "MSG32",
