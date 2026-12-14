@@ -46,6 +46,7 @@ public final class ActivityTracker implements NotificationCenter.NotificationCen
     private static final String PREF_PREFIX = "wg_activity_prefs_";
     private static final String KEY_TRACKED_USERS = "tracked_users";
     private static final String CHANNEL_ID = "wg_online_alerts";
+    private static final long MAX_EVENT_AGE_SEC = 60L;
 
     private static final ActivityTracker[] instances = new ActivityTracker[UserConfig.MAX_ACCOUNT_COUNT];
     private static final Object[] instanceLocks = new Object[UserConfig.MAX_ACCOUNT_COUNT];
@@ -247,6 +248,10 @@ public final class ActivityTracker implements NotificationCenter.NotificationCen
         }
         ensureTrackedLoaded();
         long now = System.currentTimeMillis() / 1000L;
+        if (status instanceof TLRPC.TL_userStatusOnline && status.expires > 0
+                && status.expires < ConnectionsManager.getInstance(currentAccount).getCurrentTime()) {
+            return;
+        }
         if (status instanceof TLRPC.TL_userStatusOnline) {
             lastUserActivityTimes.put(userId, now);
             lastSeenCache.put(userId, now);
@@ -305,12 +310,13 @@ public final class ActivityTracker implements NotificationCenter.NotificationCen
         }
     }
 
-    public void onUserMessage(long userId) {
-        if (!isTrackablePeer(userId)) {
+    public void onUserMessage(long userId, int date) {
+        long now = System.currentTimeMillis() / 1000L;
+        if (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - date > MAX_EVENT_AGE_SEC
+                || !isTrackablePeer(userId)) {
             return;
         }
         ensureTrackedLoaded();
-        long now = System.currentTimeMillis() / 1000L;
         lastUserActivityTimes.put(userId, now);
         lastSeenCache.put(userId, now);
         if (!activeSessions.containsKey(userId)) {
@@ -326,12 +332,13 @@ public final class ActivityTracker implements NotificationCenter.NotificationCen
         }
     }
 
-    public void onUserReaction(long userId) {
-        if (!isTrackablePeer(userId)) {
+    public void onUserReaction(long userId, int date) {
+        long now = System.currentTimeMillis() / 1000L;
+        if (ConnectionsManager.getInstance(currentAccount).getCurrentTime() - date > MAX_EVENT_AGE_SEC
+                || !isTrackablePeer(userId)) {
             return;
         }
         ensureTrackedLoaded();
-        long now = System.currentTimeMillis() / 1000L;
         lastUserActivityTimes.put(userId, now);
         lastSeenCache.put(userId, now);
         if (!activeSessions.containsKey(userId)) {

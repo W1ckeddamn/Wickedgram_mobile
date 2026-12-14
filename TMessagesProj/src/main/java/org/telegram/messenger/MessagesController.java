@@ -18948,10 +18948,10 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (message instanceof TLRPC.TL_messageEmpty) {
                     continue;
                 }
-                if (!message.out && message.from_id instanceof TLRPC.TL_peerUser && message.from_id.user_id > 0) {
+                if (!message.out && !message.from_scheduled && message.from_id instanceof TLRPC.TL_peerUser && message.from_id.user_id > 0) {
                     long senderUserId = message.from_id.user_id;
                     if (senderUserId != getUserConfig().getClientUserId()) {
-                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserMessage(senderUserId);
+                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserMessage(senderUserId, message.date);
                     }
                 }
                 if (message.media != null && !(message.media instanceof TLRPC.TL_messageMediaEmpty)) {
@@ -21095,7 +21095,7 @@ public class MessagesController extends BaseController implements NotificationCe
                                 if (mpr != null && mpr.peer_id instanceof TLRPC.TL_peerUser) {
                                     long reactorUserId = mpr.peer_id.user_id;
                                     if (reactorUserId > 0 && reactorUserId != getUserConfig().getClientUserId()) {
-                                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserReaction(reactorUserId);
+                                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserReaction(reactorUserId, mpr.date);
                                     }
                                 }
                             }
@@ -22517,10 +22517,10 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (!hasNotOutMessage && !message.isOut()) {
                     hasNotOutMessage = true;
                 }
-                if (message != null && !message.isOut()) {
+                if (message != null && !message.isOut() && !message.messageOwner.from_scheduled) {
                     long senderId = message.getFromChatId();
                     if (senderId > 0 && senderId != getUserConfig().getClientUserId()) {
-                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserMessage(senderId);
+                        com.exteragram.messenger.logs.ActivityTracker.getInstance(currentAccount).onUserMessage(senderId, message.messageOwner.date);
                     }
                 }
                 if (message.isOut() && !message.isSending() && !message.isForwarded()) {
