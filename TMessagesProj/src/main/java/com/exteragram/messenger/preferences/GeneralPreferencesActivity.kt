@@ -32,6 +32,7 @@ import com.exteragram.messenger.vault.ChatLockPolicy
 import com.exteragram.messenger.utils.addIf
 import com.exteragram.messenger.utils.text.ZalgoFilter
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
@@ -129,7 +130,8 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         OPEN_LOCKS,
         OPEN_SIMULATOR,
         OPEN_DEVICE,
-        OPEN_LOCAL_BADGES;
+        OPEN_LOCAL_BADGES,
+        PERSISTENT_BACKGROUND;
 
         val id: Int = ordinal + 1
     }
@@ -216,6 +218,10 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         items.add(uCheck(GeneralItem.FIX_SOCIAL_LINKS, getString(R.string.WgFixSocialLinks), fixSocialLinks, getString(R.string.WgFixSocialLinksInfo), linkAlias = "fixSocialLinks"))
         items.add(uCheck(GeneralItem.FILTER_ZALGO, getString(R.string.FilterZalgo), filterZalgo, linkAlias = "filterZalgo"))
         items.add(UItem.asShadow(LocaleController.formatString(R.string.FilterZalgoInfo, ZalgoFilter.filter("Z̷͍͌ā̸̜l̸̞̂g̷͍̝o̶̩̓"))))
+
+        items.add(UItem.asHeader(getString(R.string.Notifications)))
+        items.add(uCheck(GeneralItem.PERSISTENT_BACKGROUND, getString(R.string.PersistentBackground), persistentBackground, linkAlias = "persistentBackground"))
+        items.add(UItem.asShadow(getString(R.string.PersistentBackgroundInfo)))
 
         items.add(UItem.asHeader(getString(R.string.DownloadSpeedBoost)))
         items.add(UItem.asSlideView(
@@ -446,6 +452,10 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
             GeneralItem.CONFIRM_CALLS -> toggleBooleanSettingAndRefresh(item) { confirmCalls = it }
             GeneralItem.CLEAN_URLS -> toggleBooleanSettingAndRefresh(item) { cleanUrls = it }
             GeneralItem.FIX_SOCIAL_LINKS -> toggleBooleanSettingAndRefresh(item) { fixSocialLinks = it }
+            GeneralItem.PERSISTENT_BACKGROUND -> {
+                toggleBooleanSettingAndRefresh(item) { persistentBackground = it }
+                handlePersistentBackgroundClick()
+            }
             GeneralItem.FILTER_ZALGO -> toggleBooleanSettingAndRefresh(item) { filterZalgo = it }
             GeneralItem.UPLOAD_SPEED_BOOST -> toggleBooleanSettingAndRefresh(item) { uploadSpeedBoost = it }
             GeneralItem.CUSTOM_SAVE_PATH -> showCustomSavePathDialog()
@@ -606,6 +616,20 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
     private fun handleFormatTimeWithSecondsClick() {
         LocaleController.getInstance().recreateFormatters()
         parentLayout.rebuildFragments(0)
+    }
+
+    private fun handlePersistentBackgroundClick() {
+        for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
+            if (UserConfig.getInstance(a).isClientActivated) {
+                ConnectionsManager.getInstance(a).let { it.setPushConnectionEnabled(it.isPushConnectionEnabled) }
+            }
+        }
+        ApplicationLoader.startPushService()
+        val activity = parentActivity ?: return
+        val powerManager = activity.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager ?: return
+        if (persistentBackground && !powerManager.isIgnoringBatteryOptimizations(activity.packageName)) {
+            openBatterySettings()
+        }
     }
 
     private fun handleHidePhoneNumberClick() {

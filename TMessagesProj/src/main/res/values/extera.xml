@@ -2050,4 +2050,7 @@
     <string name="WgSimBatteryInfo">Open the system screen to exempt the app so the simulator is not stopped in the background</string>
     <string name="WgSelectionNoLimit">No selection limit</string>
     <string name="WgSelectionNoLimitInfo">Allow selecting more than 100 messages. Server limits on delete and forward still apply</string>
+    <string name="PersistentBackground">Work in background</string>
+    <string name="PersistentBackgroundInfo">Keeps a connection to Telegram with a silent notification, so messages arrive even when push notifications do not reach the app. Uses more battery.</string>
+    <string name="PersistentBackgroundRunning">Receiving messages in the background</string>
 </resources>
