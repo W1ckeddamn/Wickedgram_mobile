@@ -1460,7 +1460,4 @@
     <string name="MessageExportStickerToSavedMessages">Sticker sent to **Saved Messages**.</string>
     <string name="MessageExportStickerToUser">Sticker sent to **%1$s**.</string>
     <string name="MessageExportStickerToChats">Sticker sent to **%1$s**.</string>
-    <string name="PersistentBackground">Work in background</string>
-    <string name="PersistentBackgroundInfo">Keeps a connection to Telegram with a silent notification, so messages arrive even when push notifications do not reach the app. Uses more battery.</string>
-    <string name="PersistentBackgroundRunning">Receiving messages in the background</string>
 </resources>

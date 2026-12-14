@@ -14,11 +14,6 @@
 
 package com.exteragram.messenger.preferences
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.os.PowerManager
-import android.provider.Settings
 import android.text.InputType
 import android.text.TextUtils
 import android.util.TypedValue
@@ -30,14 +25,11 @@ import com.exteragram.messenger.translator.TranslatorUtils
 import com.exteragram.messenger.utils.addIf
 import com.exteragram.messenger.utils.text.ZalgoFilter
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.ApplicationLoader
-import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
-import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
@@ -75,8 +67,7 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         HIDE_ARCHIVE_FOLDER,
         ARCHIVE_ON_PULL,
         DISABLE_UNARCHIVE_SWIPE,
-        DISABLE_NOTIFICATION_DELAY,
-        PERSISTENT_BACKGROUND;
+        DISABLE_NOTIFICATION_DELAY;
 
         val id: Int = ordinal + 1
     }
@@ -122,10 +113,6 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(GeneralItem.DISABLE_NOTIFICATION_DELAY, getString(R.string.DisableNotificationDelay), disableNotificationDelay, linkAlias = "disableNotificationDelay"))
         items.add(uCheck(GeneralItem.FILTER_ZALGO, getString(R.string.FilterZalgo), filterZalgo, linkAlias = "filterZalgo"))
         items.add(UItem.asShadow(LocaleController.formatString(R.string.FilterZalgoInfo, ZalgoFilter.filter("Z̷͍͌ā̸̜l̸̞̂g̷͍̝o̶̩̓"))))
-
-        items.add(UItem.asHeader(getString(R.string.Notifications)))
-        items.add(uCheck(GeneralItem.PERSISTENT_BACKGROUND, getString(R.string.PersistentBackground), persistentBackground, linkAlias = "persistentBackground"))
-        items.add(UItem.asShadow(getString(R.string.PersistentBackgroundInfo)))
 
         items.add(UItem.asHeader(getString(R.string.DownloadSpeedBoost)))
         items.add(UItem.asSlideView(
@@ -186,10 +173,6 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
             GeneralItem.RELATIVE_LAST_SEEN -> toggleBooleanSettingAndRefresh(item) { relativeLastSeen = it }
             GeneralItem.IN_APP_VIBRATION -> toggleBooleanSettingAndRefresh(item) { inAppVibration = it }
             GeneralItem.DISABLE_NOTIFICATION_DELAY -> toggleBooleanSettingAndRefresh(item) { disableNotificationDelay = it }
-            GeneralItem.PERSISTENT_BACKGROUND -> {
-                toggleBooleanSettingAndRefresh(item) { persistentBackground = it }
-                handlePersistentBackgroundClick()
-            }
             GeneralItem.FILTER_ZALGO -> toggleBooleanSettingAndRefresh(item) { filterZalgo = it }
             GeneralItem.UPLOAD_SPEED_BOOST -> toggleBooleanSettingAndRefresh(item) { uploadSpeedBoost = it }
             GeneralItem.CUSTOM_SAVE_PATH -> showCustomSavePathDialog()
@@ -256,27 +239,6 @@ class GeneralPreferencesActivity : BasePreferencesActivity() {
     private fun handleFormatTimeWithSecondsClick() {
         LocaleController.getInstance().recreateFormatters()
         parentLayout.rebuildFragments(0)
-    }
-
-    private fun handlePersistentBackgroundClick() {
-        for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-            if (UserConfig.getInstance(a).isClientActivated) {
-                ConnectionsManager.getInstance(a).let { it.setPushConnectionEnabled(it.isPushConnectionEnabled) }
-            }
-        }
-        ApplicationLoader.startPushService()
-        val activity = parentActivity ?: return
-        val powerManager = activity.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
-        if (!persistentBackground || powerManager.isIgnoringBatteryOptimizations(activity.packageName)) return
-        try {
-            activity.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + activity.packageName)))
-        } catch (e: Exception) {
-            try {
-                activity.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-            } catch (e: Exception) {
-                FileLog.e(e)
-            }
-        }
     }
 
     private fun handleHidePhoneNumberClick() {

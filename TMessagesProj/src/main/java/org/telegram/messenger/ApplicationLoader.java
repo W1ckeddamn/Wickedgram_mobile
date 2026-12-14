@@ -466,17 +466,11 @@ public class ApplicationLoader extends Application implements Provider {
         } else {
             enabled = MessagesController.getMainSettings(UserConfig.selectedAccount).getBoolean("keepAliveService", false);
         }
-        final boolean persistent = ExteraConfig.getPersistentBackground();
-        if (enabled || persistent) {
+        if (enabled) {
             try {
-                final Intent intent = new Intent(applicationContext, NotificationsService.class);
-                if (persistent && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    applicationContext.startForegroundService(intent);
-                } else {
-                    applicationContext.startService(intent);
-                }
-            } catch (Throwable e) {
-                FileLog.e(e);
+                applicationContext.startService(new Intent(applicationContext, NotificationsService.class));
+            } catch (Throwable ignore) {
+
             }
         } else {
             applicationContext.stopService(new Intent(applicationContext, NotificationsService.class));

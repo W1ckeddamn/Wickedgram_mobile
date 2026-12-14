@@ -1414,7 +1414,4 @@
     <string name="MaximumReactionsGroupValue_many">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupValue_other">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupInfo">Ограничьте количество разных реакций, которые можно поставить на сообщение, включая уже отправленные.</string>
-    <string name="PersistentBackground">Работа в фоне</string>
-    <string name="PersistentBackgroundInfo">Держит соединение с Telegram и показывает тихое уведомление, чтобы сообщения приходили, даже если push-уведомления до приложения не доходят. Расходует больше батареи.</string>
-    <string name="PersistentBackgroundRunning">Получение сообщений в фоне</string>
 </resources>
