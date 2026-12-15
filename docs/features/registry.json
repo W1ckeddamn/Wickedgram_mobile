@@ -1141,15 +1141,21 @@
       "id": "UX33",
       "title": "Импорт ZIP-иконпака с metadata JSON, выбор, удаление, подмена ресурсов",
       "area": "Оформление и жесты",
-      "parity": "partial",
-      "parity_note": "Частично: свои iconpacks уже есть; формат импортируемых старых пакетов сверить",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "В exteraGram уже есть полноценная система иконпаков (IconManager, IconPackStorage, BaseIconPacks с встроенными Solar и Remix, импорт ZIP с проверкой архива, выбор, удаление, предпросмотр) — она шире, чем у 100gram. Единственное отличие — формат манифеста: 100gram использует pack.json {id, name, author, version, icons}, база — metadata.json {packId, packName, ...}. Добавлен адаптер: при отсутствии metadata.json архив с pack.json конвертируется на импорте (если icons пуст, иконки берутся по именам файлов).",
+      "target_revision": "9de9022b847a7dccc00557ab9f7795ff0072ffd5",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/icons/IconPackStorage.kt",
+          "symbol": "convertLegacyManifest",
+          "summary": "Импорт ZIP-паков 100gram с pack.json"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве; совместимость имён иконок донора и базы не сверялась по каждому пакету."
     },
     {
       "id": "UX34",

@@ -140,6 +140,7 @@ object IconPackStorage {
             .withPolicy(iconPackArchivePolicy)
             .extractTo(targetDir)
 
+        convertLegacyManifest(targetDir)
         val metadataFile = extracted.file("metadata.json")
         if (!metadataFile.exists()) {
             FileLog.e("Icon pack archive does not contain metadata.json")
@@ -150,6 +151,42 @@ object IconPackStorage {
             throw IconPackStorageException(IconPackStorageError.METADATA_TOO_LARGE)
         }
         return parseMetadataJson(metadataFile.readText())
+    }
+
+    /**
+     * Packs made for 100gram ship `pack.json` ({id, name, author, version, icons}) instead of
+     * `metadata.json`. Convert it in place so those packs import like native ones.
+     */
+    private fun convertLegacyManifest(root: File) {
+        val metadata = File(root, "metadata.json")
+        val legacy = File(root, "pack.json")
+        if (metadata.exists() || !legacy.isFile || legacy.length() > MAX_METADATA_BYTES) return
+        try {
+            val source = parseMetadataJson(legacy.readText())
+            val fallbackId = (source.optString("name").ifBlank { "legacy_pack" })
+                .lowercase().replace(Regex("[^a-z0-9_-]+"), "_").trim('_').ifBlank { "legacy_pack" }
+            val icons = JSONObject()
+            val sourceIcons = source.optJSONObject("icons")
+            if (sourceIcons != null && sourceIcons.length() > 0) {
+                sourceIcons.keys().forEach { key -> icons.put(key, sourceIcons.getString(key)) }
+            } else {
+                root.listFiles()?.forEach { f ->
+                    val dot = f.name.lastIndexOf('.')
+                    if (f.isFile && dot > 0 && !f.name.equals("pack.json", ignoreCase = true)) {
+                        icons.put(f.name.substring(0, dot), f.name)
+                    }
+                }
+            }
+            val converted = JSONObject()
+            converted.put("packId", source.optString("id").ifBlank { fallbackId })
+            converted.put("packName", source.optString("name").ifBlank { fallbackId })
+            converted.put("author", source.optString("author", "Unknown"))
+            converted.put("version", source.optString("version", "1.0"))
+            converted.put("icons", icons)
+            metadata.writeText(converted.toString())
+        } catch (e: Exception) {
+            FileLog.e("Failed to convert legacy pack.json", e)
+        }
     }
 
     private fun parseMetadataJson(text: String): JSONObject {
