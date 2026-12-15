@@ -207,7 +207,11 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         textureOverlayView.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View target, Outline outline) {
-                outline.setOval(0, 0, target.getWidth(), target.getHeight());
+                if (com.exteragram.messenger.ExteraConfig.getCameraRoundSquare()) {
+                    outline.setRoundRect(0, 0, target.getWidth(), target.getHeight(), dp(16));
+                } else {
+                    outline.setOval(0, 0, target.getWidth(), target.getHeight());
+                }
             }
         });
         textureOverlayView.setClipToOutline(true);
@@ -1494,7 +1498,11 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         view.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View target, Outline outline) {
-                outline.setOval(0, 0, target.getWidth(), target.getHeight());
+                if (com.exteragram.messenger.ExteraConfig.getCameraRoundSquare()) {
+                    outline.setRoundRect(0, 0, target.getWidth(), target.getHeight(), dp(16));
+                } else {
+                    outline.setOval(0, 0, target.getWidth(), target.getHeight());
+                }
             }
         });
         view.setClipToOutline(true);

@@ -192,7 +192,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         ALWAYS_SHOW_COPY_CODE,
         CAMERA_DIAGNOSTICS,
         CAMERA_AUTO_TUNE,
-        CLEAR_CHAT_CACHE;
+        CLEAR_CHAT_CACHE,
+        CAMERA_ROUND_SQUARE;
 
         val id: Int = ordinal + 1
     }
@@ -556,6 +557,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(ChatsItem.VIDEO_MESSAGES_CAMERA, getString(R.string.VideoMessagesCamera), value = videoMessagesCameraOptions[videoMessagesCamera.ordinal], linkAlias = "videoMessagesCamera"))
         items.addIf(videoMessagesCamera != VideoMessagesCamera.ASK, uCheck(ChatsItem.REMEMBER_LAST_USED_CAMERA, getString(R.string.RememberLastUsedCamera), rememberLastUsedCamera, getString(R.string.RememberLastUsedCameraInfo), linkAlias = "rememberLastUsedCamera"))
         items.add(uCheck(ChatsItem.CAMERA_ROUND_DISABLE_BLUR, getString(R.string.WgCameraRoundDisableBlur), cameraRoundDisableBlur, getString(R.string.WgCameraRoundDisableBlurInfo), linkAlias = "cameraRoundDisableBlur"))
+        items.add(uCheck(ChatsItem.CAMERA_ROUND_SQUARE, getString(R.string.WgCameraRoundSquare), cameraRoundSquare, getString(R.string.WgCameraRoundSquareInfo), linkAlias = "cameraRoundSquare"))
         items.add(uCheck(ChatsItem.ZOOM_SLIDER, getString(R.string.ZoomSlider), zoomSlider, getString(R.string.ZoomSliderInfo), linkAlias = "zoomSlider"))
         items.add(uCheck(ChatsItem.STATIC_ZOOM, getString(R.string.StaticZoom), staticZoom, linkAlias = "staticZoom"))
         items.add(uCheck(ChatsItem.VOIP_DISABLE_BEEPS, getString(R.string.WgVoipDisableBeeps), voipDisableBeeps, linkAlias = "voipDisableBeeps"))
@@ -690,6 +692,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.CAMERA_AUTO_TUNE -> applyCameraAutoTune()
             ChatsItem.MEDIA_GLOW -> showListDialog(item, glowOptions, getString(R.string.WgMediaGlow), mediaGlow.coerceIn(0, 3)) { mediaGlow = it }
             ChatsItem.CAMERA_ROUND_DISABLE_BLUR -> toggleBooleanSettingAndRefresh(item) { cameraRoundDisableBlur = it }
+            ChatsItem.CAMERA_ROUND_SQUARE -> toggleBooleanSettingAndRefresh(item) { cameraRoundSquare = it }
             ChatsItem.HIDE_CHAT_SUBTITLE -> toggleBooleanSettingAndRefresh(item) { hideChatSubtitle = it }
             ChatsItem.CLEAR_DRAFT_ACTION -> toggleBooleanSettingAndRefresh(item) { clearDraftAction = it }
             ChatsItem.WEEKDAY_IN_DATE -> toggleBooleanSettingAndRefresh(item) { showWeekdayInDate = it }

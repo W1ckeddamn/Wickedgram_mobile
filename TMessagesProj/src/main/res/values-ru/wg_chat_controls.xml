@@ -104,4 +104,6 @@
     <string name="WgHideUsernameInfo">Показывает заглушку вместо вашего username в профилях и запрещает копировать его оттуда.</string>
     <string name="WgHideOtherUsernames">Скрывать чужие username</string>
     <string name="WgUsernameHidden">скрыт</string>
+    <string name="WgCameraRoundSquare">Квадратные видеосообщения</string>
+    <string name="WgCameraRoundSquareInfo">Показывает видеосообщения и превью записи скруглённым квадратом вместо круга. Меняет только внешний вид на этом устройстве, сам видеофайл не меняется.</string>
 </resources>

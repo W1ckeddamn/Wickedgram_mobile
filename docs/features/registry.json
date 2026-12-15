@@ -5848,15 +5848,31 @@
       "id": "CAM12",
       "title": "Квадратные видеосообщения",
       "area": "Камера и отправка медиа",
-      "parity": "not_found",
-      "parity_note": "Не найден отдельный равноценный переключатель",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "partial",
+      "parity_note": "Опция «Квадратные видеосообщения» (Чаты) меняет маску сообщения в ленте и превью записи с круга на скруглённый квадрат (радиус 16 dp), как cameraRoundSquare в 100gram. Меняется только отображение на устройстве, видеофайл не меняется.",
+      "target_revision": "00e42e7864a9b6a4e4f2dbe29c6d3e7ff5f42d95",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java",
+          "symbol": "getCameraRoundSquare",
+          "summary": "Радиус скругления видеосообщения"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java",
+          "symbol": "getCameraRoundSquare",
+          "summary": "Контур и заглушка превью"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java",
+          "symbol": "getCameraRoundSquare",
+          "summary": "Контуры превью новой камеры"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве. Круглые элементы поверх видео (кольцо прогресса, размытие, оверлеи воспроизведения) не переделывались и могут остаться круглыми; как у 100gram, правится только радиус."
     },
     {
       "id": "CAM13",

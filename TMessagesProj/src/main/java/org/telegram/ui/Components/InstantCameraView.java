@@ -341,7 +341,11 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
         cameraContainer.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline outline) {
-                outline.setOval(0, 0, textureViewSize, textureViewSize);
+                if (com.exteragram.messenger.ExteraConfig.getCameraRoundSquare()) {
+                    outline.setRoundRect(0, 0, textureViewSize, textureViewSize, AndroidUtilities.dp(16));
+                } else {
+                    outline.setOval(0, 0, textureViewSize, textureViewSize);
+                }
             }
         });
         cameraContainer.setOnTouchListener((v, event) -> {
@@ -490,7 +494,7 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
                 if (needDrawFlickerStub) {
                     flickerDrawable.setParentWidth(textureViewSize);
                     AndroidUtilities.rectTmp.set(0, 0, textureViewSize, textureViewSize);
-                    float rad = AndroidUtilities.rectTmp.width() / 2f;
+                    float rad = com.exteragram.messenger.ExteraConfig.getCameraRoundSquare() ? AndroidUtilities.dp(16) : (AndroidUtilities.rectTmp.width() / 2f);
                     canvas.drawRoundRect(AndroidUtilities.rectTmp, rad, rad, blackoutPaint);
                     AndroidUtilities.rectTmp.inset(dp(1), dp(1));
                     flickerDrawable.draw(canvas, AndroidUtilities.rectTmp, rad, null);

@@ -104,4 +104,6 @@
     <string name="WgHideUsernameInfo">Shows a placeholder instead of your username in profiles and blocks copying it from there.</string>
     <string name="WgHideOtherUsernames">Hide other people\'s usernames</string>
     <string name="WgUsernameHidden">hidden</string>
+    <string name="WgCameraRoundSquare">Square video messages</string>
+    <string name="WgCameraRoundSquareInfo">Shows video messages and the recording preview as a rounded square instead of a circle. Only changes how they look on this device; the video itself is unchanged.</string>
 </resources>
