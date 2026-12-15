@@ -979,14 +979,20 @@
       "title": "Скрытие клавиатуры прокруткой и отдельным свайпом",
       "area": "Оформление и жесты",
       "parity": "partial",
-      "parity_note": "Частично: scroll есть, отдельный жест сверить",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity_note": "Скрытие клавиатуры прокруткой списка есть в базе; добавлена отдельная опция «Скрывать клавиатуру свайпом вниз» (swipeHideKeyboard 100gram): сдвиг вниз на 56 dp по списку сообщений закрывает клавиатуру или панель эмодзи/стикеров, жест не срабатывает во время свайпа-ответа и выделения текста.",
+      "target_revision": "5ebb85c25316122c2fa1e5bfe25f5cd9ddeff5fd",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "checkSwipeHidesKeyboard",
+          "summary": "Жест в processTouchEvent списка сообщений"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве."
     },
     {
       "id": "UX26",

@@ -108,4 +108,6 @@
     <string name="WgCameraRoundSquareInfo">Показывает видеосообщения и превью записи скруглённым квадратом вместо круга. Меняет только внешний вид на этом устройстве, сам видеофайл не меняется.</string>
     <string name="WgUnlockStorySaving">Всегда разрешать сохранение историй</string>
     <string name="WgUnlockStorySavingInfo">Показывает «Сохранить в галерею» в меню истории, даже если автор запретил пересылку, история не публичная или срок истёк. Файл при этом должен загружаться.</string>
+    <string name="WgSwipeHideKeyboard">Скрывать клавиатуру свайпом вниз</string>
+    <string name="WgSwipeHideKeyboardInfo">Свайп вниз по списку сообщений скрывает клавиатуру или панель эмодзи и стикеров.</string>
 </resources>

@@ -108,4 +108,6 @@
     <string name="WgCameraRoundSquareInfo">Shows video messages and the recording preview as a rounded square instead of a circle. Only changes how they look on this device; the video itself is unchanged.</string>
     <string name="WgUnlockStorySaving">Always allow saving stories</string>
     <string name="WgUnlockStorySavingInfo">Shows "Save to gallery" in the story menu even when the author disabled sharing, the story is not public or it has expired. The file must still be downloadable.</string>
+    <string name="WgSwipeHideKeyboard">Swipe down to hide the keyboard</string>
+    <string name="WgSwipeHideKeyboardInfo">Dragging the message list down hides the keyboard or the emoji and sticker panel.</string>
 </resources>

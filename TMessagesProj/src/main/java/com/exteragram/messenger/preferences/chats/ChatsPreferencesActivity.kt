@@ -194,7 +194,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         CAMERA_AUTO_TUNE,
         CLEAR_CHAT_CACHE,
         CAMERA_ROUND_SQUARE,
-        UNLOCK_STORY_SAVING;
+        UNLOCK_STORY_SAVING,
+        SWIPE_HIDE_KEYBOARD;
 
         val id: Int = ordinal + 1
     }
@@ -467,6 +468,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(ChatsItem.VAULT_AND_ANTI_DELETE, getString(R.string.WgVaultTitle), R.drawable.msg_archive, subtext = getString(R.string.WgVaultInfo), linkAlias = "vaultAndAntiDelete"))
         items.add(uCheck(ChatsItem.BYPASS_CONTENT_PROTECTION, getString(R.string.WgBypassContentProtection), bypassContentProtection, getString(R.string.WgBypassContentProtectionInfo), linkAlias = "bypassContentProtection"))
         items.add(uCheck(ChatsItem.UNLOCK_STORY_SAVING, getString(R.string.WgUnlockStorySaving), unlockStorySaving, getString(R.string.WgUnlockStorySavingInfo), linkAlias = "unlockStorySaving"))
+        items.add(uCheck(ChatsItem.SWIPE_HIDE_KEYBOARD, getString(R.string.WgSwipeHideKeyboard), swipeHideKeyboard, getString(R.string.WgSwipeHideKeyboardInfo), linkAlias = "swipeHideKeyboard"))
         items.add(uCheck(ChatsItem.KEEP_SECRET_MEDIA, getString(R.string.WgKeepSecretMedia), keepSecretMedia, getString(R.string.WgKeepSecretMediaInfo), linkAlias = "keepSecretMedia"))
         items.add(uCheck(ChatsItem.ALLOW_SECRET_SCREENSHOTS, getString(R.string.WgAllowSecretScreenshots), allowSecretScreenshots, getString(R.string.WgAllowSecretScreenshotsInfo), linkAlias = "allowSecretScreenshots"))
         items.add(uCheck(ChatsItem.REMOVE_ADS, getString(R.string.WgRemoveAds), removeAds, getString(R.string.WgRemoveAdsInfo), linkAlias = "removeAds"))
@@ -600,6 +602,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.VAULT_AND_ANTI_DELETE -> presentFragment(com.exteragram.messenger.preferences.vault.VaultPreferencesActivity())
             ChatsItem.BYPASS_CONTENT_PROTECTION -> toggleBooleanSettingAndRefresh(item) { bypassContentProtection = it }
             ChatsItem.UNLOCK_STORY_SAVING -> toggleBooleanSettingAndRefresh(item) { unlockStorySaving = it }
+            ChatsItem.SWIPE_HIDE_KEYBOARD -> toggleBooleanSettingAndRefresh(item) { swipeHideKeyboard = it }
             ChatsItem.KEEP_SECRET_MEDIA -> toggleBooleanSettingAndRefresh(item) { keepSecretMedia = it }
             ChatsItem.ALLOW_SECRET_SCREENSHOTS -> toggleBooleanSettingAndRefresh(item) { allowSecretScreenshots = it }
             ChatsItem.REMOVE_ADS -> toggleBooleanSettingAndRefresh(item) { removeAds = it }

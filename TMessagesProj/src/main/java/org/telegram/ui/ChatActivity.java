@@ -5519,7 +5519,49 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
+            private float swipeHideKeyboardAnchorY;
+            private boolean swipeHideKeyboardTracking;
+
+            private void checkSwipeHidesKeyboard(MotionEvent e) {
+                if (e == null || !ExteraConfig.getSwipeHideKeyboard()) {
+                    return;
+                }
+                final int action = e.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN) {
+                    swipeHideKeyboardAnchorY = e.getY();
+                    swipeHideKeyboardTracking = true;
+                    return;
+                }
+                if (action != MotionEvent.ACTION_MOVE) {
+                    swipeHideKeyboardTracking = false;
+                    return;
+                }
+                if (!swipeHideKeyboardTracking) {
+                    return;
+                }
+                if (startedTrackingSlidingView || (textSelectionHelper != null && textSelectionHelper.isInSelectionMode())) {
+                    swipeHideKeyboardTracking = false;
+                    return;
+                }
+                if (e.getY() < swipeHideKeyboardAnchorY) {
+                    swipeHideKeyboardAnchorY = e.getY();
+                    return;
+                }
+                if (e.getY() - swipeHideKeyboardAnchorY >= AndroidUtilities.dp(56)) {
+                    swipeHideKeyboardTracking = false;
+                    if (chatActivityEnterView == null) {
+                        return;
+                    }
+                    if (isKeyboardVisible()) {
+                        chatActivityEnterView.closeKeyboard();
+                    } else if (chatActivityEnterView.isPopupShowing()) {
+                        chatActivityEnterView.hidePopup(true);
+                    }
+                }
+            }
+
             private void processTouchEvent(MotionEvent e) {
+                checkSwipeHidesKeyboard(e);
                 if (e != null) {
                     wasManualScroll = true;
                 }
