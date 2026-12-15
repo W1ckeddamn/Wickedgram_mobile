@@ -4447,6 +4447,17 @@ public class AndroidUtilities {
                 try {
                     activity.startActivityForResult(intent, 500);
                 } catch (Exception e) {
+                    if ("application/vnd.android.package-archive".equals(realMimeType)) {
+                        try {
+                            Intent installIntent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+                            installIntent.setDataAndType(intent.getData(), "application/vnd.android.package-archive");
+                            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            activity.startActivity(installIntent);
+                            return true;
+                        } catch (Exception e2) {
+                            FileLog.e(e2);
+                        }
+                    }
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                         intent.setDataAndType(FileProvider.getUriForFile(activity, ApplicationLoader.getApplicationId() + ".provider", f), "text/plain");
                     } else {
