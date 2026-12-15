@@ -1034,8 +1034,16 @@ public class FilterTabsView extends FrameLayout {
             if (dt > 17) {
                 dt = 17;
             }
-            animationTime += dt / 320.0f;
-            setAnimationIdicatorProgress(interpolator.getInterpolation(animationTime));
+            float step = dt / 320.0f;
+            float interpolation = interpolator.getInterpolation(animationTime);
+            if (com.exteragram.messenger.utils.FolderSwipe.isSpringEnabled()) {
+                final long frame = dt <= 0 ? 16 : dt;
+                final com.exteragram.messenger.utils.FolderSwipe.Spring spring = com.exteragram.messenger.utils.FolderSwipe.spring();
+                step = frame / (spring.durationSeconds * 1000f);
+                interpolation = spring.getInterpolation(animationTime);
+            }
+            animationTime += step;
+            setAnimationIdicatorProgress(interpolation);
             if (animationTime > 1.0f) {
                 animationTime = 1.0f;
             }

@@ -136,4 +136,11 @@
     <string name="WgHapticError">Ошибка</string>
     <string name="WgHapticSuccess">Успех</string>
     <string name="WgHapticIncoming">Входящее сообщение</string>
+    <string name="WgFolderSwipe">Эффект свайпа папок</string>
+    <string name="WgFolderSwipeInfo">Страница уменьшается и получает скруглённые углы при свайпе между папками.</string>
+    <string name="WgFolderSwipeShrink">Степень уменьшения</string>
+    <string name="WgFolderSwipeSpring">Анимация свайпа</string>
+    <string name="WgFolderSwipeSpringOff">Стандартная</string>
+    <string name="WgFolderSwipeSpringStandard">Пружина: обычная</string>
+    <string name="WgFolderSwipeSpringExpressive">Пружина: выразительная</string>
 </resources>

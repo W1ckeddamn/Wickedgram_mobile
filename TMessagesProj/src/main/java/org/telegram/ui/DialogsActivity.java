@@ -471,6 +471,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         public void setTranslationX(float translationX) {
             if (getTranslationX() != translationX) {
                 super.setTranslationX(translationX);
+                com.exteragram.messenger.utils.FolderSwipe.apply(this, translationX, filterTabsView, getThemedColor(Theme.key_windowBackgroundWhite));
                 if (tabsAnimationInProgress) {
                     if (viewPages[0] == this) {
                         float scrollProgress = Math.abs(viewPages[0].getTranslationX()) / (float) viewPages[0].getMeasuredWidth();
@@ -1572,6 +1573,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         int halfWidth = width / 2;
                         float distanceRatio = Math.min(1.0f, dx / (float) width);
                         float distance = (float) halfWidth + (float) halfWidth * AndroidUtilities.distanceInfluenceForSnapDuration(distanceRatio);
+                        final float rawVelX = velX;
                         velX = Math.abs(velX);
                         int duration;
                         if (velX > 0) {
@@ -1583,6 +1585,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         duration = Math.max(150, Math.min(duration, 600));
 
                         tabsAnimation.setDuration(duration);
+                        if (com.exteragram.messenger.utils.FolderSwipe.isSpringEnabled()) {
+                            com.exteragram.messenger.utils.FolderSwipe.applySpring(tabsAnimation, (animatingForward ^ backAnimation ? -rawVelX : rawVelX) / Math.max(1f, dx));
+                        }
                         tabsAnimation.addListener(new AnimatorListenerAdapter() {
                             @Override
                             public void onAnimationEnd(Animator animator) {

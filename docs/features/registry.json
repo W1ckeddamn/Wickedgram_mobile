@@ -1091,14 +1091,25 @@
       "title": "Сжатие папок при свайпе, сила и Spring/Expressive",
       "area": "Оформление и жесты",
       "parity": "partial",
-      "parity_note": "Частично: текущая анимация есть; старые дополнительные параметры отдельно не найдены",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity_note": "Добавлен «Эффект свайпа папок» (Чаты): страница уменьшается на 2–20% со скруглёнными углами при свайпе между папками, пружина обычная/выразительная заменяет анимацию доводки и индикатор вкладок. Логика перенесена из 100gram (FolderSwipe.java); включено по умолчанию выключено.",
+      "target_revision": "c1bdd988ef918c41ae33bd6db5b430bd1ebf0cd8",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/FolderSwipe.java",
+          "symbol": "apply",
+          "summary": "Сжатие страницы и пружина при свайпе папок"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
+          "symbol": "setTranslationX",
+          "summary": "Вызов эффекта и пружины"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве; возможна разница в фоне страницы на нестандартных темах."
     },
     {
       "id": "UX32",

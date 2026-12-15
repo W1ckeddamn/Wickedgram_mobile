@@ -136,4 +136,11 @@
     <string name="WgHapticError">Error</string>
     <string name="WgHapticSuccess">Success</string>
     <string name="WgHapticIncoming">Incoming message</string>
+    <string name="WgFolderSwipe">Folder swipe effect</string>
+    <string name="WgFolderSwipeInfo">The page shrinks and gets rounded corners while you swipe between folders.</string>
+    <string name="WgFolderSwipeShrink">Shrink amount</string>
+    <string name="WgFolderSwipeSpring">Swipe animation</string>
+    <string name="WgFolderSwipeSpringOff">Default</string>
+    <string name="WgFolderSwipeSpringStandard">Spring: standard</string>
+    <string name="WgFolderSwipeSpringExpressive">Spring: expressive</string>
 </resources>

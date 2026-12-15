@@ -198,7 +198,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         SWIPE_HIDE_KEYBOARD,
         HAPTICS_ENABLED,
         HAPTIC_STRENGTH,
-        HAPTIC_ACTIONS;
+        HAPTIC_ACTIONS,
+        FOLDER_SWIPE,
+        FOLDER_SWIPE_SHRINK,
+        FOLDER_SWIPE_SPRING;
 
         val id: Int = ordinal + 1
     }
@@ -302,6 +305,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             add(ChatsItem.AUTOPLAY_ROUND, R.string.WgAutoplayRound, ::autoplayRound)
             add(ChatsItem.AUTOPLAY_MUSIC, R.string.WgAutoplayMusic, ::autoplayMusic)
         }
+
+    private fun folderSwipeSpringName(): String = getString(when (folderSwipeSpring) {
+        1 -> R.string.WgFolderSwipeSpringStandard
+        2 -> R.string.WgFolderSwipeSpringExpressive
+        else -> R.string.WgFolderSwipeSpringOff
+    })
 
     private fun hapticActionTitles(): Array<CharSequence> = arrayOf(
         getString(R.string.WgHapticSendMessage), getString(R.string.WgHapticSendMedia), getString(R.string.WgHapticAttach),
@@ -501,6 +510,11 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.UNLOCK_STORY_SAVING, getString(R.string.WgUnlockStorySaving), unlockStorySaving, getString(R.string.WgUnlockStorySavingInfo), linkAlias = "unlockStorySaving"))
         items.add(uCheck(ChatsItem.SWIPE_HIDE_KEYBOARD, getString(R.string.WgSwipeHideKeyboard), swipeHideKeyboard, getString(R.string.WgSwipeHideKeyboardInfo), linkAlias = "swipeHideKeyboard"))
         items.add(uCheck(ChatsItem.HAPTICS_ENABLED, getString(R.string.WgHaptics), hapticsEnabled, getString(R.string.WgHapticsInfo), linkAlias = "hapticsEnabled"))
+        items.add(uCheck(ChatsItem.FOLDER_SWIPE, getString(R.string.WgFolderSwipe), folderSwipe, getString(R.string.WgFolderSwipeInfo), linkAlias = "folderSwipe"))
+        if (folderSwipe) {
+            items.add(uButton(ChatsItem.FOLDER_SWIPE_SHRINK, getString(R.string.WgFolderSwipeShrink), value = "$folderSwipeShrink%", linkAlias = "folderSwipeShrink"))
+            items.add(uButton(ChatsItem.FOLDER_SWIPE_SPRING, getString(R.string.WgFolderSwipeSpring), value = folderSwipeSpringName(), linkAlias = "folderSwipeSpring"))
+        }
         if (hapticsEnabled) {
             items.add(uButton(ChatsItem.HAPTIC_STRENGTH, getString(R.string.WgHapticStrength), value = "$hapticStrength%", linkAlias = "hapticStrength"))
             items.add(uButton(ChatsItem.HAPTIC_ACTIONS, getString(R.string.WgHapticActions), linkAlias = "hapticActions"))
@@ -648,6 +662,18 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
                 }
             }
             ChatsItem.HAPTIC_ACTIONS -> showHapticActionsDialog(item)
+            ChatsItem.FOLDER_SWIPE -> toggleBooleanSettingAndRefresh(item) { folderSwipe = it }
+            ChatsItem.FOLDER_SWIPE_SHRINK -> {
+                val values = intArrayOf(2, 4, 6, 8, 10, 12, 16, 20)
+                showListDialog(item, Array(values.size) { "${values[it]}%" }, getString(R.string.WgFolderSwipeShrink), values.indexOf(folderSwipeShrink).coerceAtLeast(0)) { i ->
+                    folderSwipeShrink = values[i]
+                }
+            }
+            ChatsItem.FOLDER_SWIPE_SPRING -> {
+                showListDialog(item, arrayOf<CharSequence>(getString(R.string.WgFolderSwipeSpringOff), getString(R.string.WgFolderSwipeSpringStandard), getString(R.string.WgFolderSwipeSpringExpressive)), getString(R.string.WgFolderSwipeSpring), folderSwipeSpring) { i ->
+                    folderSwipeSpring = i
+                }
+            }
             ChatsItem.KEEP_SECRET_MEDIA -> toggleBooleanSettingAndRefresh(item) { keepSecretMedia = it }
             ChatsItem.ALLOW_SECRET_SCREENSHOTS -> toggleBooleanSettingAndRefresh(item) { allowSecretScreenshots = it }
             ChatsItem.REMOVE_ADS -> toggleBooleanSettingAndRefresh(item) { removeAds = it }
