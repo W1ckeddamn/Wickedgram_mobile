@@ -553,4 +553,10 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
         if (iconColorKey >= 0) colors.add(iconColorKey);
         if (selectorColorKey >= 0) colors.add(selectorColorKey);
     }
+
+    @Override
+    public boolean performClick() {
+        com.exteragram.messenger.utils.ActionHaptics.play(this, "menu_select");
+        return super.performClick();
+    }
 }

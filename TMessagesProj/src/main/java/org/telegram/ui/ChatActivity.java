@@ -5623,9 +5623,11 @@ public class ChatActivity extends BaseFragment implements
                     } else if (startedTrackingSlidingView) {
                         if (Math.abs(dx) >= AndroidUtilities.dp(SwipeActionsHelper.TRIGGER_DP)) {
                             if (!wasTrackingVibrate) {
-                                try {
-                                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-                                } catch (Exception ignore) {}
+                                if (!com.exteragram.messenger.utils.ActionHaptics.play(this, "swipe_reply")) {
+                                    try {
+                                        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                                    } catch (Exception ignore) {}
+                                }
                                 wasTrackingVibrate = true;
                             }
                         } else {
@@ -11496,6 +11498,7 @@ public class ChatActivity extends BaseFragment implements
         if (selectedMessagesCountTextView != null || getContext() == null) {
             return;
         }
+        com.exteragram.messenger.utils.ActionHaptics.play(fragmentView, "select_message");
         final ActionBarMenu actionMode = actionBar.createActionMode();
 
         LayoutTransition transition = new LayoutTransition();
@@ -28287,6 +28290,15 @@ public class ChatActivity extends BaseFragment implements
     private void processNewMessages(ArrayList<MessageObject> arr, final boolean animatedFromBottom) {
         FileLog.d("processNewMessages " + arr.size() + " messages");
         layOutWidgetsForSideMenu(arr);
+        if (animatedFromBottom && fragmentView != null && !isPaused && !ApplicationLoader.mainInterfacePaused) {
+            for (int i = 0; i < arr.size(); i++) {
+                MessageObject incomingMessage = arr.get(i);
+                if (incomingMessage != null && !incomingMessage.isOutOwner() && !incomingMessage.isSponsored()) {
+                    com.exteragram.messenger.utils.ActionHaptics.play(fragmentView, "message_incoming");
+                    break;
+                }
+            }
+        }
 
         final boolean isBot = UserObject.isBot(currentUser);
         final boolean isStreamingTopic = isBot && BotForumHelper.getInstance(currentAccount).isStreamingTopic(getDialogId(), getTopicId());
