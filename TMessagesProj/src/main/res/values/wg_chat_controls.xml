@@ -82,4 +82,11 @@
     <string name="WgAutoCheckDeleteForAllInfo">Tick the \"also delete for the other side\" box in chat deletion dialogs automatically. You can still untick it before confirming.</string>
     <string name="WgAlwaysShowCopyCode">Copy button on every code block</string>
     <string name="WgAlwaysShowCopyCodeInfo">Show the copy button on short code blocks too, not only on long ones. Applies to messages shown after the setting is changed.</string>
+    <string name="WgCameraDiagnostics">Camera diagnostics</string>
+    <string name="WgCameraAutoTune">Tune camera for this device</string>
+    <string name="WgCameraAutoTuneDone">Camera settings were tuned to what this device reports.</string>
+    <string name="WgCameraCount">Cameras</string>
+    <string name="WgCameraWideAngle">Wide angle</string>
+    <string name="WgCameraYes">yes</string>
+    <string name="WgCameraNo">no</string>
 </resources>

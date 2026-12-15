@@ -24,6 +24,7 @@ import com.exteragram.messenger.*
 import com.exteragram.messenger.ai.AiController
 import com.exteragram.messenger.ai.ui.activities.AiPreferencesActivity
 import com.exteragram.messenger.camera.CameraXSession
+import org.telegram.ui.Components.BulletinFactory
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import com.exteragram.messenger.preferences.SwitchGroup
 import com.exteragram.messenger.preferences.chats.components.DoubleTapCell
@@ -188,7 +189,9 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         MENTION_ALL,
         DELETE_MY_MESSAGES,
         AUTO_CHECK_DELETE_FOR_ALL,
-        ALWAYS_SHOW_COPY_CODE;
+        ALWAYS_SHOW_COPY_CODE,
+        CAMERA_DIAGNOSTICS,
+        CAMERA_AUTO_TUNE;
 
         val id: Int = ordinal + 1
     }
@@ -292,6 +295,41 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             add(ChatsItem.AUTOPLAY_ROUND, R.string.WgAutoplayRound, ::autoplayRound)
             add(ChatsItem.AUTOPLAY_MUSIC, R.string.WgAutoplayMusic, ::autoplayMusic)
         }
+
+    private fun cameraYesNo(value: Boolean) = getString(if (value) R.string.WgCameraYes else R.string.WgCameraNo)
+
+    private fun showCameraDiagnostics() {
+        val activity = parentActivity ?: return
+        val report = com.exteragram.messenger.camera.CameraCapabilities.read(activity)
+        val text = buildString {
+            appendLine(getString(R.string.WgCameraCount) + ": " + report.cameraCount)
+            appendLine("Camera2: " + cameraYesNo(report.camera2Available))
+            appendLine("4K (2160p): " + cameraYesNo(report.can4K))
+            appendLine("60 FPS: " + cameraYesNo(report.can60Fps))
+            appendLine(getString(R.string.WgCameraWideAngle) + ": " + cameraYesNo(report.wideAngle))
+            appendLine("OIS: " + cameraYesNo(report.opticalStabilization))
+            appendLine("EIS: " + cameraYesNo(report.videoStabilization))
+            append("HDR (10-bit): " + cameraYesNo(report.hdr))
+        }
+        val builder = org.telegram.ui.ActionBar.AlertDialog.Builder(activity)
+        builder.setTitle(getString(R.string.WgCameraDiagnostics))
+        builder.setMessage(text)
+        builder.setPositiveButton(getString(R.string.OK), null)
+        showDialog(builder.create())
+    }
+
+    private fun applyCameraAutoTune() {
+        val activity = parentActivity ?: return
+        val report = com.exteragram.messenger.camera.CameraCapabilities.read(activity)
+        if (!report.camera2Available) {
+            return
+        }
+        cameraType = CameraType.CAMERA_X
+        extendedFramesPerSecond = report.can60Fps
+        cameraStabilization = report.videoStabilization || report.opticalStabilization
+        listView.adapter.update(true)
+        BulletinFactory.of(this).createSimpleBulletin(R.raw.chats_infotip, getString(R.string.WgCameraAutoTuneDone)).show()
+    }
 
     override fun initializeOptionStrings() {
         stickerTimeModes = arrayOf(
@@ -506,6 +544,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.VoipCamera)))
         items.add(uButton(ChatsItem.CAMERA_TYPE, getString(R.string.CameraType), value = cameraTypeOptions[cameraType.ordinal], linkAlias = "cameraType"))
+        items.add(uButton(ChatsItem.CAMERA_DIAGNOSTICS, getString(R.string.WgCameraDiagnostics), linkAlias = "cameraDiagnostics"))
+        items.add(uButton(ChatsItem.CAMERA_AUTO_TUNE, getString(R.string.WgCameraAutoTune), linkAlias = "cameraAutoTune"))
         if (cameraType != CameraType.CAMERA_1) {
             cameraSettings.fill(items)
             if (!isSeamlessSwitchingAvailable())
@@ -643,6 +683,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.CAMERA_TYPE -> showListDialog(item, cameraTypeOptions, getString(R.string.CameraType), cameraType.ordinal) { i -> cameraType = CameraType.entries[i] }
             ChatsItem.CAMERA_SETTINGS, ChatsItem.DUAL_CAMERA, ChatsItem.EXTENDED_FRAMES_PER_SECOND, ChatsItem.CAMERA_STABILIZATION,
             ChatsItem.CAMERA_MIRROR_MODE, ChatsItem.START_WITH_WIDE_ANGLE_CAMERA, ChatsItem.CAMERA_PERFORMANCE_MODE -> cameraSettings.onClick(item)
+            ChatsItem.CAMERA_DIAGNOSTICS -> showCameraDiagnostics()
+            ChatsItem.CAMERA_AUTO_TUNE -> applyCameraAutoTune()
             ChatsItem.MEDIA_GLOW -> showListDialog(item, glowOptions, getString(R.string.WgMediaGlow), mediaGlow.coerceIn(0, 3)) { mediaGlow = it }
             ChatsItem.CAMERA_ROUND_DISABLE_BLUR -> toggleBooleanSettingAndRefresh(item) { cameraRoundDisableBlur = it }
             ChatsItem.HIDE_CHAT_SUBTITLE -> toggleBooleanSettingAndRefresh(item) { hideChatSubtitle = it }

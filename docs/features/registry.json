@@ -6089,29 +6089,51 @@
       "id": "CAM22",
       "title": "Диагностика поддержки CameraX/4K/60 FPS/wide/OIS/EIS/HDR",
       "area": "Камера и отправка медиа",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный экран диагностики",
+      "parity": "partial",
+      "parity_note": "Кнопка «Диагностика камеры» в настройках Чатов показывает: число камер, Camera2, 4K, 60 FPS, широкий угол, OIS, EIS, HDR 10-bit. Определение по Camera2 characteristics (точнее эвристик 100gram: HDR и 60 FPS читаются из характеристик, а не из класса производительности).",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/camera/CameraCapabilities.java",
+          "symbol": "read",
+          "summary": "Чтение возможностей камер через Camera2 characteristics, без открытия камеры"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "showCameraDiagnostics",
+          "summary": "Диалог диагностики и действие автонастройки"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве."
     },
     {
       "id": "CAM23",
       "title": "Auto tune параметров камеры по обнаруженным возможностям устройства",
       "area": "Камера и отправка медиа",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный старый помощник настройки",
+      "parity": "partial",
+      "parity_note": "Кнопка «Подобрать настройки камеры»: тип камеры CameraX, расширенный FPS и стабилизация включаются по данным устройства. В отличие от 100gram не меняет разрешение и bitrate кружков (в целевой базе они устроены иначе).",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/camera/CameraCapabilities.java",
+          "symbol": "read",
+          "summary": "Чтение возможностей камер через Camera2 characteristics, без открытия камеры"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "showCameraDiagnostics",
+          "summary": "Диалог диагностики и действие автонастройки"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве."
     },
     {
       "id": "MUS01",

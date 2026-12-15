@@ -82,4 +82,11 @@
     <string name="WgAutoCheckDeleteForAllInfo">Автоматически ставить галку «удалить и у собеседника» в диалогах удаления чатов. Её можно снять перед подтверждением.</string>
     <string name="WgAlwaysShowCopyCode">Кнопка копирования на каждом блоке кода</string>
     <string name="WgAlwaysShowCopyCodeInfo">Показывать кнопку копирования и на коротких блоках кода, а не только на длинных. Применяется к сообщениям, показанным после смены настройки.</string>
+    <string name="WgCameraDiagnostics">Диагностика камеры</string>
+    <string name="WgCameraAutoTune">Подобрать настройки камеры</string>
+    <string name="WgCameraAutoTuneDone">Настройки камеры подобраны по данным устройства.</string>
+    <string name="WgCameraCount">Камер</string>
+    <string name="WgCameraWideAngle">Широкий угол</string>
+    <string name="WgCameraYes">да</string>
+    <string name="WgCameraNo">нет</string>
 </resources>
