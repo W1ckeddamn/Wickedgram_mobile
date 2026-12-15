@@ -147,4 +147,6 @@
     <string name="WgCameraRoundSensor169Info">Uses the 16:9 sensor mode for the round video camera instead of 4:3. Helps on devices where 4:3 is blurry or slow.</string>
     <string name="WgExtendedRecentStickers">Keep up to 100 recent stickers</string>
     <string name="WgExtendedRecentStickersInfo">Stores more recent stickers locally than the server limit. Use together with "Unlimited Recent Stickers" to see them all.</string>
+    <string name="WgArchiveTab">Archive tab</string>
+    <string name="WgArchiveTabInfo">Adds an Archive tab to the bottom bar next to Chats, with the unread counter.</string>
 </resources>

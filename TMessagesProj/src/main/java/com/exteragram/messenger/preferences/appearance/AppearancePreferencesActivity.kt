@@ -99,6 +99,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         NEW_PROFILE_ACTIONS_STYLE,
         NEW_PLAYER_STYLE,
         MUSIC_TAB,
+        ARCHIVE_TAB,
         CUSTOM_PLAYLISTS,
         PIN_DOWNLOADS,
         REMEMBER_LAST_FOLDER;
@@ -254,6 +255,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
 
         items.add(uCheck(AppearanceItem.MUSIC_TAB, getString(R.string.WgMusicTab), showMusicTab, subtext = getString(R.string.WgMusicTabInfo), linkAlias = "showMusicTab"))
+        items.add(uCheck(AppearanceItem.ARCHIVE_TAB, getString(R.string.WgArchiveTab), showArchiveTab, subtext = getString(R.string.WgArchiveTabInfo), linkAlias = "showArchiveTab"))
         items.add(uCheck(AppearanceItem.CUSTOM_PLAYLISTS, getString(R.string.WgPlaylists), customPlaylistsEnabled, subtext = getString(R.string.WgPlaylistsInfo), linkAlias = "customPlaylistsEnabled"))
         items.add(UItem.asShadow())
 
@@ -270,6 +272,10 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         when (clickedItem) {
             AppearanceItem.MUSIC_TAB -> toggleBooleanSettingAndRefresh(item) {
                 showMusicTab = it
+                notificationCenter.postNotificationName(org.telegram.messenger.NotificationCenter.musicTabVisibleToggled)
+            }
+            AppearanceItem.ARCHIVE_TAB -> toggleBooleanSettingAndRefresh(item) {
+                showArchiveTab = it
                 notificationCenter.postNotificationName(org.telegram.messenger.NotificationCenter.musicTabVisibleToggled)
             }
             AppearanceItem.CUSTOM_PLAYLISTS -> toggleBooleanSettingAndRefresh(item) { customPlaylistsEnabled = it }

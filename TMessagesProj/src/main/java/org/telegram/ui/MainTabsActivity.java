@@ -102,7 +102,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         if (hasContactsOrFeedTab()) {
             count++;
         }
-        return count;
+        return count + archiveShift();
     }
 
     private boolean isFeedTabEnabled() {
@@ -117,8 +117,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         return 0;
     }
 
-    private int getPositionContacts() {
+    private int archiveShift() {
+        return ExteraConfig.getShowArchiveTab() ? 1 : 0;
+    }
+
+    private int getPositionArchive() {
         return 1;
+    }
+
+    private int getPositionContacts() {
+        return 1 + archiveShift();
     }
 
     private int getPositionCallsOrSettings() {
@@ -130,7 +138,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private int getPositionMusic() {
-        return hasContactsOrFeedTab() ? 2 : 1;
+        return (hasContactsOrFeedTab() ? 2 : 1) + archiveShift();
     }
 
     private static final int INDEX_CHATS = 0;
@@ -140,11 +148,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final int INDEX_PROFILE = 4;
     private static final int INDEX_FEED = 5;
     private static final int INDEX_MUSIC = 6;
-    private boolean hadContactsSlot, hadMusicTab;
+    private static final int INDEX_ARCHIVE = 7;
+    private boolean hadContactsSlot, hadMusicTab, hadArchiveTab;
 
     private int indexToPosition(int index) {
         if (index == INDEX_CHATS) return getPositionChats();
         if (index == INDEX_MUSIC) return getPositionMusic();
+        if (index == INDEX_ARCHIVE) return getPositionArchive();
         if (index == INDEX_CONTACTS || index == INDEX_FEED) return getPositionContacts();
         if (index == INDEX_SETTINGS || index == INDEX_CALLS) return getPositionCallsOrSettings();
         if (index == INDEX_PROFILE) return getPositionProfile();
@@ -404,7 +414,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.setClipChildren(false);
         MainTabsUiHelper.applyTabsLayoutStyle(tabsView);
 
-        tabs = new GlassTabView[7];
+        tabs = new GlassTabView[8];
         tabs[INDEX_CHATS] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
         tabs[INDEX_CHATS].setOnLongClickListener(v -> {
             int position = indexToPosition(INDEX_CHATS);
@@ -479,6 +489,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         });
 
         tabs[INDEX_MUSIC] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.MUSIC_LIBRARY, R.string.Music);
+        tabs[INDEX_ARCHIVE] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.ARCHIVE, R.string.ArchivedChats);
+        tabsView.addTabToIgnoreClick(tabs[INDEX_ARCHIVE]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_MUSIC]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
@@ -514,6 +526,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         int[] tabOrder = {
                 INDEX_CHATS,
+                INDEX_ARCHIVE,
                 INDEX_FEED,
                 INDEX_CONTACTS,
                 INDEX_MUSIC,
@@ -591,6 +604,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             tabs[INDEX_CHATS].setCounter(unreadCountFmt, false, animated);
         } else {
             tabs[INDEX_CHATS].setCounter(null, false, animated);
+        }
+        if (tabs[INDEX_ARCHIVE] != null) {
+            final int archiveUnread = MessagesStorage.getInstance(currentAccount).getArchiveUnreadCount();
+            tabs[INDEX_ARCHIVE].setCounter(archiveUnread > 0 ? LocaleController.formatNumber(archiveUnread, ',') : null, false, animated);
         }
         if (tabs[INDEX_FEED] != null && isFeedTabEnabled()) {
             final int feedUnreadCount = FeedController.getInstance(currentAccount).getUnreadCount();
@@ -964,6 +981,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     protected BaseFragment createBaseFragmentAt(int position) {
+        if (position == getPositionArchive() && ExteraConfig.getShowArchiveTab()) {
+            Bundle archiveArgs = new Bundle();
+            archiveArgs.putInt("folderId", 1);
+            archiveArgs.putBoolean("hasMainTabs", true);
+            DialogsActivity archiveActivity = prepareTabFragment(new DialogsActivity(archiveArgs));
+            archiveActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
+            return archiveActivity;
+        }
         if (position == getPositionMusic() && ExteraConfig.getShowMusicTab()) {
             return prepareTabFragment(new com.exteragram.messenger.player.MusicLibraryActivity());
         }
@@ -1248,14 +1273,21 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             }
         } else if (id == NotificationCenter.contactsTabVisibleToggled || id == NotificationCenter.feedTabVisibleToggled
                 || id == NotificationCenter.wgStealthModeChanged || id == NotificationCenter.musicTabVisibleToggled) {
-            boolean oldContacts = hadContactsSlot, oldMusic = hadMusicTab;
+            boolean oldContacts = hadContactsSlot, oldMusic = hadMusicTab, oldArchive = hadArchiveTab;
             checkUi_contactsOrFeedTabVisible(true);
             checkUnreadCount(false);
             if (viewPager != null) {
-                int next = com.exteragram.messenger.player.MusicSource.remapTab(
-                        viewPager.getCurrentPosition(), oldContacts, oldMusic, hadContactsSlot, hadMusicTab);
+                final int current = viewPager.getCurrentPosition();
+                int next;
+                if (oldArchive && current == 1) {
+                    next = hadArchiveTab ? 1 : 0;
+                } else {
+                    final int base = current - (oldArchive && current > 1 ? 1 : 0);
+                    next = com.exteragram.messenger.player.MusicSource.remapTab(base, oldContacts, oldMusic, hadContactsSlot, hadMusicTab);
+                    if (next > 0 && hadArchiveTab) next++;
+                }
                 clearAllHiddenFragments();
-                for (int i = 0; i < 5; i++) dropFragmentAtPosition(i);
+                for (int i = 0; i < 7; i++) dropFragmentAtPosition(i);
                 viewPager.currentPosition = next;
                 viewPager.rebuild(false);
                 selectTab(next, false);
@@ -1391,7 +1423,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private void checkUi_contactsOrFeedTabVisible(boolean animated) {
         hadContactsSlot = hasContactsOrFeedTab();
         hadMusicTab = ExteraConfig.getShowMusicTab();
+        hadArchiveTab = ExteraConfig.getShowArchiveTab();
         if (tabsView != null) {
+            tabsView.setViewVisible(tabs[INDEX_ARCHIVE], hadArchiveTab, animated);
             final boolean feedTabVisible = isFeedTabEnabled();
             tabsView.setViewVisible(tabs[INDEX_FEED], feedTabVisible, animated);
             tabsView.setViewVisible(tabs[INDEX_MUSIC], hadMusicTab, animated);

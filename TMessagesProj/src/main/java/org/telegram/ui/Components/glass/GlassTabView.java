@@ -734,6 +734,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         SETTINGS(R.raw.tab_settings, R.drawable.filled_profile_settings, R.drawable.outline_profile_settings, -1, -1),
         FEED(0, R.drawable.ic_feed_filled, R.drawable.ic_feed, -1, -1),
         MUSIC_LIBRARY(0, R.drawable.files_music, R.drawable.files_music, -1, -1),
+        ARCHIVE(0, R.drawable.msg_archive, R.drawable.msg_archive, -1, -1),
 
         CHECKLIST(R.raw.tab_checklist, R.raw.tab_checklist_reverse),
         COLORS(R.raw.tab_colors, R.raw.tab_colors_reverse),

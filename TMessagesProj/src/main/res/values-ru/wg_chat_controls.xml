@@ -147,4 +147,6 @@
     <string name="WgCameraRoundSensor169Info">Камера кружков использует режим сенсора 16:9 вместо 4:3. Помогает на устройствах, где 4:3 мутный или медленный.</string>
     <string name="WgExtendedRecentStickers">Хранить до 100 недавних стикеров</string>
     <string name="WgExtendedRecentStickersInfo">Хранит локально больше недавних стикеров, чем лимит сервера. Включайте вместе с «Бесконечные недавние стикеры», чтобы видеть все.</string>
+    <string name="WgArchiveTab">Вкладка «Архив»</string>
+    <string name="WgArchiveTabInfo">Добавляет вкладку «Архив» в нижнюю панель рядом с «Чатами» со счётчиком непрочитанных.</string>
 </resources>
