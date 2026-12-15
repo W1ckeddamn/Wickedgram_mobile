@@ -6886,15 +6886,15 @@
       "id": "AI12",
       "title": "Перевод Telegram/Google/Yandex/DeepL",
       "area": "AI перевод и распознавание",
-      "parity": "partial",
-      "parity_note": "Частично: в новой базе найдены Telegram/Google/Yandex/Microsoft; DeepL отдельно не найден",
+      "parity": "not_applicable",
+      "parity_note": "В 100gram DeepL — заглушка: translateDeepL строит адрес api-free.deepl.com, но без ключа сразу вызывает translateGoogle и ничего не отправляет в DeepL (HundredGramTranslator.java). Переносить нечего: в целевой базе Telegram, Google, Yandex и Microsoft работают по-настоящему. Настоящий DeepL потребовал бы ключа пользователя и экрана для его ввода — это новая функция, а не паритет.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
       "readiness": "unverified",
       "target_evidence": [],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Проверено чтением кода donor; не проверено на устройстве."
     },
     {
       "id": "AI13",
