@@ -77,6 +77,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         VAULT_AND_ANTI_DELETE,
         CHAT_SETTINGS,
         UNLIMITED_RECENT_STICKERS,
+        EXTENDED_RECENT_STICKERS,
         CONFIRM_SEND_STICKERS,
         CONFIRM_SEND_GIFS,
         HIDE_REACTIONS,
@@ -533,6 +534,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.StickersName)))
         items.add(uCheck(ChatsItem.UNLIMITED_RECENT_STICKERS, getString(R.string.UnlimitedRecentStickers), unlimitedRecentStickers, linkAlias = "unlimitedRecentStickers"))
+        items.add(uCheck(ChatsItem.EXTENDED_RECENT_STICKERS, getString(R.string.WgExtendedRecentStickers), extendedRecentStickers, getString(R.string.WgExtendedRecentStickersInfo), linkAlias = "extendedRecentStickers"))
         items.add(uCheck(ChatsItem.STICKER_PACK_OWNER, getString(R.string.WgShowStickerPackOwner), showStickerPackOwner, getString(R.string.WgShowStickerPackOwnerInfo), linkAlias = "showStickerPackOwner"))
         items.add(uCheck(ChatsItem.CONFIRM_SEND_STICKERS, getString(R.string.ConfirmSendStickers), confirmSendStickers, getString(R.string.ConfirmSendStickersInfo), linkAlias = "confirmSendStickers"))
         items.add(uCheck(ChatsItem.CONFIRM_SEND_GIFS, getString(R.string.ConfirmSendGifs), confirmSendGifs, getString(R.string.ConfirmSendGifsInfo), linkAlias = "confirmSendGifs"))
@@ -665,6 +667,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             }
             ChatsItem.HAPTIC_ACTIONS -> showHapticActionsDialog(item)
             ChatsItem.CAMERA_ROUND_SENSOR_16_9 -> toggleBooleanSettingAndRefresh(item) { cameraRoundSensor16to9 = it }
+            ChatsItem.EXTENDED_RECENT_STICKERS -> toggleBooleanSettingAndRefresh(item) { extendedRecentStickers = it }
             ChatsItem.FOLDER_SWIPE -> toggleBooleanSettingAndRefresh(item) { folderSwipe = it }
             ChatsItem.FOLDER_SWIPE_SHRINK -> {
                 val values = intArrayOf(2, 4, 6, 8, 10, 12, 16, 20)

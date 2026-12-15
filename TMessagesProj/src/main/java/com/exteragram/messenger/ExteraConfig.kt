@@ -382,6 +382,7 @@ var replyEmoji by BooleanPref(true)
 var replyBackground by BooleanPref(true)
 var stickerShape by IntegerPref(1, stealthValue = 0)
 var unlimitedRecentStickers by BooleanPref(false, stealthValue = false)
+var extendedRecentStickers by BooleanPref(false, stealthValue = false)
 var hideReactionsInPrivateChats by BooleanPref(false, stealthValue = false)
 var hideReactionsInChannels by BooleanPref(false, stealthValue = false)
 var hideReactionsInGroups by BooleanPref(false, stealthValue = false)
@@ -847,6 +848,7 @@ private fun applyStealthStockDefaults() {
     swipeHideKeyboard = false
     hapticsEnabled = false
     folderSwipe = false
+    extendedRecentStickers = false
     cameraRoundSensor16to9 = false
     folderSwipeShrink = 8
     folderSwipeSpring = 0

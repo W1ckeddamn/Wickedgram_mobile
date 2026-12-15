@@ -608,15 +608,21 @@
       "id": "UX05",
       "title": "Расширенные недавние стикеры и снятие лимита",
       "area": "Оформление и жесты",
-      "parity": "partial",
-      "parity_note": "Частично: unlimited есть, старые два механизма перекрываются",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Механизмы не перекрываются: «Бесконечные недавние стикеры» (база) снимает лимит 20 в показе, новая опция «Хранить до 100 недавних стикеров» поднимает локальный лимит хранения (в добавлении и при записи в БД) до max(100, серверный), как extendedRecentStickers в 100gram. Для полного эффекта включать обе. Серверная синхронизация по-прежнему обрезает список своим лимитом.",
+      "target_revision": "be7e71920e742d0df20dbc4cf00a91b88dfce220",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java",
+          "symbol": "addRecentSticker",
+          "summary": "Лимит хранения max(100, серверный) по опции"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве; выключено по умолчанию (в 100gram включено)."
     },
     {
       "id": "UX06",

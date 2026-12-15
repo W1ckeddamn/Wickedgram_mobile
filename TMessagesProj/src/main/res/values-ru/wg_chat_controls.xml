@@ -145,4 +145,6 @@
     <string name="WgFolderSwipeSpringExpressive">Пружина: выразительная</string>
     <string name="WgCameraRoundSensor169">Сенсор кружков 16:9</string>
     <string name="WgCameraRoundSensor169Info">Камера кружков использует режим сенсора 16:9 вместо 4:3. Помогает на устройствах, где 4:3 мутный или медленный.</string>
+    <string name="WgExtendedRecentStickers">Хранить до 100 недавних стикеров</string>
+    <string name="WgExtendedRecentStickersInfo">Хранит локально больше недавних стикеров, чем лимит сервера. Включайте вместе с «Бесконечные недавние стикеры», чтобы видеть все.</string>
 </resources>
