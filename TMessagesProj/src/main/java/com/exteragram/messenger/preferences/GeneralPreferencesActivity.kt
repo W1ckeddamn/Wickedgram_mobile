@@ -75,6 +75,8 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         CUSTOM_SAVE_PATH,
         HIDE_PHONE_NUMBER,
         HIDE_OTHER_PHONE_NUMBERS,
+        HIDE_USERNAME,
+        HIDE_OTHER_USERNAMES,
         SHOW_ID_AND_DC,
         DEFAULT_PROFILE_TAB,
         HIDE_ARCHIVE_FOLDER,
@@ -245,6 +247,8 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         items.add(uCheck(GeneralItem.RELATIVE_LAST_SEEN, getString(R.string.RelativeLastSeen), relativeLastSeen, LocaleController.formatDateOnline(fiveMinutesAgo.toLong(), null, BooleanArray(1)), linkAlias = "relativeLastSeen", multiline = false))
         items.add(uCheck(GeneralItem.HIDE_PHONE_NUMBER, getString(R.string.HidePhoneNumber), hidePhoneNumber, linkAlias = "hidePhoneNumber"))
         items.add(uCheck(GeneralItem.HIDE_OTHER_PHONE_NUMBERS, getString(R.string.WgHideOtherPhoneNumbers), hideOtherPhoneNumbers, getString(R.string.WgHideOtherPhoneNumbersInfo), linkAlias = "hideOtherPhoneNumbers"))
+        items.add(uCheck(GeneralItem.HIDE_USERNAME, getString(R.string.WgHideUsername), hideUsername, getString(R.string.WgHideUsernameInfo), linkAlias = "hideUsername"))
+        items.add(uCheck(GeneralItem.HIDE_OTHER_USERNAMES, getString(R.string.WgHideOtherUsernames), hideOtherUsernames, linkAlias = "hideOtherUsernames"))
         items.add(uButton(GeneralItem.DEFAULT_PROFILE_TAB, getString(R.string.DefaultProfileTab), value = profileTabs[defaultProfileTab.ordinal], linkAlias = "defaultProfileTab"))
         items.add(uButton(GeneralItem.SHOW_ID_AND_DC, getString(R.string.ShowIdAndDc), value = idOptions[showIdAndDc], linkAlias = "showIdAndDc"))
         items.add(UItem.asShadow(getString(R.string.ShowIdAndDcInfo)))
@@ -545,6 +549,8 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
                     lockGraceSeconds = ChatLockPolicy.GRACE_SECONDS[i]
                 }
             GeneralItem.HIDE_OTHER_PHONE_NUMBERS -> toggleBooleanSettingAndRefresh(item) { hideOtherPhoneNumbers = it }
+            GeneralItem.HIDE_USERNAME -> toggleBooleanSettingAndRefresh(item) { hideUsername = it }
+            GeneralItem.HIDE_OTHER_USERNAMES -> toggleBooleanSettingAndRefresh(item) { hideOtherUsernames = it }
             GeneralItem.HIDE_PHONE_NUMBER -> {
                 toggleBooleanSettingAndRefresh(item) { hidePhoneNumber = it }
                 handleHidePhoneNumberClick()

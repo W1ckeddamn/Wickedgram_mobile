@@ -100,4 +100,8 @@
     <string name="WgClearChatCacheDone">Freed %1$s.</string>
     <string name="WgExportFormatText">Text (messages only)</string>
     <string name="WgExportFormatMarkdown">Markdown (messages only)</string>
+    <string name="WgHideUsername">Hide my username</string>
+    <string name="WgHideUsernameInfo">Shows a placeholder instead of your username in profiles and blocks copying it from there.</string>
+    <string name="WgHideOtherUsernames">Hide other people\'s usernames</string>
+    <string name="WgUsernameHidden">hidden</string>
 </resources>

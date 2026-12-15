@@ -224,6 +224,8 @@ var downloadSpeedBoost by IntegerPref(0)
 var uploadSpeedBoost by BooleanPref(false)
 var hidePhoneNumber by BooleanPref(false, stealthValue = false)
 var hideOtherPhoneNumbers by BooleanPref(false, stealthValue = false)
+var hideUsername by BooleanPref(false, stealthValue = false)
+var hideOtherUsernames by BooleanPref(false, stealthValue = false)
 var clearChatCache by BooleanPref(false, stealthValue = false)
 // Chat locks (PRIV22/PRIV23): background protection, so no stealthValue.
 var lockArchive by BooleanPref(false)
@@ -829,6 +831,8 @@ private fun applyStealthStockDefaults() {
     autoCheckDeleteForAll = false
     alwaysShowCopyCode = false
     hideOtherPhoneNumbers = false
+    hideUsername = false
+    hideOtherUsernames = false
     clearChatCache = false
     photoMaxResolution = 0
 

@@ -100,4 +100,8 @@
     <string name="WgClearChatCacheDone">Освобождено: %1$s.</string>
     <string name="WgExportFormatText">Текст (только сообщения)</string>
     <string name="WgExportFormatMarkdown">Markdown (только сообщения)</string>
+    <string name="WgHideUsername">Скрывать мой username</string>
+    <string name="WgHideUsernameInfo">Показывает заглушку вместо вашего username в профилях и запрещает копировать его оттуда.</string>
+    <string name="WgHideOtherUsernames">Скрывать чужие username</string>
+    <string name="WgUsernameHidden">скрыт</string>
 </resources>

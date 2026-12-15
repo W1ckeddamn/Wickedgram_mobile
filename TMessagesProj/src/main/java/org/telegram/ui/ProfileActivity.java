@@ -7977,7 +7977,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         return processOnClickOrPress(position, view, x, y, false);
     }
 
+    private boolean isUsernameHidden() {
+        final boolean self = (userId != 0 && userId == getUserConfig().getClientUserId()) || myProfile;
+        return self ? com.exteragram.messenger.ExteraConfig.getHideUsername() : com.exteragram.messenger.ExteraConfig.getHideOtherUsernames();
+    }
+
     private boolean processOnClickOrPress(final int position, final View view, final float x, final float y, boolean longPress) {
+        if ((position == usernameRow && userId != 0 && isUsernameHidden()) || (position == setUsernameRow && com.exteragram.messenger.ExteraConfig.getHideUsername())) {
+            return false;
+        }
         if (position == usernameRow || position == setUsernameRow) {
             final String username;
             final TLRPC.TL_username usernameObj;
@@ -14758,6 +14766,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         if (username != null && com.exteragram.messenger.streamer.StreamerController.hidesUsernames()) {
                             text = com.exteragram.messenger.streamer.StreamerPolicy.maskUsername(text.toString());
                             usernames = new ArrayList<>();
+                        } else if (username != null && userId != 0 && isUsernameHidden()) {
+                            text = "@" + LocaleController.getString(R.string.WgUsernameHidden);
+                            usernames = new ArrayList<>();
+                            containsQr = false;
                         }
                         detailCell.setTextAndValue(text, alsoUsernamesString(username, usernames, value), needsDivider);
                     } else if (position == locationRow) {
@@ -14806,6 +14818,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             } else {
                                 text = LocaleController.getString(R.string.UsernameEmpty);
                             }
+                        }
+                        if (!TextUtils.isEmpty(username) && com.exteragram.messenger.ExteraConfig.getHideUsername()) {
+                            text = "@" + LocaleController.getString(R.string.WgUsernameHidden);
                         }
                         detailCell.setTextAndValue(text, value, needsDivider);
                         detailCell.setContentDescriptionValueFirst(true);
