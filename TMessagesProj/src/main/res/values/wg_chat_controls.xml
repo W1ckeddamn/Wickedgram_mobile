@@ -78,4 +78,6 @@
     <string name="WgDeleteMineDone">Deleted messages: %1$d</string>
     <string name="WgDeleteMineEmpty">No messages of yours were found</string>
     <string name="WgDeleteMineFailed">Stopped because of an error. Some messages may remain</string>
+    <string name="WgAutoCheckDeleteForAll">Delete for everyone by default</string>
+    <string name="WgAutoCheckDeleteForAllInfo">Tick the \"also delete for the other side\" box in chat deletion dialogs automatically. You can still untick it before confirming.</string>
 </resources>

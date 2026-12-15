@@ -78,4 +78,6 @@
     <string name="WgDeleteMineDone">Удалено сообщений: %1$d</string>
     <string name="WgDeleteMineEmpty">Ваших сообщений не найдено</string>
     <string name="WgDeleteMineFailed">Остановлено из-за ошибки. Часть сообщений могла остаться</string>
+    <string name="WgAutoCheckDeleteForAll">Удалять для всех по умолчанию</string>
+    <string name="WgAutoCheckDeleteForAllInfo">Автоматически ставить галку «удалить и у собеседника» в диалогах удаления чатов. Её можно снять перед подтверждением.</string>
 </resources>

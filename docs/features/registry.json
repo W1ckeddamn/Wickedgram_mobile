@@ -2507,15 +2507,26 @@
       "id": "PRIV17",
       "title": "Галка удаления для всех по умолчанию",
       "area": "Приватность и невидимка",
-      "parity": "needs_review",
-      "parity_note": "Сверить",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Опция в настройках Чатов: галка «удалить и у собеседника» ставится автоматически в диалогах удаления чатов (одиночный, несколько, очистка/удаление). Выключена по умолчанию, в Stealth сбрасывается.",
+      "target_revision": "9aa1f2ce2eac5c1386550345c0207546ac0ab1f8",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java",
+          "symbol": "getAutoCheckDeleteForAll",
+          "summary": "Три диалога удаления чатов"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt",
+          "symbol": "autoCheckDeleteForAll",
+          "summary": "BooleanPref, сброс в Stealth"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве и сборкой; диалоги удаления сообщений (не чатов) уже имеют галку по умолчанию в базе."
     },
     {
       "id": "PRIV18",
@@ -5122,43 +5133,61 @@
       "id": "BG05",
       "title": "Постоянный foreground-сервис с уведомлением",
       "area": "Симулятор присутствия и фон",
-      "parity": "needs_review",
-      "parity_note": "Сверить штатные push/background-механизмы; отдельного старого контракта нет",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Опция «постоянный фон»: NotificationsService работает как foreground-сервис (тип remoteMessaging) с минимальным тихим уведомлением; запускается при старте приложения, после загрузки и обновления пакета.",
+      "target_revision": "ca04dfa646bfd618d708dd30cd1d2368eb4b78d8",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java",
+          "symbol": "startForegroundInternal",
+          "summary": "Коммит ca04dfa64"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве: нужна проверка работы в фоне с включённой опцией и исключением из оптимизации батареи."
     },
     {
       "id": "BG06",
       "title": "Возобновление фонового сервиса через AlarmManager",
       "area": "Симулятор присутствия и фон",
-      "parity": "needs_review",
-      "parity_note": "Сверить жизненный цикл новой базы",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "partial",
+      "parity_note": "Сервис перезапускается через broadcast org.telegram.start из onDestroy, BOOT_COMPLETED и MY_PACKAGE_REPLACED; отдельного планирования через AlarmManager нет.",
+      "target_revision": "ca04dfa646bfd618d708dd30cd1d2368eb4b78d8",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java",
+          "symbol": "onDestroy",
+          "summary": "Коммит ca04dfa64"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве: нужна проверка работы в фоне с включённой опцией и исключением из оптимизации батареи."
     },
     {
       "id": "BG07",
       "title": "Не останавливать MTProto при фоне, если нужен persistent mode",
       "area": "Симулятор присутствия и фон",
-      "parity": "needs_review",
-      "parity_note": "Сверить; старый код явно меняет `setAppPaused`",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "partial",
+      "parity_note": "В постоянном режиме для активных аккаунтов включается push-соединение (setPushConnectionEnabled); поведение MTProto при сворачивании (setAppPaused) не менялось и не сверено со старым кодом.",
+      "target_revision": "ca04dfa646bfd618d708dd30cd1d2368eb4b78d8",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java",
+          "symbol": "startForegroundInternal",
+          "summary": "Коммит ca04dfa64"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено на устройстве: нужна проверка работы в фоне с включённой опцией и исключением из оптимизации батареи."
     },
     {
       "id": "BG08",

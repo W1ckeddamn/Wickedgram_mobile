@@ -2828,7 +2828,7 @@ public class AlertsCreator {
                 updateText.run();
             });
 
-            if (forceDeleteForAll) {
+            if (forceDeleteForAll || ExteraConfig.getAutoCheckDeleteForAll()) {
                 cell[0].setChecked(deleteForAll[0] = true, false);
                 updateText.run();
             }
@@ -3120,6 +3120,10 @@ public class AlertsCreator {
                     deleteForAll[0] = !deleteForAll[0];
                     cell1.setChecked(deleteForAll[0], true);
                 });
+                if (ExteraConfig.getAutoCheckDeleteForAll()) {
+                    deleteForAll[0] = true;
+                    cell[0].setChecked(true, false);
+                }
             }
             textView.setText(LocaleController.formatString("DeleteFewChatsTitle", R.string.DeleteFewChatsTitle, LocaleController.formatPluralString("ChatsSelected", count)));
             messageTextView.setText(LocaleController.getString("AreYouSureDeleteFewChats", R.string.AreYouSureDeleteFewChats));
@@ -3240,7 +3244,12 @@ public class AlertsCreator {
             cell[0].setPadding(LocaleController.isRTL ? dp(16) : dp(8), 0, LocaleController.isRTL ? dp(8) : dp(16), 0);
             frameLayout.addView(cell[0], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM | Gravity.LEFT, 0, 0, 0, 0));
 
-            cell[0].setChecked(false, false);
+            if (ExteraConfig.getAutoCheckDeleteForAll()) {
+                deleteForAll[0] = true;
+                cell[0].setChecked(true, false);
+            } else {
+                cell[0].setChecked(false, false);
+            }
             cell[0].setOnClickListener(v -> {
                 CheckBoxCell cell1 = (CheckBoxCell) v;
                 deleteForAll[0] = !deleteForAll[0];
