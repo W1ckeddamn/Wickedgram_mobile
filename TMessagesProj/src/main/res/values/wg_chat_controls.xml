@@ -98,4 +98,6 @@
     <string name="WgClearChatCacheEmpty">This chat has no cached files.</string>
     <string name="WgClearChatCacheConfirm">Delete %1$s of downloaded files of this chat from the device? They can be downloaded again.</string>
     <string name="WgClearChatCacheDone">Freed %1$s.</string>
+    <string name="WgExportFormatText">Text (messages only)</string>
+    <string name="WgExportFormatMarkdown">Markdown (messages only)</string>
 </resources>

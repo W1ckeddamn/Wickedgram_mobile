@@ -7959,14 +7959,25 @@
       "title": "Экспорт чата HTML/JSON/Markdown/TXT с лимитом сообщений",
       "area": "Настройки экспорт и данные отдельных чатов",
       "parity": "partial",
-      "parity_note": "Частично: в новом ExportSettings есть Html/Json/HtmlAndJson; Markdown и TXT как форматы этого экспортёра не найдены",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity_note": "В выборе формата экспорта добавлены «Текст» и «Markdown» (TextWriter): все выбранные чаты пишутся в один файл messages.txt или messages.md с именем отправителя, временем, пересылкой, ответом, текстом (в Markdown — жирный, курсив, код, ссылки) и путём к файлу. Личные данные, контакты, сессии, истории и фото профиля в этих форматах не пишутся. Лимит сообщений и диапазон дат — штатные настройки экспорта.",
+      "target_revision": "1318e4178fa4c030bda136f4098a7e0d757c53e2",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/export/output/text/TextWriter.java",
+          "symbol": "TextWriter",
+          "summary": "Писатель TXT/Markdown"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/export/output/AbstractWriter.java",
+          "symbol": "create",
+          "summary": "Новые форматы Text и Markdown"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве; медиафайлы выводятся только ссылкой на путь, если они были выгружены."
     },
     {
       "id": "SET09",

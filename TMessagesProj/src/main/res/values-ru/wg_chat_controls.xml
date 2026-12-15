@@ -98,4 +98,6 @@
     <string name="WgClearChatCacheEmpty">В этом чате нет файлов в кэше.</string>
     <string name="WgClearChatCacheConfirm">Удалить с устройства %1$s скачанных файлов этого чата? Их можно скачать снова.</string>
     <string name="WgClearChatCacheDone">Освобождено: %1$s.</string>
+    <string name="WgExportFormatText">Текст (только сообщения)</string>
+    <string name="WgExportFormatMarkdown">Markdown (только сообщения)</string>
 </resources>

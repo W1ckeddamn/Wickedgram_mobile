@@ -46,7 +46,7 @@ public class ExportSettings {
     public static final long MaxFileSize = 4000L * 1024 * 1024;
 
     public enum Format implements PrefEnum {
-        Html(0), Json(1), HtmlAndJson(2);
+        Html(0), Json(1), HtmlAndJson(2), Text(3), Markdown(4);
 
         private final int prefId;
 

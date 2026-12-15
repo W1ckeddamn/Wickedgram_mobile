@@ -28,6 +28,8 @@ public abstract class AbstractWriter {
             case Html -> new HtmlWriter();
             case Json -> new JsonWriter();
             case HtmlAndJson -> new HtmlAndJsonWriter();
+            case Text -> new com.exteragram.messenger.export.output.text.TextWriter(false);
+            case Markdown -> new com.exteragram.messenger.export.output.text.TextWriter(true);
         };
     }
 

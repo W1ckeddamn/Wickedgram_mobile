@@ -683,6 +683,8 @@ class ExportActivity @JvmOverloads constructor(
         getString(R.string.ExportFormatHtml),
         getString(R.string.ExportFormatJson),
         getString(R.string.ExportFormatBoth),
+        getString(R.string.WgExportFormatText),
+        getString(R.string.WgExportFormatMarkdown),
     )
 
     private fun formatSizeLimit(index: Int): String = AndroidUtilities.formatFileSize(sizeLimitByIndex(index), true, true)
