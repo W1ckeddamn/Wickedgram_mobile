@@ -1151,7 +1151,7 @@ public class MessageObject {
         }
 
         public void layoutCode(String lng, int codeLength, boolean noforwards) {
-            hasCodeCopyButton = codeLength >= 75 && (!noforwards || com.exteragram.messenger.ExteraConfig.getBypassContentProtection());
+            hasCodeCopyButton = (codeLength >= 75 || com.exteragram.messenger.ExteraConfig.getAlwaysShowCopyCode()) && (!noforwards || com.exteragram.messenger.ExteraConfig.getBypassContentProtection());
             if (hasCodeCopyButton) {
                 copyText = new Text(getString(R.string.CopyCode).toUpperCase(), SharedConfig.fontSize - 3, AndroidUtilities.bold());
                 copyIcon = ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.msg_copy).mutate();

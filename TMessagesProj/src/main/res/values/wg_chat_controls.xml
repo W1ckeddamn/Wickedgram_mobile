@@ -80,4 +80,6 @@
     <string name="WgDeleteMineFailed">Stopped because of an error. Some messages may remain</string>
     <string name="WgAutoCheckDeleteForAll">Delete for everyone by default</string>
     <string name="WgAutoCheckDeleteForAllInfo">Tick the \"also delete for the other side\" box in chat deletion dialogs automatically. You can still untick it before confirming.</string>
+    <string name="WgAlwaysShowCopyCode">Copy button on every code block</string>
+    <string name="WgAlwaysShowCopyCodeInfo">Show the copy button on short code blocks too, not only on long ones. Applies to messages shown after the setting is changed.</string>
 </resources>

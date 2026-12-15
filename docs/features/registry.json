@@ -1617,15 +1617,26 @@
       "id": "MSG22",
       "title": "Кнопка копирования кода",
       "area": "Действия с сообщениями",
-      "parity": "needs_review",
-      "parity_note": "Сверить встроенное отображение блоков кода",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "В базе кнопка копирования есть у кода от 75 символов и у компактных блоков; добавлена опция «кнопка на каждом блоке кода» (в 100gram copyCodeButtonEnabled). Копирование кода из уведомления (CopyCodeReceiver) уже есть.",
+      "target_revision": "0b6b4a125788397f8f7bca329815dae8ff27476c",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java",
+          "symbol": "layoutCode",
+          "summary": "hasCodeCopyButton с опцией alwaysShowCopyCode"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/CopyCodeReceiver.java",
+          "symbol": "onReceive",
+          "summary": "Копирование из уведомления"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве. По умолчанию выключено (в 100gram включено)."
     },
     {
       "id": "MSG23",

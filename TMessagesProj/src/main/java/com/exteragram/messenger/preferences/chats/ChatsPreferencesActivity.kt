@@ -187,7 +187,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         SLOWMODE_QUEUE,
         MENTION_ALL,
         DELETE_MY_MESSAGES,
-        AUTO_CHECK_DELETE_FOR_ALL;
+        AUTO_CHECK_DELETE_FOR_ALL,
+        ALWAYS_SHOW_COPY_CODE;
 
         val id: Int = ordinal + 1
     }
@@ -487,6 +488,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.WEEKDAY_IN_DATE, getString(R.string.WgWeekdayInDate), showWeekdayInDate, getString(R.string.WgWeekdayInDateInfo), linkAlias = "showWeekdayInDate"))
         items.add(uCheck(ChatsItem.DELETE_MY_MESSAGES, getString(R.string.WgDeleteMineSetting), deleteMyMessages, getString(R.string.WgDeleteMineSettingInfo), linkAlias = "deleteMyMessages"))
         items.add(uCheck(ChatsItem.AUTO_CHECK_DELETE_FOR_ALL, getString(R.string.WgAutoCheckDeleteForAll), autoCheckDeleteForAll, getString(R.string.WgAutoCheckDeleteForAllInfo), linkAlias = "autoCheckDeleteForAll"))
+        items.add(uCheck(ChatsItem.ALWAYS_SHOW_COPY_CODE, getString(R.string.WgAlwaysShowCopyCode), alwaysShowCopyCode, getString(R.string.WgAlwaysShowCopyCodeInfo), linkAlias = "alwaysShowCopyCode"))
         items.add(uCheck(ChatsItem.MENTION_ALL, getString(R.string.WgMentionAllSetting), mentionAll, getString(R.string.WgMentionAllSettingInfo), linkAlias = "mentionAll"))
         items.add(uCheck(ChatsItem.SLOWMODE_QUEUE, getString(R.string.WgSlowmodeQueue), slowmodeQueue, getString(R.string.WgSlowmodeQueueInfo), linkAlias = "slowmodeQueue"))
         items.add(uCheck(ChatsItem.SELECTION_NO_LIMIT, getString(R.string.WgSelectionNoLimit), selectionNoLimit, getString(R.string.WgSelectionNoLimitInfo), linkAlias = "selectionNoLimit"))
@@ -654,6 +656,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.MENTION_ALL -> toggleBooleanSettingAndRefresh(item) { mentionAll = it }
             ChatsItem.DELETE_MY_MESSAGES -> toggleBooleanSettingAndRefresh(item) { deleteMyMessages = it }
             ChatsItem.AUTO_CHECK_DELETE_FOR_ALL -> toggleBooleanSettingAndRefresh(item) { autoCheckDeleteForAll = it }
+            ChatsItem.ALWAYS_SHOW_COPY_CODE -> {
+                toggleBooleanSettingAndRefresh(item) { alwaysShowCopyCode = it }
+                parentLayout.rebuildFragments(0)
+            }
             ChatsItem.SHOW_UNSUPPORTED_DETAILS -> {
                 toggleBooleanSettingAndRefresh(item) { showUnsupportedDetails = it }
                 parentLayout.rebuildFragments(0)

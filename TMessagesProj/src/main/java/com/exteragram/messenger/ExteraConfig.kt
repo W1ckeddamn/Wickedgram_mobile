@@ -595,6 +595,7 @@ var slowmodeQueue by BooleanPref(false, stealthValue = false)
 var mentionAll by BooleanPref(false, stealthValue = false)
 var deleteMyMessages by BooleanPref(false, stealthValue = false)
 var autoCheckDeleteForAll by BooleanPref(false, stealthValue = false)
+var alwaysShowCopyCode by BooleanPref(false, stealthValue = false)
 var photoMaxResolution by IntegerPref(0)
 
 fun init() {
@@ -824,6 +825,7 @@ private fun applyStealthStockDefaults() {
     mentionAll = false
     deleteMyMessages = false
     autoCheckDeleteForAll = false
+    alwaysShowCopyCode = false
     photoMaxResolution = 0
 
     var menuChanged = mainMenuLayout.remove(MainMenuItem.FEED.id)
