@@ -92,4 +92,10 @@
     <string name="WgHideOtherPhoneNumbers">Скрывать чужие номера</string>
     <string name="WgHideOtherPhoneNumbersInfo">Не показывать номера телефонов людей, которых нет в ваших контактах, в именах и в их профиле.</string>
     <string name="WgHiddenNumber">Номер скрыт</string>
+    <string name="WgClearChatCacheSetting">Очистка кэша чата в меню чата</string>
+    <string name="WgClearChatCacheSettingInfo">Добавляет пункт меню, который удаляет скачанные файлы открытого чата и показывает, сколько места освободилось.</string>
+    <string name="WgClearChatCache">Очистить кэш чата</string>
+    <string name="WgClearChatCacheEmpty">В этом чате нет файлов в кэше.</string>
+    <string name="WgClearChatCacheConfirm">Удалить с устройства %1$s скачанных файлов этого чата? Их можно скачать снова.</string>
+    <string name="WgClearChatCacheDone">Освобождено: %1$s.</string>
 </resources>

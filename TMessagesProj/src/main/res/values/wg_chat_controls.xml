@@ -92,4 +92,10 @@
     <string name="WgHideOtherPhoneNumbers">Hide other people\'s numbers</string>
     <string name="WgHideOtherPhoneNumbersInfo">Do not show the phone numbers of people who are not your contacts, in names and in their profile.</string>
     <string name="WgHiddenNumber">Hidden number</string>
+    <string name="WgClearChatCacheSetting">Clear chat cache in the chat menu</string>
+    <string name="WgClearChatCacheSettingInfo">Adds a menu item that deletes the downloaded files of the open chat and shows how much space it frees.</string>
+    <string name="WgClearChatCache">Clear chat cache</string>
+    <string name="WgClearChatCacheEmpty">This chat has no cached files.</string>
+    <string name="WgClearChatCacheConfirm">Delete %1$s of downloaded files of this chat from the device? They can be downloaded again.</string>
+    <string name="WgClearChatCacheDone">Freed %1$s.</string>
 </resources>

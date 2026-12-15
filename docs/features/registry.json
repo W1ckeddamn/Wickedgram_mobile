@@ -1979,14 +1979,25 @@
       "title": "Очистить файловый кэш одного чата с подсчётом освобождённого места",
       "area": "Действия с сообщениями",
       "parity": "partial",
-      "parity_note": "Частично: штатное управление кэшем есть, старое действие в меню чата отдельно",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity_note": "Пункт меню чата «Очистить кэш чата» (включается в настройках Чатов, как остальные пункты — при разблокированном Stealth): считает скачанные файлы чата по таблице paths_by_dialog_id, показывает размер, после подтверждения удаляет и сообщает освобождённое место. Файлы Vault лежат в отдельной папке и не затрагиваются.",
+      "target_revision": "2f569bffdb445362a4cdf75cedd1b53e9264e251",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/FilePathDatabase.java",
+          "symbol": "clearDialogFiles",
+          "summary": "Подсчёт и удаление файлов диалога"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "showClearChatCacheDialog",
+          "summary": "Пункт меню и диалог"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве. Файлы вне таблицы paths_by_dialog_id (например, уже удалённые из индекса) не учитываются."
     },
     {
       "id": "MSG35",

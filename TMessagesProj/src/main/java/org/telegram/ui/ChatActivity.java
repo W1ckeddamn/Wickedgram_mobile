@@ -1975,6 +1975,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int wg_ghost_typing = 103;
     private final static int wg_regex_search = 1104;
     private final static int wg_delete_mine = 1105;
+    private final static int wg_clear_chat_cache = 1106;
     private com.exteragram.messenger.utils.chats.ChatTools wgTools;
 
     private com.exteragram.messenger.utils.chats.ChatTools newChatTools() {
@@ -1997,6 +1998,33 @@ public class ChatActivity extends BaseFragment implements
         if (wgChatLockItem != null) {
             wgChatLockItem.setText(wgChatLockTitle());
         }
+    }
+
+    private void showClearChatCacheDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        final long targetDialogId = dialog_id;
+        getFileLoader().getFileDatabase().getDialogFilesSize(targetDialogId, size -> {
+            if (getParentActivity() == null) {
+                return;
+            }
+            if (size <= 0) {
+                BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.drawable.msg_clear, LocaleController.getString(R.string.WgClearChatCacheEmpty)).show();
+                return;
+            }
+            AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), themeDelegate);
+            builder.setTitle(LocaleController.getString(R.string.WgClearChatCache));
+            builder.setMessage(LocaleController.formatString(R.string.WgClearChatCacheConfirm, AndroidUtilities.formatFileSize(size)));
+            builder.setPositiveButton(LocaleController.getString(R.string.ClearButton), (dialogInterface, i) -> getFileLoader().getFileDatabase().clearDialogFiles(targetDialogId, freed -> {
+                if (getParentActivity() == null) {
+                    return;
+                }
+                BulletinFactory.of(ChatActivity.this).createSimpleBulletin(R.drawable.msg_clear, LocaleController.formatString(R.string.WgClearChatCacheDone, AndroidUtilities.formatFileSize(freed))).show();
+            }));
+            builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+            showDialog(builder.create());
+        });
     }
 
     private void toggleWgChatLock() {
@@ -4465,6 +4493,8 @@ public class ChatActivity extends BaseFragment implements
                     newChatTools().search("");
                 } else if (id == wg_delete_mine) {
                     com.exteragram.messenger.utils.chats.DeleteMyMessages.show(ChatActivity.this, dialog_id);
+                } else if (id == wg_clear_chat_cache) {
+                    showClearChatCacheDialog();
                 } else if (id == wg_chat_lock) {
                     toggleWgChatLock();
                 } else if (id == wg_ghost_read || id == wg_ghost_typing) {
@@ -5020,6 +5050,9 @@ public class ChatActivity extends BaseFragment implements
                 }
                 if (ExteraConfig.getDeleteMyMessages() && !isTopic && !ChatObject.isMonoForum(currentChat)) {
                     headerItem.lazilyAddSubItem(wg_delete_mine, R.drawable.msg_delete, LocaleController.getString(R.string.WgDeleteMine));
+                }
+                if (ExteraConfig.getClearChatCache()) {
+                    headerItem.lazilyAddSubItem(wg_clear_chat_cache, R.drawable.msg_clear, LocaleController.getString(R.string.WgClearChatCache));
                 }
                 headerItem.lazilyAddSubItem(wg_silent_send, R.drawable.input_notify_off, LocaleController.getString(R.string.WgChatSilentSend));
                 headerItem.lazilyAddSubItem(wg_video_document, R.drawable.msg_media, LocaleController.getString(R.string.WgChatVideoDocument));
@@ -27412,6 +27445,7 @@ public class ChatActivity extends BaseFragment implements
                 headerItem.setSubItemShown(wg_video_document, unlocked);
                 headerItem.setSubItemShown(wg_regex_search, unlocked && ExteraConfig.getChatRegexSearch());
                 headerItem.setSubItemShown(wg_delete_mine, unlocked && ExteraConfig.getDeleteMyMessages());
+                headerItem.setSubItemShown(wg_clear_chat_cache, unlocked && ExteraConfig.getClearChatCache());
                 headerItem.setSubItemShown(wg_ghost_read, unlocked);
                 headerItem.setSubItemShown(wg_ghost_typing, unlocked);
                 headerItem.setSubItemShown(wg_chat_lock, unlocked);

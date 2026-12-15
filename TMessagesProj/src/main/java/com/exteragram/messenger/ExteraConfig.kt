@@ -224,6 +224,7 @@ var downloadSpeedBoost by IntegerPref(0)
 var uploadSpeedBoost by BooleanPref(false)
 var hidePhoneNumber by BooleanPref(false, stealthValue = false)
 var hideOtherPhoneNumbers by BooleanPref(false, stealthValue = false)
+var clearChatCache by BooleanPref(false, stealthValue = false)
 // Chat locks (PRIV22/PRIV23): background protection, so no stealthValue.
 var lockArchive by BooleanPref(false)
 var lockSecret by BooleanPref(false)
@@ -828,6 +829,7 @@ private fun applyStealthStockDefaults() {
     autoCheckDeleteForAll = false
     alwaysShowCopyCode = false
     hideOtherPhoneNumbers = false
+    clearChatCache = false
     photoMaxResolution = 0
 
     var menuChanged = mainMenuLayout.remove(MainMenuItem.FEED.id)

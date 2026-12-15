@@ -191,7 +191,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         AUTO_CHECK_DELETE_FOR_ALL,
         ALWAYS_SHOW_COPY_CODE,
         CAMERA_DIAGNOSTICS,
-        CAMERA_AUTO_TUNE;
+        CAMERA_AUTO_TUNE,
+        CLEAR_CHAT_CACHE;
 
         val id: Int = ordinal + 1
     }
@@ -527,6 +528,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.DELETE_MY_MESSAGES, getString(R.string.WgDeleteMineSetting), deleteMyMessages, getString(R.string.WgDeleteMineSettingInfo), linkAlias = "deleteMyMessages"))
         items.add(uCheck(ChatsItem.AUTO_CHECK_DELETE_FOR_ALL, getString(R.string.WgAutoCheckDeleteForAll), autoCheckDeleteForAll, getString(R.string.WgAutoCheckDeleteForAllInfo), linkAlias = "autoCheckDeleteForAll"))
         items.add(uCheck(ChatsItem.ALWAYS_SHOW_COPY_CODE, getString(R.string.WgAlwaysShowCopyCode), alwaysShowCopyCode, getString(R.string.WgAlwaysShowCopyCodeInfo), linkAlias = "alwaysShowCopyCode"))
+        items.add(uCheck(ChatsItem.CLEAR_CHAT_CACHE, getString(R.string.WgClearChatCacheSetting), clearChatCache, getString(R.string.WgClearChatCacheSettingInfo), linkAlias = "clearChatCache"))
         items.add(uCheck(ChatsItem.MENTION_ALL, getString(R.string.WgMentionAllSetting), mentionAll, getString(R.string.WgMentionAllSettingInfo), linkAlias = "mentionAll"))
         items.add(uCheck(ChatsItem.SLOWMODE_QUEUE, getString(R.string.WgSlowmodeQueue), slowmodeQueue, getString(R.string.WgSlowmodeQueueInfo), linkAlias = "slowmodeQueue"))
         items.add(uCheck(ChatsItem.SELECTION_NO_LIMIT, getString(R.string.WgSelectionNoLimit), selectionNoLimit, getString(R.string.WgSelectionNoLimitInfo), linkAlias = "selectionNoLimit"))
@@ -683,6 +685,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.CAMERA_TYPE -> showListDialog(item, cameraTypeOptions, getString(R.string.CameraType), cameraType.ordinal) { i -> cameraType = CameraType.entries[i] }
             ChatsItem.CAMERA_SETTINGS, ChatsItem.DUAL_CAMERA, ChatsItem.EXTENDED_FRAMES_PER_SECOND, ChatsItem.CAMERA_STABILIZATION,
             ChatsItem.CAMERA_MIRROR_MODE, ChatsItem.START_WITH_WIDE_ANGLE_CAMERA, ChatsItem.CAMERA_PERFORMANCE_MODE -> cameraSettings.onClick(item)
+            ChatsItem.CLEAR_CHAT_CACHE -> toggleBooleanSettingAndRefresh(item) { clearChatCache = it }
             ChatsItem.CAMERA_DIAGNOSTICS -> showCameraDiagnostics()
             ChatsItem.CAMERA_AUTO_TUNE -> applyCameraAutoTune()
             ChatsItem.MEDIA_GLOW -> showListDialog(item, glowOptions, getString(R.string.WgMediaGlow), mediaGlow.coerceIn(0, 3)) { mediaGlow = it }
