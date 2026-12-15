@@ -5226,15 +5226,29 @@
       "id": "BG08",
       "title": "Поддерживать push-соединения активных аккаунтов и запускать архиватор",
       "area": "Симулятор присутствия и фон",
-      "parity": "partial",
-      "parity_note": "Частично: соединения есть, архиватора нет",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Push-соединения активных аккаунтов поддерживаются в постоянном режиме (NotificationsService.startForegroundInternal). Фоновый архиватор уже перенесён как BackgroundArchiver (см. V08) и запускается из MessagesController для каждого аккаунта.",
+      "target_revision": "e560ad8c7470da5f904430cde236bf93c7e1318e",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/NotificationsService.java",
+          "symbol": "startForegroundInternal",
+          "summary": "setPushConnectionEnabled для активных аккаунтов"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java",
+          "symbol": "BackgroundArchiver.start",
+          "summary": "Запуск архиватора"
+        }
+      ],
       "acceptance": [],
       "checks": [],
-      "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "related_ids": [
+        "BG05",
+        "V08"
+      ],
+      "notes": "Не проверено на устройстве; архиватор работает, только если включён в настройках Vault."
     },
     {
       "id": "BG09",
