@@ -36,6 +36,7 @@ class TelegramBuildAppPlugin : Plugin<Project> {
                     resourceProjects.map { module ->
                         module.fileTree("src/main/res/values") {
                             include("extera.xml")
+                            include("wg_*.xml")
                         }
                     }
                 )
@@ -52,6 +53,7 @@ class TelegramBuildAppPlugin : Plugin<Project> {
                     resourceProjects.map { module ->
                         module.fileTree("src/main/res") {
                             include("values-*/extera.xml")
+                            include("values-*/wg_*.xml")
                         }
                     }
                 )
