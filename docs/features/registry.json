@@ -2424,14 +2424,25 @@
       "title": "Скрыть чужие номера, своё/чужие usernames",
       "area": "Приватность и невидимка",
       "parity": "partial",
-      "parity_note": "Частично: скрытие своего номера есть; остальные отдельные опции не найдены Проверено кодом: у 100gram чужой номер подставляется в заголовок чата и профиля для не-контактов (ChatActivity, ProfileActivity); в целевой базе этих веток нет, чужой номер выводится только как запасной вариант UserObject.getUserName при пустом имени и в строке телефона профиля. Опция «скрыть чужие номера» требует решения: скрывать запасной вариант имени (риск пустого заголовка) и строку телефона профиля.",
+      "parity_note": "Свой номер скрывается (hidePhoneNumber). Добавлено «Скрывать чужие номера»: у не-контактов без имени заголовок показывает «Номер скрыт» (UserObject.getUserName), строка телефона в профиле — «Неизвестно». Отдельные опции скрытия своего/чужих username не перенесены.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/UserObject.java",
+          "symbol": "getUserName",
+          "summary": "Заглушка вместо чужого номера"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
+          "symbol": "phoneRow",
+          "summary": "Строка телефона профиля"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве; другие места, где чужой номер может выводиться отдельно, не обходились."
     },
     {
       "id": "PRIV14",

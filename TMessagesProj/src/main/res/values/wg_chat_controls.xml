@@ -89,4 +89,7 @@
     <string name="WgCameraWideAngle">Wide angle</string>
     <string name="WgCameraYes">yes</string>
     <string name="WgCameraNo">no</string>
+    <string name="WgHideOtherPhoneNumbers">Hide other people\'s numbers</string>
+    <string name="WgHideOtherPhoneNumbersInfo">Do not show the phone numbers of people who are not your contacts, in names and in their profile.</string>
+    <string name="WgHiddenNumber">Hidden number</string>
 </resources>

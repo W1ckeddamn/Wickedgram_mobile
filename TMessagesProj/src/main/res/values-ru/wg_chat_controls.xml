@@ -89,4 +89,7 @@
     <string name="WgCameraWideAngle">Широкий угол</string>
     <string name="WgCameraYes">да</string>
     <string name="WgCameraNo">нет</string>
+    <string name="WgHideOtherPhoneNumbers">Скрывать чужие номера</string>
+    <string name="WgHideOtherPhoneNumbersInfo">Не показывать номера телефонов людей, которых нет в ваших контактах, в именах и в их профиле.</string>
+    <string name="WgHiddenNumber">Номер скрыт</string>
 </resources>

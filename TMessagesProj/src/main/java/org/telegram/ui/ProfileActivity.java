@@ -14641,7 +14641,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         if (user != null && !TextUtils.isEmpty(vcardPhone)) {
                             text = PhoneFormat.getInstance().format("+" + vcardPhone);
                             phoneNumber = vcardPhone;
-                        } else if (user != null && !TextUtils.isEmpty(user.phone) && !(com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone() && user.id == UserConfig.getInstance(currentAccount).getClientUserId())) {
+                        } else if (user != null && !TextUtils.isEmpty(user.phone) && !(com.exteragram.messenger.streamer.StreamerController.hidesOwnPhone() && user.id == UserConfig.getInstance(currentAccount).getClientUserId()) && !(com.exteragram.messenger.ExteraConfig.getHideOtherPhoneNumbers() && user.id != UserConfig.getInstance(currentAccount).getClientUserId())) {
                             text = PhoneFormat.getInstance().format("+" + user.phone);
                             phoneNumber = user.phone;
                         } else {
