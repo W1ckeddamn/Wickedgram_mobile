@@ -228,6 +228,9 @@ var hideUsername by BooleanPref(false, stealthValue = false)
 var cameraRoundSquare by BooleanPref(false, stealthValue = false)
 var unlockStorySaving by BooleanPref(false, stealthValue = false)
 var swipeHideKeyboard by BooleanPref(false, stealthValue = false)
+var hapticsEnabled by BooleanPref(false, stealthValue = false)
+var hapticStrength by IntegerPref(100)
+var hapticEffects by StringPref("")
 var hideOtherUsernames by BooleanPref(false, stealthValue = false)
 var clearChatCache by BooleanPref(false, stealthValue = false)
 // Chat locks (PRIV22/PRIV23): background protection, so no stealthValue.
@@ -838,6 +841,9 @@ private fun applyStealthStockDefaults() {
     cameraRoundSquare = false
     unlockStorySaving = false
     swipeHideKeyboard = false
+    hapticsEnabled = false
+    hapticStrength = 100
+    hapticEffects = ""
     hideOtherUsernames = false
     clearChatCache = false
     photoMaxResolution = 0

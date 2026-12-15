@@ -3830,6 +3830,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         return;
                     }
                     viewPages[1].selectedType = tab.id;
+                    com.exteragram.messenger.utils.ActionHaptics.play(viewPages[0], "tab_switch");
                     viewPages[1].setVisibility(View.VISIBLE);
                     viewPages[1].setTranslationX(viewPages[0].getMeasuredWidth());
                     showScrollbars(false);
@@ -4483,6 +4484,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         if (currentPosition == 0 && firstView != null && (firstView.getBottom() - pTop) >= dp(4)) {
                             if (startArchivePullingTime == 0) {
                                 startArchivePullingTime = System.currentTimeMillis();
+                                com.exteragram.messenger.utils.ActionHaptics.play(viewPage.listView, "pull_archive");
                             }
                             if (viewPage.archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN) {
                                 if (viewPage.pullForegroundDrawable != null) {

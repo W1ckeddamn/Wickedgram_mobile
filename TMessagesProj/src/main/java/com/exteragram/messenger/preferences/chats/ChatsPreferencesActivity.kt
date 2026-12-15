@@ -195,7 +195,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         CLEAR_CHAT_CACHE,
         CAMERA_ROUND_SQUARE,
         UNLOCK_STORY_SAVING,
-        SWIPE_HIDE_KEYBOARD;
+        SWIPE_HIDE_KEYBOARD,
+        HAPTICS_ENABLED,
+        HAPTIC_STRENGTH,
+        HAPTIC_ACTIONS;
 
         val id: Int = ordinal + 1
     }
@@ -299,6 +302,34 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             add(ChatsItem.AUTOPLAY_ROUND, R.string.WgAutoplayRound, ::autoplayRound)
             add(ChatsItem.AUTOPLAY_MUSIC, R.string.WgAutoplayMusic, ::autoplayMusic)
         }
+
+    private fun hapticActionTitles(): Array<CharSequence> = arrayOf(
+        getString(R.string.WgHapticSendMessage), getString(R.string.WgHapticSendMedia), getString(R.string.WgHapticAttach),
+        getString(R.string.WgHapticReaction), getString(R.string.WgHapticSelect), getString(R.string.WgHapticTab),
+        getString(R.string.WgHapticArchive), getString(R.string.WgHapticAccount), getString(R.string.WgHapticPhotoDismiss),
+        getString(R.string.WgHapticMessageAction), getString(R.string.WgHapticMenu), getString(R.string.WgHapticSwipeReply),
+        getString(R.string.WgHapticPhotoSwipe), getString(R.string.WgHapticZoomEdge), getString(R.string.WgHapticSlider),
+        getString(R.string.WgHapticTrack), getString(R.string.WgHapticSpeed), getString(R.string.WgHapticError),
+        getString(R.string.WgHapticSuccess), getString(R.string.WgHapticIncoming)
+    )
+
+    private fun hapticEffectTitles(): Array<CharSequence> = Array(com.exteragram.messenger.utils.ActionHaptics.getEffectCount()) {
+        if (it == 0) getString(R.string.WgHapticOff) else org.telegram.messenger.LocaleController.formatString(R.string.WgHapticEffect, it)
+    }
+
+    private fun showHapticActionsDialog(item: org.telegram.ui.Components.UItem) {
+        val titles = hapticActionTitles()
+        val names = com.exteragram.messenger.utils.ActionHaptics.ACTION_NAMES
+        val effects = hapticEffectTitles()
+        val options = Array<CharSequence>(names.size) { titles[it].toString() + ": " + effects[com.exteragram.messenger.utils.ActionHaptics.getEffect(names[it])] }
+        showListDialog(item, options, getString(R.string.WgHapticActions), -1) { actionIndex ->
+            val action = names[actionIndex]
+            showListDialog(item, effects, titles[actionIndex].toString(), com.exteragram.messenger.utils.ActionHaptics.getEffect(action)) { effect ->
+                com.exteragram.messenger.utils.ActionHaptics.setEffect(action, effect)
+                com.exteragram.messenger.utils.ActionHaptics.playEffect(listView, effect)
+            }
+        }
+    }
 
     private fun cameraYesNo(value: Boolean) = getString(if (value) R.string.WgCameraYes else R.string.WgCameraNo)
 
@@ -469,6 +500,11 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.BYPASS_CONTENT_PROTECTION, getString(R.string.WgBypassContentProtection), bypassContentProtection, getString(R.string.WgBypassContentProtectionInfo), linkAlias = "bypassContentProtection"))
         items.add(uCheck(ChatsItem.UNLOCK_STORY_SAVING, getString(R.string.WgUnlockStorySaving), unlockStorySaving, getString(R.string.WgUnlockStorySavingInfo), linkAlias = "unlockStorySaving"))
         items.add(uCheck(ChatsItem.SWIPE_HIDE_KEYBOARD, getString(R.string.WgSwipeHideKeyboard), swipeHideKeyboard, getString(R.string.WgSwipeHideKeyboardInfo), linkAlias = "swipeHideKeyboard"))
+        items.add(uCheck(ChatsItem.HAPTICS_ENABLED, getString(R.string.WgHaptics), hapticsEnabled, getString(R.string.WgHapticsInfo), linkAlias = "hapticsEnabled"))
+        if (hapticsEnabled) {
+            items.add(uButton(ChatsItem.HAPTIC_STRENGTH, getString(R.string.WgHapticStrength), value = "$hapticStrength%", linkAlias = "hapticStrength"))
+            items.add(uButton(ChatsItem.HAPTIC_ACTIONS, getString(R.string.WgHapticActions), linkAlias = "hapticActions"))
+        }
         items.add(uCheck(ChatsItem.KEEP_SECRET_MEDIA, getString(R.string.WgKeepSecretMedia), keepSecretMedia, getString(R.string.WgKeepSecretMediaInfo), linkAlias = "keepSecretMedia"))
         items.add(uCheck(ChatsItem.ALLOW_SECRET_SCREENSHOTS, getString(R.string.WgAllowSecretScreenshots), allowSecretScreenshots, getString(R.string.WgAllowSecretScreenshotsInfo), linkAlias = "allowSecretScreenshots"))
         items.add(uCheck(ChatsItem.REMOVE_ADS, getString(R.string.WgRemoveAds), removeAds, getString(R.string.WgRemoveAdsInfo), linkAlias = "removeAds"))
@@ -603,6 +639,15 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.BYPASS_CONTENT_PROTECTION -> toggleBooleanSettingAndRefresh(item) { bypassContentProtection = it }
             ChatsItem.UNLOCK_STORY_SAVING -> toggleBooleanSettingAndRefresh(item) { unlockStorySaving = it }
             ChatsItem.SWIPE_HIDE_KEYBOARD -> toggleBooleanSettingAndRefresh(item) { swipeHideKeyboard = it }
+            ChatsItem.HAPTICS_ENABLED -> toggleBooleanSettingAndRefresh(item) { hapticsEnabled = it }
+            ChatsItem.HAPTIC_STRENGTH -> {
+                val strengths = intArrayOf(25, 50, 75, 100, 150)
+                showListDialog(item, Array(strengths.size) { "${strengths[it]}%" }, getString(R.string.WgHapticStrength), strengths.indexOf(hapticStrength).coerceAtLeast(0)) { i ->
+                    hapticStrength = strengths[i]
+                    com.exteragram.messenger.utils.ActionHaptics.playEffect(listView, 4)
+                }
+            }
+            ChatsItem.HAPTIC_ACTIONS -> showHapticActionsDialog(item)
             ChatsItem.KEEP_SECRET_MEDIA -> toggleBooleanSettingAndRefresh(item) { keepSecretMedia = it }
             ChatsItem.ALLOW_SECRET_SCREENSHOTS -> toggleBooleanSettingAndRefresh(item) { allowSecretScreenshots = it }
             ChatsItem.REMOVE_ADS -> toggleBooleanSettingAndRefresh(item) { removeAds = it }

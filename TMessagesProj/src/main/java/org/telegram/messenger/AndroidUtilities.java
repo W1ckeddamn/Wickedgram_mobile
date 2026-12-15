@@ -6628,6 +6628,7 @@ public class AndroidUtilities {
     }
 
     public static void vibrateCursor(View view) {
+        if (view != null && com.exteragram.messenger.utils.ActionHaptics.play(view, "slider_step")) return;
         try {
             if (view == null || view.getContext() == null || !ExteraConfig.getInAppVibration()) return;
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
@@ -6637,6 +6638,7 @@ public class AndroidUtilities {
     }
 
     public static void vibrate(View view) {
+        if (view != null && com.exteragram.messenger.utils.ActionHaptics.play(view, "menu_select")) return;
         try {
             if (view == null || view.getContext() == null || !ExteraConfig.getInAppVibration()) return;
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;

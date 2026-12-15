@@ -1041,28 +1041,50 @@
       "title": "Настраиваемая вибрация, общая сила",
       "area": "Оформление и жесты",
       "parity": "partial",
-      "parity_note": "Частично: вибрация новой базы есть; детализация старого движка отличается",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity_note": "Добавлена «Своя вибрация» (Чаты): общий переключатель, сила 25–150% и эффект для каждого из 20 действий (13 эффектов), движок как у 100gram; на Android 11+ используются примитивы вибромотора, если устройство их поддерживает, иначе — волновая форма с учётом силы. Подключено 12 действий: отправка сообщения и медиа, кнопка вложений, реакция, действие с сообщением, смена вкладки, потянуть в архив, треки и скорость плеера, ошибка/успех (Bulletin), шаг ползунка и пункт меню (AndroidUtilities). Не подключены: select_message, message_incoming, swipe_reply, account_switch, photo_dismiss, photo_swipe, zoom_edge (в их местах нужен отдельный поиск точки вызова).",
+      "target_revision": "a9eedf670a84f02b7525f7de9b906fb879ad742f",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/ActionHaptics.java",
+          "symbol": "play",
+          "summary": "Движок именованных действий с силой и эффектом"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "showHapticActionsDialog",
+          "summary": "Настройки: включение, сила, эффект действия"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве; выключено по умолчанию, тогда вибрация базы не меняется."
     },
     {
       "id": "UX30",
       "title": "Отдельные haptics для 20 действий",
       "area": "Оформление и жесты",
-      "parity": "not_found",
-      "parity_note": "Не найден равноценный реестр: send message/media, attach, reaction, select, tab, archive, account, photo dismiss/swipe, message action, menu, swipe reply, zoom, slider, player track/speed, error, success, incoming",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "partial",
+      "parity_note": "Реестр из 20 именованных действий с отдельным эффектом реализован вместе с UX29 (ActionHaptics); 12 из 20 подключены к местам вызова, остальные 8 не подключены (см. UX29).",
+      "target_revision": "a9eedf670a84f02b7525f7de9b906fb879ad742f",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/ActionHaptics.java",
+          "symbol": "play",
+          "summary": "Движок именованных действий с силой и эффектом"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt",
+          "symbol": "showHapticActionsDialog",
+          "summary": "Настройки: включение, сила, эффект действия"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве."
     },
     {
       "id": "UX31",

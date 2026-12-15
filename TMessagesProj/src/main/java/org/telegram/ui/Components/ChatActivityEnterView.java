@@ -2967,6 +2967,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress() || attachLayoutPaddingAlpha == 0f) {
                     return;
                 }
+                com.exteragram.messenger.utils.ActionHaptics.play(v, "attach_pick");
                 delegate.didPressAttachButton();
             });
             if (parentFragment != null && isChat) {
@@ -7993,6 +7994,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
                 return;
             }
+            com.exteragram.messenger.utils.ActionHaptics.play(ChatActivityEnterView.this, "send_message");
             if (parentFragment != null) {
                 TLRPC.Chat chat = parentFragment.getCurrentChat();
                 TLRPC.User user = parentFragment.getCurrentUser();

@@ -36228,6 +36228,7 @@ public class ChatActivity extends BaseFragment implements
         }
         ArrayList<ReactionsLayoutInBubble.VisibleReaction> visibleReactions = new ArrayList<>();
         visibleReactions.addAll(primaryMessage.getChoosenReactions());
+        com.exteragram.messenger.utils.ActionHaptics.play(fragmentView, "reaction_set");
         getSendMessagesHelper().sendReaction(primaryMessage, visibleReactions, added ? visibleReaction : null, bigEmoji, addToRecent, ChatActivity.this, updateReactionRunnable = new Runnable() {
             @Override
             public void run() {
@@ -36683,6 +36684,7 @@ public class ChatActivity extends BaseFragment implements
         if (selectedObject == null || getParentActivity() == null) {
             return;
         }
+        com.exteragram.messenger.utils.ActionHaptics.play(fragmentView, "message_action");
         boolean preserveDim = false;
         switch (option) {
             case OPTION_RETRY: {
@@ -39551,6 +39553,7 @@ public class ChatActivity extends BaseFragment implements
         if (photoEntry == null) {
             return;
         }
+        com.exteragram.messenger.utils.ActionHaptics.play(fragmentView, "send_media");
 
         animatorRoundMessageCameraVisibility.setValue(false, true);
 

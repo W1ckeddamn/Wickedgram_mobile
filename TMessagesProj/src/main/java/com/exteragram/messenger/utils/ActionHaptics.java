@@ -1,0 +1,163 @@
+package com.exteragram.messenger.utils;
+
+import android.content.Context;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.view.View;
+
+import com.exteragram.messenger.ExteraConfig;
+
+import org.telegram.messenger.AndroidUtilities;
+
+/**
+ * Named haptic actions with a global strength and a per-action effect.
+ * Uses vibration primitives on Android 11+ when the device supports them, waveforms below that.
+ */
+public final class ActionHaptics {
+
+    public static final String[] ACTION_NAMES = {
+            "send_message", "send_media", "attach_pick", "reaction_set", "select_message",
+            "tab_switch", "pull_archive", "account_switch", "photo_dismiss",
+            "message_action", "menu_select", "swipe_reply", "photo_swipe", "zoom_edge",
+            "slider_step", "player_track", "player_speed", "error", "success", "message_incoming"
+    };
+
+    private static final int[] ACTION_DEFAULTS = {
+            4, 4, 1, 5, 1, 2, 5, 6, 9,
+            1, 1, 5, 2, 3,
+            1, 2, 1, 12, 10, 2
+    };
+
+    private static final class Effect {
+        final int[] primitives;
+        final float[] scales;
+        final int[] delays;
+        final long[] timings;
+        final int[] amplitudes;
+
+        Effect(int[] primitives, float[] scales, int[] delays, long[] timings, int[] amplitudes) {
+            this.primitives = primitives;
+            this.scales = scales;
+            this.delays = delays;
+            this.timings = timings;
+            this.amplitudes = amplitudes;
+        }
+    }
+
+    // Index 0 is "off". Primitive ids: 1 click, 2 thud, 4 quick rise, 6 quick fall, 7 tick, 8 low tick.
+    private static final Effect[] EFFECTS = {
+            new Effect(new int[0], new float[0], new int[0], new long[0], new int[0]),
+            new Effect(new int[]{7}, new float[]{0.3f}, new int[]{0}, new long[]{2}, new int[]{60}),
+            new Effect(new int[]{7}, new float[]{0.55f}, new int[]{0}, new long[]{7}, new int[]{95}),
+            new Effect(new int[]{8}, new float[]{0.65f}, new int[]{0}, new long[]{12}, new int[]{110}),
+            new Effect(new int[]{1}, new float[]{0.6f}, new int[]{0}, new long[]{7}, new int[]{170}),
+            new Effect(new int[]{1}, new float[]{0.95f}, new int[]{0}, new long[]{3}, new int[]{225}),
+            new Effect(new int[]{2}, new float[]{1f}, new int[]{0}, new long[]{9}, new int[]{255}),
+            new Effect(new int[]{1, 1}, new float[]{0.6f, 0.6f}, new int[]{0, 70}, new long[]{7, 60, 7}, new int[]{170, 0, 170}),
+            new Effect(new int[]{4}, new float[]{0.6f}, new int[]{0}, new long[]{10, 10, 10, 12}, new int[]{60, 110, 175, 235}),
+            new Effect(new int[]{6}, new float[]{0.6f}, new int[]{0}, new long[]{12, 10, 10, 10}, new int[]{235, 175, 110, 60}),
+            new Effect(new int[]{4, 1}, new float[]{0.4f, 0.75f}, new int[]{0, 0}, new long[]{14, 65, 14}, new int[]{175, 0, 255}),
+            new Effect(new int[]{1, 7}, new float[]{0.8f, 0.5f}, new int[]{0, 80}, new long[]{14, 64, 14}, new int[]{225, 0, 175}),
+            new Effect(new int[]{1, 1, 1}, new float[]{0.75f, 0.75f, 1f}, new int[]{0, 60, 60}, new long[]{14, 48, 14, 48, 20}, new int[]{200, 0, 200, 0, 255}),
+    };
+
+    private ActionHaptics() {
+    }
+
+    public static int getEffectCount() {
+        return EFFECTS.length;
+    }
+
+    public static int defaultEffect(String action) {
+        for (int i = 0; i < ACTION_NAMES.length; i++) {
+            if (ACTION_NAMES[i].equals(action)) {
+                return ACTION_DEFAULTS[i];
+            }
+        }
+        return 0;
+    }
+
+    /** Effect chosen for the action, or its default when nothing was saved. */
+    public static int getEffect(String action) {
+        final String saved = ExteraConfig.getHapticEffects();
+        if (saved != null && !saved.isEmpty()) {
+            for (String part : saved.split(";")) {
+                final int eq = part.indexOf('=');
+                if (eq > 0 && part.substring(0, eq).equals(action)) {
+                    try {
+                        final int value = Integer.parseInt(part.substring(eq + 1));
+                        return value >= 0 && value < EFFECTS.length ? value : defaultEffect(action);
+                    } catch (NumberFormatException ignored) {
+                        break;
+                    }
+                }
+            }
+        }
+        return defaultEffect(action);
+    }
+
+    public static void setEffect(String action, int effect) {
+        final StringBuilder result = new StringBuilder();
+        final String saved = ExteraConfig.getHapticEffects();
+        if (saved != null && !saved.isEmpty()) {
+            for (String part : saved.split(";")) {
+                final int eq = part.indexOf('=');
+                if (eq > 0 && !part.substring(0, eq).equals(action)) {
+                    result.append(part).append(';');
+                }
+            }
+        }
+        result.append(action).append('=').append(effect);
+        ExteraConfig.setHapticEffects(result.toString());
+    }
+
+    /**
+     * Returns true when the haptics engine is on and handled the action, so callers can skip
+     * their own vibration; false means the engine is off and the caller should keep its default.
+     */
+    public static boolean play(View view, String action) {
+        if (!ExteraConfig.getHapticsEnabled()) {
+            return false;
+        }
+        playEffect(view, getEffect(action));
+        return true;
+    }
+
+    public static void playEffect(View view, int effectIndex) {
+        if (effectIndex <= 0 || effectIndex >= EFFECTS.length) {
+            return;
+        }
+        final Effect effect = EFFECTS[effectIndex];
+        try {
+            Vibrator vibrator = null;
+            if (view != null && view.getContext() != null) {
+                vibrator = (Vibrator) view.getContext().getSystemService(Context.VIBRATOR_SERVICE);
+            }
+            if (vibrator == null) {
+                vibrator = AndroidUtilities.getVibrator();
+            }
+            if (vibrator == null || !vibrator.hasVibrator()) {
+                return;
+            }
+            final float strength = Math.max(0.1f, ExteraConfig.getHapticStrength() / 100f);
+            if (Build.VERSION.SDK_INT >= 30 && vibrator.areAllPrimitivesSupported(effect.primitives)) {
+                final VibrationEffect.Composition composition = VibrationEffect.startComposition();
+                for (int i = 0; i < effect.primitives.length; i++) {
+                    composition.addPrimitive(effect.primitives[i],
+                            Math.max(0.05f, Math.min(1f, effect.scales[i] * strength)), effect.delays[i]);
+                }
+                vibrator.vibrate(composition.compose());
+            } else if (Build.VERSION.SDK_INT >= 26) {
+                final int[] amplitudes = new int[effect.amplitudes.length];
+                for (int i = 0; i < amplitudes.length; i++) {
+                    amplitudes[i] = Math.min(255, Math.round(effect.amplitudes[i] * Math.min(1f, strength)));
+                }
+                vibrator.vibrate(VibrationEffect.createWaveform(effect.timings, amplitudes, -1));
+            } else {
+                vibrator.vibrate(effect.timings, -1);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+}

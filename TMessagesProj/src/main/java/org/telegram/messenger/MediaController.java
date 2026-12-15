@@ -3147,6 +3147,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void playNextMessage() {
+        com.exteragram.messenger.utils.ActionHaptics.play(null, "player_track");
         playNextMessageWithoutOrder(false);
     }
 
@@ -3269,6 +3270,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void playPreviousMessage() {
+        com.exteragram.messenger.utils.ActionHaptics.play(null, "player_track");
         ArrayList<MessageObject> currentPlayList = SharedConfig.shuffleMusic ? shuffledPlaylist : playlist;
         syncPlaylistNum(currentPlayList);
         final boolean detached = isPlayingDetached();
@@ -3560,6 +3562,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void setPlaybackSpeed(boolean music, float speed) {
+        com.exteragram.messenger.utils.ActionHaptics.play(null, "player_speed");
         if (music) {
             if (currentMusicPlaybackSpeed >= 6 && speed == 1f && playingMessageObject != null) {
                 audioPlayer.pause();

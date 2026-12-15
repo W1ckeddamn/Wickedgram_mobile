@@ -283,6 +283,7 @@ public class Bulletin {
         if (!showing && containerLayout != null) {
             showing = true;
             layout.setTop(top);
+            com.exteragram.messenger.utils.ActionHaptics.play(layout, hapticError ? "error" : "success");
 
             CharSequence text = layout.getAccessibilityText();
             if (text != null) {
