@@ -97,15 +97,15 @@
       "id": "UI07",
       "title": "Скрыть статус в верхней панели",
       "area": "Интерфейс и навигация",
-      "parity": "not_found",
-      "parity_note": "В exteraGram hideActionBarStatus управляет значком Premium. В 100gram одноимённый ключ скрывал подзаголовок в ChatAvatarContainer.updateSubtitle. В Wickedgram отдельной такой настройки не найдено.",
-      "target_revision": "84d2d5929c704053e7c2c6904ed6a8a1ceeb1245",
-      "readiness": "unverified",
+      "parity": "present",
+      "parity_note": "Настройка «скрыть подзаголовок чата» (hideChatSubtitle) прячет статус под именем в ChatAvatarContainer, как одноимённый ключ 100gram. Ключ exteraGram hideActionBarStatus (значок Premium) — другая функция.",
+      "target_revision": "61f8e1ee79717371d8c8a6e5c66ed75cf33e00c6",
+      "readiness": "in_progress",
       "target_evidence": [
         {
-          "path": "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java",
-          "symbol": "getHideActionBarStatus",
-          "summary": "В exteraGram hideActionBarStatus управляет значком Premium. В 100gram одноимённый ключ скрывал подзаголовок в ChatAvatarContainer.updateSubtitle. В Wickedgram отдельной такой настройки не найдено."
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java",
+          "symbol": "getHideChatSubtitle",
+          "summary": "Скрытие подзаголовка"
         }
       ],
       "acceptance": [
@@ -113,7 +113,7 @@
       ],
       "checks": [],
       "related_ids": [],
-      "notes": "Статическая сверка. Ручные проверки отложены."
+      "notes": "Не проверено на устройстве."
     },
     {
       "id": "UI08",
