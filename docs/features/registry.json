@@ -2372,15 +2372,21 @@
       "id": "PRIV10",
       "title": "Сохранение Stories сверх исходных ограничений",
       "area": "Приватность и невидимка",
-      "parity": "needs_review",
-      "parity_note": "Сверить действующие проверки в новой базе",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "В базе сохранение уже не требует Premium (условие `|| true`), а «Обход защиты контента» снимает запрет на скриншоты. Добавлена опция «Всегда разрешать сохранение историй» (unlockStorySaving 100gram): пункт «Сохранить в галерею» показывается и для непубличных, защищённых и истёкших историй.",
+      "target_revision": "7f8e111ea62b209f47f9dcd1fda112b9fb827de4",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java",
+          "symbol": "getUnlockStorySaving",
+          "summary": "Условие пункта меню сохранения"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве. Сохранение истёкшей истории работает, только если файл ещё доступен локально или на сервере."
     },
     {
       "id": "PRIV11",

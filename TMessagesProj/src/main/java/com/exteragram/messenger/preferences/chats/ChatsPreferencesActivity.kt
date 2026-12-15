@@ -193,7 +193,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         CAMERA_DIAGNOSTICS,
         CAMERA_AUTO_TUNE,
         CLEAR_CHAT_CACHE,
-        CAMERA_ROUND_SQUARE;
+        CAMERA_ROUND_SQUARE,
+        UNLOCK_STORY_SAVING;
 
         val id: Int = ordinal + 1
     }
@@ -465,6 +466,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(ChatsItem.LOGS_AND_HISTORY, getString(R.string.WgLogsTitle), R.drawable.msg_log, subtext = getString(R.string.WgLogsInfo), linkAlias = "logsAndHistory"))
         items.add(uButton(ChatsItem.VAULT_AND_ANTI_DELETE, getString(R.string.WgVaultTitle), R.drawable.msg_archive, subtext = getString(R.string.WgVaultInfo), linkAlias = "vaultAndAntiDelete"))
         items.add(uCheck(ChatsItem.BYPASS_CONTENT_PROTECTION, getString(R.string.WgBypassContentProtection), bypassContentProtection, getString(R.string.WgBypassContentProtectionInfo), linkAlias = "bypassContentProtection"))
+        items.add(uCheck(ChatsItem.UNLOCK_STORY_SAVING, getString(R.string.WgUnlockStorySaving), unlockStorySaving, getString(R.string.WgUnlockStorySavingInfo), linkAlias = "unlockStorySaving"))
         items.add(uCheck(ChatsItem.KEEP_SECRET_MEDIA, getString(R.string.WgKeepSecretMedia), keepSecretMedia, getString(R.string.WgKeepSecretMediaInfo), linkAlias = "keepSecretMedia"))
         items.add(uCheck(ChatsItem.ALLOW_SECRET_SCREENSHOTS, getString(R.string.WgAllowSecretScreenshots), allowSecretScreenshots, getString(R.string.WgAllowSecretScreenshotsInfo), linkAlias = "allowSecretScreenshots"))
         items.add(uCheck(ChatsItem.REMOVE_ADS, getString(R.string.WgRemoveAds), removeAds, getString(R.string.WgRemoveAdsInfo), linkAlias = "removeAds"))
@@ -597,6 +599,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.LOGS_AND_HISTORY -> presentFragment(com.exteragram.messenger.preferences.logs.LogsPreferencesActivity())
             ChatsItem.VAULT_AND_ANTI_DELETE -> presentFragment(com.exteragram.messenger.preferences.vault.VaultPreferencesActivity())
             ChatsItem.BYPASS_CONTENT_PROTECTION -> toggleBooleanSettingAndRefresh(item) { bypassContentProtection = it }
+            ChatsItem.UNLOCK_STORY_SAVING -> toggleBooleanSettingAndRefresh(item) { unlockStorySaving = it }
             ChatsItem.KEEP_SECRET_MEDIA -> toggleBooleanSettingAndRefresh(item) { keepSecretMedia = it }
             ChatsItem.ALLOW_SECRET_SCREENSHOTS -> toggleBooleanSettingAndRefresh(item) { allowSecretScreenshots = it }
             ChatsItem.REMOVE_ADS -> toggleBooleanSettingAndRefresh(item) { removeAds = it }

@@ -226,6 +226,7 @@ var hidePhoneNumber by BooleanPref(false, stealthValue = false)
 var hideOtherPhoneNumbers by BooleanPref(false, stealthValue = false)
 var hideUsername by BooleanPref(false, stealthValue = false)
 var cameraRoundSquare by BooleanPref(false, stealthValue = false)
+var unlockStorySaving by BooleanPref(false, stealthValue = false)
 var hideOtherUsernames by BooleanPref(false, stealthValue = false)
 var clearChatCache by BooleanPref(false, stealthValue = false)
 // Chat locks (PRIV22/PRIV23): background protection, so no stealthValue.
@@ -834,6 +835,7 @@ private fun applyStealthStockDefaults() {
     hideOtherPhoneNumbers = false
     hideUsername = false
     cameraRoundSquare = false
+    unlockStorySaving = false
     hideOtherUsernames = false
     clearChatCache = false
     photoMaxResolution = 0
