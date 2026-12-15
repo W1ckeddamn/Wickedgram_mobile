@@ -199,6 +199,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         HAPTICS_ENABLED,
         HAPTIC_STRENGTH,
         HAPTIC_ACTIONS,
+        CAMERA_ROUND_SENSOR_16_9,
         FOLDER_SWIPE,
         FOLDER_SWIPE_SHRINK,
         FOLDER_SWIPE_SPRING;
@@ -510,6 +511,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.UNLOCK_STORY_SAVING, getString(R.string.WgUnlockStorySaving), unlockStorySaving, getString(R.string.WgUnlockStorySavingInfo), linkAlias = "unlockStorySaving"))
         items.add(uCheck(ChatsItem.SWIPE_HIDE_KEYBOARD, getString(R.string.WgSwipeHideKeyboard), swipeHideKeyboard, getString(R.string.WgSwipeHideKeyboardInfo), linkAlias = "swipeHideKeyboard"))
         items.add(uCheck(ChatsItem.HAPTICS_ENABLED, getString(R.string.WgHaptics), hapticsEnabled, getString(R.string.WgHapticsInfo), linkAlias = "hapticsEnabled"))
+        items.add(uCheck(ChatsItem.CAMERA_ROUND_SENSOR_16_9, getString(R.string.WgCameraRoundSensor169), cameraRoundSensor16to9, getString(R.string.WgCameraRoundSensor169Info), linkAlias = "cameraRoundSensor16to9"))
         items.add(uCheck(ChatsItem.FOLDER_SWIPE, getString(R.string.WgFolderSwipe), folderSwipe, getString(R.string.WgFolderSwipeInfo), linkAlias = "folderSwipe"))
         if (folderSwipe) {
             items.add(uButton(ChatsItem.FOLDER_SWIPE_SHRINK, getString(R.string.WgFolderSwipeShrink), value = "$folderSwipeShrink%", linkAlias = "folderSwipeShrink"))
@@ -662,6 +664,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
                 }
             }
             ChatsItem.HAPTIC_ACTIONS -> showHapticActionsDialog(item)
+            ChatsItem.CAMERA_ROUND_SENSOR_16_9 -> toggleBooleanSettingAndRefresh(item) { cameraRoundSensor16to9 = it }
             ChatsItem.FOLDER_SWIPE -> toggleBooleanSettingAndRefresh(item) { folderSwipe = it }
             ChatsItem.FOLDER_SWIPE_SHRINK -> {
                 val values = intArrayOf(2, 4, 6, 8, 10, 12, 16, 20)

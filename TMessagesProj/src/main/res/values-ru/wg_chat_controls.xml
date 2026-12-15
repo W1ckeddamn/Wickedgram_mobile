@@ -143,4 +143,6 @@
     <string name="WgFolderSwipeSpringOff">Стандартная</string>
     <string name="WgFolderSwipeSpringStandard">Пружина: обычная</string>
     <string name="WgFolderSwipeSpringExpressive">Пружина: выразительная</string>
+    <string name="WgCameraRoundSensor169">Сенсор кружков 16:9</string>
+    <string name="WgCameraRoundSensor169Info">Камера кружков использует режим сенсора 16:9 вместо 4:3. Помогает на устройствах, где 4:3 мутный или медленный.</string>
 </resources>

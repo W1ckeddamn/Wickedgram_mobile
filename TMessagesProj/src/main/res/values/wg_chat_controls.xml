@@ -143,4 +143,6 @@
     <string name="WgFolderSwipeSpringOff">Default</string>
     <string name="WgFolderSwipeSpringStandard">Spring: standard</string>
     <string name="WgFolderSwipeSpringExpressive">Spring: expressive</string>
+    <string name="WgCameraRoundSensor169">Round video sensor 16:9</string>
+    <string name="WgCameraRoundSensor169Info">Uses the 16:9 sensor mode for the round video camera instead of 4:3. Helps on devices where 4:3 is blurry or slow.</string>
 </resources>

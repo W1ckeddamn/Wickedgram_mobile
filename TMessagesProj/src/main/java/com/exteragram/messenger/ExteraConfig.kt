@@ -226,6 +226,7 @@ var hidePhoneNumber by BooleanPref(false, stealthValue = false)
 var hideOtherPhoneNumbers by BooleanPref(false, stealthValue = false)
 var hideUsername by BooleanPref(false, stealthValue = false)
 var cameraRoundSquare by BooleanPref(false, stealthValue = false)
+var cameraRoundSensor16to9 by BooleanPref(false, stealthValue = false)
 var unlockStorySaving by BooleanPref(false, stealthValue = false)
 var swipeHideKeyboard by BooleanPref(false, stealthValue = false)
 var hapticsEnabled by BooleanPref(false, stealthValue = false)
@@ -846,6 +847,7 @@ private fun applyStealthStockDefaults() {
     swipeHideKeyboard = false
     hapticsEnabled = false
     folderSwipe = false
+    cameraRoundSensor16to9 = false
     folderSwipeShrink = 8
     folderSwipeSpring = 0
     hapticStrength = 100

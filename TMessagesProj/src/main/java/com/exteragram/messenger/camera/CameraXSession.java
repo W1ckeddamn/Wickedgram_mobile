@@ -386,7 +386,9 @@ public class CameraXSession {
         Size sensorAspect = getSensorAspect(selector);
         Set<Size> sixtyFpsSizes = preferSixtyFpsSizes ? get60FpsCapableSizes(selector) : Collections.emptySet();
         ResolutionSelector resolutionSelector = new ResolutionSelector.Builder()
-                .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                .setAspectRatioStrategy(ExteraConfig.getCameraRoundSensor16to9()
+                        ? AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY
+                        : AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
                 .setResolutionFilter((supportedSizes, ignoredRotationDegrees) ->
                         sortRoundPreviewSizes(supportedSizes, sensorAspect, sixtyFpsSizes))
                 .setAllowedResolutionMode(ResolutionSelector.PREFER_CAPTURE_RATE_OVER_HIGHER_RESOLUTION)
