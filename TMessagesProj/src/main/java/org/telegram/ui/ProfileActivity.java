@@ -14684,9 +14684,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                                 id = chatId;
                             }
                             dc = ChatUtils.getInstance().getDC(chat);
+                            containsRegistrationDate = chat != null && chat.date != 0;
                         }
                         detailCell.setTextAndValue(id + "", dc == null ? "ID" : dc, needsDivider);
-                        containsRegistrationDate = (userId != getUserConfig().getClientUserId() || myProfile) && !isBot && !UserObject.isService(userId);
+                        containsRegistrationDate |= userId != 0 && (userId != getUserConfig().getClientUserId() || myProfile) && !isBot && !UserObject.isService(userId);
                     } else if (position == noteRow) {
                         final TLRPC.UserFull userInfo = getMessagesController().getUserFull(userId);
                         if (userInfo == null) return;
