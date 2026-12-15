@@ -567,14 +567,14 @@
       "title": "Размер стикеров и отдельный размер GIF с превью",
       "area": "Оформление и жесты",
       "parity": "partial",
-      "parity_note": "Частично: размер стикеров есть; отдельную шкалу GIF сверить",
+      "parity_note": "Проверено кодом donor: gifSize используется только в шкале предпросмотра StickerSizePreviewCell и нигде не применяется к самим GIF, так что самостоятельного эффекта у опции нет. Размер стикеров в целевой базе есть; отдельную шкалу GIF переносить не из чего.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
       "readiness": "unverified",
       "target_evidence": [],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Проверено чтением кода обеих баз; не проверено на устройстве."
     },
     {
       "id": "UX03",
@@ -5791,14 +5791,14 @@
       "title": "HDR off/auto/forced",
       "area": "Камера и отправка медиа",
       "parity": "needs_review",
-      "parity_note": "Сверить; старый forced читается CameraXController",
+      "parity_note": "Проверено кодом: в 100gram «HDR forced» включает режим расширения CameraX HDR (ExtensionMode) для задней камеры. В целевой базе нет работы с CameraX extensions (ExtensionMode, extensionsManager не найдены), поэтому перенос требует добавить зависимость camera-extensions в сборку и проверить её на устройстве; без сборки не делался.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
       "readiness": "unverified",
       "target_evidence": [],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Проверено чтением кода обеих баз; не проверено на устройстве."
     },
     {
       "id": "CAM08",
