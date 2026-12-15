@@ -7266,14 +7266,14 @@
       "title": "Download boost Off/Fast/Ultra/Auto",
       "area": "Сеть и диагностика",
       "parity": "partial",
-      "parity_note": "Частично: downloadSpeedBoost есть; поведение режимов сравнить",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
+      "parity_note": "Сверено: downloadSpeedBoost в базе принимает 0/1/2 (выкл/быстро/ультра) и применяется в FileLoadOperation. Режим Auto у 100gram опирается на сетевой тест (NET09), экран которого вы удалили, поэтому его не переносим.",
+      "target_revision": "6bce7df434c9fe7f5cd13595d31fa066c1b3acff",
       "readiness": "unverified",
       "target_evidence": [],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Проверено чтением кода; не проверено на устройстве."
     },
     {
       "id": "NET02",
@@ -7405,15 +7405,15 @@
       "id": "SYS02",
       "title": "Уведомления выбранных аккаунтов при глобальном All Accounts",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "needs_review",
-      "parity_note": "Сверить: в старом коде есть отдельный список accountNotifications по user ID",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
+      "parity": "present",
+      "parity_note": "Сверено: в базе есть AccountNotifications и экран AccountNotificationsActivity (com.exteragram.messenger.notifications) со списком аккаунтов по тому же принципу, что HundredGramAccountNotifications в 100gram; повторно переносить не нужно.",
+      "target_revision": "6bce7df434c9fe7f5cd13595d31fa066c1b3acff",
       "readiness": "unverified",
       "target_evidence": [],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Проверено чтением кода обеих баз; не проверено на устройстве."
     },
     {
       "id": "SYS03",
