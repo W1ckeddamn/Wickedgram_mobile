@@ -15,9 +15,11 @@ import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.support.annotation.Keep;
 import android.text.TextPaint;
+import android.os.SystemClock;
 import android.util.SparseArray;
 import android.view.animation.DecelerateInterpolator;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.plugins.PluginsController;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -341,6 +343,23 @@ public class MediaActionDrawable extends Drawable {
                 matrix.postTranslate(0, -messageDrawable.getTopY());
             }
             shader.setLocalMatrix(matrix);
+        }
+    }
+
+    private void drawProgressArc(Canvas canvas, float rad) {
+        final boolean custom = ExteraConfig.getCustomLoaderRing();
+        if (!custom) {
+            canvas.drawArc(rect, downloadRadOffset, rad, false, paint);
+            return;
+        }
+        final float thickness = ExteraConfig.getLoaderRingThickness();
+        paint.setStrokeWidth(AndroidUtilities.dp(isMini ? Math.max(1.5f, thickness * 0.7f) : thickness));
+        final boolean wave = ExteraConfig.getLoaderRingWave();
+        final float waveOffset = wave ? (float) Math.sin((SystemClock.elapsedRealtime() % 1200) / 1200.0 * 2.0 * Math.PI) * 15.0f : 0.0f;
+        canvas.drawArc(rect, downloadRadOffset + waveOffset, rad, false, paint);
+        paint.setStrokeWidth(AndroidUtilities.dp(isMini ? 2 : 3));
+        if (wave) {
+            invalidateSelf();
         }
     }
 
@@ -705,7 +724,7 @@ public class MediaActionDrawable extends Drawable {
                         canvas.drawArc(rect, 0, 360, false, paint);
                         paint.setAlpha(alpha);
                     }
-                    canvas.drawArc(rect, downloadRadOffset, rad, false, paint);
+                    drawProgressArc(canvas, rad);
                 }
             }
             if (progressScale != 1.0f) {
@@ -729,7 +748,7 @@ public class MediaActionDrawable extends Drawable {
                     float rad = Math.max(4, 360 * animatedDownloadProgress);
                     int diff = AndroidUtilities.dp(isMini ? 2 : 4);
                     rect.set(bounds.left + diff, bounds.top + diff, bounds.right - diff, bounds.bottom - diff);
-                    canvas.drawArc(rect, downloadRadOffset, rad, false, paint);
+                    drawProgressArc(canvas, rad);
                 }
             }
         }

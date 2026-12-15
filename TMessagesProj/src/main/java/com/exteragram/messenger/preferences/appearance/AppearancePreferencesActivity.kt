@@ -58,6 +58,9 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     enum class AppearanceItem {
         AVATAR_CORNERS_PREVIEW,
         SINGLE_CORNER_RADIUS,
+        LOADER_RING,
+        LOADER_RING_THICKNESS,
+        LOADER_RING_WAVE,
         CHAT_LIST_PREVIEW,
         FORCE_SNOW,
         HIDE_ACTION_BAR_STATUS,
@@ -193,6 +196,11 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asCustom(AppearanceItem.AVATAR_CORNERS_PREVIEW.id, avatarCornersPreviewCell).setLinkAlias("avatarCorners", this))
         items.add(uCheck(AppearanceItem.SINGLE_CORNER_RADIUS, getString(R.string.SingleCornerRadius), singleCornerRadius, linkAlias = "singleCornerRadius"))
+        items.add(uCheck(AppearanceItem.LOADER_RING, getString(R.string.WgLoaderRing), customLoaderRing, subtext = getString(R.string.WgLoaderRingInfo), linkAlias = "customLoaderRing"))
+        if (customLoaderRing) {
+            items.add(uButton(AppearanceItem.LOADER_RING_THICKNESS, getString(R.string.WgLoaderRingThickness), value = "$loaderRingThickness dp", linkAlias = "loaderRingThickness"))
+            items.add(uCheck(AppearanceItem.LOADER_RING_WAVE, getString(R.string.WgLoaderRingWave), loaderRingWave, linkAlias = "loaderRingWave"))
+        }
         items.add(UItem.asShadow(getString(R.string.SingleCornerRadiusInfo)))
 
         items.add(UItem.asHeader(getString(R.string.ListOfChats)))
@@ -279,6 +287,14 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                 notificationCenter.postNotificationName(org.telegram.messenger.NotificationCenter.musicTabVisibleToggled)
             }
             AppearanceItem.CUSTOM_PLAYLISTS -> toggleBooleanSettingAndRefresh(item) { customPlaylistsEnabled = it }
+            AppearanceItem.LOADER_RING -> toggleBooleanSettingAndRefresh(item) { customLoaderRing = it }
+            AppearanceItem.LOADER_RING_WAVE -> toggleBooleanSettingAndRefresh(item) { loaderRingWave = it }
+            AppearanceItem.LOADER_RING_THICKNESS -> {
+                val values = intArrayOf(2, 3, 4, 5, 6, 8)
+                showListDialog(item, Array(values.size) { "${values[it]} dp" }, getString(R.string.WgLoaderRingThickness), values.indexOf(loaderRingThickness).coerceAtLeast(0)) { i ->
+                    loaderRingThickness = values[i]
+                }
+            }
             AppearanceItem.SINGLE_CORNER_RADIUS -> {
                 toggleBooleanSettingAndRefresh(item) { singleCornerRadius = it }
                 parentLayout.rebuildFragments(0)

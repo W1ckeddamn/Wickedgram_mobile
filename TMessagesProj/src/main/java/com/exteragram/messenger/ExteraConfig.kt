@@ -335,6 +335,9 @@ var newPlayerStyle by BooleanPref(false, stealthValue = false)
 var customPlaylistsEnabled by BooleanPref(false, stealthValue = false)
 var showMusicTab by BooleanPref(false, stealthValue = false)
 var showArchiveTab by BooleanPref(false, stealthValue = false)
+var customLoaderRing by BooleanPref(false, stealthValue = false)
+var loaderRingThickness by IntegerPref(4)
+var loaderRingWave by BooleanPref(false, stealthValue = false)
 var playerCoverColors by BooleanPref(false, stealthValue = false)
 var playerMiniCoverColors by BooleanPref(false, stealthValue = false)
 var lyricsOnline by BooleanPref(false)
@@ -849,6 +852,9 @@ private fun applyStealthStockDefaults() {
     swipeHideKeyboard = false
     hapticsEnabled = false
     folderSwipe = false
+    customLoaderRing = false
+    loaderRingThickness = 4
+    loaderRingWave = false
     extendedRecentStickers = false
     cameraRoundSensor16to9 = false
     folderSwipeShrink = 8

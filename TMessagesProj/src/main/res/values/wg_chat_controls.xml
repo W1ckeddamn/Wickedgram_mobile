@@ -149,4 +149,8 @@
     <string name="WgExtendedRecentStickersInfo">Stores more recent stickers locally than the server limit. Use together with "Unlimited Recent Stickers" to see them all.</string>
     <string name="WgArchiveTab">Archive tab</string>
     <string name="WgArchiveTabInfo">Adds an Archive tab to the bottom bar next to Chats, with the unread counter.</string>
+    <string name="WgLoaderRing">Custom media loader ring</string>
+    <string name="WgLoaderRingInfo">Changes the thickness of the circular download and upload indicator on media and files, with an optional wave.</string>
+    <string name="WgLoaderRingThickness">Ring thickness</string>
+    <string name="WgLoaderRingWave">Wave animation</string>
 </resources>

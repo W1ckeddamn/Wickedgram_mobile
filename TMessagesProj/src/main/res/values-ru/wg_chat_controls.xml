@@ -149,4 +149,8 @@
     <string name="WgExtendedRecentStickersInfo">Хранит локально больше недавних стикеров, чем лимит сервера. Включайте вместе с «Бесконечные недавние стикеры», чтобы видеть все.</string>
     <string name="WgArchiveTab">Вкладка «Архив»</string>
     <string name="WgArchiveTabInfo">Добавляет вкладку «Архив» в нижнюю панель рядом с «Чатами» со счётчиком непрочитанных.</string>
+    <string name="WgLoaderRing">Своё кольцо загрузки медиа</string>
+    <string name="WgLoaderRingInfo">Меняет толщину кругового индикатора загрузки и отправки на медиа и файлах, с необязательной волной.</string>
+    <string name="WgLoaderRingThickness">Толщина кольца</string>
+    <string name="WgLoaderRingWave">Анимация волны</string>
 </resources>
