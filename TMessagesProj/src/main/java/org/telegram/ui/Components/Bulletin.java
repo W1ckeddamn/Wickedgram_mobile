@@ -279,6 +279,11 @@ public class Bulletin {
     }
 
     public boolean setCanHideOnShow = true;
+    private boolean hapticError;
+    public Bulletin hapticError() {
+        hapticError = true;
+        return this;
+    }
     public Bulletin show(boolean top) {
         if (!showing && containerLayout != null) {
             showing = true;
