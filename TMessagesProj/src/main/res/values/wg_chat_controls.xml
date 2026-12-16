@@ -157,4 +157,8 @@
     <string name="WgGlassBubblesInfo">Makes message bubbles translucent so the chat background shows through.</string>
     <string name="WgGlassBubblesTransparency">Bubble transparency</string>
     <string name="WgGlassBubblesBorder">Bubble border</string>
+    <string name="WgChatBoxStyle">Input box style</string>
+    <string name="WgChatBoxStyleClassic">Classic</string>
+    <string name="WgChatBoxStylePill">Floating pill</string>
+    <string name="WgChatBoxStyleSeparated">Floating, separate send button</string>
 </resources>

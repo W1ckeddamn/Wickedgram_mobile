@@ -337,6 +337,7 @@ var showMusicTab by BooleanPref(false, stealthValue = false)
 var showArchiveTab by BooleanPref(false, stealthValue = false)
 var customLoaderRing by BooleanPref(false, stealthValue = false)
 var glassBubbles by BooleanPref(false, stealthValue = false)
+var chatBoxStyle by IntegerPref(0, stealthValue = 0)
 var glassBubblesTransparency by IntegerPref(30)
 var glassBubblesBorder by BooleanPref(false, stealthValue = false)
 var loaderRingThickness by IntegerPref(4)
@@ -857,6 +858,7 @@ private fun applyStealthStockDefaults() {
     folderSwipe = false
     customLoaderRing = false
     glassBubbles = false
+    chatBoxStyle = 0
     glassBubblesTransparency = 30
     glassBubblesBorder = false
     loaderRingThickness = 4

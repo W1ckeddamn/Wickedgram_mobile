@@ -157,4 +157,8 @@
     <string name="WgGlassBubblesInfo">Делает пузыри сообщений полупрозрачными, чтобы был виден фон чата.</string>
     <string name="WgGlassBubblesTransparency">Прозрачность пузырей</string>
     <string name="WgGlassBubblesBorder">Рамка пузырей</string>
+    <string name="WgChatBoxStyle">Стиль поля ввода</string>
+    <string name="WgChatBoxStyleClassic">Классический</string>
+    <string name="WgChatBoxStylePill">Плавающая «таблетка»</string>
+    <string name="WgChatBoxStyleSeparated">Плавающий, отдельная кнопка отправки</string>
 </resources>

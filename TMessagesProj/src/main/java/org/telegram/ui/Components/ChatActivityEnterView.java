@@ -4912,6 +4912,24 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (!shouldDrawBackground) {
             return;
         }
+        final int boxStyle = ExteraConfig.getChatBoxStyle();
+        if (boxStyle > 0) {
+            backgroundPaint.setColor(getThemedColor(Theme.key_chat_messagePanelBackground));
+            final float radius = AndroidUtilities.dp(22);
+            final int boxTop = textFieldContainer != null ? textFieldContainer.getTop() : animatedTop;
+            final int boxBottom = getMeasuredHeight() - AndroidUtilities.dp(6);
+            if (boxBottom > boxTop) {
+                final int boxRight = boxStyle == 2 ? getMeasuredWidth() - AndroidUtilities.dp(62) : getMeasuredWidth() - AndroidUtilities.dp(8);
+                AndroidUtilities.rectTmp.set(AndroidUtilities.dp(8), boxTop, boxRight, boxBottom);
+                canvas.drawRoundRect(AndroidUtilities.rectTmp, radius, radius, backgroundPaint);
+                if (boxStyle == 2) {
+                    final int buttonRight = getMeasuredWidth() - AndroidUtilities.dp(8);
+                    AndroidUtilities.rectTmp.set(buttonRight - AndroidUtilities.dp(48), boxBottom - AndroidUtilities.dp(48), buttonRight, boxBottom);
+                    canvas.drawRoundRect(AndroidUtilities.rectTmp, radius, radius, backgroundPaint);
+                }
+            }
+            return;
+        }
         int top = animatedTop;
         top += Theme.chat_composeShadowDrawable.getIntrinsicHeight() * (1f - composeShadowAlpha);
         if (topView != null && topView.getVisibility() == View.VISIBLE) {
@@ -15564,6 +15582,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         }
         updateBotCommandsMenuContainerTopPadding();
+        checkChatBoxStyle();
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
 
         if (botWebViewButton != null) {
@@ -16798,6 +16817,36 @@ public class ChatActivityEnterView extends FrameLayout implements
         return layoutParams != null && layoutParams.height > 0 ? layoutParams.height : 0;
     }
 
+
+    private int appliedChatBoxStyle = 0;
+
+    /** Applies the floating input box margins for the selected style (0 keeps the stock layout). */
+    public void checkChatBoxStyle() {
+        if (textFieldContainer == null || messageEditTextContainer == null || sendButtonContainer == null) {
+            return;
+        }
+        final int style = ExteraConfig.getChatBoxStyle();
+        if (style == appliedChatBoxStyle) {
+            return;
+        }
+        appliedChatBoxStyle = style;
+        final MarginLayoutParams tfLp = (MarginLayoutParams) textFieldContainer.getLayoutParams();
+        final MarginLayoutParams editLp = (MarginLayoutParams) messageEditTextContainer.getLayoutParams();
+        final MarginLayoutParams sendLp = (MarginLayoutParams) sendButtonContainer.getLayoutParams();
+        if (tfLp != null) {
+            tfLp.leftMargin = style > 0 ? dp(8) : 0;
+            tfLp.rightMargin = style > 0 ? dp(8) : 0;
+            tfLp.bottomMargin = style > 0 ? dp(6) : 0;
+        }
+        if (editLp != null) {
+            editLp.rightMargin = dp(style == 2 ? 56 : DEFAULT_HEIGHT);
+        }
+        if (sendLp != null) {
+            sendLp.rightMargin = style == 0 ? dp(SIDE_MARGIN * 2) : style == 2 ? dp(2) : 0;
+        }
+        textFieldContainer.requestLayout();
+        invalidate();
+    }
 
     private float currentIslandTotalHeight;
     private float currentIslandTotalHeightTarget;

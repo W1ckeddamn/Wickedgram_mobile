@@ -197,6 +197,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         CAMERA_ROUND_SQUARE,
         UNLOCK_STORY_SAVING,
         SWIPE_HIDE_KEYBOARD,
+        CHAT_BOX_STYLE,
         HAPTICS_ENABLED,
         HAPTIC_STRENGTH,
         HAPTIC_ACTIONS,
@@ -307,6 +308,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             add(ChatsItem.AUTOPLAY_ROUND, R.string.WgAutoplayRound, ::autoplayRound)
             add(ChatsItem.AUTOPLAY_MUSIC, R.string.WgAutoplayMusic, ::autoplayMusic)
         }
+
+    private fun chatBoxStyleName(): String = getString(when (chatBoxStyle) {
+        1 -> R.string.WgChatBoxStylePill
+        2 -> R.string.WgChatBoxStyleSeparated
+        else -> R.string.WgChatBoxStyleClassic
+    })
 
     private fun folderSwipeSpringName(): String = getString(when (folderSwipeSpring) {
         1 -> R.string.WgFolderSwipeSpringStandard
@@ -510,6 +517,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(ChatsItem.VAULT_AND_ANTI_DELETE, getString(R.string.WgVaultTitle), R.drawable.msg_archive, subtext = getString(R.string.WgVaultInfo), linkAlias = "vaultAndAntiDelete"))
         items.add(uCheck(ChatsItem.BYPASS_CONTENT_PROTECTION, getString(R.string.WgBypassContentProtection), bypassContentProtection, getString(R.string.WgBypassContentProtectionInfo), linkAlias = "bypassContentProtection"))
         items.add(uCheck(ChatsItem.UNLOCK_STORY_SAVING, getString(R.string.WgUnlockStorySaving), unlockStorySaving, getString(R.string.WgUnlockStorySavingInfo), linkAlias = "unlockStorySaving"))
+        items.add(uButton(ChatsItem.CHAT_BOX_STYLE, getString(R.string.WgChatBoxStyle), value = chatBoxStyleName(), linkAlias = "chatBoxStyle"))
         items.add(uCheck(ChatsItem.SWIPE_HIDE_KEYBOARD, getString(R.string.WgSwipeHideKeyboard), swipeHideKeyboard, getString(R.string.WgSwipeHideKeyboardInfo), linkAlias = "swipeHideKeyboard"))
         items.add(uCheck(ChatsItem.HAPTICS_ENABLED, getString(R.string.WgHaptics), hapticsEnabled, getString(R.string.WgHapticsInfo), linkAlias = "hapticsEnabled"))
         items.add(uCheck(ChatsItem.CAMERA_ROUND_SENSOR_16_9, getString(R.string.WgCameraRoundSensor169), cameraRoundSensor16to9, getString(R.string.WgCameraRoundSensor169Info), linkAlias = "cameraRoundSensor16to9"))
@@ -656,6 +664,14 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.VAULT_AND_ANTI_DELETE -> presentFragment(com.exteragram.messenger.preferences.vault.VaultPreferencesActivity())
             ChatsItem.BYPASS_CONTENT_PROTECTION -> toggleBooleanSettingAndRefresh(item) { bypassContentProtection = it }
             ChatsItem.UNLOCK_STORY_SAVING -> toggleBooleanSettingAndRefresh(item) { unlockStorySaving = it }
+            ChatsItem.CHAT_BOX_STYLE -> showListDialog(
+                item,
+                arrayOf<CharSequence>(getString(R.string.WgChatBoxStyleClassic), getString(R.string.WgChatBoxStylePill), getString(R.string.WgChatBoxStyleSeparated)),
+                getString(R.string.WgChatBoxStyle), chatBoxStyle
+            ) { i ->
+                chatBoxStyle = i
+                parentLayout.rebuildFragments(0)
+            }
             ChatsItem.SWIPE_HIDE_KEYBOARD -> toggleBooleanSettingAndRefresh(item) { swipeHideKeyboard = it }
             ChatsItem.HAPTICS_ENABLED -> toggleBooleanSettingAndRefresh(item) { hapticsEnabled = it }
             ChatsItem.HAPTIC_STRENGTH -> {

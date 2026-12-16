@@ -758,15 +758,21 @@
       "id": "UX14",
       "title": "Поле ввода: Classic, Floating Pill, раздельные action-кнопки",
       "area": "Оформление и жесты",
-      "parity": "partial",
-      "parity_note": "Частично: стили ввода нужно сравнивать с текущим компонентом",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Добавлен «Стиль поля ввода» (Чаты): Классический (как в базе), Плавающая «таблетка» и Плавающий с отдельной кнопкой отправки (drawBackground и checkChatBoxStyle из ChatActivityEnterView 100gram). Отступы запоминаются/восстанавливаются под раскладку базы (у отправки правый отступ SIDE_MARGIN*2, а не 0 как у донора). Отдельные action-кнопки в самом поле (вложения и т.д.) донор не выносил — только фон и отступы.",
+      "target_revision": "59b4da2d5e7ce881521073ddc0a6685215e698c2",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java",
+          "symbol": "checkChatBoxStyle",
+          "summary": "Отступы и фон плавающего поля ввода"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве; самое рискованное: перекрытие с островной раскладкой панели, ботами, ответами и редактированием."
     },
     {
       "id": "UX15",
