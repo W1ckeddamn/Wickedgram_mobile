@@ -153,4 +153,8 @@
     <string name="WgLoaderRingInfo">Меняет толщину кругового индикатора загрузки и отправки на медиа и файлах, с необязательной волной.</string>
     <string name="WgLoaderRingThickness">Толщина кольца</string>
     <string name="WgLoaderRingWave">Анимация волны</string>
+    <string name="WgGlassBubbles">Стеклянные пузыри сообщений</string>
+    <string name="WgGlassBubblesInfo">Делает пузыри сообщений полупрозрачными, чтобы был виден фон чата.</string>
+    <string name="WgGlassBubblesTransparency">Прозрачность пузырей</string>
+    <string name="WgGlassBubblesBorder">Рамка пузырей</string>
 </resources>

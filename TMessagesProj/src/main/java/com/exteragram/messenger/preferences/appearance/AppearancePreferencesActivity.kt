@@ -59,6 +59,9 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         AVATAR_CORNERS_PREVIEW,
         SINGLE_CORNER_RADIUS,
         LOADER_RING,
+        GLASS_BUBBLES,
+        GLASS_BUBBLES_TRANSPARENCY,
+        GLASS_BUBBLES_BORDER,
         LOADER_RING_THICKNESS,
         LOADER_RING_WAVE,
         CHAT_LIST_PREVIEW,
@@ -196,6 +199,11 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asCustom(AppearanceItem.AVATAR_CORNERS_PREVIEW.id, avatarCornersPreviewCell).setLinkAlias("avatarCorners", this))
         items.add(uCheck(AppearanceItem.SINGLE_CORNER_RADIUS, getString(R.string.SingleCornerRadius), singleCornerRadius, linkAlias = "singleCornerRadius"))
+        items.add(uCheck(AppearanceItem.GLASS_BUBBLES, getString(R.string.WgGlassBubbles), glassBubbles, subtext = getString(R.string.WgGlassBubblesInfo), linkAlias = "glassBubbles"))
+        if (glassBubbles) {
+            items.add(uButton(AppearanceItem.GLASS_BUBBLES_TRANSPARENCY, getString(R.string.WgGlassBubblesTransparency), value = "$glassBubblesTransparency%", linkAlias = "glassBubblesTransparency"))
+            items.add(uCheck(AppearanceItem.GLASS_BUBBLES_BORDER, getString(R.string.WgGlassBubblesBorder), glassBubblesBorder, linkAlias = "glassBubblesBorder"))
+        }
         items.add(uCheck(AppearanceItem.LOADER_RING, getString(R.string.WgLoaderRing), customLoaderRing, subtext = getString(R.string.WgLoaderRingInfo), linkAlias = "customLoaderRing"))
         if (customLoaderRing) {
             items.add(uButton(AppearanceItem.LOADER_RING_THICKNESS, getString(R.string.WgLoaderRingThickness), value = "$loaderRingThickness dp", linkAlias = "loaderRingThickness"))
@@ -287,6 +295,14 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                 notificationCenter.postNotificationName(org.telegram.messenger.NotificationCenter.musicTabVisibleToggled)
             }
             AppearanceItem.CUSTOM_PLAYLISTS -> toggleBooleanSettingAndRefresh(item) { customPlaylistsEnabled = it }
+            AppearanceItem.GLASS_BUBBLES -> toggleBooleanSettingAndRefresh(item) { glassBubbles = it; parentLayout?.rebuildFragments(0) }
+            AppearanceItem.GLASS_BUBBLES_BORDER -> toggleBooleanSettingAndRefresh(item) { glassBubblesBorder = it }
+            AppearanceItem.GLASS_BUBBLES_TRANSPARENCY -> {
+                val values = intArrayOf(10, 20, 30, 40, 50, 60, 70, 80, 90)
+                showListDialog(item, Array(values.size) { "${values[it]}%" }, getString(R.string.WgGlassBubblesTransparency), values.indexOf(glassBubblesTransparency).coerceAtLeast(0)) { i ->
+                    glassBubblesTransparency = values[i]
+                }
+            }
             AppearanceItem.LOADER_RING -> toggleBooleanSettingAndRefresh(item) { customLoaderRing = it }
             AppearanceItem.LOADER_RING_WAVE -> toggleBooleanSettingAndRefresh(item) { loaderRingWave = it }
             AppearanceItem.LOADER_RING_THICKNESS -> {

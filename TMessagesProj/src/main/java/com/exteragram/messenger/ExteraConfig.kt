@@ -336,6 +336,9 @@ var customPlaylistsEnabled by BooleanPref(false, stealthValue = false)
 var showMusicTab by BooleanPref(false, stealthValue = false)
 var showArchiveTab by BooleanPref(false, stealthValue = false)
 var customLoaderRing by BooleanPref(false, stealthValue = false)
+var glassBubbles by BooleanPref(false, stealthValue = false)
+var glassBubblesTransparency by IntegerPref(30)
+var glassBubblesBorder by BooleanPref(false, stealthValue = false)
 var loaderRingThickness by IntegerPref(4)
 var loaderRingWave by BooleanPref(false, stealthValue = false)
 var playerCoverColors by BooleanPref(false, stealthValue = false)
@@ -853,6 +856,9 @@ private fun applyStealthStockDefaults() {
     hapticsEnabled = false
     folderSwipe = false
     customLoaderRing = false
+    glassBubbles = false
+    glassBubblesTransparency = 30
+    glassBubblesBorder = false
     loaderRingThickness = 4
     loaderRingWave = false
     extendedRecentStickers = false

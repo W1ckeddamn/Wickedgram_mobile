@@ -738,15 +738,21 @@
       "id": "UX13",
       "title": "Прозрачные стеклянные пузыри: интенсивность и рамка",
       "area": "Оформление и жесты",
-      "parity": "partial",
-      "parity_note": "Частично: glass/blur новой базы не равнозначен настройке пузырей",
-      "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
+      "parity": "present",
+      "parity_note": "Добавлено «Стеклянные пузыри сообщений» (Оформление): прозрачность 10–90% (по умолчанию 30%) и необязательная рамка (белая в тёмной теме, чёрная в светлой), перенесено из MessageDrawable 100gram. Быстрый путь с готовым drawable отключается, пока опция включена; затрагивает обычный и градиентный фон. Не равно glassOutlineStyle базы (обводка Liquid Glass).",
+      "target_revision": "c9a57228a2d7707e48ba93a4e64984807c1832b9",
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/MessageDrawable.java",
+          "symbol": "draw",
+          "summary": "Прозрачность и рамка пузырей"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Не проверено сборкой и на устройстве; возможны артефакты на пузырях с хвостиком и градиентом, на прокрутке стоит смотреть производительность."
     },
     {
       "id": "UX14",

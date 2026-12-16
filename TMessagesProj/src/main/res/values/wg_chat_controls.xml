@@ -153,4 +153,8 @@
     <string name="WgLoaderRingInfo">Changes the thickness of the circular download and upload indicator on media and files, with an optional wave.</string>
     <string name="WgLoaderRingThickness">Ring thickness</string>
     <string name="WgLoaderRingWave">Wave animation</string>
+    <string name="WgGlassBubbles">Glass message bubbles</string>
+    <string name="WgGlassBubblesInfo">Makes message bubbles translucent so the chat background shows through.</string>
+    <string name="WgGlassBubblesTransparency">Bubble transparency</string>
+    <string name="WgGlassBubblesBorder">Bubble border</string>
 </resources>

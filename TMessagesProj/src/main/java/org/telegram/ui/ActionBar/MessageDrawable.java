@@ -37,6 +37,7 @@ public class MessageDrawable extends Drawable {
     private int currentBackgroundHeight;
     public Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Paint selectedPaint;
+    private Paint glassBorderPaint;
     private int currentColor;
     private int colorAlpha = 255;
     private int currentGradientColor1;
@@ -615,7 +616,8 @@ public class MessageDrawable extends Drawable {
             return;
         }
         Rect bounds = getBounds();
-        if (!shouldRemoveMessageTail() && paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
+        final boolean glass = paintToUse == null && ExteraConfig.getGlassBubbles();
+        if (!glass && !shouldRemoveMessageTail() && paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
             Drawable background = getBackgroundDrawable();
             if (background != null) {
                 background.setBounds(bounds);
@@ -679,11 +681,29 @@ public class MessageDrawable extends Drawable {
                 paint.setColor(overrideColor);
             }
             int wasAlpha = paint.getAlpha();
-            paint.setAlpha(colorAlpha * alpha / 255);
+            final float glassFactor = glass ? (100 - ExteraConfig.getGlassBubblesTransparency()) / 100.0f : 1f;
+            paint.setAlpha((int) (colorAlpha * alpha / 255 * glassFactor));
             canvas.drawPath(path, paint);
             paint.setAlpha(wasAlpha);
+        } else if (glass) {
+            final int oldAlpha = p.getAlpha();
+            p.setAlpha((int) (oldAlpha * (100 - ExteraConfig.getGlassBubblesTransparency()) / 100.0f));
+            canvas.drawPath(path, p);
+            p.setAlpha(oldAlpha);
         } else {
             canvas.drawPath(path, p);
+        }
+        if (glass && ExteraConfig.getGlassBubblesBorder()) {
+            if (glassBorderPaint == null) {
+                glassBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                glassBorderPaint.setStyle(Paint.Style.STROKE);
+                glassBorderPaint.setStrokeWidth(AndroidUtilities.dpf2(1.0f));
+            }
+            final boolean isDark = AndroidUtilities.computePerceivedBrightness(getColor(Theme.key_chat_inBubble)) < 0.721f;
+            final int borderColor = isDark ? 0xffffffff : 0xff000000;
+            final int borderAlpha = (int) ((isDark ? 55 : 35) * (alpha / 255.0f));
+            glassBorderPaint.setColor(ColorUtils.setAlphaComponent(borderColor, borderAlpha));
+            canvas.drawPath(path, glassBorderPaint);
         }
         if (gradientShader != null && isSelected && paintToUse == null) {
             int color = getColor(Theme.key_chat_outBubbleGradientSelectedOverlay);
