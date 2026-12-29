@@ -42,7 +42,9 @@ Three Android build flavors are configured under `appType`:
 
 - Installs side-by-side alongside `full`/`lite` and official Telegram (`com.wickedgram.messenger.stealth`).
 - Suppresses `based on @exteraGram`, resets intrusive exteraGram visual overrides to stock Telegram defaults on first launch, disables launcher icon switching, and hides the Wickedgram Preferences entry (`id = -1`) and extended settings search results.
-- **Secret session unlock:** open **Settings**, scroll to the version footer at the bottom, and **tap it 5 times within 2 seconds** (`StealthMode`). The extended preferences menu unlocks for the current process session and locks again after app restart.
+- **Unlock gesture + PIN:** open **Settings**, scroll to the version footer at the bottom, and tap it **5 times**, pausing no longer than 2 seconds between taps. The gesture only opens a PIN prompt (`StealthAccess`); the first time, it asks you to create a PIN of 4–16 digits. Repeated wrong PINs trigger a waiting period.
+- **Hiding again:** by default the app returns to the plain Telegram look as soon as it is minimized. This can be turned off (**Hide when minimized**), and it also locks again after an app restart. The PIN can be changed from the unlocked preferences.
+- Set the PIN right after installing: until one exists, anyone who knows the gesture can create it.
 
 ## Building
 
@@ -94,6 +96,18 @@ bash Tools/test-url-cleaner.sh
 bash Tools/test-automation.sh
 bash Tools/test-logs.sh
 bash Tools/test-vault.sh
+bash Tools/test-stealth.sh
+bash Tools/test-simulator.sh
+bash Tools/test-streamer.sh
+bash Tools/test-ghost.sh
+bash Tools/test-chatlock.sh
+bash Tools/test-batch1-text.sh
+bash Tools/test-pin-entry.sh
+bash Tools/test-gallery-round.sh
+bash Tools/test-backup-options.sh
+bash Tools/test-export-scope.sh
+bash Tools/test-chat-tools.sh
+bash Tools/test-batch2-media.sh
 ```
 
 Feature parity and implementation readiness are tracked in [`docs/features/registry.json`](docs/features/registry.json) under [`docs/features/WORKFLOW.md`](docs/features/WORKFLOW.md).

@@ -34,7 +34,6 @@
 3. 40 функций с parity `partial`, 2 `needs_review` (CAM07, PL04).
 4. `not_found`: MSG18, MSG32 — статический поиск в доноре ничего не нашёл. NET04, NET05, NET09 — экран «Тест сети» убран по решению пользователя, не возвращать без запроса.
 5. Иконки: ресурсы и `GeneratedAppIcons.java` собраны вручную. После установки `cwebp`, `dwebp`, `rsvg-convert` запустить `./gradlew :TMessagesProj:generateAppIcons` и сверить diff.
-6. Таблица пакетов в [PORTING_BATCHES_RU.md](docs/features/PORTING_BATCHES_RU.md) отстаёт от реестра: пакеты 5–7 и 9 показаны менее готовыми, чем есть.
 
 Новую реализацию не начинать без указания пользователя.
 
