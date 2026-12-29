@@ -14,6 +14,7 @@ Read the relevant SKILL.md when the task matches; do not load all workflows for 
 | Record what exists, is planned, implemented, ready or broken | [.agents/skills/wickedgram-feature-status/SKILL.md](.agents/skills/wickedgram-feature-status/SKILL.md) |
 | Plan or implement selected donor capabilities in this target | [.agents/skills/wickedgram-port-feature/SKILL.md](.agents/skills/wickedgram-port-feature/SKILL.md) |
 | Build an APK, check toolchain prerequisites or verify feature behavior | [.agents/skills/wickedgram-build-verify/SKILL.md](.agents/skills/wickedgram-build-verify/SKILL.md) |
+| Sync with official Telegram (`DrKLO/Telegram`) or exteraGram upstream | [.agents/skills/wickedgram-upstream-sync/SKILL.md](.agents/skills/wickedgram-upstream-sync/SKILL.md) |
 
 Explicit user scope and authorization take precedence. If the user defers part of a feature contract, record the resulting limitation rather than silently treating that part as complete.
 
@@ -41,6 +42,7 @@ Toolchain versions, flavors and signing behavior come from the current Gradle fi
 ```powershell
 python .agents/skills/wickedgram-feature-status/scripts/validate_registry.py --config-map docs/audit/config-feature-map.json
 python .agents/skills/wickedgram-feature-status/scripts/test_validate_registry.py
+python .agents/skills/wickedgram-upstream-sync/scripts/test_upstream_diff_report.py
 ```
 
 These validate the ledger and its validator. They do not build or test the Android app. Do not label Android functions ready based on these commands.

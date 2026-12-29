@@ -1,0 +1,4 @@
+interface:
+  display_name: "Синхронизация с upstream Telegram"
+  short_description: "Триаж дельты DrKLO/exteraGram, защита форка и проверка"
+  default_prompt: "Используй $wickedgram-upstream-sync для безопасного переноса обновлений из официального Telegram или exteraGram без поломки Wickedgram."
