@@ -2,7 +2,7 @@ name: Full and Lite Android APK
 
 on:
   push:
-    branches: ["main", "codex/custom-playlists"]
+    branches: ["main", "feature/**"]
   workflow_dispatch:
     inputs:
       use_ccache:

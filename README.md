@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/W1ckeddamn/Wickedgram_mobile/actions/workflows/android-build.yml"><img src="https://img.shields.io/github/actions/workflow/status/W1ckeddamn/Wickedgram_mobile/android-build.yml?branch=codex%2Fcustom-playlists&label=CI%20Build" alt="CI Build"></a>
+  <a href="https://github.com/W1ckeddamn/Wickedgram_mobile/actions/workflows/android-build.yml"><img src="https://img.shields.io/github/actions/workflow/status/W1ckeddamn/Wickedgram_mobile/android-build.yml?branch=main&label=CI%20Build" alt="CI Build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-orange.svg" alt="License"></a>
 </p>
 
