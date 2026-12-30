@@ -130,6 +130,14 @@ public class MediaActivity extends BaseFragment implements SharedMediaLayout.Sha
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (type == TYPE_MEDIA) {
+            com.exteragram.messenger.security.ChatLocks.guardChat(this, dialogId);
+        }
+    }
+
+    @Override
     public void onFragmentDestroy() {
         super.onFragmentDestroy();
         getNotificationCenter().removeObserver(this, NotificationCenter.userInfoDidLoad);

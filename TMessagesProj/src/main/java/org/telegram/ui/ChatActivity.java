@@ -1505,6 +1505,8 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_COPY_MARKDOWN = 213;
     private final static int OPTION_PRETTY_JSON = 214;
     private final static int OPTION_MARK_AS_READ = 215;
+    private final static int OPTION_QUICK_BAN = 216;
+    private final static int OPTION_QUOTE_TRANSCRIPTION = 217;
 
     private final Client client = new Client.Builder().build();
 
@@ -1927,8 +1929,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int tag_message = 28;
     private final static int boost_group = 29;
     private final static int to_beginning = 95;
-    private final static int wg_silent_send = 98;
-    private final static int wg_video_document = 99;
+    private final static int wg_chat_settings = 98;
 
     private final static int bot_help = 30;
     private final static int bot_settings = 31;
@@ -1970,9 +1971,6 @@ public class ChatActivity extends BaseFragment implements
     private final static int recent_actions = 93;
     private final static int show_pinned = 94;
     private final static int export_history = 100;
-    private final static int wg_chat_lock = 101;
-    private final static int wg_ghost_read = 102;
-    private final static int wg_ghost_typing = 103;
     private final static int wg_regex_search = 1104;
     private final static int wg_delete_mine = 1105;
     private final static int wg_clear_chat_cache = 1106;
@@ -1986,18 +1984,64 @@ public class ChatActivity extends BaseFragment implements
 
     private final static int id_chat_compose_panel = 1000;
 
-    /** PRIV22: lock this chat behind the device credential, or unlock it after authenticating. */
-    private ActionBarMenuItem.Item wgChatLockItem;
-
-    private String wgChatLockTitle() {
-        return LocaleController.getString(com.exteragram.messenger.security.ChatLocks.isExplicitlyLocked(currentAccount, dialog_id)
-                ? R.string.WgChatLockRemove : R.string.WgChatLock);
+    private boolean canQuickBan(MessageObject messageObject) {
+        return chatMode == MODE_DEFAULT && com.exteragram.messenger.utils.chats.QuickBan.canUse(currentAccount, currentChat, messageObject);
     }
 
-    private void updateWgChatLockItem() {
-        if (wgChatLockItem != null) {
-            wgChatLockItem.setText(wgChatLockTitle());
+    private boolean canQuoteTranscription(MessageObject messageObject) {
+        return com.exteragram.messenger.utils.StealthMode.isUnlocked() && ExteraConfig.getShowQuoteTranscriptionButton()
+                && messageObject != null && messageObject.getId() > 0 && !isFeedSearch() && !isInScheduleMode()
+                && messageObject.isVoiceTranscriptionOpen() && !TranscribeButton.isTranscribing(messageObject)
+                && !TextUtils.isEmpty(messageObject.getVoiceTranscription())
+                && chatActivityEnterView != null && chatActivityEnterView.getVisibility() == View.VISIBLE;
+    }
+
+    /** Puts a part of the recognized voice text into the input field as a quote, with a reply to that message. */
+    private void quoteTranscription(MessageObject messageObject, int start, int end) {
+        if (actionBar != null && actionBar.isActionModeShowed()) {
+            clearSelectionMode();
         }
+
+        var enterView = chatActivityEnterView;
+        var editField = enterView.getEditField();
+
+        if (editField == null) {
+            return;
+        }
+
+        CharSequence transcription = messageObject.getVoiceTranscription();
+        if (transcription == null) {
+            return;
+        }
+        if (end > transcription.length()) {
+            end = transcription.length();
+        }
+        if (start > end) {
+            start = end;
+        }
+        var sub = transcription.subSequence(start, end);
+        var sb = new SpannableStringBuilder();
+
+        sb.append(sub);
+
+        final QuoteSpan.QuoteStyleSpan styleSpan = new QuoteSpan.QuoteStyleSpan();
+        final QuoteSpan quoteSpan = styleSpan.span = new QuoteSpan(true, true, styleSpan);
+        quoteSpan.start = 0;
+        quoteSpan.end = sub.length();
+        sb.setSpan(quoteSpan, 0, sub.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(styleSpan, 0, sub.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        sb.append("\n");
+        CharSequence existingText = enterView.getFieldText();
+        if (existingText != null) {
+            sb.append(existingText);
+        }
+
+        editField.setText(sb);
+
+        showFieldPanelForReply(messageObject);
+        enterView.openKeyboard();
+        editField.setSelection(editField.length());
     }
 
     private void showClearChatCacheDialog() {
@@ -2025,28 +2069,6 @@ public class ChatActivity extends BaseFragment implements
             builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
             showDialog(builder.create());
         });
-    }
-
-    private void toggleWgChatLock() {
-        if (dialog_id == 0 || getParentActivity() == null) {
-            return;
-        }
-        final int account = currentAccount;
-        final long did = dialog_id;
-        if (com.exteragram.messenger.security.ChatLocks.isExplicitlyLocked(account, did)) {
-            com.exteragram.messenger.security.ChatLocks.runProtected(true,
-                    LocaleController.getString(R.string.WgLockUnlockTitle), null, () -> {
-                        com.exteragram.messenger.security.ChatLocks.setChatLocked(account, did, false);
-                        BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.WgChatUnlocked)).show();
-                        updateWgChatLockItem();
-                    });
-        } else if (!com.exteragram.messenger.security.ChatLocks.isDeviceSecure()) {
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.WgLockUnavailable)).show();
-        } else {
-            com.exteragram.messenger.security.ChatLocks.setChatLocked(account, did, true);
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.WgChatLocked)).show();
-            updateWgChatLockItem();
-        }
     }
 
     RecyclerListView.OnItemLongClickListenerExtended onItemLongClickListener = new RecyclerListView.OnItemLongClickListenerExtended() {
@@ -4017,50 +4039,7 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
                 if (chatActivity.chatActivityEnterView != null && chatActivity.chatActivityEnterView.getVisibility() == View.VISIBLE && messageObject.isVoiceTranscriptionOpen()) {
-                    if (chatActivity.actionBar != null && chatActivity.actionBar.isActionModeShowed()) {
-                        chatActivity.clearSelectionMode();
-                    }
-
-                    var enterView = chatActivity.chatActivityEnterView;
-                    var editField = enterView.getEditField();
-
-                    if (editField == null) {
-                        return;
-                    }
-
-                    CharSequence transcription = messageObject.getVoiceTranscription();
-                    if (transcription == null) {
-                        return;
-                    }
-                    if (end > transcription.length()) {
-                        end = transcription.length();
-                    }
-                    if (start > end) {
-                        start = end;
-                    }
-                    var sub = transcription.subSequence(start, end);
-                    var sb = new SpannableStringBuilder();
-
-                    sb.append(sub);
-
-                    final QuoteSpan.QuoteStyleSpan styleSpan = new QuoteSpan.QuoteStyleSpan();
-                    final QuoteSpan quoteSpan = styleSpan.span = new QuoteSpan(true, true, styleSpan);
-                    quoteSpan.start = 0;
-                    quoteSpan.end = sub.length();
-                    sb.setSpan(quoteSpan, 0, sub.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    sb.setSpan(styleSpan, 0, sub.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-                    sb.append("\n");
-                    CharSequence existingText = enterView.getFieldText();
-                    if (existingText != null) {
-                        sb.append(existingText);
-                    }
-
-                    editField.setText(sb);
-
-                    chatActivity.showFieldPanelForReply(messageObject);
-                    enterView.openKeyboard();
-                    editField.setSelection(editField.length());
+                    chatActivity.quoteTranscription(messageObject, start, end);
                     return;
                 }
                 messageObject = FeedMessageUtils.getForwardingMessageObject(chatActivity.currentAccount, chatActivity.isFeedSearch(), messageObject);
@@ -4495,44 +4474,9 @@ public class ChatActivity extends BaseFragment implements
                     com.exteragram.messenger.utils.chats.DeleteMyMessages.show(ChatActivity.this, dialog_id);
                 } else if (id == wg_clear_chat_cache) {
                     showClearChatCacheDialog();
-                } else if (id == wg_chat_lock) {
-                    toggleWgChatLock();
-                } else if (id == wg_ghost_read || id == wg_ghost_typing) {
+                } else if (id == wg_chat_settings) {
                     if (getParentActivity() != null && dialog_id != 0) {
-                        final int kind = id == wg_ghost_read ? com.exteragram.messenger.ghost.GhostOverrides.KIND_READ : com.exteragram.messenger.ghost.GhostOverrides.KIND_TYPING;
-                        showChatTriStateDialog(
-                                LocaleController.getString(id == wg_ghost_read ? R.string.WgGhostChatRead : R.string.WgGhostChatTyping),
-                                new String[] {
-                                        LocaleController.getString(R.string.WgGhostChatDefault),
-                                        LocaleController.getString(R.string.WgGhostChatHidden),
-                                        LocaleController.getString(R.string.WgGhostChatVisible)
-                                },
-                                com.exteragram.messenger.ghost.GhostController.getOverride(currentAccount, dialog_id, kind),
-                                mode -> com.exteragram.messenger.ghost.GhostController.setOverride(currentAccount, dialog_id, kind, mode));
-                    }
-                } else if (id == wg_silent_send) {
-                    if (getParentActivity() != null && dialog_id != 0) {
-                        showChatTriStateDialog(
-                                LocaleController.getString(R.string.WgChatSilentSend),
-                                new String[] {
-                                        LocaleController.getString(R.string.WgChatSilentDefault),
-                                        LocaleController.getString(R.string.WgChatSilentAlways),
-                                        LocaleController.getString(R.string.WgChatSilentNever)
-                                },
-                                com.exteragram.messenger.utils.chats.ChatSendBehavior.getSilentOverride(currentAccount, dialog_id),
-                                mode -> com.exteragram.messenger.utils.chats.ChatSendBehavior.setSilentOverride(currentAccount, dialog_id, mode));
-                    }
-                } else if (id == wg_video_document) {
-                    if (getParentActivity() != null && dialog_id != 0) {
-                        showChatTriStateDialog(
-                                LocaleController.getString(R.string.WgChatVideoDocument),
-                                new String[] {
-                                        LocaleController.getString(R.string.WgChatVideoDocumentDefault),
-                                        LocaleController.getString(R.string.WgChatVideoDocumentAlways),
-                                        LocaleController.getString(R.string.WgChatVideoDocumentNever)
-                                },
-                                com.exteragram.messenger.utils.chats.ChatSendBehavior.getVideoAsDocumentOverride(currentAccount, dialog_id),
-                                mode -> com.exteragram.messenger.utils.chats.ChatSendBehavior.setVideoAsDocumentOverride(currentAccount, dialog_id, mode));
+                        new com.exteragram.messenger.utils.chats.ChatSettingsSheet(ChatActivity.this, dialog_id).show();
                     }
                 } else if (id == show_pinned) {
                     setPinVisibility(true);
@@ -5048,17 +4992,13 @@ public class ChatActivity extends BaseFragment implements
                 if (ExteraConfig.getChatRegexSearch()) {
                     headerItem.lazilyAddSubItem(wg_regex_search, R.drawable.outline_header_search, LocaleController.getString(R.string.WgRegexSearch));
                 }
-                if (ExteraConfig.getDeleteMyMessages() && !isTopic && !ChatObject.isMonoForum(currentChat)) {
+                if (ExteraConfig.getDeleteMyMessages() && !isTopic && !ChatObject.isMonoForum(currentChat) && currentEncryptedChat == null && !UserObject.isUserSelf(currentUser)) {
                     headerItem.lazilyAddSubItem(wg_delete_mine, R.drawable.msg_delete, LocaleController.getString(R.string.WgDeleteMine));
                 }
                 if (ExteraConfig.getClearChatCache()) {
                     headerItem.lazilyAddSubItem(wg_clear_chat_cache, R.drawable.msg_clear, LocaleController.getString(R.string.WgClearChatCache));
                 }
-                headerItem.lazilyAddSubItem(wg_silent_send, R.drawable.input_notify_off, LocaleController.getString(R.string.WgChatSilentSend));
-                headerItem.lazilyAddSubItem(wg_video_document, R.drawable.msg_media, LocaleController.getString(R.string.WgChatVideoDocument));
-                headerItem.lazilyAddSubItem(wg_ghost_read, R.drawable.msg_markread, LocaleController.getString(R.string.WgGhostChatRead));
-                headerItem.lazilyAddSubItem(wg_ghost_typing, R.drawable.input_notify_off, LocaleController.getString(R.string.WgGhostChatTyping));
-                wgChatLockItem = headerItem.lazilyAddSubItem(wg_chat_lock, R.drawable.msg_secret, wgChatLockTitle());
+                headerItem.lazilyAddSubItem(wg_chat_settings, R.drawable.msg_settings, LocaleController.getString(R.string.WgChatSettings));
             }
             boolean addedSettings = false;
             if (!isTopic) {
@@ -27486,14 +27426,10 @@ public class ChatActivity extends BaseFragment implements
             }
             if (headerItem != null) {
                 final boolean unlocked = com.exteragram.messenger.utils.StealthMode.isUnlocked();
-                headerItem.setSubItemShown(wg_silent_send, unlocked);
-                headerItem.setSubItemShown(wg_video_document, unlocked);
+                headerItem.setSubItemShown(wg_chat_settings, unlocked);
                 headerItem.setSubItemShown(wg_regex_search, unlocked && ExteraConfig.getChatRegexSearch());
                 headerItem.setSubItemShown(wg_delete_mine, unlocked && ExteraConfig.getDeleteMyMessages());
                 headerItem.setSubItemShown(wg_clear_chat_cache, unlocked && ExteraConfig.getClearChatCache());
-                headerItem.setSubItemShown(wg_ghost_read, unlocked);
-                headerItem.setSubItemShown(wg_ghost_typing, unlocked);
-                headerItem.setSubItemShown(wg_chat_lock, unlocked);
             }
             if (chatAdapter != null) {
                 chatAdapter.notifyDataSetChanged();
@@ -36946,6 +36882,19 @@ public class ChatActivity extends BaseFragment implements
             }
             case OPTION_GO_TO_POST: {
                 openMessageInOriginalDialog(selectedObject);
+                break;
+            }
+            case OPTION_QUICK_BAN: {
+                if (canQuickBan(selectedObject)) {
+                    com.exteragram.messenger.utils.chats.QuickBan.show(this, currentChat, selectedObject,
+                            selectedObjectGroup != null ? selectedObjectGroup.messages : null, mergeDialogId, (int) getTopicId(), chatMode, null);
+                }
+                break;
+            }
+            case OPTION_QUOTE_TRANSCRIPTION: {
+                if (canQuoteTranscription(selectedObject)) {
+                    quoteTranscription(selectedObject, 0, selectedObject.getVoiceTranscription().length());
+                }
                 break;
             }
             case OPTION_SHADOWBAN: {
@@ -50705,6 +50654,17 @@ public class ChatActivity extends BaseFragment implements
                         icons.add(R.drawable.msg_block2);
                     }
                 }
+                if (canQuoteTranscription(selectedObject)) {
+                    final int place = options.indexOf(OPTION_REPLY) + 1;
+                    items.add(place, LocaleController.getString(R.string.WgQuoteTranscription));
+                    options.add(place, OPTION_QUOTE_TRANSCRIPTION);
+                    icons.add(place, R.drawable.menu_quote_specific);
+                }
+                if (canQuickBan(selectedObject)) {
+                    items.add(LocaleController.getString(R.string.WgQuickBan));
+                    options.add(OPTION_QUICK_BAN);
+                    icons.add(R.drawable.msg_block);
+                }
             }
             if (pluginsContextMenuItems != null && !pluginsContextMenuItems.isEmpty()) {
                 items.add(LocaleController.getString(R.string.Plugins));
@@ -51239,31 +51199,6 @@ public class ChatActivity extends BaseFragment implements
             }
             openAttachMenu();
         }
-    }
-
-    private void showChatTriStateDialog(String title, String[] labels, int curMode, Utilities.Callback<Integer> onPick) {
-        if (getParentActivity() == null) {
-            return;
-        }
-        final AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), themeDelegate);
-        builder.setTitle(title);
-        final LinearLayout list = new LinearLayout(getParentActivity());
-        list.setOrientation(LinearLayout.VERTICAL);
-        builder.setView(list);
-        for (int a = 0; a < labels.length; a++) {
-            final int modeIndex = a;
-            final org.telegram.ui.Cells.RadioColorCell cell = new org.telegram.ui.Cells.RadioColorCell(getParentActivity(), themeDelegate);
-            cell.setPadding(AndroidUtilities.dp(4), 0, AndroidUtilities.dp(4), 0);
-            cell.setTextAndValue(labels[a], curMode == a);
-            cell.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL));
-            cell.setOnClickListener(v -> {
-                onPick.run(modeIndex);
-                builder.getDismissRunnable().run();
-            });
-            list.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-        }
-        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
-        showDialog(builder.create());
     }
 
     private void scrollPageUp() {

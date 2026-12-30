@@ -10402,6 +10402,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        // The own profile is also the settings screen, so a lock on Saved Messages covers only their page.
+        if (saved || getDialogId() != getUserConfig().getClientUserId()) {
+            com.exteragram.messenger.security.ChatLocks.guardChat(this, getDialogId());
+        }
         mainTabsHiddenByScroll = false;
         hideOnScrollTracker.reset();
         updateMainTabsVisibility();

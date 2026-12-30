@@ -406,6 +406,8 @@ var chatPageUpButton by BooleanPref(false, stealthValue = false)
 var silentSendByDefault by BooleanPref(false, stealthValue = false)
 var showCopyMarkdownButton by BooleanPref(true, stealthValue = false)
 var showPrettyJsonButton by BooleanPref(true, stealthValue = false)
+var showQuickBanButton by BooleanPref(true, stealthValue = false)
+var showQuoteTranscriptionButton by BooleanPref(true, stealthValue = false)
 var chatRegexPresets by StringPref("", stealthValue = "")
 var tapEditedHistory by BooleanPref(true, stealthValue = false)
 var chatRegexSearch by BooleanPref(true, stealthValue = false)
@@ -773,6 +775,8 @@ private fun applyStealthStockDefaults() {
     showDetailsButton = false
     showCopyMarkdownButton = true
     showPrettyJsonButton = true
+    showQuickBanButton = true
+    showQuoteTranscriptionButton = true
     fixSocialLinks = false
     silentSendByDefault = false
     exteraServerRequests = false

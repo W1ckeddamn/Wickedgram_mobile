@@ -132,6 +132,11 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
     BaseFragment parentFragment;
     private boolean isLoading;
     private boolean endReached;
+    /** Paging point: messages of locked chats are loaded but never added to the list. */
+    private MessageObject lastLoadedMessage;
+    private int hiddenLockedCount;
+    private int emptyLockedPages;
+    private static final int MAX_EMPTY_LOCKED_PAGES = 10;
     private int totalCount;
     private int requestIndex;
 
@@ -155,11 +160,18 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
     ArrayList<FiltersView.DateData> localTipDates = new ArrayList<>();
     boolean localTipArchive;
 
+    private void resetPaging() {
+        lastLoadedMessage = null;
+        hiddenLockedCount = 0;
+        emptyLockedPages = 0;
+    }
+
     Runnable clearCurrentResultsRunnable = new Runnable() {
         @Override
         public void run() {
             if (isLoading) {
                 messages.clear();
+                resetPaging();
                 sections.clear();
                 sectionArrays.clear();
                 if (adapter != null) {
@@ -592,6 +604,7 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
         }
         if (forceClear || currentSearchFilter == null && communityId == 0 && dialogId == 0 && minDate == 0 && maxDate == 0) {
             messages.clear();
+            resetPaging();
             sections.clear();
             sectionArrays.clear();
             isLoading = true;
@@ -649,8 +662,8 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                 if (maxDate > 0) {
                     req.max_date = (int) (maxDate / 1000);
                 }
-                if (filterAndQueryIsSame && finalQuery.equals(lastMessagesSearchString) && !messages.isEmpty()) {
-                    MessageObject lastMessage = messages.get(messages.size() - 1);
+                if (filterAndQueryIsSame && finalQuery.equals(lastMessagesSearchString) && lastLoadedMessage != null) {
+                    MessageObject lastMessage = lastLoadedMessage;
                     req.offset_id = lastMessage.getId();
                 } else {
                     req.offset_id = 0;
@@ -675,8 +688,8 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                 if (maxDate > 0) {
                     req.max_date = (int) (maxDate / 1000);
                 }
-                if (filterAndQueryIsSame && finalQuery.equals(lastMessagesSearchString) && !messages.isEmpty()) {
-                    MessageObject lastMessage = messages.get(messages.size() - 1);
+                if (filterAndQueryIsSame && finalQuery.equals(lastMessagesSearchString) && lastLoadedMessage != null) {
+                    MessageObject lastMessage = lastLoadedMessage;
                     req.offset_id = lastMessage.getId();
                     req.offset_rate = nextSearchRate;
                     long id = MessageObject.getPeerId(lastMessage.messageOwner.peer_id);
@@ -731,6 +744,7 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                     MessagesController.getInstance(currentAccount).putChats(res.chats, false);
                     if (!filterAndQueryIsSame) {
                         messages.clear();
+                        resetPaging();
                         messagesById.clear();
                         sections.clear();
                         sectionArrays.clear();
@@ -740,6 +754,11 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                     int n = messageObjects.size();
                     for (int i = 0; i < n; i++) {
                         MessageObject messageObject = messageObjects.get(i);
+                        lastLoadedMessage = messageObject;
+                        if (com.exteragram.messenger.security.ChatLocks.hidesContent(currentAccount, messageObject.getDialogId())) {
+                            hiddenLockedCount++;
+                            continue;
+                        }
                         ArrayList<MessageObject> messageObjectsByDate = sectionArrays.get(messageObject.monthKey);
                         if (messageObjectsByDate == null) {
                             messageObjectsByDate = new ArrayList<>();
@@ -754,10 +773,24 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                             PhotoViewer.getInstance().addPhoto(messageObject, photoViewerClassGuid);
                         }
                     }
+                    totalCount -= hiddenLockedCount;
                     if (messages.size() > totalCount) {
                         totalCount = messages.size();
                     }
                     endReached = messages.size() >= totalCount;
+                    if (hiddenLockedCount > 0 && !endReached) {
+                        if (n == 0) {
+                            endReached = true;
+                        } else if (messages.isEmpty()) {
+                            // The whole page belongs to locked chats: look further, but not without end.
+                            if (emptyLockedPages++ < MAX_EMPTY_LOCKED_PAGES) {
+                                search(dialogId, communityId, minDate, maxDate, currentSearchFilter, includeFolder, finalQuery, false);
+                                emptyView.showProgress(true, false);
+                                return;
+                            }
+                            endReached = true;
+                        }
+                    }
 
                     if (messages.isEmpty()) {
                         if (currentSearchFilter != null) {

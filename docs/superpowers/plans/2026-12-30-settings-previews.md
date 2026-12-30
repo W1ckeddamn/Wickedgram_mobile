@@ -6,5 +6,5 @@
 - [x] Ячейки в `preferences/components/preview`: `ChatLookPreviewCell`, `ChatBoxStyleCell`, `HapticsTryCell`, `FolderSwipePreviewCell`, `MainTabsPreviewCell`
 - [x] Перегруппировка «Чатов» и «Оформления», ползунки с подписью (`uSlider`), строки EN/RU
 - [x] Реестр и документы
-- [ ] Зелёная сборка CI: host-checks, apk full/lite/stealth; затем слияние в `main`
+- [x] Зелёная сборка CI: host-checks, apk full/lite/stealth; затем слияние в `main`
 - [ ] Проверка на устройстве: светлая и тёмная тема, Monet, обои с градиентом, плавность прокрутки (делает пользователь)

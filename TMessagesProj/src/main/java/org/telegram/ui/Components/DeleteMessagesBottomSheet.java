@@ -947,6 +947,19 @@ public class DeleteMessagesBottomSheet extends BottomSheetWithRecyclerListView {
         }
     }
 
+    /** Quick ban (MSG32): the usual sheet with "ban" and "delete all messages" already marked. */
+    public void preselectBanAndDeleteAll() {
+        restrictUserDeleteAllMessages = true;
+        restrictUserCollapsed = false;
+        deleteAll.setAllChecks(true, false);
+        if (banOrRestrict.isPresent()) {
+            banOrRestrict.setAllChecks(true, false);
+        }
+        onDeleteAllChanged();
+        adapter.update(false);
+        actionBar.setTitle(getTitle());
+    }
+
     private float shiftDp = 10.0f;
     private void onClick(UItem item, View view, int position, float x, float y) {
         if (item.id == OPTION_BAN_FROM_COMMUNITY) {

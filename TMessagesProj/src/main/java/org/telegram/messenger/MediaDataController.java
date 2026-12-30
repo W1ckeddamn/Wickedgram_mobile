@@ -5164,11 +5164,10 @@ public class MediaDataController extends BaseController {
         }
         ArrayList<TLRPC.TL_topPeer> hintsFinal = new ArrayList<>();
         if (SharedConfig.passcodeHash.length() <= 0) {
-            for (int a = 0; a < hints.size(); a++) {
+            // Own shortcuts take fixed places; the launcher rejects anything above its limit.
+            final int ownShortcuts = com.exteragram.messenger.utils.StealthMode.isStealthBuild() ? 2 : 3;
+            for (int a = 0; a < hints.size() && hintsFinal.size() < maxShortcuts - ownShortcuts; a++) {
                 hintsFinal.add(hints.get(a));
-                if (hintsFinal.size() == maxShortcuts - 2) {
-                    break;
-                }
             }
         }
         boolean recreateShortcuts = Build.VERSION.SDK_INT >= 30;
@@ -5194,6 +5193,7 @@ public class MediaDataController extends BaseController {
                         if (allowSafeModeShortcut) newShortcutsIds.add("plugins_safemode");
                         if (allowVaultShortcut) newShortcutsIds.add("vault_gallery");
                         if (allowVaultShortcut) newShortcutsIds.add("streamer_toggle");
+                        if (allowVaultShortcut) newShortcutsIds.add("ghost_toggle");
                         for (int a = 0; a < hintsFinal.size(); a++) {
                             TLRPC.TL_topPeer hint = hintsFinal.get(a);
                             newShortcutsIds.add("did3_" + MessageObject.getPeerId(hint.peer));
@@ -5274,7 +5274,23 @@ public class MediaDataController extends BaseController {
                             .setIntent(streamerIntent)
                             .build();
                 }
+                ShortcutInfoCompat ghostShortcut = null;
+                if (allowVaultShortcut) {
+                    Intent ghostIntent = new Intent(ApplicationLoader.applicationContext, LaunchActivity.class);
+                    ghostIntent.setAction(IntentsController.GHOST_INTENT);
+                    ghostShortcut = new ShortcutInfoCompat.Builder(ApplicationLoader.applicationContext, "ghost_toggle")
+                            .setShortLabel(LocaleController.getString(R.string.WgGhostShortcut))
+                            .setLongLabel(LocaleController.getString(R.string.WgGhostShortcutLong))
+                            .setIcon(IconCompat.createWithAdaptiveBitmap(UIUtil.drawableToBitmap(new CombinedDrawable(
+                                    UIUtil.createFabBackground(56, 0xFF58A3DD, 0xFF58A3DD),
+                                    ContextCompat.getDrawable(ApplicationLoader.applicationContext, R.drawable.msg_stories_stealth).mutate()
+                            ).setIconSize(dp(24), dp(24)), 192, 192)))
+                            .setRank(4)
+                            .setIntent(ghostIntent)
+                            .build();
+                }
                 if (recreateShortcuts) {
+                    if (ghostShortcut != null) ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, ghostShortcut);
                     if (streamerShortcut != null) ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, streamerShortcut);
                     if (safeModeShortcut != null) ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, safeModeShortcut);
                     if (vaultShortcut != null) ShortcutManagerCompat.pushDynamicShortcut(ApplicationLoader.applicationContext, vaultShortcut);
@@ -5292,6 +5308,13 @@ public class MediaDataController extends BaseController {
                             ShortcutManagerCompat.updateShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(streamerShortcut));
                         } else {
                             ShortcutManagerCompat.addDynamicShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(streamerShortcut));
+                        }
+                    }
+                    if (ghostShortcut != null) {
+                        if (shortcutsToUpdate.contains("ghost_toggle")) {
+                            ShortcutManagerCompat.updateShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(ghostShortcut));
+                        } else {
+                            ShortcutManagerCompat.addDynamicShortcuts(ApplicationLoader.applicationContext, Collections.singletonList(ghostShortcut));
                         }
                     }
                     if (vaultShortcut != null) {

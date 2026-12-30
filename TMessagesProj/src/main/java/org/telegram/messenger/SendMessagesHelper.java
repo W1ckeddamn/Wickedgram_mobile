@@ -9480,7 +9480,12 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public TLRPC.TL_photo generatePhotoSizes(TLRPC.TL_photo photo, String path, Uri imageUri, boolean highQuality) {
-        Bitmap bitmap = ImageLoader.loadBitmap(path, imageUri, AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), true);
+        return generatePhotoSizes(photo, path, imageUri, highQuality, com.exteragram.messenger.utils.chats.ChatSendPolicy.PHOTO_DEFAULT);
+    }
+
+    public TLRPC.TL_photo generatePhotoSizes(TLRPC.TL_photo photo, String path, Uri imageUri, boolean highQuality, int chatPhotoOverride) {
+        final int maxSize = com.exteragram.messenger.utils.chats.ChatSendPolicy.photoSize(chatPhotoOverride, highQuality, AndroidUtilities.getPhotoSize(highQuality));
+        Bitmap bitmap = ImageLoader.loadBitmap(path, imageUri, maxSize, maxSize, true);
         if (bitmap == null) {
             bitmap = ImageLoader.loadBitmap(path, imageUri, 800, 800, true);
         }
@@ -9490,9 +9495,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             sizes.add(size);
         }
         if (highQuality) {
-            size = ImageLoader.scaleAndSaveImage(null, bitmap, Bitmap.CompressFormat.JPEG, true, AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), 99, false, 101, 101, false);
+            size = ImageLoader.scaleAndSaveImage(null, bitmap, Bitmap.CompressFormat.JPEG, true, maxSize, maxSize, 99, false, 101, 101, false);
         } else {
-            size = ImageLoader.scaleAndSaveImage(bitmap, AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), true, 80, false, 101, 101);
+            size = ImageLoader.scaleAndSaveImage(bitmap, maxSize, maxSize, true, 80, false, 101, 101);
         }
         if (size != null) {
             sizes.add(size);
@@ -11004,6 +11009,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (media.isEmpty()) {
             return;
         }
+        final int chatPhotoOverride = com.exteragram.messenger.utils.chats.ChatSendBehavior.activePhotoOverride(accountInstance.getCurrentAccount(), dialogId);
         for (SendingMediaInfo item : media) {
             if (item.videoEditedInfo != null && item.videoEditedInfo.roundVideo) {
                 // A gallery note must never fall through to the album or send-as-file paths:
@@ -11114,7 +11120,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
                         if (tempPath != null) {
                             File temp = new File(tempPath);
-                            originalPath += temp.length() + "_" + temp.lastModified();
+                            originalPath += temp.length() + "_" + temp.lastModified() + (chatPhotoOverride != 0 ? "_size" + chatPhotoOverride : "");
                         } else {
                             originalPath = null;
                         }
@@ -11132,7 +11138,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                 photo = (TLRPC.TL_photo) sentData[0];
                                 parentObject = (String) sentData[1];
                             }
-                            if (photo == null && info.uri != null) {
+                            if (photo == null && info.uri != null && chatPhotoOverride == 0) {
                                 sentData = accountInstance.getMessagesStorage().getSentFile(AndroidUtilities.getPath(info.uri), sentFileType);
                                 if (sentData != null && sentData[0] instanceof TLRPC.TL_photo) {
                                     photo = (TLRPC.TL_photo) sentData[0];
@@ -11149,7 +11155,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         } else {
                             worker.sync = new CountDownLatch(1);
                             mediaSendThreadPool.execute(() -> {
-                                worker.photo = accountInstance.getSendMessagesHelper().generatePhotoSizes(null, info.path, info.uri, info.highQuality);
+                                worker.photo = accountInstance.getSendMessagesHelper().generatePhotoSizes(null, info.path, info.uri, info.highQuality, chatPhotoOverride);
                                 if (isEncrypted && info.canDeleteAfter) {
                                     new File(info.path).delete();
                                 }
@@ -11756,7 +11762,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         } else {
                             if (tempPath != null) {
                                 File temp = new File(tempPath);
-                                originalPath += temp.length() + "_" + temp.lastModified();
+                                originalPath += temp.length() + "_" + temp.lastModified() + (chatPhotoOverride != 0 ? "_size" + chatPhotoOverride : "");
                             } else {
                                 originalPath = null;
                             }
@@ -11789,7 +11795,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                         photo = (TLRPC.TL_photo) sentData[0];
                                         parentObject = (String) sentData[1];
                                     }
-                                    if (photo == null && info.uri != null) {
+                                    if (photo == null && info.uri != null && chatPhotoOverride == 0) {
                                         sentData = accountInstance.getMessagesStorage().getSentFile(AndroidUtilities.getPath(info.uri), sentFileType);
                                         if (sentData != null && sentData[0] instanceof TLRPC.TL_photo) {
                                             photo = (TLRPC.TL_photo) sentData[0];
@@ -11799,7 +11805,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                     ensureMediaThumbExists(accountInstance, isEncrypted, photo, info.path, info.uri, 0);
                                 }
                                 if (photo == null) {
-                                    photo = accountInstance.getSendMessagesHelper().generatePhotoSizes(null, info.path, info.uri, info.highQuality);
+                                    photo = accountInstance.getSendMessagesHelper().generatePhotoSizes(null, info.path, info.uri, info.highQuality, chatPhotoOverride);
                                     if (isEncrypted && info.canDeleteAfter) {
                                         new File(info.path).delete();
                                     }

@@ -48,6 +48,10 @@ public final class ChatLocks {
 
     private static long lastUnlockElapsed;
 
+    /** Screen the user unlocked last: its profile and media open from it without a second request. */
+    private static java.lang.ref.WeakReference<BaseFragment> unlockedScreen;
+    private static long unlockedDialogId;
+
     /** Parsed locked set of one owner; chat lists and notifications read it from different threads. */
     private record LockedSet(String raw, long owner, Set<Long> ids) {
     }
@@ -84,6 +88,7 @@ public final class ChatLocks {
     /** Called when the app goes to the background: the next protected action asks again. */
     public static void resetGrace() {
         lastUnlockElapsed = 0L;
+        unlockedScreen = null;
     }
 
     private static long ownerId(int account) {
@@ -198,21 +203,41 @@ public final class ChatLocks {
         return lastUnlockElapsed > 0L && SystemClock.elapsedRealtime() - lastUnlockElapsed < SETTLE_MS;
     }
 
+    /** True while the screen where this chat was unlocked is still open, here or under this one. */
+    private static boolean isOpenedFromUnlocked(BaseFragment fragment, long dialogId) {
+        final BaseFragment screen = unlockedScreen == null ? null : unlockedScreen.get();
+        return screen != null && unlockedDialogId == dialogId && screen.getCurrentAccount() == fragment.getCurrentAccount()
+                && screen.getParentLayout() != null && screen.getParentLayout().getFragmentStack().contains(screen);
+    }
+
+    private static void rememberUnlocked(BaseFragment fragment, long dialogId) {
+        unlockedScreen = new java.lang.ref.WeakReference<>(fragment);
+        unlockedDialogId = dialogId;
+    }
+
+    /** Guards every screen with the content of one chat: the chat itself, its profile and its media. */
     public static void guardChat(BaseFragment fragment, long dialogId) {
-        if (fragment == null || justUnlocked() || !isChatLocked(fragment.getCurrentAccount(), dialogId) || !shouldAsk()) {
+        if (fragment == null || !isChatLocked(fragment.getCurrentAccount(), dialogId) || isOpenedFromUnlocked(fragment, dialogId)) {
             return;
         }
-        showOverlay(fragment, LocaleController.getString(R.string.WgLockChatLocked));
+        if (justUnlocked()) {
+            rememberUnlocked(fragment, dialogId);
+            return;
+        }
+        if (!shouldAsk()) {
+            return;
+        }
+        showOverlay(fragment, LocaleController.getString(R.string.WgLockChatLocked), () -> rememberUnlocked(fragment, dialogId));
     }
 
     public static void guardArchive(BaseFragment fragment) {
         if (fragment == null || justUnlocked() || !ExteraConfig.getLockArchive() || !shouldAsk()) {
             return;
         }
-        showOverlay(fragment, LocaleController.getString(R.string.WgLockArchiveLocked));
+        showOverlay(fragment, LocaleController.getString(R.string.WgLockArchiveLocked), null);
     }
 
-    private static void showOverlay(BaseFragment fragment, CharSequence text) {
+    private static void showOverlay(BaseFragment fragment, CharSequence text, Runnable onUnlock) {
         if (fragment.getParentActivity() == null || !(fragment.getFragmentView() instanceof ViewGroup)) {
             return;
         }
@@ -226,7 +251,7 @@ public final class ChatLocks {
         if (fragment.getActionBar() != null) {
             fragment.getActionBar().setVisibility(View.INVISIBLE);
         }
-        LockOverlay overlay = new LockOverlay(fragment.getParentActivity(), fragment, text, previousActionBarVisibility);
+        LockOverlay overlay = new LockOverlay(fragment.getParentActivity(), fragment, text, previousActionBarVisibility, onUnlock);
         parent.addView(overlay, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         overlay.requestUnlock();
     }
@@ -235,11 +260,16 @@ public final class ChatLocks {
 
         private final BaseFragment fragment;
         private final int actionBarVisibility;
+        private final Runnable onUnlock;
 
-        LockOverlay(Context context, BaseFragment fragment, CharSequence text, int actionBarVisibility) {
+        LockOverlay(Context context, BaseFragment fragment, CharSequence text, int actionBarVisibility, Runnable onUnlock) {
             super(context);
             this.fragment = fragment;
             this.actionBarVisibility = actionBarVisibility;
+            this.onUnlock = onUnlock;
+            // The profile raises some of its views above later children.
+            setTranslationZ(AndroidUtilities.dp(64));
+            setOutlineProvider(null);
             setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite, fragment.getResourceProvider()));
             setClickable(true);
             setFocusable(true);
@@ -293,6 +323,9 @@ public final class ChatLocks {
         }
 
         private void dismiss() {
+            if (onUnlock != null) {
+                onUnlock.run();
+            }
             if (getParent() instanceof ViewGroup) {
                 ((ViewGroup) getParent()).removeView(this);
             }

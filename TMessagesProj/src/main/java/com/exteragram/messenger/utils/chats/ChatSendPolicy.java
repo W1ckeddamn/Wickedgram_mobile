@@ -14,6 +14,11 @@ public final class ChatSendPolicy {
     public static final int VIDEO_DOC_ALWAYS = 1;
     public static final int VIDEO_DOC_NEVER = 2;
 
+    public static final int PHOTO_DEFAULT = 0;
+    public static final int PHOTO_1280 = 1;
+    public static final int PHOTO_2560 = 2;
+    public static final int PHOTO_3840 = 3;
+
     public static final int SPEED_0_5X = 0;
     public static final int SPEED_1X = 1;
     public static final int SPEED_1_5X = 2;
@@ -40,6 +45,20 @@ public final class ChatSendPolicy {
             return false;
         }
         return resolveTriState(globalSendVideoAsDoc, chatOverride);
+    }
+
+    /**
+     * Longest side of a photo sent to a chat. "HD" chosen for this very message never gives less than 2560,
+     * so a small size set for the chat does not cancel it.
+     */
+    public static int photoSize(int chatOverride, boolean highQuality, int generalSize) {
+        final int size = switch (chatOverride) {
+            case PHOTO_1280 -> 1280;
+            case PHOTO_2560 -> 2560;
+            case PHOTO_3840 -> 3840;
+            default -> generalSize;
+        };
+        return highQuality ? Math.max(size, 2560) : size;
     }
 
     public static boolean isAutoplayAllowed(

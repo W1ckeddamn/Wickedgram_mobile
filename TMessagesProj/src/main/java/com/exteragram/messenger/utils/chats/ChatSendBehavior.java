@@ -9,7 +9,7 @@ import com.exteragram.messenger.utils.StealthMode;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.UserConfig;
 
-/** Account-isolated store and Stealth-safe resolver for per-chat send overrides (MSG08, CAM19). */
+/** Account-isolated store and Stealth-safe resolver for per-chat send overrides (MSG08, CAM19, SET06). */
 public final class ChatSendBehavior {
 
     private static final String PREF_PREFIX = "wg_chat_send_";
@@ -62,6 +62,19 @@ public final class ChatSendBehavior {
         return ChatSendPolicy.shouldSendSilent(
                 ExteraConfig.getSilentSendByDefault(),
                 getSilentOverride(account, dialogId));
+    }
+
+    public static int getPhotoOverride(int account, long dialogId) {
+        return getOverride(account, dialogId, "photo_size_", ChatSendPolicy.PHOTO_DEFAULT);
+    }
+
+    public static void setPhotoOverride(int account, long dialogId, int mode) {
+        setOverride(account, dialogId, "photo_size_", ChatSendPolicy.PHOTO_DEFAULT, mode);
+    }
+
+    /** Photo size choice that applies while sending; the general setting in locked Stealth. */
+    public static int activePhotoOverride(int account, long dialogId) {
+        return StealthMode.isUnlocked() ? getPhotoOverride(account, dialogId) : ChatSendPolicy.PHOTO_DEFAULT;
     }
 
     public static int getVideoAsDocumentOverride(int account, long dialogId) {

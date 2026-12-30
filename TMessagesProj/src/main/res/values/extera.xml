@@ -1789,10 +1789,6 @@
     <string name="WgSilentSendByDefault">Send Silently by Default</string>
     <string name="WgSilentSendByDefaultInfo">Sends messages without sound notifications by default; long-press Send to send with sound.</string>
     <string name="WgSendWithSound">Send with Sound</string>
-    <string name="WgChatSilentSend">Silent Send</string>
-    <string name="WgChatSilentDefault">Default (Global)</string>
-    <string name="WgChatSilentAlways">Always Silent</string>
-    <string name="WgChatSilentNever">Always With Sound</string>
     <string name="WgChatPageUpButton">Page Up Button in Chat</string>
     <string name="WgChatPageUpButtonInfo">Shows a quick scroll-up button when browsing up in a chat.</string>
     <string name="WgAccDescrPageUp">Scroll page up</string>
@@ -1817,9 +1813,6 @@
     <string name="WgLockGraceOff">Every time</string>
     <string name="WgChatLocksInfo">Uses your device screen lock or biometrics. Lock a single chat from the menu inside it.</string>
     <string name="WgChatLock">Chat lock</string>
-    <string name="WgChatLockRemove">Remove chat lock</string>
-    <string name="WgChatLocked">Chat locked</string>
-    <string name="WgChatUnlocked">Chat unlocked</string>
     <string name="WgLockChatLocked">This chat is locked</string>
     <string name="WgLockArchiveLocked">The archive is locked</string>
     <string name="WgLockUnlock">Unlock</string>
@@ -1918,10 +1911,6 @@
     <string name="WgCameraPerformanceModeInfo">Prioritize lower capture latency and stable 30 FPS over multi-frame HDR/post-processing or 60 FPS.</string>
     <string name="WgSendVideoAsDocument">Send Videos as Document</string>
     <string name="WgSendVideoAsDocumentInfo">Send gallery and camera videos uncompressed as files by default (per-chat override is available in chat menu).</string>
-    <string name="WgChatVideoDocument">Send Videos as Document</string>
-    <string name="WgChatVideoDocumentDefault">Use Global Default</string>
-    <string name="WgChatVideoDocumentAlways">Always as Document</string>
-    <string name="WgChatVideoDocumentNever">Always Compress</string>
     <string name="WgAutoplayNext">Autoplay Next</string>
     <string name="WgAutoplayVoice">Voice Messages</string>
     <string name="WgAutoplayRound">Video Messages</string>
@@ -1981,11 +1970,6 @@
     <string name="WgSimStop">Stop</string>
     <string name="WgSimBreak">Short offline break</string>
     <string name="WgSimRemaining">Remaining: %1$s</string>
-    <string name="WgGhostChatRead">Ghost: read receipts</string>
-    <string name="WgGhostChatTyping">Ghost: typing status</string>
-    <string name="WgGhostChatDefault">Follow global setting</string>
-    <string name="WgGhostChatHidden">Hidden in this chat</string>
-    <string name="WgGhostChatVisible">Visible in this chat</string>
     <string name="WgGhostStoriesBadge">Anonymous viewing</string>
     <string name="WgStreamerSection">Streamer mode</string>
     <string name="WgStreamerMaster">Streamer mode</string>

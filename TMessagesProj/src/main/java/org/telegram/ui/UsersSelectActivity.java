@@ -403,6 +403,16 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
         allowSelf = type != TYPE_AUTO_DELETE_EXISTING_CHATS;
     }
 
+    private CharSequence chatPickerTitle;
+
+    /** Plain multi-select of existing chats: no folder rules, no Saved Messages and no folder size limit. */
+    public UsersSelectActivity asChatPicker(CharSequence title) {
+        noChatTypes = true;
+        allowSelf = false;
+        chatPickerTitle = title;
+        return this;
+    }
+
     @Override
     public boolean onFragmentCreate() {
         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.contactsDidLoad);
@@ -483,7 +493,9 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
         }
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
         actionBar.setAllowOverlayTitle(true);
-        if (type == TYPE_FILTER || type == TYPE_PRIVATE) {
+        if (chatPickerTitle != null) {
+            actionBar.setTitle(chatPickerTitle);
+        } else if (type == TYPE_FILTER || type == TYPE_PRIVATE) {
             if (isInclude) {
                 actionBar.setTitle(getString(R.string.FilterAlwaysShow));
             } else {
@@ -817,7 +829,7 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
                     GroupCreateSpan span = selectedContacts.get(id);
                     spansContainer.removeSpan(span);
                 } else {
-                    if (!(object instanceof String) && (!getUserConfig().isPremium() && selectedCount >= MessagesController.getInstance(currentAccount).dialogFiltersChatsLimitDefault) || selectedCount >= MessagesController.getInstance(currentAccount).dialogFiltersChatsLimitPremium) {
+                    if (chatPickerTitle == null && (!(object instanceof String) && (!getUserConfig().isPremium() && selectedCount >= MessagesController.getInstance(currentAccount).dialogFiltersChatsLimitDefault) || selectedCount >= MessagesController.getInstance(currentAccount).dialogFiltersChatsLimitPremium)) {
                         LimitReachedBottomSheet limitReachedBottomSheet = new LimitReachedBottomSheet(this, context, LimitReachedBottomSheet.TYPE_CHATS_IN_FOLDER, currentAccount, null);
                         limitReachedBottomSheet.setCurrentValue(selectedCount);
                         showDialog(limitReachedBottomSheet);
@@ -1126,6 +1138,10 @@ public class UsersSelectActivity extends BaseFragment implements NotificationCen
     }
 
     private void updateHint() {
+        if (chatPickerTitle != null) {
+            actionBar.setSubtitle(selectedCount == 0 ? null : LocaleController.formatPluralString("Chats", selectedCount));
+            return;
+        }
         if (type == TYPE_FILTER) {
             int limit = getUserConfig().isPremium() ? getMessagesController().dialogFiltersChatsLimitPremium : getMessagesController().dialogFiltersChatsLimitDefault;
             if (selectedCount == 0) {

@@ -37,6 +37,7 @@ import com.exteragram.messenger.preferences.components.preview.HapticsTryCell
 import com.exteragram.messenger.speech.VoiceRecognitionController
 import com.exteragram.messenger.speech.ui.RecognitionModelDialogs
 import com.exteragram.messenger.translator.TranslatorUtils
+import com.exteragram.messenger.utils.chats.DeleteMyMessages
 import com.exteragram.messenger.utils.chats.DoubleTapUtils
 import com.exteragram.messenger.utils.chats.SwipeAction
 import com.exteragram.messenger.utils.ui.PopupUtils
@@ -233,7 +234,10 @@ open class ChatsPreferencesActivity(private val section: Int = SECTION_HUB) : Ba
         OPEN_GESTURES,
         OPEN_CAMERA,
         OPEN_MEDIA,
-        OPEN_VOICE;
+        OPEN_VOICE,
+        QUICK_BAN,
+        QUOTE_TRANSCRIPTION,
+        DELETE_MINE_IN_CHATS;
 
         val id: Int = ordinal + 1
     }
@@ -308,6 +312,8 @@ open class ChatsPreferencesActivity(private val section: Int = SECTION_HUB) : Ba
             add(ChatsItem.DETAILS, R.string.Details, ::showDetailsButton)
             add(ChatsItem.COPY_MARKDOWN, R.string.WgCopyAsMarkdown, ::showCopyMarkdownButton)
             add(ChatsItem.PRETTY_JSON, R.string.WgPrettyJson, ::showPrettyJsonButton)
+            add(ChatsItem.QUOTE_TRANSCRIPTION, R.string.WgQuoteTranscription, ::showQuoteTranscriptionButton)
+            add(ChatsItem.QUICK_BAN, R.string.WgQuickBan, ::showQuickBanButton)
         }
 
     private val cameraSettings =
@@ -641,6 +647,7 @@ open class ChatsPreferencesActivity(private val section: Int = SECTION_HUB) : Ba
 
         items.add(UItem.asHeader(getString(R.string.WgSectionDeleting)))
         items.add(uCheck(ChatsItem.DELETE_MY_MESSAGES, getString(R.string.WgDeleteMineSetting), deleteMyMessages, getString(R.string.WgDeleteMineSettingInfo), linkAlias = "deleteMyMessages"))
+        items.add(uButton(ChatsItem.DELETE_MINE_IN_CHATS, getString(R.string.WgDeleteMineInChats), R.drawable.msg_delete, linkAlias = "deleteMineInChats"))
         items.add(uCheck(ChatsItem.AUTO_CHECK_DELETE_FOR_ALL, getString(R.string.WgAutoCheckDeleteForAll), autoCheckDeleteForAll, getString(R.string.WgAutoCheckDeleteForAllInfo), linkAlias = "autoCheckDeleteForAll"))
         items.add(uCheck(ChatsItem.CLEAR_CHAT_CACHE, getString(R.string.WgClearChatCacheSetting), clearChatCache, getString(R.string.WgClearChatCacheSettingInfo), linkAlias = "clearChatCache"))
         items.add(UItem.asShadow())
@@ -902,7 +909,7 @@ open class ChatsPreferencesActivity(private val section: Int = SECTION_HUB) : Ba
                 toggleBooleanSettingAndRefresh(item) { hideShareButton = it }
                 messagesPreviewCell?.refreshMessages()
             }
-            ChatsItem.MESSAGE_MENU, ChatsItem.COPY_PHOTO, ChatsItem.SAVE, ChatsItem.REPEAT, ChatsItem.CLEAR, ChatsItem.HISTORY, ChatsItem.REPORT, ChatsItem.GENERATE, ChatsItem.DETAILS, ChatsItem.COPY_MARKDOWN, ChatsItem.PRETTY_JSON -> messageMenu.onClick(item)
+            ChatsItem.MESSAGE_MENU, ChatsItem.COPY_PHOTO, ChatsItem.SAVE, ChatsItem.REPEAT, ChatsItem.CLEAR, ChatsItem.HISTORY, ChatsItem.REPORT, ChatsItem.GENERATE, ChatsItem.DETAILS, ChatsItem.COPY_MARKDOWN, ChatsItem.PRETTY_JSON, ChatsItem.QUOTE_TRANSCRIPTION, ChatsItem.QUICK_BAN -> messageMenu.onClick(item)
             ChatsItem.REGEX_SEARCH -> toggleBooleanSettingAndRefresh(item) { chatRegexSearch = it }
             ChatsItem.EDIT_TAP -> toggleBooleanSettingAndRefresh(item) { tapEditedHistory = it }
             ChatsItem.CHAT_PAGE_UP_BUTTON -> {
@@ -952,6 +959,7 @@ open class ChatsPreferencesActivity(private val section: Int = SECTION_HUB) : Ba
             ChatsItem.SELECTION_NO_LIMIT -> toggleBooleanSettingAndRefresh(item) { selectionNoLimit = it }
             ChatsItem.SLOWMODE_QUEUE -> toggleBooleanSettingAndRefresh(item) { slowmodeQueue = it }
             ChatsItem.MENTION_ALL -> toggleBooleanSettingAndRefresh(item) { mentionAll = it }
+            ChatsItem.DELETE_MINE_IN_CHATS -> DeleteMyMessages.pick(this, emptyList())
             ChatsItem.DELETE_MY_MESSAGES -> toggleBooleanSettingAndRefresh(item) { deleteMyMessages = it }
             ChatsItem.AUTO_CHECK_DELETE_FOR_ALL -> toggleBooleanSettingAndRefresh(item) { autoCheckDeleteForAll = it }
             ChatsItem.ALWAYS_SHOW_COPY_CODE -> {

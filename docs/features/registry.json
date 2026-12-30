@@ -1616,15 +1616,25 @@
       "id": "MSG18",
       "title": "Цитировать транскрипцию голосового сообщения",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Проверено поиском по donor `D:\\100gram-reference` (ChatActivity, HundredGramConfig): кода цитирования транскрипции нет, переносить нечего. Нужен ручной сценарий от автора записи аудита.",
+      "parity": "present",
+      "parity_note": "В доноре кода нет; своя реализация: выделение части расшифровки (было в базе) и пункт меню для всей расшифровки.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
+          "symbol": "quoteTranscription",
+          "summary": "Расшифровка цитатой в поле ввода и ответ на сообщение"
+        }
+      ],
+      "acceptance": [
+        "Пункт виден только при открытой готовой расшифровке и доступном поле ввода",
+        "Набранный текст остаётся под цитатой",
+        "В закрытом Stealth пункта нет"
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Статический поиск по donor без совпадений; не проверено на устройстве."
+      "notes": "Настройка showQuoteTranscriptionButton, включена по умолчанию. На устройстве не проверено."
     },
     {
       "id": "MSG19",
@@ -2008,40 +2018,65 @@
       "id": "MSG31",
       "title": "Удалить все свои сообщения в одном или нескольких чатах, прогресс/Stop",
       "area": "Действия с сообщениями",
-      "parity": "partial",
-      "parity_note": "Пункт меню чата удаляет все свои сообщения в одном чате порциями по 100 (поиск от своего имени), с подтверждением, счётчиком и кнопкой Stop. Выбор нескольких чатов не перенесён.",
+      "parity": "present",
+      "parity_note": "Один или несколько чатов: выбор, подсчёт, подтверждение, прогресс по каждому чату и кнопка Stop.",
       "target_revision": "a92efb409244b0b662b58b2065a898c384f05449",
       "readiness": "in_progress",
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/DeleteMyMessages.java",
-          "symbol": "request",
-          "summary": "Поиск и удаление порциями"
+          "symbol": "DeleteMyMessages",
+          "summary": "Очередь чатов, поиск и удаление порциями по 100, пауза при FLOOD_WAIT"
         },
         {
-          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
-          "symbol": "wg_delete_mine",
-          "summary": "Пункт меню"
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/DeleteMineSheet.java",
+          "symbol": "DeleteMineSheet",
+          "summary": "Окно выбора, подтверждения и прогресса"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/BulkDeletePolicy.java",
+          "symbol": "isOwn",
+          "summary": "Удаляются только свои сообщения"
         }
       ],
-      "acceptance": [],
+      "acceptance": [
+        "Без подтверждения ничего не удаляется",
+        "Чужие сообщения не попадают в удаление",
+        "Stop прекращает отправку новых запросов",
+        "Ошибка одного чата не останавливает остальные"
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Не проверено на устройстве. Деструктивная функция, выключена по умолчанию. Несколько чатов за раз не поддерживается."
+      "notes": "Деструктивная функция. Избранное и секретные чаты исключены. Счётчик показывает отправленные на удаление сообщения; отказ сервера по отдельным сообщениям не отслеживается. После закрытия приложения удаление не продолжается. На устройстве не проверено."
     },
     {
       "id": "MSG32",
       "title": "Быстрый бан из контекстного меню и дополнительное удаление всех сообщений нарушителя",
       "area": "Действия с сообщениями",
-      "parity": "not_found",
-      "parity_note": "Проверено поиском по donor `D:\\100gram-reference`: быстрого бана/комбинированного удаления нарушителя в ChatActivity нет (есть только shadowban, это MSG/SET другие записи). Переносить нечего без уточнения контракта.",
+      "parity": "present",
+      "parity_note": "В доноре кода нет; своя реализация поверх штатного окна удаления: бан и удаление всех сообщений отмечены заранее.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/QuickBan.java",
+          "symbol": "QuickBan",
+          "summary": "Проверка прав и запрос участника"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/Components/DeleteMessagesBottomSheet.java",
+          "symbol": "preselectBanAndDeleteAll",
+          "summary": "Заранее отмеченные действия"
+        }
+      ],
+      "acceptance": [
+        "Пункт виден только администратору с правами бана и удаления в супергруппе",
+        "До нажатия кнопки в окне ничего не происходит",
+        "Для администраторов чата бан не предлагается"
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Статический поиск по donor без совпадений; не проверено на устройстве."
+      "notes": "Деструктивная функция. Настройка showQuickBanButton, включена по умолчанию. Обычные группы не поддерживаются. На устройстве не проверено."
     },
     {
       "id": "MSG33",
@@ -2884,9 +2919,9 @@
           "summary": "Системный запрос, оверлей блокировки, окно после разблокировки"
         },
         {
-          "path": "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java",
-          "symbol": "toggleWgChatLock",
-          "summary": "Пункт меню чата включает/снимает блокировку; onResume показывает оверлей"
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatSettingsSheet.java",
+          "symbol": "toggleLock",
+          "summary": "Переключатель в окне настроек чата"
         },
         {
           "path": "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java",
@@ -2897,6 +2932,11 @@
           "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/GeneralPreferencesActivity.kt",
           "symbol": "toggleChatLock",
           "summary": "Переключатели архива, секретных чатов, Избранного; снятие требует подтверждения"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java",
+          "symbol": "guardChat",
+          "summary": "Профиль и экран медиа (MediaActivity) заблокированного чата закрыты тем же оверлеем; в общем поиске медиа его сообщения пропускаются"
         }
       ],
       "acceptance": [
@@ -2917,7 +2957,7 @@
       "related_ids": [
         "PRIV23"
       ],
-      "notes": "Устройство не проверялось. Не скрывает превью последнего сообщения в списке чатов и уведомления заблокированного чата. Пункт меню чата и настройки доступны только при открытом Stealth; сама защита работает и в скрытом режиме. 2026-12-30: текст, медиа и быстрый ответ заблокированного чата скрыты в уведомлениях, списке чатов, общем поиске и виджетах; сброс и импорт настроек требуют подтверждения личности, если включена хотя бы одна блокировка. Общие медиа в профиле заблокированного чата не закрыты. Устройство не проверялось."
+      "notes": "Устройство не проверялось. Не скрывает превью последнего сообщения в списке чатов и уведомления заблокированного чата. Пункт меню чата и настройки доступны только при открытом Stealth; сама защита работает и в скрытом режиме. 2026-12-30: текст, медиа и быстрый ответ заблокированного чата скрыты в уведомлениях, списке чатов, общем поиске и виджетах; сброс и импорт настроек требуют подтверждения личности, если включена хотя бы одна блокировка. Общие медиа в профиле заблокированного чата не закрыты. Устройство не проверялось. 2026-12-30: профиль и медиа заблокированного чата требуют разблокировки; пока открыт разблокированный чат, повторно не спрашивается. Блокировка чата включается в окне настроек чата."
     },
     {
       "id": "PRIV23",
@@ -7614,8 +7654,8 @@
       "id": "SYS09",
       "title": "Ярлыки launcher: невидимка, streamer, Vault",
       "area": "Аккаунты уведомления значки и служебные действия",
-      "parity": "partial",
-      "parity_note": "Реализованы динамические ярлыки безопасного режима плагинов, Vault и Streamer (скрываются в Stealth-сборке).",
+      "parity": "present",
+      "parity_note": "Динамические ярлыки безопасного режима плагинов, Vault, Streamer и невидимки (скрываются в Stealth-сборке).",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
       "readiness": "in_progress",
       "target_evidence": [
@@ -7633,6 +7673,11 @@
           "path": "TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java",
           "symbol": "streamer_toggle",
           "summary": "Ярлык переключения режима стримера; обработка STREAMER_INTENT в LaunchActivity после проверки StealthMode.isUnlocked()."
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java",
+          "symbol": "ghost_toggle",
+          "summary": "Ярлык переключения невидимки; GHOST_INTENT в LaunchActivity после проверки StealthMode.isUnlocked()."
         }
       ],
       "acceptance": [],
@@ -7652,7 +7697,7 @@
         }
       ],
       "related_ids": [],
-      "notes": "Ярлыки Vault и Streamer есть, не хватает ярлыка невидимки. На устройстве не проверено."
+      "notes": "Все три ярлыка есть. Число ярлыков чатов уменьшено на один, чтобы не превысить предел системы. На устройстве не проверено."
     },
     {
       "id": "SYS10",
@@ -8053,14 +8098,35 @@
       "title": "Overrides чата: ghost read/typing, hide phone, silent, перевод, photo resolution, video-as-document, archive, cache limit",
       "area": "Настройки экспорт и данные отдельных чатов",
       "parity": "partial",
-      "parity_note": "Частично: штатные peer settings есть, полный старый набор пользовательских overrides не найден",
+      "parity_note": "Единое окно настроек чата: прочтение, набор, блокировка, звук, размер фото, видео файлом, перевод. Нет: скрытие телефона, архив, лимит кэша для чата.",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatSettingsSheet.java",
+          "symbol": "ChatSettingsSheet",
+          "summary": "Окно со всеми настройками чата"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatSendBehavior.java",
+          "symbol": "activePhotoOverride",
+          "summary": "Размер фото для чата по аккаунту"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java",
+          "symbol": "generatePhotoSizes",
+          "summary": "Применение размера и отдельный кэш отправленных фото"
+        }
+      ],
+      "acceptance": [
+        "Первый вариант показывает значение из общих настроек",
+        "Значения хранятся отдельно для каждого аккаунта",
+        "HD для одного сообщения не уменьшается настройкой чата",
+        "Кнопка сброса возвращает общие настройки"
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "Размер не действует на фото после редактора. Настройки отдельных чатов (кроме невидимки и блокировок) не входят в резервную копию. На устройстве не проверено."
     },
     {
       "id": "SET07",
