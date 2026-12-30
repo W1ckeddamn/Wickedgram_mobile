@@ -396,6 +396,9 @@ public class PreferencesUtils {
                 return value.equalsIgnoreCase("app")
                         || value.matches("^[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*$");
             }
+            case "messageMenuOrder" -> {
+                return com.exteragram.messenger.utils.chats.MessageMenuOrder.isValid(value);
+            }
             case "swipeActions" -> {
                 return value.isEmpty() || value.matches("^\\d{1,2}(,\\d{1,2})*$");
             }

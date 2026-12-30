@@ -13,7 +13,10 @@ javac --release 17 -encoding UTF-8 -cp "$jar" -d "$out" \
   TMessagesProj/src/main/java/com/exteragram/messenger/player/MusicSource.java \
   TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/BulkDeletePolicy.java \
   TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/ChatSendPolicy.java \
-  Tools/chat-tests/ChatPatternTest.java
+  TMessagesProj/src/main/java/com/exteragram/messenger/utils/chats/MessageMenuOrder.java \
+  Tools/chat-tests/ChatPatternTest.java \
+  Tools/chat-tests/MessageMenuOrderTest.java
 sep=:
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) sep=';';; esac
 java -ea -cp "$out$sep$jar" ChatPatternTest
+java -ea -cp "$out$sep$jar" MessageMenuOrderTest

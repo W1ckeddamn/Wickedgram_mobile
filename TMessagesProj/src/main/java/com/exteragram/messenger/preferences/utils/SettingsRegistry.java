@@ -92,6 +92,7 @@ public class SettingsRegistry {
             Map.entry(PillStackPreferencesActivity.class, R.drawable.outline_header_search),
             Map.entry(FeedChannelsActivity.class, R.drawable.ic_feed),
             Map.entry(SwipeActionsPreferencesActivity.class, R.drawable.menu_reply),
+            Map.entry(com.exteragram.messenger.preferences.chats.MessageMenuOrderActivity.class, R.drawable.list_reorder),
             Map.entry(InlineResultsPreferencesActivity.class, R.drawable.msg_calculator),
             Map.entry(com.exteragram.messenger.preferences.automation.AutomationPreferencesActivity.class, R.drawable.msg_bot),
             Map.entry(com.exteragram.messenger.preferences.automation.ContentFilterActivity.class, R.drawable.msg_clear),

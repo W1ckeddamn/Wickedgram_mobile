@@ -1490,23 +1490,23 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
 
     public final static int OPTION_SAVE_MESSAGE = 200;
-    private final static int OPTION_REPEAT = 201;
-    private final static int OPTION_CLEAR_FROM_CACHE = 202;
+    public final static int OPTION_REPEAT = 201;
+    public final static int OPTION_CLEAR_FROM_CACHE = 202;
     public final static int OPTION_COPY_PHOTO = 203;
-    private final static int OPTION_DETAILS = 204;
-    private final static int OPTION_HISTORY = 205;
+    public final static int OPTION_DETAILS = 204;
+    public final static int OPTION_HISTORY = 205;
     public final static int OPTION_GENERATE = 206;
     private final static int OPTION_IMPORT_SETTINGS = 207;
-    private final static int OPTION_PLUGINS_ITEMS = 208;
+    public final static int OPTION_PLUGINS_ITEMS = 208;
     private final static int OPTION_GO_TO_POST = 209;
-    private final static int OPTION_SHADOWBAN = 210;
-    private final static int OPTION_EDIT_HISTORY = 211;
-    private final static int OPTION_DELETE_PERMANENTLY = 212;
-    private final static int OPTION_COPY_MARKDOWN = 213;
-    private final static int OPTION_PRETTY_JSON = 214;
-    private final static int OPTION_MARK_AS_READ = 215;
-    private final static int OPTION_QUICK_BAN = 216;
-    private final static int OPTION_QUOTE_TRANSCRIPTION = 217;
+    public final static int OPTION_SHADOWBAN = 210;
+    public final static int OPTION_EDIT_HISTORY = 211;
+    public final static int OPTION_DELETE_PERMANENTLY = 212;
+    public final static int OPTION_COPY_MARKDOWN = 213;
+    public final static int OPTION_PRETTY_JSON = 214;
+    public final static int OPTION_MARK_AS_READ = 215;
+    public final static int OPTION_QUICK_BAN = 216;
+    public final static int OPTION_QUOTE_TRANSCRIPTION = 217;
 
     private final Client client = new Client.Builder().build();
 
@@ -34969,7 +34969,7 @@ public class ChatActivity extends BaseFragment implements
 
                 List<Integer> visibleIndices = new ArrayList<>();
                 for (int i = 0; i < items.size(); i++) {
-                    if (actionRow != null && actionRow.isItemPresent(icons.get(i))) {
+                    if (actionRow != null && com.exteragram.messenger.utils.chats.MessageMenuItem.isRowOption(options.get(i)) && actionRow.isItemPresent(icons.get(i))) {
                         continue;
                     }
                     Integer option = options.get(i);
@@ -50697,6 +50697,10 @@ public class ChatActivity extends BaseFragment implements
             items.add(sendMoneyIndex, getString(R.string.WalletSendMoney));
             options.add(sendMoneyIndex, OPTION_SEND_MONEY);
             icons.add(sendMoneyIndex, R.drawable.ic_gram);
+        }
+
+        if (!selectedObject.isSponsored()) {
+            com.exteragram.messenger.utils.chats.MessageMenuItem.arrange(options, items, icons);
         }
 
         if (showWelcomeMessageRevertOption(primaryMessage)) {

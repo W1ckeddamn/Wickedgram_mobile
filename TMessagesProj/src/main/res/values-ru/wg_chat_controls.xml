@@ -274,4 +274,12 @@
     <string name="WgOpenMusic">Открыть музыку</string>
     <string name="WgMusicTabOff">Сначала включите вкладку «Музыка» в оформлении</string>
     <string name="WgAutomationRestoredOff">Правила с пересылкой и антиспам с блокировкой восстановлены выключенными. Проверьте и включите их сами.</string>
+    <string name="WgMessageMenuOrder">Порядок пунктов</string>
+    <string name="WgMessageMenuOrderDefault">Обычный</string>
+    <string name="WgMessageMenuOrderCustom">Свой</string>
+    <string name="WgMessageMenuOrderItems">Перетащите пункты</string>
+    <string name="WgMessageMenuOrderInfo">Выключенные пункты здесь не показаны. Пункты для особых сообщений, например опросов, звонков и стикеров, остаются на своих местах.</string>
+    <string name="WgMessageMenuOrderGrouped">При включённой группировке основные действия в длинном меню стоят рядом кнопок. На этот ряд порядок ниже не влияет.</string>
+    <string name="WgMessageMenuOrderReset">Вернуть обычный порядок</string>
+    <string name="WgMenuSaveFile">Сохранить в галерею или загрузки</string>
 </resources>

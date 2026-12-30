@@ -274,4 +274,12 @@
     <string name="WgOpenMusic">Open music</string>
     <string name="WgMusicTabOff">Turn on the Music tab in Appearance first</string>
     <string name="WgAutomationRestoredOff">Rules that forward messages and anti-spam that blocks were restored switched off. Check them and turn them on yourself.</string>
+    <string name="WgMessageMenuOrder">Item order</string>
+    <string name="WgMessageMenuOrderDefault">Default</string>
+    <string name="WgMessageMenuOrderCustom">Custom</string>
+    <string name="WgMessageMenuOrderItems">Drag items to reorder</string>
+    <string name="WgMessageMenuOrderInfo">Items you turned off are not listed. Items for special messages, such as polls, calls and stickers, keep their places.</string>
+    <string name="WgMessageMenuOrderGrouped">When grouping is on, long menus show the main actions as a row of buttons. That row does not depend on the order below.</string>
+    <string name="WgMessageMenuOrderReset">Restore default order</string>
+    <string name="WgMenuSaveFile">Save to gallery or downloads</string>
 </resources>

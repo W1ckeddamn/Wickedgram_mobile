@@ -452,6 +452,8 @@ var showReportButton by BooleanPref(true, stealthValue = false)
 var showGenerateButton by BooleanPref(true, stealthValue = false)
 var showDetailsButton by BooleanPref(false, stealthValue = false)
 var groupMessageMenu by BooleanPref(true, stealthValue = false)
+/** Names of [com.exteragram.messenger.utils.chats.MessageMenuItem] in the chosen order; empty means the default one. */
+var messageMenuOrder by StringPref("", stealthValue = "")
 var recognitionLanguage by StringPref("none")
 var postprocessingWithAi by BooleanPref(false, stealthValue = false)
 

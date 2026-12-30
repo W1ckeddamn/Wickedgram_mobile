@@ -39,6 +39,7 @@ import com.exteragram.messenger.speech.ui.RecognitionModelDialogs
 import com.exteragram.messenger.translator.TranslatorUtils
 import com.exteragram.messenger.utils.chats.DeleteMyMessages
 import com.exteragram.messenger.utils.chats.DoubleTapUtils
+import com.exteragram.messenger.utils.chats.MessageMenuItem
 import com.exteragram.messenger.utils.chats.SwipeAction
 import com.exteragram.messenger.utils.ui.PopupUtils
 import org.telegram.messenger.AndroidUtilities
@@ -144,6 +145,7 @@ open class ChatsPreferencesActivity(private val section: Int = SECTION_HUB) : Ba
         COPY_MARKDOWN,
         PRETTY_JSON,
         GROUP_MESSAGE_MENU,
+        MESSAGE_MENU_ORDER,
         GROUPS,
         CHANNELS,
         PRIVATE_CHATS,
@@ -632,6 +634,7 @@ open class ChatsPreferencesActivity(private val section: Int = SECTION_HUB) : Ba
     private fun fillMessagesItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.MessageMenu)))
         messageMenu.fill(items)
+        items.add(uButton(ChatsItem.MESSAGE_MENU_ORDER, getString(R.string.WgMessageMenuOrder), value = getString(if (MessageMenuItem.isCustom()) R.string.WgMessageMenuOrderCustom else R.string.WgMessageMenuOrderDefault), linkAlias = "messageMenuOrder"))
         items.add(uCheck(ChatsItem.GROUP_MESSAGE_MENU, getString(R.string.GroupMessageMenu), groupMessageMenu, linkAlias = "groupMessageMenu"))
         items.add(UItem.asShadow(getString(R.string.GroupMessageMenuInfo)))
 
@@ -866,6 +869,7 @@ open class ChatsPreferencesActivity(private val section: Int = SECTION_HUB) : Ba
                         doubleTapActionOutOwner = i
                         handleDoubleTapActionButtonClick(true)
                     })
+            ChatsItem.MESSAGE_MENU_ORDER -> presentFragment(MessageMenuOrderActivity())
             ChatsItem.SWIPE_ACTIONS -> presentFragment(SwipeActionsPreferencesActivity())
             ChatsItem.BOTTOM_BUTTON ->
                 showListDialog(item, bottomButtonOptions, getString(R.string.BottomButton), bottomButton) { i ->
