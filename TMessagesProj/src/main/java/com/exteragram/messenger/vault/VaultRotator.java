@@ -3,7 +3,9 @@ package com.exteragram.messenger.vault;
 import com.exteragram.messenger.ExteraConfig;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 
 import java.io.File;
@@ -19,12 +21,35 @@ public final class VaultRotator {
         void onDone(long freedBytes, int deletedCount);
     }
 
-    private static final AtomicBoolean isRunning = new AtomicBoolean(false);
+    /** One flag per account: a shared flag skipped every account but the first at launch. */
+    private static final AtomicBoolean[] running = new AtomicBoolean[UserConfig.MAX_ACCOUNT_COUNT];
+
+    static {
+        for (int i = 0; i < running.length; i++) {
+            running[i] = new AtomicBoolean(false);
+        }
+    }
 
     private VaultRotator() {
     }
 
+    /** True when no account has files in Vault. */
+    public static boolean isArchiveEmpty() {
+        File[] owners = new File(ApplicationLoader.getFilesDirFixed(), "wg_vault").listFiles();
+        if (owners == null) {
+            return true;
+        }
+        for (File owner : owners) {
+            String[] names = owner.list();
+            if (names != null && names.length > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static void runRotation(int account, RotationCallback callback) {
+        final AtomicBoolean isRunning = running[account];
         if (!isRunning.compareAndSet(false, true)) {
             if (callback != null) {
                 AndroidUtilities.runOnUIThread(() -> callback.onDone(0L, 0));
@@ -32,6 +57,12 @@ public final class VaultRotator {
             return;
         }
 
+        if (ExteraConfig.getVaultMaxSizeGb() == VaultPolicy.LIMIT_UNDECIDED) {
+            int initial = VaultPolicy.initialMaxSizeGb(VaultPolicy.LIMIT_UNDECIDED, isArchiveEmpty());
+            if (initial != VaultPolicy.LIMIT_UNDECIDED) {
+                ExteraConfig.setVaultMaxSizeGb(initial);
+            }
+        }
         final int ttlDays = ExteraConfig.getVaultTtlDays();
         final int maxSizeGb = ExteraConfig.getVaultMaxSizeGb();
         if (ttlDays <= 0 && maxSizeGb <= 0) {

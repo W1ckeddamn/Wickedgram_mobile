@@ -20,6 +20,8 @@ import android.app.Activity
 import android.content.SharedPreferences
 import android.util.Pair
 import androidx.core.content.edit
+import com.exteragram.messenger.logs.LogRetentionPolicy
+import com.exteragram.messenger.vault.VaultPolicy
 import com.exteragram.messenger.backup.PreferencesUtils
 import com.exteragram.messenger.backup.PreferencesUtils.BackupItem
 import com.exteragram.messenger.TabIconsMode.TITLES_ONLY
@@ -531,6 +533,8 @@ var notifyAllContactsOnline by BooleanPref(false)
 var trackReadDate by BooleanPref(false)
 var profileHistoryEnabled by BooleanPref(false)
 var avatarHistoryEnabled by BooleanPref(false)
+// Days to keep activity, read-time and profile-change logs; 0 keeps them forever, undecided asks on the Logs screen.
+var logRetentionDays by IntegerPref(LogRetentionPolicy.UNDECIDED)
 var showRealName by BooleanPref(false, stealthValue = false)
 
 // Vault, Anti-Delete & Edit History (8A)
@@ -559,7 +563,7 @@ var vaultBackgroundArchiverEnabled by BooleanPref(false)
 var vaultBackgroundArchiverMode by IntegerPref(0)
 var vaultBackgroundArchiverActivationTime by LongPref(0L)
 var vaultTtlDays by IntegerPref(0)
-var vaultMaxSizeGb by IntegerPref(0)
+var vaultMaxSizeGb by IntegerPref(VaultPolicy.LIMIT_UNDECIDED)
 var exportLocalVaultHistory by BooleanPref(false)
 
 // Content protection bypass & screen capture privacy (PRIV18 / STR09)

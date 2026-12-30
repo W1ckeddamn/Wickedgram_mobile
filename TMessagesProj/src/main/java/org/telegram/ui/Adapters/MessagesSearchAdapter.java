@@ -224,7 +224,9 @@ public class MessagesSearchAdapter extends RecyclerListView.SelectionAdapter imp
         View view = null;
         switch (viewType) {
             case 0:
-                view = new DialogCell(null, mContext, false, true, currentAccount, resourcesProvider);
+                DialogCell dialogCell = new DialogCell(null, mContext, false, true, currentAccount, resourcesProvider);
+                dialogCell.showLockedContent = true;
+                view = dialogCell;
                 break;
             case 1:
                 FlickerLoadingView flickerLoadingView = new FlickerLoadingView(mContext, resourcesProvider);

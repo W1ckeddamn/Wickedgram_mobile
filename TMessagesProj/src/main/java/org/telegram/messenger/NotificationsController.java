@@ -568,7 +568,8 @@ public class NotificationsController extends BaseController implements Notificat
                 MessageObject messageObject = pushMessages.get(a);
                 long dialog_id = messageObject.getDialogId();
                 if (messageObject.messageOwner.mentioned && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage ||
-                        DialogObject.isEncryptedDialog(dialog_id) || messageObject.messageOwner.peer_id.channel_id != 0 && !messageObject.isSupergroup()) {
+                        DialogObject.isEncryptedDialog(dialog_id) || messageObject.messageOwner.peer_id.channel_id != 0 && !messageObject.isSupergroup()
+                        || com.exteragram.messenger.security.ChatLocks.hidesContent(currentAccount, dialog_id)) {
                     continue;
                 }
                 popupArray.add(0, messageObject);
@@ -1001,7 +1002,7 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     private int addToPopupMessages(ArrayList<MessageObject> popupArrayAdd, MessageObject messageObject, long dialogId, boolean isChannel, SharedPreferences preferences) {
-        if (messageObject.isStoryReactionPush) return 0;
+        if (messageObject.isStoryReactionPush || com.exteragram.messenger.security.ChatLocks.hidesContent(currentAccount, dialogId)) return 0;
         int popup = 0;
         if (!DialogObject.isEncryptedDialog(dialogId)) {
             if (preferences.getBoolean("custom_" + dialogId, false)) {
@@ -1915,7 +1916,8 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     public String getShortStringForMessage(MessageObject messageObject, String[] userName, boolean[] preview) {
-        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || com.exteragram.messenger.streamer.StreamerController.hidesNotificationPreviews()) {
+        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || com.exteragram.messenger.streamer.StreamerController.hidesNotificationPreviews()
+                || com.exteragram.messenger.security.ChatLocks.hidesContent(currentAccount, messageObject.getDialogId())) {
             return LocaleController.getString(R.string.NotificationHiddenMessage);
         }
         long dialogId = messageObject.messageOwner.dialog_id;
@@ -2609,7 +2611,8 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     private String getStringForMessage(MessageObject messageObject, boolean shortMessage, boolean[] text, boolean[] preview) {
-        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || com.exteragram.messenger.streamer.StreamerController.hidesNotificationPreviews()) {
+        if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter || com.exteragram.messenger.streamer.StreamerController.hidesNotificationPreviews()
+                || !messageObject.isStoryPush && com.exteragram.messenger.security.ChatLocks.hidesContent(currentAccount, messageObject.getDialogId())) {
             return LocaleController.getString(R.string.YouHaveNewMessage);
         }
         if (messageObject.isStoryPush || messageObject.isStoryMentionPush) {
@@ -5318,6 +5321,12 @@ public class NotificationsController extends BaseController implements Notificat
                 photoPath = null;
             }
 
+            // A locked chat keeps its name, but its text, media and quick reply stay behind the lock.
+            final boolean lockedChat = !dialogKey.story && com.exteragram.messenger.security.ChatLocks.hidesContent(currentAccount, dialogId);
+            if (lockedChat) {
+                canReply = false;
+            }
+
             if (waitingForPasscode) {
                 if (DialogObject.isChatDialog(dialogId)) {
                     name = LocaleController.getString(R.string.NotificationHiddenChatName);
@@ -5550,6 +5559,8 @@ public class NotificationsController extends BaseController implements Notificat
                             } else if (Build.VERSION.SDK_INT > Build.VERSION_CODES.O_MR1) {
                                 personName = LocaleController.getString(R.string.NotificationHiddenName);
                             }
+                        } else if (lockedChat) {
+                            personName = name;
                         }
                     } else {
                         personName = senderName[0];
@@ -5717,7 +5728,7 @@ public class NotificationsController extends BaseController implements Notificat
                         messagingStyle.addMessage(message, ((long) messageObject.messageOwner.date) * 1000, person);
                     }
 
-                    if (dialogId == 777000 && messageObject.messageOwner.reply_markup instanceof TLRPC.TL_replyInlineMarkup) {
+                    if (dialogId == 777000 && !lockedChat && messageObject.messageOwner.reply_markup instanceof TLRPC.TL_replyInlineMarkup) {
                         rows = ((TLRPC.TL_replyInlineMarkup) messageObject.messageOwner.reply_markup).rows;
                         rowsMid = messageObject.getId();
                     }

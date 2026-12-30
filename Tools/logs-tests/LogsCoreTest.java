@@ -1,5 +1,6 @@
 import com.exteragram.messenger.logs.ActivityLogModel;
 import com.exteragram.messenger.logs.ActivityLogModel.ActivityEntry;
+import com.exteragram.messenger.logs.LogRetentionPolicy;
 import com.exteragram.messenger.logs.LogsCodec;
 import com.exteragram.messenger.logs.LogsCodec.ReadParticipantRecord;
 import com.exteragram.messenger.logs.ProfileChangeModel;
@@ -18,7 +19,15 @@ public final class LogsCoreTest {
         testActivitySessionAndDurations();
         testProfileChangeDiff();
         testRealNameAndReadDatesCodec();
+        testRetention();
         System.out.println("Logs core: " + checks + " behavioral assertions passed");
+    }
+
+    private static void testRetention() {
+        check(LogRetentionPolicy.cutoffSeconds(100L * 86_400L, 90), 10L * 86_400L, "90 days cutoff");
+        check(LogRetentionPolicy.cutoffSeconds(100L * 86_400L, LogRetentionPolicy.FOREVER), 0L, "Forever removes nothing");
+        check(LogRetentionPolicy.cutoffSeconds(100L * 86_400L, LogRetentionPolicy.UNDECIDED), 0L, "Undecided removes nothing");
+        check(LogRetentionPolicy.cutoffSeconds(86_400L, 90), 0L, "Wrong clock removes nothing");
     }
 
     private static void testActivitySessionAndDurations() {

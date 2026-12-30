@@ -21,6 +21,7 @@ javac --release 17 -encoding UTF-8 -cp "$classpath" -d "$out" \
     "$main/ActivityLogModel.java" \
     "$main/ProfileChangeModel.java" \
     "$main/LogsCodec.java" \
+    "$main/LogRetentionPolicy.java" \
     "Tools/logs-tests/LogsCoreTest.java"
 
 java -ea -cp "$classpath" LogsCoreTest

@@ -14,6 +14,8 @@
 
 package com.exteragram.messenger.backup;
 
+import com.exteragram.messenger.security.ChatLocks;
+
 import android.app.Activity;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -89,8 +91,12 @@ public class BackupBottomSheet extends BottomSheet {
         button.setText(LocaleController.getString(R.string.ImportConfirm), false);
         button.setOnClickListener(view -> {
             dismiss();
-            PreferencesUtils.getInstance().importSettings(file, fragment.getParentActivity(), fragment.getParentLayout());
-            BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.SettingsImported)).show();
+            // A backup can switch chat locks off, so importing asks like turning a lock off does.
+            ChatLocks.runProtected(ChatLocks.hasAnyLock(), LocaleController.getString(R.string.WgLockUnlockTitle), null, () -> {
+                PreferencesUtils.getInstance().importSettings(file, fragment.getParentActivity(), fragment.getParentLayout());
+                ChatLocks.refreshPreviews();
+                BulletinFactory.of(fragment).createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.SettingsImported)).show();
+            });
         });
         linearLayout.addView(button, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, 0, 16, 15, 16, 8));
 

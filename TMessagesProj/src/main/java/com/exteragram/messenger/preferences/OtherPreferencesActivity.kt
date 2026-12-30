@@ -20,6 +20,7 @@ import android.view.View
 import android.widget.TextView
 import com.exteragram.messenger.*
 import com.exteragram.messenger.backup.PreferencesUtils
+import com.exteragram.messenger.security.ChatLocks
 import com.exteragram.messenger.export.ui.ExportActivity
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
@@ -107,20 +108,25 @@ class OtherPreferencesActivity : BasePreferencesActivity() {
         if (!useGoogleAnalytics) it.resetAnalyticsData()
     }
 
+    private fun resetSettings() {
+        PreferencesUtils.clearPreferences()
+        ChatLocks.refreshPreviews()
+        parentLayout.rebuildFragments(0)
+        notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
+        notificationCenter.postNotificationName(NotificationCenter.dialogFiltersUpdated)
+        LocaleController.getInstance().recreateFormatters()
+        Theme.reloadAllResources(parentActivity)
+        BulletinFactory.of(this).createErrorBulletin(getString(R.string.ResetPreferences), resourceProvider).show()
+    }
+
     private fun handleResetSettingsClick() {
         val dialog = AlertDialog.Builder(parentActivity).apply {
-            setMessage(AndroidUtilities.replaceTags(getString(R.string.ResetPreferencesInfo)))
+            setMessage(AndroidUtilities.replaceTags(getString(R.string.ResetPreferencesInfo) + "\n\n" + getString(R.string.WgResetKeeps)))
             setTitle(getString(R.string.ResetSettings))
             setNegativeButton(getString(R.string.Cancel), null)
             setPositiveButton(getString(R.string.Reset)) { _, _ ->
-                PreferencesUtils.clearPreferences()
-                parentLayout.rebuildFragments(0)
-                notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
-                notificationCenter.postNotificationName(NotificationCenter.dialogFiltersUpdated)
-                LocaleController.getInstance().recreateFormatters()
-                Theme.reloadAllResources(parentActivity)
-                BulletinFactory.of(this@OtherPreferencesActivity)
-                    .createErrorBulletin(getString(R.string.ResetPreferences), resourceProvider).show()
+                // A reset removes every chat lock, so it asks like turning a lock off does.
+                ChatLocks.runProtected(ChatLocks.hasAnyLock(), getString(R.string.WgLockUnlockTitle), null) { resetSettings() }
             }
         }.create()
         showDialog(dialog)

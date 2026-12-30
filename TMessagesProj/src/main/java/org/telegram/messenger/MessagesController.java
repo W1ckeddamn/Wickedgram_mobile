@@ -1587,6 +1587,8 @@ public class MessagesController extends BaseController implements NotificationCe
             com.exteragram.messenger.vault.VaultManager.getInstance(currentAccount).start();
             com.exteragram.messenger.vault.BackgroundArchiver.getInstance(currentAccount).start();
             com.exteragram.messenger.vault.VaultRotator.runRotation(currentAccount, null);
+            getMessagesStorage().pruneWickedgramLogs(com.exteragram.messenger.logs.LogRetentionPolicy.cutoffSeconds(
+                    System.currentTimeMillis() / 1000L, ExteraConfig.getLogRetentionDays()));
         });
         addSupportUser();
         if (currentAccount == 0) {

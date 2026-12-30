@@ -446,7 +446,7 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
             BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.WgLockUnavailable)).show()
             return
         }
-        val apply = Runnable { toggleBooleanSettingAndRefresh(item) { setter(it) } }
+        val apply = Runnable { toggleBooleanSettingAndRefresh(item) { setter(it) }; ChatLocks.refreshPreviews() }
         if (current) {
             ChatLocks.runProtected(true, getString(R.string.WgLockUnlockTitle), null, apply)
         } else {
@@ -507,7 +507,10 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
             GeneralItem.LOCK_SECRET -> toggleChatLock(item, lockSecret) { lockSecret = it }
             GeneralItem.LOCK_SAVED -> toggleChatLock(item, lockSaved) { lockSaved = it }
             GeneralItem.LOCK_DELETE -> toggleChatLock(item, lockDelete) { lockDelete = it }
-            GeneralItem.LOCK_MASKED -> toggleBooleanSettingAndRefresh(item) { lockMasked = it }
+            GeneralItem.LOCK_MASKED -> {
+                toggleBooleanSettingAndRefresh(item) { lockMasked = it }
+                ChatLocks.refreshPreviews()
+            }
             GeneralItem.GHOST_MASTER -> toggleBooleanSettingAndRefresh(item) { GhostController.setMaster(it) }
             GeneralItem.GHOST_READ -> toggleBooleanSettingAndRefresh(item) { ghostRead = it }
             GeneralItem.GHOST_READ_REPLY -> toggleBooleanSettingAndRefresh(item) { ghostReadOnReply = it }

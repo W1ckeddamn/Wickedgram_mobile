@@ -81,7 +81,8 @@ class FeedRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory, N
 
         RemoteViews rv = new RemoteViews(mContext.getPackageName(), R.layout.feed_widget_item);
         if (messageObject.type == MessageObject.TYPE_TEXT) {
-            rv.setTextViewText(R.id.feed_widget_item_text, messageObject.messageText);
+            rv.setTextViewText(R.id.feed_widget_item_text, com.exteragram.messenger.security.ChatLocks.hidesContent(accountInstance.getCurrentAccount(), dialogId)
+                    ? LocaleController.getString(R.string.NotificationHiddenMessage) : messageObject.messageText);
             rv.setViewVisibility(R.id.feed_widget_item_text, View.VISIBLE);
         } else {
             if (TextUtils.isEmpty(messageObject.caption)) {

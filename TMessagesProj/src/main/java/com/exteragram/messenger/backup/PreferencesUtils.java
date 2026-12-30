@@ -23,6 +23,7 @@ import androidx.annotation.Nullable;
 import androidx.collection.LongSparseArray;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.feed.FeedConfig;
 import com.exteragram.messenger.player.MusicSource;
 import com.exteragram.messenger.player.playlists.PlaylistRepository;
 import com.exteragram.messenger.player.playlists.PlaylistCodec;
@@ -34,6 +35,7 @@ import com.exteragram.messenger.pillstack.custom.CustomPillStore;
 import com.exteragram.messenger.plugins.PluginsController;
 import com.exteragram.messenger.translator.TranslationProviders;
 import com.exteragram.messenger.utils.chats.ChatUtils;
+import com.exteragram.messenger.vault.VaultRotator;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -88,6 +90,9 @@ public class PreferencesUtils {
             "iconPacksLayout",
             "iconPacksHidden",
             "updateScheduleTimestamp",
+            // Local bookkeeping and a deletion rule that is chosen on each device.
+            "vaultBackgroundArchiverActivationTime",
+            "logRetentionDays",
             "sdkUpdateScheduleTimestamp",
             "selectedService",
             "selectedServiceId",
@@ -177,6 +182,11 @@ public class PreferencesUtils {
         PillStackConfig.getEditor().clear().apply();
         ExteraConfig.getEditor().clear().apply();
         getPreferences(MusicSource.CONFIG).edit().clear().apply();
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            if (UserConfig.getInstance(account).isClientActivated()) FeedConfig.getInstance(account).reset();
+        }
+        getPreferences(CustomPillStore.CONFIG_NAME).edit().clear().apply();
+        CustomPillStore.reload();
         ExteraConfig.reloadConfig();
         PillStackConfig.reloadConfig();
     }
@@ -206,7 +216,7 @@ public class PreferencesUtils {
         if (TextUtils.isEmpty(config) || TextUtils.isEmpty(key)) {
             return null;
         }
-        if (PlaylistRepository.CONFIG_NAME.equals(config) || MusicSource.CONFIG.equals(config)) {
+        if (PlaylistRepository.CONFIG_NAME.equals(config) || MusicSource.CONFIG.equals(config) || FeedConfig.BACKUP_NAME.equals(config)) {
             for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
                 UserConfig user = UserConfig.getInstance(account);
                 if (user.isClientActivated() && key.equals("owner_" + user.getClientUserId())) return new BackupItem(key, String.class);
@@ -290,7 +300,8 @@ public class PreferencesUtils {
                 return isExpectedStringSet(key, element);
             }
             if (item.clazz.equals(Long.class)) {
-                return false;
+                Long number = getExactLong(element);
+                return number != null && BackupOptionPolicy.acceptsLong(key, number);
             }
 
             Integer number = getExactInteger(element);
@@ -364,6 +375,7 @@ public class PreferencesUtils {
         if (value == null || value.length() > MAX_STRING_LENGTH) {
             return false;
         }
+        if (FeedConfig.BACKUP_NAME.equals(config)) return FeedConfig.isValidState(value);
         switch (key) {
             case "chatRegexPresets" -> {
                 return value.equals(String.join("\n", com.exteragram.messenger.utils.chats.ChatPattern.presets(value)));
@@ -564,6 +576,16 @@ public class PreferencesUtils {
             }
         }
 
+        JsonObject feed = new JsonObject();
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            UserConfig user = UserConfig.getInstance(account);
+            String state = user.isClientActivated() ? FeedConfig.getInstance(account).exportState() : null;
+            if (state != null) feed.addProperty("owner_" + user.getClientUserId(), state);
+        }
+        if (!feed.isEmpty()) {
+            jsonPrefs.add(FeedConfig.BACKUP_NAME, feed);
+        }
+
         String backupData = gson.toJson(jsonPrefs);
 
         if (encrypt) {
@@ -601,6 +623,7 @@ public class PreferencesUtils {
         for (String config : configs) {
             importConfig(jsonObject, config);
         }
+        importFeed(jsonObject);
         PlaylistRepository.onRestore();
 
         ExteraConfig.reloadConfig();
@@ -624,6 +647,21 @@ public class PreferencesUtils {
         currentAccount.postNotificationName(NotificationCenter.musicTabVisibleToggled);
     }
 
+    /** Feed settings live in one file per account slot, so they are matched by account id like playlists. */
+    private void importFeed(JsonObject jsonObject) {
+        JsonObject feed = getConfigObject(jsonObject, FeedConfig.BACKUP_NAME);
+        if (feed == null) {
+            return;
+        }
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            UserConfig user = UserConfig.getInstance(account);
+            String key = "owner_" + user.getClientUserId();
+            if (user.isClientActivated() && feed.has(key) && isExpectedValue(FeedConfig.BACKUP_NAME, key, feed.get(key))) {
+                FeedConfig.getInstance(account).importState(feed.get(key).getAsString());
+            }
+        }
+    }
+
     private void importConfig(JsonObject jsonObject, String configType) {
         JsonObject configObject = getConfigObject(jsonObject, configType);
         if (configObject != null) {
@@ -632,6 +670,9 @@ public class PreferencesUtils {
                 JsonElement value = configObject.get(key);
                 BackupItem item = findBackupItem(configType, key);
                 if (item == null || !isExpectedValue(configType, key, value)) {
+                    continue;
+                }
+                if (BackupOptionPolicy.deletesArchive(key) && !VaultRotator.isArchiveEmpty()) {
                     continue;
                 }
                 if (item.clazz.equals(Boolean.class)) {
@@ -646,6 +687,8 @@ public class PreferencesUtils {
                         values.add(entry.getAsString());
                     }
                     editor.putStringSet(key, values);
+                } else if (item.clazz.equals(Long.class)) {
+                    editor.putLong(key, value.getAsLong());
                 } else {
                     editor.putInt(key, value.getAsInt());
                 }

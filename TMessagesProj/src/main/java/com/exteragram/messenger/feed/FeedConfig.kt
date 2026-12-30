@@ -31,6 +31,7 @@ private const val KEY_CATEGORIES = "categories"
 private const val KEY_SELECTED_CATEGORY = "selectedCategory"
 private const val KEY_NEXT_CATEGORY_ID = "nextCategoryId"
 private const val FIRST_CATEGORY_ID = 2
+private const val MAX_BACKUP_CATEGORIES = 200
 
 class FeedConfig private constructor(account: Int) {
 
@@ -292,25 +293,42 @@ class FeedConfig private constructor(account: Int) {
         }
     }
 
+    /** Feed settings of this account as one JSON string, or null when everything is default. */
+    @Synchronized
+    fun exportState(): String? {
+        if (!includeArchived && excludedChannels.isEmpty() && categories.isEmpty()) {
+            return null
+        }
+        return JSONObject().apply {
+            put(KEY_INCLUDE_ARCHIVED, includeArchived)
+            put(KEY_EXCLUDED_CHANNELS, JSONArray().apply { excludedChannels.sorted().forEach { put(it) } })
+            put(KEY_CATEGORIES, JSONArray(writeCategories(categories)))
+        }.toString()
+    }
+
+    @Synchronized
+    fun importState(raw: String): Boolean {
+        val state = parseState(raw) ?: return false
+        setIncludeArchived(state.includeArchived)
+        applyExcluded(state.excluded)
+        nextCategoryId = maxOf(nextCategoryId, (state.categories.maxOfOrNull { it.id } ?: 0) + 1)
+        applyCategories(state.categories)
+        return true
+    }
+
+    @Synchronized
+    fun reset() {
+        setIncludeArchived(false)
+        applyExcluded(emptySet())
+        applyCategories(emptyList())
+    }
+
     private fun readCategories(json: String?): List<Category> {
         if (json.isNullOrEmpty()) {
             return emptyList()
         }
         return try {
-            val array = JSONArray(json)
-            val result = ArrayList<Category>(array.length())
-            for (i in 0 until array.length()) {
-                val obj = array.getJSONObject(i)
-                val channelsArray = obj.optJSONArray("channels")
-                val channels = HashSet<Long>()
-                if (channelsArray != null) {
-                    for (j in 0 until channelsArray.length()) {
-                        channels.add(channelsArray.getLong(j))
-                    }
-                }
-                result.add(Category(obj.getInt("id"), obj.optString("title"), obj.optLong("emoji"), channels, obj.optBoolean("hidden")))
-            }
-            result
+            parseCategories(JSONArray(json))
         } catch (e: Exception) {
             FileLog.e(e)
             emptyList()
@@ -324,7 +342,7 @@ class FeedConfig private constructor(account: Int) {
                 put("id", category.id)
                 put("title", category.title)
                 put("emoji", category.emojiId)
-                put("channels", JSONArray().apply { category.channels.forEach { put(it) } })
+                put("channels", JSONArray().apply { category.channels.sorted().forEach { put(it) } })
                 if (category.isHidden) {
                     put("hidden", true)
                 }
@@ -333,7 +351,34 @@ class FeedConfig private constructor(account: Int) {
         return array.toString()
     }
 
+    private class State(val includeArchived: Boolean, val excluded: Set<Long>, val categories: List<Category>)
+
     companion object {
+        const val BACKUP_NAME = CONFIG_NAME
+
+        @JvmStatic
+        fun isValidState(raw: String): Boolean = parseState(raw) != null
+
+        private fun parseState(raw: String): State? = try {
+            val json = JSONObject(raw)
+            val excludedArray = json.getJSONArray(KEY_EXCLUDED_CHANNELS)
+            val excluded = (0 until excludedArray.length()).mapTo(HashSet()) { excludedArray.getLong(it) }
+            val categories = parseCategories(json.getJSONArray(KEY_CATEGORIES))
+            val validCategories = categories.size <= MAX_BACKUP_CATEGORIES
+                && categories.all { it.id >= FIRST_CATEGORY_ID && it.id < Int.MAX_VALUE }
+                && categories.distinctBy { it.id }.size == categories.size
+            if (validCategories) State(json.getBoolean(KEY_INCLUDE_ARCHIVED), excluded, categories) else null
+        } catch (e: Exception) {
+            null
+        }
+
+        private fun parseCategories(array: JSONArray): List<Category> = (0 until array.length()).map { i ->
+            val obj = array.getJSONObject(i)
+            val channels = HashSet<Long>()
+            obj.optJSONArray("channels")?.let { ids -> (0 until ids.length()).mapTo(channels) { ids.getLong(it) } }
+            Category(obj.getInt("id"), obj.optString("title"), obj.optLong("emoji"), channels, obj.optBoolean("hidden"))
+        }
+
         private val instances = arrayOfNulls<FeedConfig>(UserConfig.MAX_ACCOUNT_COUNT)
         private val lockObjects = Array(UserConfig.MAX_ACCOUNT_COUNT) { Any() }
 

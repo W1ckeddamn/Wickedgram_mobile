@@ -267,6 +267,18 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private Path thumbPath;
     private SpoilerEffect thumbSpoiler;
     private boolean drawForwardIcon, drawGiftIcon;
+
+    /** Set by lists shown inside an already unlocked chat, such as its own search results. */
+    public boolean showLockedContent;
+
+    private boolean hidesLockedContent() {
+        return !showLockedContent && customDialog == null && currentDialogFolderId == 0
+                && com.exteragram.messenger.security.ChatLocks.hidesContent(currentAccount, currentDialogId);
+    }
+
+    private int contentMaskHash() {
+        return com.exteragram.messenger.streamer.StreamerController.maskHash() | (hidesLockedContent() ? 1 << 16 : 0);
+    }
     private boolean visibleOnScreen = true;
     private boolean updateLayout;
     private boolean wasDrawnOnline;
@@ -2220,7 +2232,18 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 }
             }
 
-            if (!drawForwardIcon && !isFolderCell() && !isForumCell() && !isDialogFolder() && draftMessage == null && message != null && message.messageOwner != null && message.messageOwner.action instanceof TLRPC.TL_messageActionStarGift) {
+            if (hidesLockedContent()) {
+                // Forum cells keep their topic names in messageString; the last message is in buttonString there.
+                if (isForumCell()) {
+                    buttonString = TextUtils.isEmpty(buttonString) ? buttonString : com.exteragram.messenger.streamer.StreamerPolicy.PREVIEW_MASK;
+                } else {
+                    messageString = TextUtils.isEmpty(messageString) ? messageString : com.exteragram.messenger.streamer.StreamerPolicy.PREVIEW_MASK;
+                    messageNameString = null;
+                    currentMessagePaint = Theme.dialogs_messagePaint[paintIndex];
+                }
+                thumbsCount = 0;
+                drawForwardIcon = false;
+            } else if (!drawForwardIcon && !isFolderCell() && !isForumCell() && !isDialogFolder() && draftMessage == null && message != null && message.messageOwner != null && message.messageOwner.action instanceof TLRPC.TL_messageActionStarGift) {
                 drawGiftIcon = true;
                 SpannableStringBuilder builder = new SpannableStringBuilder(messageString);
                 builder.insert(0, "d ");
@@ -6658,7 +6681,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     draftHash == lastDrawnDraftHash &&
                     lastDrawnPinned == drawPin &&
                     lastDrawnHasCall == hasCall &&
-                    lastDrawnStreamer == com.exteragram.messenger.streamer.StreamerController.maskHash() &&
+                    lastDrawnStreamer == contentMaskHash() &&
                     DialogCell.this.draftVoice == draftVoice) {
                 return false;
             }
@@ -6694,7 +6717,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             lastTopicsCount = topicCount;
             lastDrawnPinned = drawPin;
             lastDrawnHasCall = hasCall;
-            lastDrawnStreamer = com.exteragram.messenger.streamer.StreamerController.maskHash();
+            lastDrawnStreamer = contentMaskHash();
             lastDrawnTranslated = translated;
 
             return true;

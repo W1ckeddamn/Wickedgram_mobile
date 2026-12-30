@@ -36,6 +36,12 @@ public class ChatLockPolicyTest {
         check(!ChatLockPolicy.isLocked(null, false, true, 7L, false, 0L), "unknown self never matches");
         check(!ChatLockPolicy.isLocked(locked, true, true, 0L, false, 7L), "dialog 0 never locked");
 
+        // reset and import must ask while any lock is set
+        check(!ChatLockPolicy.hasAnyLock("", false, false, false, false) && !ChatLockPolicy.hasAnyLock(null, false, false, false, false), "no locks");
+        check(ChatLockPolicy.hasAnyLock("1:3", false, false, false, false), "single chat lock");
+        check(ChatLockPolicy.hasAnyLock("", true, false, false, false) && ChatLockPolicy.hasAnyLock("", false, true, false, false)
+                && ChatLockPolicy.hasAnyLock("", false, false, true, false) && ChatLockPolicy.hasAnyLock("", false, false, false, true), "section locks");
+
         // per-account storage
         String raw = ChatLockPolicy.serialize("", 1L, set(5L, 3L));
         check(raw.equals("1:3,5"), "serialize sorted: " + raw);

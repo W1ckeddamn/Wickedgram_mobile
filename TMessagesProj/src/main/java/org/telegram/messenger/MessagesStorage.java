@@ -19891,6 +19891,39 @@ public class MessagesStorage extends BaseController {
         });
     }
 
+    /** Removes this account's activity, read-time and profile-change records older than the cutoff (Unix seconds). */
+    public void pruneWickedgramLogs(long cutoffSeconds) {
+        if (cutoffSeconds <= 0L) {
+            return;
+        }
+        long owner = getWickedgramOwnerId();
+        storageQueue.postRunnable(() -> {
+            if (database == null) {
+                return;
+            }
+            final String[] queries = {
+                    "DELETE FROM wg_user_activity_log WHERE owner_id = ? AND time_start < ?;",
+                    "DELETE FROM wg_read_dates WHERE owner_id = ? AND read_date < ?;",
+                    "DELETE FROM wg_profile_changes_log WHERE owner_id = ? AND date < ?;"
+            };
+            for (String query : queries) {
+                SQLitePreparedStatement stmt = null;
+                try {
+                    stmt = database.executeFast(query);
+                    stmt.bindLong(1, owner);
+                    stmt.bindLong(2, cutoffSeconds);
+                    stmt.step();
+                } catch (Exception e) {
+                    checkSQLException(e);
+                } finally {
+                    if (stmt != null) {
+                        stmt.dispose();
+                    }
+                }
+            }
+        });
+    }
+
     public void clearWickedgramReadDates(Runnable callback) {
         long owner = getWickedgramOwnerId();
         storageQueue.postRunnable(() -> {

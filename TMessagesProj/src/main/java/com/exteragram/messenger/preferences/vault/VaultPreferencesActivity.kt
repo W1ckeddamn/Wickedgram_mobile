@@ -111,11 +111,36 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
                     stats.totalFiles,
                     AndroidUtilities.formatFileSize(stats.totalBytes),
                 )
+                askSizeLimit(stats.totalFiles, stats.totalBytes)
             }
             if (fragmentView != null) {
                 listView.adapter?.update(true)
             }
         }
+    }
+
+    private var sizeLimitAsked = false
+
+    /** An archive that existed before the default limit is never trimmed without an answer. */
+    private fun askSizeLimit(files: Int, bytes: Long) {
+        val activity = parentActivity ?: return
+        if (sizeLimitAsked || isPaused || files == 0 || vaultMaxSizeGb != VaultPolicy.LIMIT_UNDECIDED) return
+        sizeLimitAsked = true
+        val limit = formatString(R.string.WgVaultGbCount, VaultPolicy.DEFAULT_MAX_SIZE_GB)
+        showDialog(
+            AlertDialog.Builder(activity, resourceProvider)
+                .setTitle(getString(R.string.WgVaultLimitAskTitle))
+                .setMessage(formatString(R.string.WgVaultLimitAskText, AndroidUtilities.formatFileSize(bytes), limit))
+                .setPositiveButton(formatString(R.string.WgVaultLimitAskSet, limit)) { _, _ ->
+                    vaultMaxSizeGb = VaultPolicy.DEFAULT_MAX_SIZE_GB
+                    listView.adapter?.update(true)
+                }
+                .setNegativeButton(getString(R.string.WgVaultUnlimited)) { _, _ ->
+                    vaultMaxSizeGb = 0
+                    listView.adapter?.update(true)
+                }
+                .create()
+        )
     }
 
     private fun getOrCreateDashboardView(presetLabel: String): View {

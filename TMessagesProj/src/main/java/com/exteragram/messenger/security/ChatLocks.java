@@ -48,6 +48,12 @@ public final class ChatLocks {
 
     private static long lastUnlockElapsed;
 
+    /** Parsed locked set of one owner; chat lists and notifications read it from different threads. */
+    private record LockedSet(String raw, long owner, Set<Long> ids) {
+    }
+
+    private static volatile LockedSet cachedLocked;
+
     private ChatLocks() {
     }
 
@@ -88,8 +94,50 @@ public final class ChatLocks {
         return ChatLockPolicy.parse(ExteraConfig.getLockedChats(), ownerId(account));
     }
 
+    private static Set<Long> cachedLockedChats(int account) {
+        final String raw = ExteraConfig.getLockedChats();
+        final long owner = ownerId(account);
+        LockedSet cached = cachedLocked;
+        if (cached == null || cached.owner() != owner || !cached.raw().equals(raw)) {
+            cached = new LockedSet(raw, owner, ChatLockPolicy.parse(raw, owner));
+            cachedLocked = cached;
+        }
+        return cached.ids();
+    }
+
+    /**
+     * True when text and media of this chat must not appear outside it: chat list, search, notifications, widgets.
+     * An unlock opens the chat only, so previews stay hidden during the grace window too.
+     */
+    public static boolean hidesContent(int account, long dialogId) {
+        if (com.exteragram.messenger.utils.StealthMode.isMasked() && !ExteraConfig.getLockMasked()) {
+            return false;
+        }
+        return isChatLocked(account, dialogId);
+    }
+
+    public static boolean hasAnyLock() {
+        return ChatLockPolicy.hasAnyLock(ExteraConfig.getLockedChats(), ExteraConfig.getLockArchive(),
+                ExteraConfig.getLockSecret(), ExteraConfig.getLockSaved(), ExteraConfig.getLockDelete());
+    }
+
+    /** Redraws chat lists and widgets after a lock changed. */
+    public static void refreshPreviews() {
+        com.exteragram.messenger.streamer.StreamerController.refreshUi();
+        try {
+            Context context = ApplicationLoader.applicationContext;
+            android.appwidget.AppWidgetManager manager = android.appwidget.AppWidgetManager.getInstance(context);
+            int[] ids = manager.getAppWidgetIds(new android.content.ComponentName(context, org.telegram.messenger.ChatsWidgetProvider.class));
+            if (ids != null && ids.length > 0) {
+                manager.notifyAppWidgetViewDataChanged(ids, R.id.list_view);
+            }
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+    }
+
     public static boolean isChatLocked(int account, long dialogId) {
-        return ChatLockPolicy.isLocked(lockedChats(account), ExteraConfig.getLockSecret(), ExteraConfig.getLockSaved(),
+        return ChatLockPolicy.isLocked(cachedLockedChats(account), ExteraConfig.getLockSecret(), ExteraConfig.getLockSaved(),
                 dialogId, DialogObject.isEncryptedDialog(dialogId), ownerId(account));
     }
 
@@ -105,6 +153,7 @@ public final class ChatLocks {
             set.remove(dialogId);
         }
         ExteraConfig.setLockedChats(ChatLockPolicy.serialize(ExteraConfig.getLockedChats(), ownerId(account), set));
+        refreshPreviews();
     }
 
     /** Shows the system prompt; {@code onSuccess} runs only after a successful unlock. */

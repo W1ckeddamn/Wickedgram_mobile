@@ -4,7 +4,9 @@ import android.content.DialogInterface
 import android.view.View
 import com.exteragram.messenger.avatarHistoryEnabled
 import com.exteragram.messenger.logs.ActivityTracker
+import com.exteragram.messenger.logRetentionDays
 import com.exteragram.messenger.logs.AvatarHistory
+import com.exteragram.messenger.logs.LogRetentionPolicy
 import com.exteragram.messenger.logs.ProfileLogger
 import com.exteragram.messenger.logs.ReadHistoryManager
 import com.exteragram.messenger.notifyAllContactsOnline
@@ -41,7 +43,8 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
         CLEAR_ACTIVITY_ALL,
         CLEAR_READ_DATES,
         CLEAR_PROFILE_HISTORY,
-        CLEAR_AVATAR_HISTORY;
+        CLEAR_AVATAR_HISTORY,
+        RETENTION;
 
         val id: Int = ordinal + 1
     }
@@ -53,6 +56,34 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
         if (fragmentView != null) {
             listView.adapter?.update(true)
         }
+        // Old records are only removed after the user has picked a period.
+        if (logRetentionDays == LogRetentionPolicy.UNDECIDED && !retentionAsked) {
+            retentionAsked = true
+            showRetentionDialog()
+        }
+    }
+
+    private var retentionAsked = false
+
+    private fun retentionLabel(days: Int): String = when {
+        days <= 0 -> getString(R.string.WgVaultTtlForever)
+        days == LogRetentionPolicy.SUGGESTED_DAYS -> formatString(R.string.WgLogsRetentionSuggested, days)
+        else -> formatString(R.string.WgVaultDaysCount, days)
+    }
+
+    private fun showRetentionDialog() {
+        val activity = parentActivity ?: return
+        val choices = LogRetentionPolicy.CHOICES
+        showDialog(
+            AlertDialog.Builder(activity, resourceProvider)
+                .setTitle(getString(R.string.WgLogsRetention))
+                .setItems(choices.map { retentionLabel(it) as CharSequence }.toTypedArray()) { _, which ->
+                    logRetentionDays = choices[which]
+                    listView.adapter?.update(true)
+                }
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create()
+        )
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
@@ -156,6 +187,15 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asHeader(getString(R.string.WgLogsStorageHeader)))
         items.add(
             uButton(
+                LogsItem.RETENTION,
+                getString(R.string.WgLogsRetention),
+                R.drawable.msg_autodelete,
+                value = if (logRetentionDays <= 0) getString(R.string.WgVaultTtlForever) else formatString(R.string.WgVaultDaysCount, logRetentionDays),
+                linkAlias = "logRetentionDays",
+            )
+        )
+        items.add(
+            uButton(
                 LogsItem.CLEAR_ACTIVITY_ALL,
                 getString(R.string.WgLogsClearActivityAll),
                 R.drawable.msg_delete,
@@ -190,7 +230,7 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
                 linkAlias = "clearAllAvatarHistory",
             )
         )
-        items.add(UItem.asShadow())
+        items.add(UItem.asShadow(getString(R.string.WgLogsRetentionInfo)))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
@@ -256,6 +296,7 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
                     showRealName = checked
                 }
             }
+            LogsItem.RETENTION -> showRetentionDialog()
             LogsItem.CLEAR_ACTIVITY_ALL -> confirmClear(getString(R.string.WgLogsClearActivityAll)) {
                 ActivityTracker.getInstance(currentAccount).clearAllHistory { showClearedBulletin() }
             }

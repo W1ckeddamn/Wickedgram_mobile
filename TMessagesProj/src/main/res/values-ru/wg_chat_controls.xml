@@ -208,4 +208,11 @@
     <string name="WgSectionProtectedContent">Защищённый контент</string>
     <string name="WgSectionScreenshots">Скриншоты</string>
     <string name="WgSectionRestrictions">Ограничения и реклама</string>
+    <string name="WgResetKeeps">Свои плейлисты, архив Vault и журналы останутся. Блокировки чатов, настройки ленты и свои виджеты тоже сбросятся.</string>
+    <string name="WgVaultLimitAskTitle">Ограничить размер архива?</string>
+    <string name="WgVaultLimitAskText">Архив Vault сейчас занимает %1$s, лимита у него нет. С лимитом %2$s самые старые файлы сверх него будут удаляться при каждом запуске приложения. Чаты с пометкой «Не удалять по сроку/квоте» не затрагиваются.</string>
+    <string name="WgVaultLimitAskSet">Лимит %1$s</string>
+    <string name="WgLogsRetention">Хранить журналы</string>
+    <string name="WgLogsRetentionSuggested">%1$d дней (рекомендуется)</string>
+    <string name="WgLogsRetentionInfo">Активность, время прочтения и изменения профилей старше этого срока удаляются при запуске приложения. Аватаров это не касается.</string>
 </resources>

@@ -62,6 +62,11 @@ public final class ChatLockPolicy {
         return lockSaved && selfId != 0L && dialogId == selfId;
     }
 
+    /** True while at least one lock is configured; resetting or replacing settings must then ask first. */
+    public static boolean hasAnyLock(String rawLockedChats, boolean lockArchive, boolean lockSecret, boolean lockSaved, boolean lockDelete) {
+        return rawLockedChats != null && !rawLockedChats.isEmpty() || lockArchive || lockSecret || lockSaved || lockDelete;
+    }
+
     /**
      * Storage format: {@code "<ownerId>:<dialogId>,<dialogId>;<ownerId>:..."}. Owner is the account user id, so
      * two accounts never share a locked chat even when dialog ids match.

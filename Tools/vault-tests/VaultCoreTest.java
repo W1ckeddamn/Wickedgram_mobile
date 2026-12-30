@@ -68,6 +68,10 @@ public final class VaultCoreTest {
     }
 
     private static void testRotationTtlAndQuota() {
+        check(VaultPolicy.initialMaxSizeGb(VaultPolicy.LIMIT_UNDECIDED, true), 2, "New installation gets the default limit");
+        check(VaultPolicy.initialMaxSizeGb(VaultPolicy.LIMIT_UNDECIDED, false), VaultPolicy.LIMIT_UNDECIDED, "Existing archive waits for an answer");
+        check(VaultPolicy.initialMaxSizeGb(0, true), 0, "Chosen unlimited is kept");
+        check(VaultPolicy.computeRotationDeletions(Arrays.asList(new VaultFileMeta("a", 9L << 30, 1L, false)), 2L, 0, VaultPolicy.LIMIT_UNDECIDED).size(), 0, "Undecided limit deletes nothing");
         long day = 24L * 3600L * 1000L;
         long now = 100L * day;
         VaultFileMeta oldUnprotected = new VaultFileMeta("old.jpg", 600L * 1024 * 1024, now - 10 * day, false);

@@ -13,6 +13,10 @@ public final class VaultPolicy {
     public static final int PRESET_STORAGE_SAVER = 3;
     public static final int PRESET_CUSTOM = 4;
 
+    /** No size limit was chosen yet; the archive is treated as unlimited until it is. */
+    public static final int LIMIT_UNDECIDED = -1;
+    public static final int DEFAULT_MAX_SIZE_GB = 2;
+
     public static final int MODE_DEFAULT = 0;
     public static final int MODE_ALWAYS = 1;
     public static final int MODE_NEVER = 2;
@@ -242,6 +246,11 @@ public final class VaultPolicy {
             return false;
         }
         return true;
+    }
+
+    /** A new installation starts with the default limit; an existing archive keeps growing until the user answers. */
+    public static int initialMaxSizeGb(int current, boolean archiveEmpty) {
+        return current == LIMIT_UNDECIDED && archiveEmpty ? DEFAULT_MAX_SIZE_GB : current;
     }
 
     public static boolean shouldEvictByTtl(long fileMtimeMs, long nowMs, int ttlDays, boolean neverExpire) {

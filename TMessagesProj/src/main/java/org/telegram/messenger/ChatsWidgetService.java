@@ -317,6 +317,9 @@ class ChatsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory {
             }
 
             rv.setTextViewText(R.id.shortcut_widget_item_time, LocaleController.stringForMessageListDate(message.messageOwner.date));
+            if (com.exteragram.messenger.security.ChatLocks.hidesContent(accountInstance.getCurrentAccount(), id)) {
+                messageString = LocaleController.getString(R.string.NotificationHiddenMessage);
+            }
             rv.setTextViewText(R.id.shortcut_widget_item_message, messageString.toString());
             rv.setTextColor(R.id.shortcut_widget_item_message, textColor);
         } else {
