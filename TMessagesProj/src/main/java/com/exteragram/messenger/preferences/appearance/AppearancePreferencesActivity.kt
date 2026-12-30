@@ -51,9 +51,12 @@ import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import java.util.ArrayList
 
-class AppearancePreferencesActivity : BasePreferencesActivity() {
+open class AppearancePreferencesActivity(private val section: Int = SECTION_MAIN) : BasePreferencesActivity() {
 
     companion object {
+        const val SECTION_MAIN = 0
+        const val SECTION_FOLDERS = 1
+        const val SECTION_BOTTOM_BAR = 2
         private const val APP_ICON_PREVIEW_SIZE_DP = 34
         private val folderShrinkRange = intArrayOf(2, 20)
     }
@@ -110,7 +113,9 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         FOLDER_SWIPE_PREVIEW,
         FOLDER_SWIPE,
         FOLDER_SWIPE_SHRINK,
-        FOLDER_SWIPE_SPRING;
+        FOLDER_SWIPE_SPRING,
+        OPEN_FOLDERS,
+        OPEN_BOTTOM_BAR;
 
         val id: Int = ordinal + 1
     }
@@ -195,20 +200,38 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     }
 
     override fun createView(context: Context): View {
-        avatarCornersPreviewCell = AvatarCornersPreviewCell(context, this, resourceProvider, RemoteUtils.getIntConfigValue(RemoteUtils.PREFERENCES_PREVIEW_STYLE, 0))
-        chatListPreviewCell = ChatListPreviewCell(context)
-        filterTabsPreviewCell = FilterTabsPreviewCell(context)
-        folderSwipePreviewCell = FolderSwipePreviewCell(context)
-        mainTabsPreviewCell = MainTabsPreviewCell(context)
-        fabShapeCell = object : FabShapeCell(context) {
-            override fun rebuildFragments() = parentLayout.rebuildFragments(0)
+        when (section) {
+            SECTION_FOLDERS -> {
+                filterTabsPreviewCell = FilterTabsPreviewCell(context)
+                folderSwipePreviewCell = FolderSwipePreviewCell(context)
+            }
+            SECTION_BOTTOM_BAR -> mainTabsPreviewCell = MainTabsPreviewCell(context)
+            else -> {
+                avatarCornersPreviewCell = AvatarCornersPreviewCell(context, this, resourceProvider, RemoteUtils.getIntConfigValue(RemoteUtils.PREFERENCES_PREVIEW_STYLE, 0))
+                chatListPreviewCell = ChatListPreviewCell(context)
+                fabShapeCell = object : FabShapeCell(context) {
+                    override fun rebuildFragments() = parentLayout.rebuildFragments(0)
+                }
+            }
         }
         return super.createView(context)
     }
 
-    override fun getTitle(): String = getString(R.string.Appearance)
+    override fun getTitle(): String = getString(when (section) {
+        SECTION_FOLDERS -> R.string.Filters
+        SECTION_BOTTOM_BAR -> R.string.BottomNavigationBarMode
+        else -> R.string.Appearance
+    })
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        when (section) {
+            SECTION_FOLDERS -> fillFolderItems(items)
+            SECTION_BOTTOM_BAR -> fillBottomBarItems(items)
+            else -> fillAppearanceItems(items)
+        }
+    }
+
+    private fun fillAppearanceItems(items: ArrayList<UItem>) {
         items.add(UItem.asCustom(AppearanceItem.AVATAR_CORNERS_PREVIEW.id, avatarCornersPreviewCell).setLinkAlias("avatarCorners", this))
         items.add(uCheck(AppearanceItem.SINGLE_CORNER_RADIUS, getString(R.string.SingleCornerRadius), singleCornerRadius, linkAlias = "singleCornerRadius"))
         items.add(UItem.asShadow(getString(R.string.SingleCornerRadiusInfo)))
@@ -227,34 +250,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(AppearanceItem.ACTION_BAR_TITLE, getString(R.string.ActionBarTitle), value = titles[titleText], linkAlias = "actionBarTitle"))
         items.add(UItem.asShadow(getString(R.string.ListOfChatsInfo)))
 
-        items.add(UItem.asHeader(getString(R.string.Filters)))
-        items.add(UItem.asCustom(AppearanceItem.FOLDERS_PREVIEW.id, filterTabsPreviewCell))
-        items.add(uButton(AppearanceItem.TAB_TITLE, getString(R.string.TabTitleStyle), value = tabIconsOptions[TabIconsMode.entries.indexOf(tabIcons)], linkAlias = "tabTitleStyle"))
-        items.add(uButton(AppearanceItem.TAB_COUNTER, getString(R.string.TabCounter), value = tabCounterModes[tabCounterMode.ordinal], linkAlias = "tabCounter"))
-        items.add(uCheck(AppearanceItem.PIN_DOWNLOADS, getString(R.string.WgPinDownloads), pinDownloads, getString(R.string.WgPinDownloadsInfo), linkAlias = "pinDownloads"))
-        items.add(uCheck(AppearanceItem.REMEMBER_LAST_FOLDER, getString(R.string.WgRememberLastFolder), rememberLastFolder, getString(R.string.WgRememberLastFolderInfo), linkAlias = "rememberLastFolder"))
-        items.add(uCheck(AppearanceItem.HIDE_ALL_CHATS, LocaleController.formatString(R.string.HideAllChats, getString(R.string.FilterAllChats)), hideAllChats, linkAlias = "hideAllChats"))
-        items.add(UItem.asShadow(getString(R.string.FoldersInfo)))
-
-        items.add(UItem.asHeader(getString(R.string.WgFolderSwipeSection)))
-        items.add(UItem.asCustom(AppearanceItem.FOLDER_SWIPE_PREVIEW.id, folderSwipePreviewCell))
-        items.add(uCheck(AppearanceItem.FOLDER_SWIPE, getString(R.string.WgFolderSwipe), folderSwipe, getString(R.string.WgFolderSwipeInfo), linkAlias = "folderSwipe"))
-        if (folderSwipe) {
-            items.add(uSlider(AppearanceItem.FOLDER_SWIPE_SHRINK, getString(R.string.WgFolderSwipeShrink), folderSwipeShrink, folderShrinkRange, "folderSwipeShrink", { "$it%" }) {
-                folderSwipeShrink = it
-                folderSwipePreviewCell?.invalidate()
-            })
-            items.add(uButton(AppearanceItem.FOLDER_SWIPE_SPRING, getString(R.string.WgFolderSwipeSpring), value = folderSwipeSpringOptions[folderSwipeSpring.coerceIn(0, 2)], linkAlias = "folderSwipeSpring"))
-        }
-        items.add(UItem.asShadow())
-
-        items.add(UItem.asHeader(getString(R.string.BottomNavigationBarMode)))
-        items.add(UItem.asCustom(AppearanceItem.BOTTOM_BAR_PREVIEW.id, mainTabsPreviewCell))
-        items.add(uCheck(AppearanceItem.MUSIC_TAB, getString(R.string.WgMusicTab), showMusicTab, subtext = getString(R.string.WgMusicTabInfo), linkAlias = "showMusicTab"))
-        items.add(uCheck(AppearanceItem.ARCHIVE_TAB, getString(R.string.WgArchiveTab), showArchiveTab, subtext = getString(R.string.WgArchiveTabInfo), linkAlias = "showArchiveTab"))
-        items.add(uCheck(AppearanceItem.CUSTOM_PLAYLISTS, getString(R.string.WgPlaylists), customPlaylistsEnabled, subtext = getString(R.string.WgPlaylistsInfo), linkAlias = "customPlaylistsEnabled"))
-        items.add(UItem.asShadow())
-
+        items.add(uButton(AppearanceItem.OPEN_FOLDERS, getString(R.string.Filters), R.drawable.msg_folders, subtext = getString(R.string.WgPageFoldersInfo), linkAlias = "foldersPage"))
+        items.add(uButton(AppearanceItem.OPEN_BOTTOM_BAR, getString(R.string.BottomNavigationBarMode), R.drawable.msg_list, subtext = getString(R.string.WgPageBottomBarInfo), linkAlias = "bottomBarPage"))
         items.add(uButton(AppearanceItem.APP_NAVIGATION_SETTINGS, getString(R.string.AppNavigation), R.drawable.msg_newphone, subtext = getString(R.string.AppNavigationInfo), linkAlias = "appNavigationSettings"))
         if (!com.exteragram.messenger.utils.StealthMode.isStealthBuild()) {
             items.add(uButton(AppearanceItem.APP_ICON, getString(R.string.AppIcon), R.drawable.menu_edit_appearance, subtext = AppIconController.getSelectedIcon().getTitle(), linkAlias = "appIcon")
@@ -295,6 +292,38 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(AppearanceItem.GLASS_OUTLINE_STYLE, getString(R.string.GlassOutlineStyle), value = glassOutlineStyles[glassOutlineStyle.ordinal], linkAlias = "glassOutlineStyle"))
         items.add(uCheck(AppearanceItem.GLASS_MESSAGE_MENU, getString(R.string.GlassMessageMenu), glassMessageMenu, getString(R.string.GlassMessageMenuInfo), linkAlias = "glassMessageMenu"))
         items.addIf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, uButton(AppearanceItem.HEADER_BLUR_STYLE, getString(R.string.HeaderBlurStyle), value = getHeaderBlurStyleName(currentHeaderBlurStyle()), linkAlias = "headerBlurStyle"))
+        items.add(UItem.asShadow())
+    }
+
+    private fun fillFolderItems(items: ArrayList<UItem>) {
+        items.add(UItem.asHeader(getString(R.string.Filters)))
+        items.add(UItem.asCustom(AppearanceItem.FOLDERS_PREVIEW.id, filterTabsPreviewCell))
+        items.add(uButton(AppearanceItem.TAB_TITLE, getString(R.string.TabTitleStyle), value = tabIconsOptions[TabIconsMode.entries.indexOf(tabIcons)], linkAlias = "tabTitleStyle"))
+        items.add(uButton(AppearanceItem.TAB_COUNTER, getString(R.string.TabCounter), value = tabCounterModes[tabCounterMode.ordinal], linkAlias = "tabCounter"))
+        items.add(uCheck(AppearanceItem.PIN_DOWNLOADS, getString(R.string.WgPinDownloads), pinDownloads, getString(R.string.WgPinDownloadsInfo), linkAlias = "pinDownloads"))
+        items.add(uCheck(AppearanceItem.REMEMBER_LAST_FOLDER, getString(R.string.WgRememberLastFolder), rememberLastFolder, getString(R.string.WgRememberLastFolderInfo), linkAlias = "rememberLastFolder"))
+        items.add(uCheck(AppearanceItem.HIDE_ALL_CHATS, LocaleController.formatString(R.string.HideAllChats, getString(R.string.FilterAllChats)), hideAllChats, linkAlias = "hideAllChats"))
+        items.add(UItem.asShadow(getString(R.string.FoldersInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.WgFolderSwipeSection)))
+        items.add(UItem.asCustom(AppearanceItem.FOLDER_SWIPE_PREVIEW.id, folderSwipePreviewCell))
+        items.add(uCheck(AppearanceItem.FOLDER_SWIPE, getString(R.string.WgFolderSwipe), folderSwipe, getString(R.string.WgFolderSwipeInfo), linkAlias = "folderSwipe"))
+        if (folderSwipe) {
+            items.add(uSlider(AppearanceItem.FOLDER_SWIPE_SHRINK, getString(R.string.WgFolderSwipeShrink), folderSwipeShrink, folderShrinkRange, "folderSwipeShrink", { "$it%" }) {
+                folderSwipeShrink = it
+                folderSwipePreviewCell?.invalidate()
+            })
+            items.add(uButton(AppearanceItem.FOLDER_SWIPE_SPRING, getString(R.string.WgFolderSwipeSpring), value = folderSwipeSpringOptions[folderSwipeSpring.coerceIn(0, 2)], linkAlias = "folderSwipeSpring"))
+        }
+        items.add(UItem.asShadow())
+    }
+
+    private fun fillBottomBarItems(items: ArrayList<UItem>) {
+        items.add(UItem.asHeader(getString(R.string.BottomNavigationBarMode)))
+        items.add(UItem.asCustom(AppearanceItem.BOTTOM_BAR_PREVIEW.id, mainTabsPreviewCell))
+        items.add(uCheck(AppearanceItem.MUSIC_TAB, getString(R.string.WgMusicTab), showMusicTab, subtext = getString(R.string.WgMusicTabInfo), linkAlias = "showMusicTab"))
+        items.add(uCheck(AppearanceItem.ARCHIVE_TAB, getString(R.string.WgArchiveTab), showArchiveTab, subtext = getString(R.string.WgArchiveTabInfo), linkAlias = "showArchiveTab"))
+        items.add(uCheck(AppearanceItem.CUSTOM_PLAYLISTS, getString(R.string.WgPlaylists), customPlaylistsEnabled, subtext = getString(R.string.WgPlaylistsInfo), linkAlias = "customPlaylistsEnabled"))
         items.add(UItem.asShadow())
     }
 
@@ -382,6 +411,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                 toggleBooleanSettingAndRefresh(item) { hideAllChats = it }
                 handleHideAllChatsClick()
             }
+            AppearanceItem.OPEN_FOLDERS -> presentFragment(FolderPreferencesActivity())
+            AppearanceItem.OPEN_BOTTOM_BAR -> presentFragment(BottomBarPreferencesActivity())
             AppearanceItem.APP_NAVIGATION_SETTINGS -> presentFragment(AppNavigationPreferencesActivity())
             AppearanceItem.APP_ICON -> presentFragment(AppIconsActivity())
             AppearanceItem.ICON_PACKS -> presentFragment(IconPacksActivity())
@@ -543,3 +574,6 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         listView.adapter?.update(true)
     }
 }
+
+class FolderPreferencesActivity : AppearancePreferencesActivity(AppearancePreferencesActivity.SECTION_FOLDERS)
+class BottomBarPreferencesActivity : AppearancePreferencesActivity(AppearancePreferencesActivity.SECTION_BOTTOM_BAR)

@@ -59,9 +59,19 @@ import java.util.ArrayList
 import androidx.core.content.edit
 import com.exteragram.messenger.utils.addIf
 
-class ChatsPreferencesActivity : BasePreferencesActivity() {
+/** Hub of the chat settings; [section] picks one of its pages. Pages are separate classes, so search and links can open them. */
+open class ChatsPreferencesActivity(private val section: Int = SECTION_HUB) : BasePreferencesActivity() {
 
     companion object {
+        const val SECTION_HUB = 0
+        const val SECTION_LOOK = 1
+        const val SECTION_MESSAGES = 2
+        const val SECTION_STICKERS = 3
+        const val SECTION_GESTURES = 4
+        const val SECTION_CAMERA = 5
+        const val SECTION_MEDIA = 6
+        const val SECTION_VOICE = 7
+        const val SECTION_PROTECTION = 8
         private const val SWIPE_ACTIONS_SHOWN = 5
         private val glassTransparencyRange = intArrayOf(10, 90)
         private val ringThicknessRange = intArrayOf(2, 8)
@@ -216,7 +226,14 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         GLASS_BUBBLES_BORDER,
         LOADER_RING,
         LOADER_RING_THICKNESS,
-        LOADER_RING_WAVE;
+        LOADER_RING_WAVE,
+        OPEN_LOOK,
+        OPEN_MESSAGES,
+        OPEN_STICKERS,
+        OPEN_GESTURES,
+        OPEN_CAMERA,
+        OPEN_MEDIA,
+        OPEN_VOICE;
 
         val id: Int = ordinal + 1
     }
@@ -428,42 +445,56 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
     }
 
     override fun createView(context: Context): View {
-        val slider = SliderPreviewCell(
-            parentLayout, context,
-            ChatsItem.STICKER_SIZE.id,
-            4, 20,
-            stickerSize,
-            getString(R.string.StickerSize),
-            getString(R.string.StickerSizeLeft),
-            getString(R.string.StickerSizeRight),
-            false
-        )
-        slider.setListener { p ->
-            stickerSize = p
-            resetItem?.let { reset ->
-                if (reset.visibility != View.VISIBLE)
-                    AndroidUtilities.updateViewVisibilityAnimated(reset, true, 0.5f, true)
+        when (section) {
+            SECTION_LOOK -> {
+                messagesPreviewCell = MessagesPreviewCell(context, parentLayout, MessagesPreviewCell.TYPE_SINGLE)
+                chatLookPreviewCell = ChatLookPreviewCell(context)
+                chatBoxStyleCell = ChatBoxStyleCell(context) {
+                    chatLookPreviewCell?.invalidate()
+                    parentLayout.rebuildFragments(0)
+                }
             }
-        }
-        stickerSizeCell = slider
+            SECTION_STICKERS -> {
+                val slider = SliderPreviewCell(
+                    parentLayout, context,
+                    ChatsItem.STICKER_SIZE.id,
+                    4, 20,
+                    stickerSize,
+                    getString(R.string.StickerSize),
+                    getString(R.string.StickerSizeLeft),
+                    getString(R.string.StickerSizeRight),
+                    false
+                )
+                slider.setListener { p ->
+                    stickerSize = p
+                    resetItem?.let { reset ->
+                        if (reset.visibility != View.VISIBLE)
+                            AndroidUtilities.updateViewVisibilityAnimated(reset, true, 0.5f, true)
+                    }
+                }
+                stickerSizeCell = slider
 
-        stickerShapeCell = object : StickerShapeCell(context) {
-            override fun updateStickerPreview() {
-                parentLayout.rebuildFragments(0)
-                stickerSizeCell?.invalidate()
+                stickerShapeCell = object : StickerShapeCell(context) {
+                    override fun updateStickerPreview() {
+                        parentLayout.rebuildFragments(0)
+                        stickerSizeCell?.invalidate()
+                    }
+                }
+            }
+            SECTION_GESTURES -> {
+                doubleTapCell = DoubleTapCell(context)
+                hapticsTryCell = HapticsTryCell(context)
             }
         }
-        doubleTapCell = DoubleTapCell(context)
-        messagesPreviewCell = MessagesPreviewCell(context, parentLayout, MessagesPreviewCell.TYPE_SINGLE)
-        chatLookPreviewCell = ChatLookPreviewCell(context)
-        chatBoxStyleCell = ChatBoxStyleCell(context) {
-            chatLookPreviewCell?.invalidate()
-            parentLayout.rebuildFragments(0)
-        }
-        hapticsTryCell = HapticsTryCell(context)
 
         val contentView = super.createView(context)
 
+        if (section == SECTION_STICKERS) createStickerSizeReset()
+
+        return contentView
+    }
+
+    private fun createStickerSizeReset() {
         resetItem = actionBar.createMenu().addItem(0, R.drawable.msg_reset).apply {
             contentDescription = getString(R.string.Reset)
             visibility = if (stickerSize != 12.0f) View.VISIBLE else View.GONE
@@ -481,11 +512,19 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
                 animator.start()
             }
         }
-
-        return contentView
     }
 
-    override fun getTitle(): String = getString(R.string.SearchAllChatsShort)
+    override fun getTitle(): String = getString(when (section) {
+        SECTION_LOOK -> R.string.WgPageChatLook
+        SECTION_MESSAGES -> R.string.WgPageMessages
+        SECTION_STICKERS -> R.string.WgPageStickers
+        SECTION_GESTURES -> R.string.WgPageGestures
+        SECTION_CAMERA -> R.string.WgPageCamera
+        SECTION_MEDIA -> R.string.WgPageMedia
+        SECTION_VOICE -> R.string.WgPageVoice
+        SECTION_PROTECTION -> R.string.WgPageProtection
+        else -> R.string.SearchAllChatsShort
+    })
 
     private fun swipeActionsValue(): CharSequence {
         val enabled = SwipeAction.enabled()
@@ -509,6 +548,39 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        when (section) {
+            SECTION_LOOK -> fillLookItems(items)
+            SECTION_MESSAGES -> fillMessagesItems(items)
+            SECTION_STICKERS -> fillStickersItems(items)
+            SECTION_GESTURES -> fillGesturesItems(items)
+            SECTION_CAMERA -> fillCameraItems(items)
+            SECTION_MEDIA -> fillMediaItems(items)
+            SECTION_VOICE -> fillVoiceItems(items)
+            SECTION_PROTECTION -> fillProtectionItems(items)
+            else -> fillHubItems(items)
+        }
+    }
+
+    private fun fillHubItems(items: ArrayList<UItem>) {
+        items.add(uButton(ChatsItem.OPEN_LOOK, getString(R.string.WgPageChatLook), R.drawable.msg_colors, subtext = getString(R.string.WgPageChatLookInfo), linkAlias = "chatLookPage"))
+        items.add(uButton(ChatsItem.OPEN_MESSAGES, getString(R.string.WgPageMessages), R.drawable.msg_message, subtext = getString(R.string.WgPageMessagesInfo), linkAlias = "chatMessagesPage"))
+        items.add(uButton(ChatsItem.OPEN_STICKERS, getString(R.string.WgPageStickers), R.drawable.msg_sticker, subtext = getString(R.string.WgPageStickersInfo), linkAlias = "chatStickersPage"))
+        items.add(uButton(ChatsItem.OPEN_GESTURES, getString(R.string.WgPageGestures), R.drawable.menu_reply, subtext = getString(R.string.WgPageGesturesInfo), linkAlias = "chatGesturesPage"))
+        items.add(uButton(ChatsItem.OPEN_CAMERA, getString(R.string.WgPageCamera), R.drawable.msg_camera, subtext = getString(R.string.WgPageCameraInfo), linkAlias = "chatCameraPage"))
+        items.add(uButton(ChatsItem.OPEN_MEDIA, getString(R.string.WgPageMedia), R.drawable.msg_video, subtext = getString(R.string.WgPageMediaInfo), linkAlias = "chatMediaPage"))
+        items.add(uButton(ChatsItem.OPEN_VOICE, getString(R.string.WgPageVoice), R.drawable.ai_chat, subtext = getString(R.string.WgPageVoiceInfo), linkAlias = "chatVoicePage"))
+        items.add(UItem.asShadow())
+
+        items.add(uButton(ChatsItem.FILTERS_AND_AUTOMATION, getString(R.string.WgFiltersAndAutomation), R.drawable.msg_bot, subtext = getString(R.string.WgFiltersAndAutomationInfo), linkAlias = "filtersAndAutomation"))
+        items.add(uButton(ChatsItem.LOGS_AND_HISTORY, getString(R.string.WgLogsTitle), R.drawable.msg_log, subtext = getString(R.string.WgLogsInfo), linkAlias = "logsAndHistory"))
+        items.add(uButton(ChatsItem.VAULT_AND_ANTI_DELETE, getString(R.string.WgVaultTitle), R.drawable.msg_archive, subtext = getString(R.string.WgVaultInfo), linkAlias = "vaultAndAntiDelete"))
+        items.add(UItem.asShadow())
+
+        items.add(uButton(ChatsItem.CHAT_SETTINGS, getString(R.string.ChatSettings), R.drawable.msg_discussion, subtext = getString(R.string.ChatSettingsInfo), searchable = false, linkAlias = "chatSettings"))
+        items.add(UItem.asShadow())
+    }
+
+    private fun fillLookItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.WgChatLook)))
         items.add(UItem.asCustom(ChatsItem.CHAT_LOOK_PREVIEW.id, chatLookPreviewCell))
         items.add(uCheck(ChatsItem.GLASS_BUBBLES, getString(R.string.WgGlassBubbles), glassBubbles, subtext = getString(R.string.WgGlassBubblesInfo), linkAlias = "glassBubbles"))
@@ -532,7 +604,105 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.WgChatBoxStyle)))
         items.add(UItem.asCustom(ChatsItem.CHAT_BOX_STYLE.id, chatBoxStyleCell).apply { text = getString(R.string.WgChatBoxStyle) }.setSearchable(this).setLinkAlias("chatBoxStyle", this))
+        items.add(uButton(ChatsItem.BOTTOM_BUTTON, getString(R.string.BottomButton), value = bottomButtonOptions[bottomButton], linkAlias = "bottomButton"))
+        items.add(uCheck(ChatsItem.CHAT_PAGE_UP_BUTTON, getString(R.string.WgChatPageUpButton), chatPageUpButton, getString(R.string.WgChatPageUpButtonInfo), linkAlias = "chatPageUpButton"))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.MessagesChartTitle)))
+        items.add(UItem.asCustom(ChatsItem.MESSAGES_PREVIEW.id, messagesPreviewCell))
+        items.add(uCheck(ChatsItem.REMOVE_MESSAGE_TAIL, getString(R.string.RemoveMessageTail), removeMessageTail, linkAlias = "removeMessageTail"))
+        replyElements.fill(items)
+        items.add(uCheck(ChatsItem.REPLACE_EDITED_WITH_ICON, LocaleController.formatString(R.string.ReplaceEditedWithIcon, getString(R.string.EditedMessage)), replaceEditedWithIcon, linkAlias = "replaceEditedWithIcon"))
+        items.add(uCheck(ChatsItem.SHOW_ONLINE_STATUS, getString(R.string.ShowOnlineStatus), showOnlineStatus, linkAlias = "showOnlineStatus"))
+        items.add(uCheck(ChatsItem.SHOW_FORWARDS_COUNT, getString(R.string.ShowForwardsCount), showForwardsCount, linkAlias = "showForwardsCount"))
+        items.add(uCheck(ChatsItem.HIDE_SHARE_BUTTON, LocaleController.formatString(R.string.HideShareButton, getString(R.string.ShareFile)), hideShareButton, linkAlias = "hideShareButton"))
+        items.add(uCheck(ChatsItem.WEEKDAY_IN_DATE, getString(R.string.WgWeekdayInDate), showWeekdayInDate, getString(R.string.WgWeekdayInDateInfo), linkAlias = "showWeekdayInDate"))
+        items.add(uCheck(ChatsItem.HIDE_CHAT_SUBTITLE, getString(R.string.WgHideChatSubtitle), hideChatSubtitle, getString(R.string.WgHideChatSubtitleInfo), linkAlias = "hideChatSubtitle"))
+        widePosts.fill(items)
+        items.add(uCheck(ChatsItem.DISABLE_SPOILERS, getString(R.string.WgDisableSpoilers), disableSpoilers, linkAlias = "disableSpoilers"))
+        items.add(UItem.asShadow())
+    }
+
+    private fun fillMessagesItems(items: ArrayList<UItem>) {
+        items.add(UItem.asHeader(getString(R.string.MessageMenu)))
+        messageMenu.fill(items)
+        items.add(uCheck(ChatsItem.GROUP_MESSAGE_MENU, getString(R.string.GroupMessageMenu), groupMessageMenu, linkAlias = "groupMessageMenu"))
+        items.add(UItem.asShadow(getString(R.string.GroupMessageMenuInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.WgSectionSending)))
+        items.add(uCheck(ChatsItem.SILENT_SEND_BY_DEFAULT, getString(R.string.WgSilentSendByDefault), silentSendByDefault, getString(R.string.WgSilentSendByDefaultInfo), linkAlias = "silentSendByDefault"))
+        items.add(uCheck(ChatsItem.ALWAYS_FORWARD_WITHOUT_AUTHOR, getString(R.string.AlwaysForwardWithoutAuthor), alwaysForwardWithoutAuthor, getString(R.string.AlwaysForwardWithoutAuthorInfo), linkAlias = "alwaysForwardWithoutAuthor"))
+        items.add(uCheck(ChatsItem.ADD_COMMA_AFTER_MENTION, getString(R.string.AddCommaAfterMention), addCommaAfterMention, linkAlias = "addCommaAfterMention"))
+        items.add(uCheck(ChatsItem.MENTION_ALL, getString(R.string.WgMentionAllSetting), mentionAll, getString(R.string.WgMentionAllSettingInfo), linkAlias = "mentionAll"))
+        items.add(uCheck(ChatsItem.SLOWMODE_QUEUE, getString(R.string.WgSlowmodeQueue), slowmodeQueue, getString(R.string.WgSlowmodeQueueInfo), linkAlias = "slowmodeQueue"))
+        items.add(uCheck(ChatsItem.CLEAR_DRAFT_ACTION, getString(R.string.WgClearDraftAction), clearDraftAction, getString(R.string.WgClearDraftActionInfo), linkAlias = "clearDraftAction"))
+        items.add(uCheck(ChatsItem.HIDE_SEND_AS_PEER, getString(R.string.HideSendAsPeer), hideSendAsPeer, linkAlias = "hideSendAsPeer"))
+        items.add(UItem.asShadow(getString(R.string.HideSendAsPeerInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.WgSectionDeleting)))
+        items.add(uCheck(ChatsItem.DELETE_MY_MESSAGES, getString(R.string.WgDeleteMineSetting), deleteMyMessages, getString(R.string.WgDeleteMineSettingInfo), linkAlias = "deleteMyMessages"))
+        items.add(uCheck(ChatsItem.AUTO_CHECK_DELETE_FOR_ALL, getString(R.string.WgAutoCheckDeleteForAll), autoCheckDeleteForAll, getString(R.string.WgAutoCheckDeleteForAllInfo), linkAlias = "autoCheckDeleteForAll"))
+        items.add(uCheck(ChatsItem.CLEAR_CHAT_CACHE, getString(R.string.WgClearChatCacheSetting), clearChatCache, getString(R.string.WgClearChatCacheSettingInfo), linkAlias = "clearChatCache"))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.WgSectionReading)))
+        items.add(uCheck(ChatsItem.EDIT_TAP, getString(R.string.WgEditedTap), tapEditedHistory, linkAlias = "tapEditedHistory"))
+        items.add(uCheck(ChatsItem.REAL_FORWARDED_TIME, getString(R.string.WgRealForwardedTime), realForwardedTime, linkAlias = "realForwardedTime"))
+        items.add(uCheck(ChatsItem.SHOW_RESULTS_BEFORE_VOTING, getString(R.string.ShowPollResultsBeforeVoting), showResultsBeforeVoting, getString(R.string.ShowPollResultsBeforeVotingHint), linkAlias = "showResultsBeforeVoting"))
+        items.add(uCheck(ChatsItem.ALWAYS_SHOW_COPY_CODE, getString(R.string.WgAlwaysShowCopyCode), alwaysShowCopyCode, getString(R.string.WgAlwaysShowCopyCodeInfo), linkAlias = "alwaysShowCopyCode"))
+        items.add(uCheck(ChatsItem.SHOW_UNSUPPORTED_DETAILS, getString(R.string.WgShowUnsupportedDetails), showUnsupportedDetails, getString(R.string.WgShowUnsupportedDetailsInfo), linkAlias = "showUnsupportedDetails"))
+        items.add(uCheck(ChatsItem.AUTO_RUN_WIDGETS, getString(R.string.AutoRunWidgets), autoRunWidgets, getString(R.string.AutoRunWidgetsInfo), linkAlias = "autoRunWidgets"))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.WgSectionNavigation)))
+        items.add(uCheck(ChatsItem.REGEX_SEARCH, getString(R.string.WgRegexSearch), chatRegexSearch, linkAlias = "chatRegexSearch"))
+        items.add(uCheck(ChatsItem.SELECTION_NO_LIMIT, getString(R.string.WgSelectionNoLimit), selectionNoLimit, getString(R.string.WgSelectionNoLimitInfo), linkAlias = "selectionNoLimit"))
+        quickTransitions.fill(items)
+        items.add(uCheck(ChatsItem.ADMIN_SHORTCUTS, getString(R.string.AdminShortcuts), quickAdminShortcuts, linkAlias = "adminShortcuts"))
+        items.add(uCheck(ChatsItem.SHOW_JOIN_DATE, getString(R.string.WgShowJoinDate), showJoinDate, getString(R.string.WgShowJoinDateInfo), linkAlias = "showJoinDate"))
+        items.add(uCheck(ChatsItem.HIDE_SIMILAR_CHANNELS, getString(R.string.WgHideSimilarChannels), hideSimilarChannels, getString(R.string.WgHideSimilarChannelsInfo), linkAlias = "hideSimilarChannels"))
+        items.add(UItem.asShadow())
+    }
+
+    private fun fillStickersItems(items: ArrayList<UItem>) {
+        items.add(UItem.asCustom(ChatsItem.STICKER_SIZE.id, stickerSizeCell).setLinkAlias("stickerSize", this))
+        items.add(uButton(ChatsItem.MEDIA_GLOW, getString(R.string.WgMediaGlow), value = glowOptions[mediaGlow.coerceIn(0, 3)], linkAlias = "mediaGlow"))
+        items.add(uButton(ChatsItem.STICKER_TIME, getString(R.string.StickerTimeMode), value = stickerTimeModes[stickerTimeMode.ordinal], linkAlias = "stickerTime"))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.StickerShape)))
+        items.add(UItem.asCustom(ChatsItem.STICKER_SHAPE.id, stickerShapeCell).setLinkAlias("stickerShape", this))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.StickersName)))
+        items.add(uCheck(ChatsItem.UNLIMITED_RECENT_STICKERS, getString(R.string.UnlimitedRecentStickers), unlimitedRecentStickers, linkAlias = "unlimitedRecentStickers"))
+        items.add(uCheck(ChatsItem.EXTENDED_RECENT_STICKERS, getString(R.string.WgExtendedRecentStickers), extendedRecentStickers, getString(R.string.WgExtendedRecentStickersInfo), linkAlias = "extendedRecentStickers"))
+        items.add(uCheck(ChatsItem.STICKER_PACK_OWNER, getString(R.string.WgShowStickerPackOwner), showStickerPackOwner, getString(R.string.WgShowStickerPackOwnerInfo), linkAlias = "showStickerPackOwner"))
+        items.add(uCheck(ChatsItem.CONFIRM_SEND_STICKERS, getString(R.string.ConfirmSendStickers), confirmSendStickers, getString(R.string.ConfirmSendStickersInfo), linkAlias = "confirmSendStickers"))
+        items.add(uCheck(ChatsItem.CONFIRM_SEND_GIFS, getString(R.string.ConfirmSendGifs), confirmSendGifs, getString(R.string.ConfirmSendGifsInfo), linkAlias = "confirmSendGifs"))
+        items.add(uCheck(ChatsItem.HIDE_STICKERS_IN_CHAT, getString(R.string.WgHideStickersInChat), hideStickersInChat, linkAlias = "hideStickersInChat"))
+        items.add(uCheck(ChatsItem.DISABLE_GREETING_STICKER, getString(R.string.DisableGreetingSticker), disableGreetingSticker, linkAlias = "disableGreetingSticker"))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.WgSectionReactions)))
+        items.add(uCheck(ChatsItem.BIG_REACTIONS, getString(R.string.WgBigReactions), bigReactions, getString(R.string.WgBigReactionsInfo), linkAlias = "bigReactions"))
+        items.add(uCheck(ChatsItem.DISABLE_EMOJI_STATUS, getString(R.string.WgDisableEmojiStatus), disableEmojiStatus, linkAlias = "disableEmojiStatus"))
+        items.add(uCheck(ChatsItem.DISABLE_PREMIUM_EMOJIS, getString(R.string.WgDisablePremiumEmojis), disablePremiumEmojis, linkAlias = "disablePremiumEmojis"))
+        hideReactions.fill(items)
+        items.add(UItem.asShadow(getString(R.string.HideReactionsInfo)))
+    }
+
+    private fun fillGesturesItems(items: ArrayList<UItem>) {
+        items.add(UItem.asHeader(getString(R.string.Gestures)))
+        items.add(UItem.asCustom(ChatsItem.DOUBLE_TAP.id, doubleTapCell))
+        items.add(uButton(ChatsItem.DOUBLE_TAP_ACTION, getString(R.string.DoubleTapIncoming), value = DoubleTapUtils.getDoubleTapActionLabel(doubleTapAction, false), linkAlias = "doubleTapIncoming"))
+        items.add(uButton(ChatsItem.DOUBLE_TAP_ACTION_OUT_OWNER, getString(R.string.DoubleTapOutgoing), value = DoubleTapUtils.getDoubleTapActionLabel(doubleTapActionOutOwner, true), linkAlias = "doubleTapOutgoing"))
+        items.add(uButton(ChatsItem.SWIPE_ACTIONS, getString(R.string.SwipeActions), value = swipeActionsValue(), linkAlias = "swipeActions"))
+        items.add(UItem.asShadow(getString(R.string.DoubleTapInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.WgSectionKeyboard)))
         items.add(uCheck(ChatsItem.SWIPE_HIDE_KEYBOARD, getString(R.string.WgSwipeHideKeyboard), swipeHideKeyboard, getString(R.string.WgSwipeHideKeyboardInfo), linkAlias = "swipeHideKeyboard"))
+        items.add(uCheck(ChatsItem.HIDE_KEYBOARD_ON_SCROLL, getString(R.string.HideKeyboardOnScroll), hideKeyboardOnScroll, linkAlias = "hideKeyboardOnScroll"))
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.WgHapticsSection)))
@@ -548,105 +718,9 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         } else {
             items.add(UItem.asShadow())
         }
+    }
 
-        items.add(UItem.asCustom(ChatsItem.STICKER_SIZE.id, stickerSizeCell).setLinkAlias("stickerSize", this))
-        items.add(uButton(ChatsItem.MEDIA_GLOW, getString(R.string.WgMediaGlow), value = glowOptions[mediaGlow.coerceIn(0, 3)], linkAlias = "mediaGlow"))
-        items.add(uButton(ChatsItem.STICKER_TIME, getString(R.string.StickerTimeMode), value = stickerTimeModes[stickerTimeMode.ordinal], linkAlias = "stickerTime"))
-        replyElements.fill(items)
-        items.add(UItem.asShadow())
-
-        items.add(UItem.asHeader(getString(R.string.StickerShape)))
-        items.add(UItem.asCustom(ChatsItem.STICKER_SHAPE.id, stickerShapeCell).setLinkAlias("stickerShape", this))
-        items.add(UItem.asShadow())
-
-        items.add(uButton(ChatsItem.AI, getString(R.string.AIChat), R.drawable.ai_chat, subtext = getString(R.string.AIChatInfo), linkAlias = "aiChat"))
-        items.add(uButton(ChatsItem.INLINE_MATH_RESULT, getString(R.string.InlineMathResult), R.drawable.msg_calculator, subtext = getString(R.string.InlineMathResultInfo), linkAlias = "inlineMathResult"))
-        items.add(uButton(ChatsItem.FILTERS_AND_AUTOMATION, getString(R.string.WgFiltersAndAutomation), R.drawable.msg_bot, subtext = getString(R.string.WgFiltersAndAutomationInfo), linkAlias = "filtersAndAutomation"))
-        items.add(uButton(ChatsItem.LOGS_AND_HISTORY, getString(R.string.WgLogsTitle), R.drawable.msg_log, subtext = getString(R.string.WgLogsInfo), linkAlias = "logsAndHistory"))
-        items.add(uButton(ChatsItem.VAULT_AND_ANTI_DELETE, getString(R.string.WgVaultTitle), R.drawable.msg_archive, subtext = getString(R.string.WgVaultInfo), linkAlias = "vaultAndAntiDelete"))
-        items.add(uCheck(ChatsItem.BYPASS_CONTENT_PROTECTION, getString(R.string.WgBypassContentProtection), bypassContentProtection, getString(R.string.WgBypassContentProtectionInfo), linkAlias = "bypassContentProtection"))
-        items.add(uCheck(ChatsItem.UNLOCK_STORY_SAVING, getString(R.string.WgUnlockStorySaving), unlockStorySaving, getString(R.string.WgUnlockStorySavingInfo), linkAlias = "unlockStorySaving"))
-        items.add(uCheck(ChatsItem.KEEP_SECRET_MEDIA, getString(R.string.WgKeepSecretMedia), keepSecretMedia, getString(R.string.WgKeepSecretMediaInfo), linkAlias = "keepSecretMedia"))
-        items.add(uCheck(ChatsItem.ALLOW_SECRET_SCREENSHOTS, getString(R.string.WgAllowSecretScreenshots), allowSecretScreenshots, getString(R.string.WgAllowSecretScreenshotsInfo), linkAlias = "allowSecretScreenshots"))
-        items.add(uCheck(ChatsItem.REMOVE_ADS, getString(R.string.WgRemoveAds), removeAds, getString(R.string.WgRemoveAdsInfo), linkAlias = "removeAds"))
-        items.add(uCheck(ChatsItem.BYPASS_RESTRICTIONS, getString(R.string.WgBypassRestrictions), bypassRestrictions, getString(R.string.WgBypassRestrictionsInfo), linkAlias = "bypassRestrictions"))
-        items.add(uCheck(ChatsItem.STAY_IN_BANNED_CHATS, getString(R.string.WgStayInBannedChats), stayInBannedChats, getString(R.string.WgStayInBannedChatsInfo), linkAlias = "stayInBannedChats"))
-        items.add(uCheck(ChatsItem.ANTI_SCREENSHOT_NOTIFY, getString(R.string.WgAntiScreenshotNotify), antiScreenshotNotify, getString(R.string.WgAntiScreenshotNotifyInfo), linkAlias = "antiScreenshotNotify"))
-        items.add(uCheck(ChatsItem.BLOCK_SCREENSHOTS, getString(R.string.WgBlockScreenshots), blockScreenshots, getString(R.string.WgBlockScreenshotsInfo), linkAlias = "blockScreenshots"))
-        items.add(uButton(ChatsItem.CHAT_SETTINGS, getString(R.string.ChatSettings), R.drawable.msg_discussion, subtext = getString(R.string.ChatSettingsInfo), searchable = false, linkAlias = "chatSettings"))
-        items.add(UItem.asShadow())
-
-        items.add(UItem.asHeader(getString(R.string.StickersName)))
-        items.add(uCheck(ChatsItem.UNLIMITED_RECENT_STICKERS, getString(R.string.UnlimitedRecentStickers), unlimitedRecentStickers, linkAlias = "unlimitedRecentStickers"))
-        items.add(uCheck(ChatsItem.EXTENDED_RECENT_STICKERS, getString(R.string.WgExtendedRecentStickers), extendedRecentStickers, getString(R.string.WgExtendedRecentStickersInfo), linkAlias = "extendedRecentStickers"))
-        items.add(uCheck(ChatsItem.STICKER_PACK_OWNER, getString(R.string.WgShowStickerPackOwner), showStickerPackOwner, getString(R.string.WgShowStickerPackOwnerInfo), linkAlias = "showStickerPackOwner"))
-        items.add(uCheck(ChatsItem.CONFIRM_SEND_STICKERS, getString(R.string.ConfirmSendStickers), confirmSendStickers, getString(R.string.ConfirmSendStickersInfo), linkAlias = "confirmSendStickers"))
-        items.add(uCheck(ChatsItem.CONFIRM_SEND_GIFS, getString(R.string.ConfirmSendGifs), confirmSendGifs, getString(R.string.ConfirmSendGifsInfo), linkAlias = "confirmSendGifs"))
-        hideReactions.fill(items)
-        items.add(UItem.asShadow(getString(R.string.HideReactionsInfo)))
-
-        items.add(UItem.asHeader(getString(R.string.Gestures)))
-        items.add(UItem.asCustom(ChatsItem.DOUBLE_TAP.id, doubleTapCell))
-        items.add(uButton(ChatsItem.DOUBLE_TAP_ACTION, getString(R.string.DoubleTapIncoming), value = DoubleTapUtils.getDoubleTapActionLabel(doubleTapAction, false), linkAlias = "doubleTapIncoming"))
-        items.add(uButton(ChatsItem.DOUBLE_TAP_ACTION_OUT_OWNER, getString(R.string.DoubleTapOutgoing), value = DoubleTapUtils.getDoubleTapActionLabel(doubleTapActionOutOwner, true), linkAlias = "doubleTapOutgoing"))
-        items.add(uButton(ChatsItem.SWIPE_ACTIONS, getString(R.string.SwipeActions), value = swipeActionsValue(), linkAlias = "swipeActions"))
-        items.add(UItem.asShadow(getString(R.string.DoubleTapInfo)))
-
-        items.add(UItem.asHeader(getString(R.string.MainTabsChats)))
-        items.add(uButton(ChatsItem.BOTTOM_BUTTON, getString(R.string.BottomButton), value = bottomButtonOptions[bottomButton], linkAlias = "bottomButton"))
-        items.add(uCheck(ChatsItem.REGEX_SEARCH, getString(R.string.WgRegexSearch), chatRegexSearch, linkAlias = "chatRegexSearch"))
-        items.add(uCheck(ChatsItem.EDIT_TAP, getString(R.string.WgEditedTap), tapEditedHistory, linkAlias = "tapEditedHistory"))
-        items.add(uCheck(ChatsItem.CHAT_PAGE_UP_BUTTON, getString(R.string.WgChatPageUpButton), chatPageUpButton, getString(R.string.WgChatPageUpButtonInfo), linkAlias = "chatPageUpButton"))
-        widePosts.fill(items)
-        aiFeatures.fill(items)
-        items.add(uCheck(ChatsItem.ADMIN_SHORTCUTS, getString(R.string.AdminShortcuts), quickAdminShortcuts, linkAlias = "adminShortcuts"))
-        quickTransitions.fill(items)
-        items.add(uCheck(ChatsItem.DISABLE_GREETING_STICKER, getString(R.string.DisableGreetingSticker), disableGreetingSticker, linkAlias = "disableGreetingSticker"))
-        items.add(uCheck(ChatsItem.HIDE_STICKERS_IN_CHAT, getString(R.string.WgHideStickersInChat), hideStickersInChat, linkAlias = "hideStickersInChat"))
-        items.add(uCheck(ChatsItem.DISABLE_SPOILERS, getString(R.string.WgDisableSpoilers), disableSpoilers, linkAlias = "disableSpoilers"))
-        items.add(uCheck(ChatsItem.REAL_FORWARDED_TIME, getString(R.string.WgRealForwardedTime), realForwardedTime, linkAlias = "realForwardedTime"))
-        items.add(uCheck(ChatsItem.DISABLE_EMOJI_STATUS, getString(R.string.WgDisableEmojiStatus), disableEmojiStatus, linkAlias = "disableEmojiStatus"))
-        items.add(uCheck(ChatsItem.DISABLE_PREMIUM_EMOJIS, getString(R.string.WgDisablePremiumEmojis), disablePremiumEmojis, linkAlias = "disablePremiumEmojis"))
-        items.add(uCheck(ChatsItem.AUTO_RUN_WIDGETS, getString(R.string.AutoRunWidgets), autoRunWidgets, getString(R.string.AutoRunWidgetsInfo), linkAlias = "autoRunWidgets"))
-        items.add(uCheck(ChatsItem.HIDE_KEYBOARD_ON_SCROLL, getString(R.string.HideKeyboardOnScroll), hideKeyboardOnScroll, linkAlias = "hideKeyboardOnScroll"))
-        items.add(uCheck(ChatsItem.ADD_COMMA_AFTER_MENTION, getString(R.string.AddCommaAfterMention), addCommaAfterMention, linkAlias = "addCommaAfterMention"))
-        items.add(uCheck(ChatsItem.ALWAYS_FORWARD_WITHOUT_AUTHOR, getString(R.string.AlwaysForwardWithoutAuthor), alwaysForwardWithoutAuthor, getString(R.string.AlwaysForwardWithoutAuthorInfo), linkAlias = "alwaysForwardWithoutAuthor"))
-        items.add(uCheck(ChatsItem.SILENT_SEND_BY_DEFAULT, getString(R.string.WgSilentSendByDefault), silentSendByDefault, getString(R.string.WgSilentSendByDefaultInfo), linkAlias = "silentSendByDefault"))
-        items.add(uCheck(ChatsItem.HIDE_SEND_AS_PEER, getString(R.string.HideSendAsPeer), hideSendAsPeer, linkAlias = "hideSendAsPeer"))
-        items.add(UItem.asShadow(getString(R.string.HideSendAsPeerInfo)))
-
-        items.add(UItem.asHeader(getString(R.string.MessagesChartTitle)))
-        items.add(UItem.asCustom(ChatsItem.MESSAGES_PREVIEW.id, messagesPreviewCell))
-        items.add(uCheck(ChatsItem.REMOVE_MESSAGE_TAIL, getString(R.string.RemoveMessageTail), removeMessageTail, linkAlias = "removeMessageTail"))
-        items.add(uCheck(ChatsItem.REPLACE_EDITED_WITH_ICON, LocaleController.formatString(R.string.ReplaceEditedWithIcon, getString(R.string.EditedMessage)), replaceEditedWithIcon, linkAlias = "replaceEditedWithIcon"))
-        items.add(uCheck(ChatsItem.SHOW_ONLINE_STATUS, getString(R.string.ShowOnlineStatus), showOnlineStatus, linkAlias = "showOnlineStatus"))
-        items.add(uCheck(ChatsItem.SHOW_FORWARDS_COUNT, getString(R.string.ShowForwardsCount), showForwardsCount, linkAlias = "showForwardsCount"))
-        items.add(uCheck(ChatsItem.HIDE_SHARE_BUTTON, LocaleController.formatString(R.string.HideShareButton, getString(R.string.ShareFile)), hideShareButton, linkAlias = "hideShareButton"))
-        items.add(uCheck(ChatsItem.SHOW_RESULTS_BEFORE_VOTING, getString(R.string.ShowPollResultsBeforeVoting), showResultsBeforeVoting, getString(R.string.ShowPollResultsBeforeVotingHint), linkAlias = "showResultsBeforeVoting"))
-        messageMenu.fill(items)
-        items.add(uCheck(ChatsItem.GROUP_MESSAGE_MENU, getString(R.string.GroupMessageMenu), groupMessageMenu, linkAlias = "groupMessageMenu"))
-        items.add(uCheck(ChatsItem.HIDE_CHAT_SUBTITLE, getString(R.string.WgHideChatSubtitle), hideChatSubtitle, getString(R.string.WgHideChatSubtitleInfo), linkAlias = "hideChatSubtitle"))
-        items.add(uCheck(ChatsItem.CLEAR_DRAFT_ACTION, getString(R.string.WgClearDraftAction), clearDraftAction, getString(R.string.WgClearDraftActionInfo), linkAlias = "clearDraftAction"))
-        items.add(uCheck(ChatsItem.WEEKDAY_IN_DATE, getString(R.string.WgWeekdayInDate), showWeekdayInDate, getString(R.string.WgWeekdayInDateInfo), linkAlias = "showWeekdayInDate"))
-        items.add(uCheck(ChatsItem.DELETE_MY_MESSAGES, getString(R.string.WgDeleteMineSetting), deleteMyMessages, getString(R.string.WgDeleteMineSettingInfo), linkAlias = "deleteMyMessages"))
-        items.add(uCheck(ChatsItem.AUTO_CHECK_DELETE_FOR_ALL, getString(R.string.WgAutoCheckDeleteForAll), autoCheckDeleteForAll, getString(R.string.WgAutoCheckDeleteForAllInfo), linkAlias = "autoCheckDeleteForAll"))
-        items.add(uCheck(ChatsItem.ALWAYS_SHOW_COPY_CODE, getString(R.string.WgAlwaysShowCopyCode), alwaysShowCopyCode, getString(R.string.WgAlwaysShowCopyCodeInfo), linkAlias = "alwaysShowCopyCode"))
-        items.add(uCheck(ChatsItem.CLEAR_CHAT_CACHE, getString(R.string.WgClearChatCacheSetting), clearChatCache, getString(R.string.WgClearChatCacheSettingInfo), linkAlias = "clearChatCache"))
-        items.add(uCheck(ChatsItem.MENTION_ALL, getString(R.string.WgMentionAllSetting), mentionAll, getString(R.string.WgMentionAllSettingInfo), linkAlias = "mentionAll"))
-        items.add(uCheck(ChatsItem.SLOWMODE_QUEUE, getString(R.string.WgSlowmodeQueue), slowmodeQueue, getString(R.string.WgSlowmodeQueueInfo), linkAlias = "slowmodeQueue"))
-        items.add(uCheck(ChatsItem.SELECTION_NO_LIMIT, getString(R.string.WgSelectionNoLimit), selectionNoLimit, getString(R.string.WgSelectionNoLimitInfo), linkAlias = "selectionNoLimit"))
-        items.add(uCheck(ChatsItem.BIG_REACTIONS, getString(R.string.WgBigReactions), bigReactions, getString(R.string.WgBigReactionsInfo), linkAlias = "bigReactions"))
-        items.add(uCheck(ChatsItem.SHOW_JOIN_DATE, getString(R.string.WgShowJoinDate), showJoinDate, getString(R.string.WgShowJoinDateInfo), linkAlias = "showJoinDate"))
-        items.add(uCheck(ChatsItem.HIDE_SIMILAR_CHANNELS, getString(R.string.WgHideSimilarChannels), hideSimilarChannels, getString(R.string.WgHideSimilarChannelsInfo), linkAlias = "hideSimilarChannels"))
-        items.add(uCheck(ChatsItem.SHOW_UNSUPPORTED_DETAILS, getString(R.string.WgShowUnsupportedDetails), showUnsupportedDetails, getString(R.string.WgShowUnsupportedDetailsInfo), linkAlias = "showUnsupportedDetails"))
-        items.add(UItem.asShadow(getString(R.string.GroupMessageMenuInfo)))
-
-        items.add(UItem.asHeader(getString(R.string.PremiumPreviewVoiceToText)))
-        items.add(uButton(ChatsItem.SPEECH_RECOGNITION_LANGUAGE, getString(R.string.RecognitionLanguage), value = TranslatorUtils.getLanguageTitleSystem(recognitionLanguage), linkAlias = "recognitionLanguage"))
-        items.addIf(AiController.canUseAI() && VoiceRecognitionController.isCustomRecognitionEnabled(), uCheck(ChatsItem.POST_PROCESSING_WITH_AI, getString(R.string.PostProcessingWithAi), postprocessingWithAi, getString(R.string.PostProcessingWithAiInfo), linkAlias = "postprocessingWithAi"))
-        items.addIf(downloadedRecognitionModels.isNotEmpty(), uButton(ChatsItem.DELETE_RECOGNITION_MODEL, getString(R.string.DeleteRecognitionModel), icon = R.drawable.msg_delete, red = true, linkAlias = "deleteRecognitionModel"))
-        items.add(UItem.asShadow(getString(R.string.RecognitionInfo)))
-
+    private fun fillCameraItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.VoipCamera)))
         items.add(uButton(ChatsItem.CAMERA_TYPE, getString(R.string.CameraType), value = cameraTypeOptions[cameraType.ordinal], linkAlias = "cameraType"))
         items.add(uButton(ChatsItem.CAMERA_DIAGNOSTICS, getString(R.string.WgCameraDiagnostics), linkAlias = "cameraDiagnostics"))
@@ -656,15 +730,19 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             if (!isSeamlessSwitchingAvailable())
                 MessagesController.getGlobalMainSettings().edit { putBoolean("rounddual_available", false) }
         }
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.WgSectionRoundVideos)))
         items.add(uButton(ChatsItem.VIDEO_MESSAGES_CAMERA, getString(R.string.VideoMessagesCamera), value = videoMessagesCameraOptions[videoMessagesCamera.ordinal], linkAlias = "videoMessagesCamera"))
         items.addIf(videoMessagesCamera != VideoMessagesCamera.ASK, uCheck(ChatsItem.REMEMBER_LAST_USED_CAMERA, getString(R.string.RememberLastUsedCamera), rememberLastUsedCamera, getString(R.string.RememberLastUsedCameraInfo), linkAlias = "rememberLastUsedCamera"))
         items.add(uCheck(ChatsItem.CAMERA_ROUND_DISABLE_BLUR, getString(R.string.WgCameraRoundDisableBlur), cameraRoundDisableBlur, getString(R.string.WgCameraRoundDisableBlurInfo), linkAlias = "cameraRoundDisableBlur"))
         items.add(uCheck(ChatsItem.CAMERA_ROUND_SENSOR_16_9, getString(R.string.WgCameraRoundSensor169), cameraRoundSensor16to9, getString(R.string.WgCameraRoundSensor169Info), linkAlias = "cameraRoundSensor16to9"))
         items.add(uCheck(ChatsItem.ZOOM_SLIDER, getString(R.string.ZoomSlider), zoomSlider, getString(R.string.ZoomSliderInfo), linkAlias = "zoomSlider"))
         items.add(uCheck(ChatsItem.STATIC_ZOOM, getString(R.string.StaticZoom), staticZoom, linkAlias = "staticZoom"))
-        items.add(uCheck(ChatsItem.VOIP_DISABLE_BEEPS, getString(R.string.WgVoipDisableBeeps), voipDisableBeeps, linkAlias = "voipDisableBeeps"))
         items.add(UItem.asShadow(getString(R.string.StaticZoomInfo)))
+    }
 
+    private fun fillMediaItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.AutoDownloadPhotos)))
         items.add(uCheck(ChatsItem.ALWAYS_SEND_IN_HD, getString(R.string.AlwaysSendInHD), alwaysSendInHD, linkAlias = "alwaysSendInHD"))
         items.add(uButton(ChatsItem.PHOTO_MAX_RESOLUTION, getString(R.string.WgPhotoMaxResolution), value = photoMaxResolutionOptions.getOrElse(photoMaxResolution) { photoMaxResolutionOptions[0] }, linkAlias = "photoMaxResolution"))
@@ -682,6 +760,43 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow(getString(R.string.WgAutoplayNextInfo)))
     }
 
+    private fun fillVoiceItems(items: ArrayList<UItem>) {
+        items.add(uButton(ChatsItem.AI, getString(R.string.AIChat), R.drawable.ai_chat, subtext = getString(R.string.AIChatInfo), linkAlias = "aiChat"))
+        items.add(uButton(ChatsItem.INLINE_MATH_RESULT, getString(R.string.InlineMathResult), R.drawable.msg_calculator, subtext = getString(R.string.InlineMathResultInfo), linkAlias = "inlineMathResult"))
+        aiFeatures.fill(items)
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.PremiumPreviewVoiceToText)))
+        items.add(uButton(ChatsItem.SPEECH_RECOGNITION_LANGUAGE, getString(R.string.RecognitionLanguage), value = TranslatorUtils.getLanguageTitleSystem(recognitionLanguage), linkAlias = "recognitionLanguage"))
+        items.addIf(AiController.canUseAI() && VoiceRecognitionController.isCustomRecognitionEnabled(), uCheck(ChatsItem.POST_PROCESSING_WITH_AI, getString(R.string.PostProcessingWithAi), postprocessingWithAi, getString(R.string.PostProcessingWithAiInfo), linkAlias = "postprocessingWithAi"))
+        items.addIf(downloadedRecognitionModels.isNotEmpty(), uButton(ChatsItem.DELETE_RECOGNITION_MODEL, getString(R.string.DeleteRecognitionModel), icon = R.drawable.msg_delete, red = true, linkAlias = "deleteRecognitionModel"))
+        items.add(UItem.asShadow(getString(R.string.RecognitionInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.Calls)))
+        items.add(uCheck(ChatsItem.VOIP_DISABLE_BEEPS, getString(R.string.WgVoipDisableBeeps), voipDisableBeeps, linkAlias = "voipDisableBeeps"))
+        items.add(UItem.asShadow())
+    }
+
+    private fun fillProtectionItems(items: ArrayList<UItem>) {
+        items.add(UItem.asHeader(getString(R.string.WgSectionProtectedContent)))
+        items.add(uCheck(ChatsItem.BYPASS_CONTENT_PROTECTION, getString(R.string.WgBypassContentProtection), bypassContentProtection, getString(R.string.WgBypassContentProtectionInfo), linkAlias = "bypassContentProtection"))
+        items.add(uCheck(ChatsItem.KEEP_SECRET_MEDIA, getString(R.string.WgKeepSecretMedia), keepSecretMedia, getString(R.string.WgKeepSecretMediaInfo), linkAlias = "keepSecretMedia"))
+        items.add(uCheck(ChatsItem.UNLOCK_STORY_SAVING, getString(R.string.WgUnlockStorySaving), unlockStorySaving, getString(R.string.WgUnlockStorySavingInfo), linkAlias = "unlockStorySaving"))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.WgSectionScreenshots)))
+        items.add(uCheck(ChatsItem.ALLOW_SECRET_SCREENSHOTS, getString(R.string.WgAllowSecretScreenshots), allowSecretScreenshots, getString(R.string.WgAllowSecretScreenshotsInfo), linkAlias = "allowSecretScreenshots"))
+        items.add(uCheck(ChatsItem.ANTI_SCREENSHOT_NOTIFY, getString(R.string.WgAntiScreenshotNotify), antiScreenshotNotify, getString(R.string.WgAntiScreenshotNotifyInfo), linkAlias = "antiScreenshotNotify"))
+        items.add(uCheck(ChatsItem.BLOCK_SCREENSHOTS, getString(R.string.WgBlockScreenshots), blockScreenshots, getString(R.string.WgBlockScreenshotsInfo), linkAlias = "blockScreenshots"))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.WgSectionRestrictions)))
+        items.add(uCheck(ChatsItem.BYPASS_RESTRICTIONS, getString(R.string.WgBypassRestrictions), bypassRestrictions, getString(R.string.WgBypassRestrictionsInfo), linkAlias = "bypassRestrictions"))
+        items.add(uCheck(ChatsItem.STAY_IN_BANNED_CHATS, getString(R.string.WgStayInBannedChats), stayInBannedChats, getString(R.string.WgStayInBannedChatsInfo), linkAlias = "stayInBannedChats"))
+        items.add(uCheck(ChatsItem.REMOVE_ADS, getString(R.string.WgRemoveAds), removeAds, getString(R.string.WgRemoveAdsInfo), linkAlias = "removeAds"))
+        items.add(UItem.asShadow())
+    }
+
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (item.id <= 0 || item.id > ChatsItem.entries.size) return
         val clickedItem = ChatsItem.entries[item.id - 1]
@@ -693,6 +808,13 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
                     parentLayout.rebuildFragments(0)
                 }
             ChatsItem.REPLY_ELEMENTS, ChatsItem.REPLY_COLORS, ChatsItem.REPLY_EMOJI, ChatsItem.REPLY_BACKGROUND -> replyElements.onClick(item)
+            ChatsItem.OPEN_LOOK -> presentFragment(ChatLookPreferencesActivity())
+            ChatsItem.OPEN_MESSAGES -> presentFragment(ChatMessagesPreferencesActivity())
+            ChatsItem.OPEN_STICKERS -> presentFragment(ChatStickersPreferencesActivity())
+            ChatsItem.OPEN_GESTURES -> presentFragment(ChatGesturesPreferencesActivity())
+            ChatsItem.OPEN_CAMERA -> presentFragment(ChatCameraPreferencesActivity())
+            ChatsItem.OPEN_MEDIA -> presentFragment(ChatMediaPreferencesActivity())
+            ChatsItem.OPEN_VOICE -> presentFragment(ChatVoicePreferencesActivity())
             ChatsItem.AI -> presentFragment(AiPreferencesActivity())
             ChatsItem.INLINE_MATH_RESULT -> presentFragment(InlineResultsPreferencesActivity())
             ChatsItem.FILTERS_AND_AUTOMATION -> presentFragment(com.exteragram.messenger.preferences.automation.AutomationPreferencesActivity())
@@ -881,6 +1003,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
     private fun updateReplySettings() {
         stickerSizeCell?.invalidate()
+        messagesPreviewCell?.invalidate()
         parentLayout.rebuildFragments(0)
     }
 
@@ -932,3 +1055,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         }
     }
 }
+
+class ChatLookPreferencesActivity : ChatsPreferencesActivity(ChatsPreferencesActivity.SECTION_LOOK)
+class ChatMessagesPreferencesActivity : ChatsPreferencesActivity(ChatsPreferencesActivity.SECTION_MESSAGES)
+class ChatStickersPreferencesActivity : ChatsPreferencesActivity(ChatsPreferencesActivity.SECTION_STICKERS)
+class ChatGesturesPreferencesActivity : ChatsPreferencesActivity(ChatsPreferencesActivity.SECTION_GESTURES)
+class ChatCameraPreferencesActivity : ChatsPreferencesActivity(ChatsPreferencesActivity.SECTION_CAMERA)
+class ChatMediaPreferencesActivity : ChatsPreferencesActivity(ChatsPreferencesActivity.SECTION_MEDIA)
+class ChatVoicePreferencesActivity : ChatsPreferencesActivity(ChatsPreferencesActivity.SECTION_VOICE)
+class ContentProtectionPreferencesActivity : ChatsPreferencesActivity(ChatsPreferencesActivity.SECTION_PROTECTION)

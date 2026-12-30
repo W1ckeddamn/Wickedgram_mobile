@@ -134,7 +134,12 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         OPEN_SIMULATOR,
         OPEN_DEVICE,
         OPEN_LOCAL_BADGES,
-        PERSISTENT_BACKGROUND;
+        PERSISTENT_BACKGROUND,
+        OPEN_TRANSLATION,
+        OPEN_STORAGE,
+        OPEN_PROFILE,
+        OPEN_IDENTITY,
+        OPEN_PROTECTION;
 
         val id: Int = ordinal + 1
     }
@@ -152,6 +157,10 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         const val SECTION_GHOST = 4
         const val SECTION_SIMULATOR = 5
         const val SECTION_STREAMER = 6
+        const val SECTION_TRANSLATION = 7
+        const val SECTION_STORAGE = 8
+        const val SECTION_PROFILE = 9
+        const val SECTION_IDENTITY = 10
         private val SAVE_PATH_PATTERN = Pattern.compile("^(?!\\.{1,2}$)[A-Za-z0-9._ -]{1,255}$")
     }
 
@@ -176,6 +185,10 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         SECTION_GHOST -> getString(R.string.WgGhostSection)
         SECTION_SIMULATOR -> getString(R.string.WgSimSection)
         SECTION_STREAMER -> getString(R.string.WgStreamerSection)
+        SECTION_TRANSLATION -> getString(R.string.TranslateMessages)
+        SECTION_STORAGE -> getString(R.string.WgPageStorage)
+        SECTION_PROFILE -> getString(R.string.WgPageProfile)
+        SECTION_IDENTITY -> getString(R.string.WgPageIdentity)
         else -> getString(R.string.General)
     }
 
@@ -187,6 +200,10 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
             SECTION_GHOST -> fillGhostItems(items)
             SECTION_SIMULATOR -> fillSimulatorItems(items)
             SECTION_STREAMER -> fillStreamerItems(items)
+            SECTION_TRANSLATION -> fillTranslationItems(items)
+            SECTION_STORAGE -> fillStorageItems(items)
+            SECTION_PROFILE -> fillProfileItems(items)
+            SECTION_IDENTITY -> fillIdentityItems(items)
             else -> fillGeneralItems(items)
         }
     }
@@ -199,23 +216,22 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         items.add(uButton(GeneralItem.OPEN_LOCKS, getString(R.string.WgChatLocksSection), R.drawable.msg_secret, subtext = getString(R.string.WgPrivacyLocksInfo), linkAlias = "chatLocksSection"))
         items.add(uButton(GeneralItem.OPEN_SIMULATOR, getString(R.string.WgSimSection), R.drawable.msg_online, subtext = getString(R.string.WgPrivacySimInfo), linkAlias = "simulatorSection"))
         items.add(uButton(GeneralItem.OPEN_DEVICE, getString(R.string.WgDeviceSpoofing), R.drawable.msg_policy, subtext = getString(R.string.WgPrivacyDeviceInfo), linkAlias = "deviceSection"))
+        items.add(uButton(GeneralItem.OPEN_IDENTITY, getString(R.string.WgPageIdentity), R.drawable.msg_contacts, subtext = getString(R.string.WgPageIdentityInfo), linkAlias = "identityPage"))
+        items.add(uButton(GeneralItem.OPEN_PROTECTION, getString(R.string.WgPageProtection), R.drawable.msg_screencast, subtext = getString(R.string.WgPageProtectionInfo), linkAlias = "contentProtectionPage"))
         items.add(UItem.asShadow())
     }
 
     private fun fillGeneralItems(items: ArrayList<UItem>) {
-        items.add(UItem.asHeader(getString(R.string.TranslateMessages)))
-        items.add(uCheck(GeneralItem.SHOW_TRANSLATE_BUTTON, getString(R.string.ShowTranslateButton), contextTranslateValue, linkAlias = "showTranslateButton"))
-        items.add(uCheck(GeneralItem.SHOW_TRANSLATE_CHAT_BUTTON, getString(R.string.ShowTranslateChatButton), chatTranslateValue, checkBoxIcon = if (isChatTranslateLocked) R.drawable.permission_locked else 0, linkAlias = "showTranslateChatButton"))
-        items.add(uButton(GeneralItem.TRANSLATION_PROVIDERS, getString(R.string.TranslationProvider), value = translationProviders[translationProvider], linkAlias = "translationProvider"))
-        items.add(uButton(GeneralItem.TRANSLATION_TARGET_LANGUAGE, getString(R.string.TranslationTarget), value = getCurrentLangName(), linkAlias = "translationTargetLanguage"))
-        items.add(uButton(GeneralItem.DO_NOT_TRANSLATE_LANGUAGES, getString(R.string.DoNotTranslate), value = doNotTranslateValue, linkAlias = "doNotTranslateLanguages"))
-        items.add(UItem.asShadow(getString(R.string.TranslateMessagesInfo1)))
+        items.add(uButton(GeneralItem.OPEN_TRANSLATION, getString(R.string.TranslateMessages), R.drawable.msg_translate, subtext = getString(R.string.WgPageTranslationInfo), linkAlias = "translationPage"))
+        items.add(uButton(GeneralItem.OPEN_STORAGE, getString(R.string.WgPageStorage), R.drawable.msg_download, subtext = getString(R.string.WgPageStorageInfo), linkAlias = "storagePage"))
+        items.add(uButton(GeneralItem.OPEN_PROFILE, getString(R.string.WgPageProfile), R.drawable.msg_openprofile, subtext = getString(R.string.WgPageProfileInfo), linkAlias = "profilePage"))
+        items.add(uButton(GeneralItem.OPEN_LOCAL_BADGES, getString(R.string.WgLocalBadges), R.drawable.msg_stories_stealth, subtext = getString(R.string.WgLocalBadgesEntryInfo), linkAlias = "localBadges"))
+        items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.General)))
         items.add(uCheck(GeneralItem.DISABLE_NUMBER_ROUNDING, getString(R.string.DisableNumberRounding), disableNumberRounding, "1.23K -> 1,234", linkAlias = "disableNumberRounding", multiline = false))
         items.add(uCheck(GeneralItem.FORMAT_TIME_WITH_SECONDS, getString(R.string.FormatTimeWithSeconds), formatTimeWithSeconds, "12:34 -> 12:34:56", linkAlias = "formatTimeWithSeconds", multiline = false))
         items.add(uCheck(GeneralItem.IN_APP_VIBRATION, getString(R.string.InAppVibration), inAppVibration, linkAlias = "inAppVibration"))
-        items.add(uCheck(GeneralItem.DISABLE_NOTIFICATION_DELAY, getString(R.string.DisableNotificationDelay), disableNotificationDelay, linkAlias = "disableNotificationDelay"))
         items.add(uCheck(GeneralItem.CONFIRM_CALLS, getString(R.string.ConfirmCalls), confirmCalls, getString(R.string.ConfirmCallsInfo), linkAlias = "confirmCalls"))
         items.add(uCheck(GeneralItem.CLEAN_URLS, getString(R.string.CleanUrls), cleanUrls, getString(R.string.CleanUrlsInfo), linkAlias = "cleanUrls"))
         items.add(uCheck(GeneralItem.FIX_SOCIAL_LINKS, getString(R.string.WgFixSocialLinks), fixSocialLinks, getString(R.string.WgFixSocialLinksInfo), linkAlias = "fixSocialLinks"))
@@ -223,9 +239,22 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         items.add(UItem.asShadow(LocaleController.formatString(R.string.FilterZalgoInfo, ZalgoFilter.filter("Z̷͍͌ā̸̜l̸̞̂g̷͍̝o̶̩̓"))))
 
         items.add(UItem.asHeader(getString(R.string.Notifications)))
+        items.add(uCheck(GeneralItem.DISABLE_NOTIFICATION_DELAY, getString(R.string.DisableNotificationDelay), disableNotificationDelay, linkAlias = "disableNotificationDelay"))
         items.add(uCheck(GeneralItem.PERSISTENT_BACKGROUND, getString(R.string.PersistentBackground), persistentBackground, linkAlias = "persistentBackground"))
         items.add(UItem.asShadow(getString(R.string.PersistentBackgroundInfo)))
+    }
 
+    private fun fillTranslationItems(items: ArrayList<UItem>) {
+        items.add(UItem.asHeader(getString(R.string.TranslateMessages)))
+        items.add(uCheck(GeneralItem.SHOW_TRANSLATE_BUTTON, getString(R.string.ShowTranslateButton), contextTranslateValue, linkAlias = "showTranslateButton"))
+        items.add(uCheck(GeneralItem.SHOW_TRANSLATE_CHAT_BUTTON, getString(R.string.ShowTranslateChatButton), chatTranslateValue, checkBoxIcon = if (isChatTranslateLocked) R.drawable.permission_locked else 0, linkAlias = "showTranslateChatButton"))
+        items.add(uButton(GeneralItem.TRANSLATION_PROVIDERS, getString(R.string.TranslationProvider), value = translationProviders[translationProvider], linkAlias = "translationProvider"))
+        items.add(uButton(GeneralItem.TRANSLATION_TARGET_LANGUAGE, getString(R.string.TranslationTarget), value = getCurrentLangName(), linkAlias = "translationTargetLanguage"))
+        items.add(uButton(GeneralItem.DO_NOT_TRANSLATE_LANGUAGES, getString(R.string.DoNotTranslate), value = doNotTranslateValue, linkAlias = "doNotTranslateLanguages"))
+        items.add(UItem.asShadow(getString(R.string.TranslateMessagesInfo1)))
+    }
+
+    private fun fillStorageItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.DownloadSpeedBoost)))
         items.add(UItem.asSlideView(
             GeneralItem.DOWNLOAD_SPEED_BOOST.id,
@@ -242,13 +271,11 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         items.add(UItem.asHeader(getString(R.string.StorageSettings)))
         items.add(uButton(GeneralItem.CUSTOM_SAVE_PATH, getString(R.string.CustomSavePath), value = customSavePathDisplayValue, linkAlias = "customSavePath"))
         items.add(UItem.asShadow(customSavePathInfo))
+    }
 
+    private fun fillProfileItems(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.MainTabsProfile)))
         items.add(uCheck(GeneralItem.RELATIVE_LAST_SEEN, getString(R.string.RelativeLastSeen), relativeLastSeen, LocaleController.formatDateOnline(fiveMinutesAgo.toLong(), null, BooleanArray(1)), linkAlias = "relativeLastSeen", multiline = false))
-        items.add(uCheck(GeneralItem.HIDE_PHONE_NUMBER, getString(R.string.HidePhoneNumber), hidePhoneNumber, linkAlias = "hidePhoneNumber"))
-        items.add(uCheck(GeneralItem.HIDE_OTHER_PHONE_NUMBERS, getString(R.string.WgHideOtherPhoneNumbers), hideOtherPhoneNumbers, getString(R.string.WgHideOtherPhoneNumbersInfo), linkAlias = "hideOtherPhoneNumbers"))
-        items.add(uCheck(GeneralItem.HIDE_USERNAME, getString(R.string.WgHideUsername), hideUsername, getString(R.string.WgHideUsernameInfo), linkAlias = "hideUsername"))
-        items.add(uCheck(GeneralItem.HIDE_OTHER_USERNAMES, getString(R.string.WgHideOtherUsernames), hideOtherUsernames, linkAlias = "hideOtherUsernames"))
         items.add(uButton(GeneralItem.DEFAULT_PROFILE_TAB, getString(R.string.DefaultProfileTab), value = profileTabs[defaultProfileTab.ordinal], linkAlias = "defaultProfileTab"))
         items.add(uButton(GeneralItem.SHOW_ID_AND_DC, getString(R.string.ShowIdAndDc), value = idOptions[showIdAndDc], linkAlias = "showIdAndDc"))
         items.add(UItem.asShadow(getString(R.string.ShowIdAndDcInfo)))
@@ -258,8 +285,14 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
         items.addIf(!hideArchiveFolder, uCheck(GeneralItem.ARCHIVE_ON_PULL, getString(R.string.ArchiveOnPull), archiveOnPull, linkAlias = "archiveOnPull"))
         items.add(uCheck(GeneralItem.DISABLE_UNARCHIVE_SWIPE, getString(R.string.DisableUnarchiveSwipe), disableUnarchiveSwipe, linkAlias = "disableUnarchiveSwipe"))
         items.add(UItem.asShadow(getString(R.string.DisableUnarchiveSwipeInfo)))
+    }
 
-        items.add(uButton(GeneralItem.OPEN_LOCAL_BADGES, getString(R.string.WgLocalBadges), R.drawable.msg_stories_stealth, subtext = getString(R.string.WgLocalBadgesEntryInfo), linkAlias = "localBadges"))
+    private fun fillIdentityItems(items: ArrayList<UItem>) {
+        items.add(UItem.asHeader(getString(R.string.WgPageIdentity)))
+        items.add(uCheck(GeneralItem.HIDE_PHONE_NUMBER, getString(R.string.HidePhoneNumber), hidePhoneNumber, linkAlias = "hidePhoneNumber"))
+        items.add(uCheck(GeneralItem.HIDE_OTHER_PHONE_NUMBERS, getString(R.string.WgHideOtherPhoneNumbers), hideOtherPhoneNumbers, getString(R.string.WgHideOtherPhoneNumbersInfo), linkAlias = "hideOtherPhoneNumbers"))
+        items.add(uCheck(GeneralItem.HIDE_USERNAME, getString(R.string.WgHideUsername), hideUsername, getString(R.string.WgHideUsernameInfo), linkAlias = "hideUsername"))
+        items.add(uCheck(GeneralItem.HIDE_OTHER_USERNAMES, getString(R.string.WgHideOtherUsernames), hideOtherUsernames, linkAlias = "hideOtherUsernames"))
         items.add(UItem.asShadow())
     }
 
@@ -431,6 +464,11 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
             }
             GeneralItem.SHOW_TRANSLATE_CHAT_BUTTON -> handleChatTranslateClick(item)
             GeneralItem.OPEN_GHOST -> presentFragment(GhostPreferencesActivity())
+            GeneralItem.OPEN_TRANSLATION -> presentFragment(TranslationPreferencesActivity())
+            GeneralItem.OPEN_STORAGE -> presentFragment(StoragePreferencesActivity())
+            GeneralItem.OPEN_PROFILE -> presentFragment(ProfileArchivePreferencesActivity())
+            GeneralItem.OPEN_IDENTITY -> presentFragment(IdentityPreferencesActivity())
+            GeneralItem.OPEN_PROTECTION -> presentFragment(com.exteragram.messenger.preferences.chats.ContentProtectionPreferencesActivity())
             GeneralItem.OPEN_STREAMER -> presentFragment(StreamerPreferencesActivity())
             GeneralItem.OPEN_LOCKS -> presentFragment(ChatLocksPreferencesActivity())
             GeneralItem.OPEN_SIMULATOR -> presentFragment(SimulatorPreferencesActivity())
@@ -769,3 +807,7 @@ class StreamerPreferencesActivity : GeneralPreferencesActivity(GeneralPreference
 class ChatLocksPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_LOCKS)
 class SimulatorPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_SIMULATOR)
 class DeviceSpoofPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_DEVICE)
+class TranslationPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_TRANSLATION)
+class StoragePreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_STORAGE)
+class ProfileArchivePreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_PROFILE)
+class IdentityPreferencesActivity : GeneralPreferencesActivity(GeneralPreferencesActivity.SECTION_IDENTITY)
