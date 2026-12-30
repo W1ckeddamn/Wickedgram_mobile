@@ -30,6 +30,8 @@ import com.exteragram.messenger.preferences.appearance.components.AvatarCornersP
 import com.exteragram.messenger.preferences.appearance.components.ChatListPreviewCell
 import com.exteragram.messenger.preferences.appearance.components.FabShapeCell
 import com.exteragram.messenger.preferences.appearance.components.FilterTabsPreviewCell
+import com.exteragram.messenger.preferences.components.preview.FolderSwipePreviewCell
+import com.exteragram.messenger.preferences.components.preview.MainTabsPreviewCell
 import com.exteragram.messenger.preferences.utils.SettingsRegistry
 import com.exteragram.messenger.utils.addIf
 import com.exteragram.messenger.utils.folders.FolderCounters
@@ -53,17 +55,12 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
 
     companion object {
         private const val APP_ICON_PREVIEW_SIZE_DP = 34
+        private val folderShrinkRange = intArrayOf(2, 20)
     }
 
     enum class AppearanceItem {
         AVATAR_CORNERS_PREVIEW,
         SINGLE_CORNER_RADIUS,
-        LOADER_RING,
-        GLASS_BUBBLES,
-        GLASS_BUBBLES_TRANSPARENCY,
-        GLASS_BUBBLES_BORDER,
-        LOADER_RING_THICKNESS,
-        LOADER_RING_WAVE,
         CHAT_LIST_PREVIEW,
         FORCE_SNOW,
         HIDE_ACTION_BAR_STATUS,
@@ -108,7 +105,12 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         ARCHIVE_TAB,
         CUSTOM_PLAYLISTS,
         PIN_DOWNLOADS,
-        REMEMBER_LAST_FOLDER;
+        REMEMBER_LAST_FOLDER,
+        BOTTOM_BAR_PREVIEW,
+        FOLDER_SWIPE_PREVIEW,
+        FOLDER_SWIPE,
+        FOLDER_SWIPE_SHRINK,
+        FOLDER_SWIPE_SPRING;
 
         val id: Int = ordinal + 1
     }
@@ -119,12 +121,15 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     private lateinit var dividerStyles: Array<CharSequence>
     private lateinit var glassOutlineStyles: Array<CharSequence>
     private lateinit var selectionSpeedOptions: Array<CharSequence>
+    private lateinit var folderSwipeSpringOptions: Array<CharSequence>
     private val headerBlurStyles = HeaderBlurStyle.entries.filter { it != HeaderBlurStyle.PROGRESSIVE || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
 
     private var avatarCornersPreviewCell: AvatarCornersPreviewCell? = null
     private var chatListPreviewCell: ChatListPreviewCell? = null
     private var filterTabsPreviewCell: FilterTabsPreviewCell? = null
     private var fabShapeCell: FabShapeCell? = null
+    private var folderSwipePreviewCell: FolderSwipePreviewCell? = null
+    private var mainTabsPreviewCell: MainTabsPreviewCell? = null
 
     private var appIconDrawableIcon: AppIcon? = null
     private var appIconDrawableShape = false
@@ -175,6 +180,11 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             getString(R.string.GlassOutlineSolid),
             getString(R.string.GlassOutlineHidden)
         )
+        folderSwipeSpringOptions = arrayOf(
+            getString(R.string.WgFolderSwipeSpringOff),
+            getString(R.string.WgFolderSwipeSpringStandard),
+            getString(R.string.WgFolderSwipeSpringExpressive)
+        )
         selectionSpeedOptions = arrayOf(
             getString(R.string.WgSelectionSpeed05x),
             getString(R.string.WgSelectionSpeed1x),
@@ -188,6 +198,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         avatarCornersPreviewCell = AvatarCornersPreviewCell(context, this, resourceProvider, RemoteUtils.getIntConfigValue(RemoteUtils.PREFERENCES_PREVIEW_STYLE, 0))
         chatListPreviewCell = ChatListPreviewCell(context)
         filterTabsPreviewCell = FilterTabsPreviewCell(context)
+        folderSwipePreviewCell = FolderSwipePreviewCell(context)
+        mainTabsPreviewCell = MainTabsPreviewCell(context)
         fabShapeCell = object : FabShapeCell(context) {
             override fun rebuildFragments() = parentLayout.rebuildFragments(0)
         }
@@ -199,16 +211,6 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asCustom(AppearanceItem.AVATAR_CORNERS_PREVIEW.id, avatarCornersPreviewCell).setLinkAlias("avatarCorners", this))
         items.add(uCheck(AppearanceItem.SINGLE_CORNER_RADIUS, getString(R.string.SingleCornerRadius), singleCornerRadius, linkAlias = "singleCornerRadius"))
-        items.add(uCheck(AppearanceItem.GLASS_BUBBLES, getString(R.string.WgGlassBubbles), glassBubbles, subtext = getString(R.string.WgGlassBubblesInfo), linkAlias = "glassBubbles"))
-        if (glassBubbles) {
-            items.add(uButton(AppearanceItem.GLASS_BUBBLES_TRANSPARENCY, getString(R.string.WgGlassBubblesTransparency), value = "$glassBubblesTransparency%", linkAlias = "glassBubblesTransparency"))
-            items.add(uCheck(AppearanceItem.GLASS_BUBBLES_BORDER, getString(R.string.WgGlassBubblesBorder), glassBubblesBorder, linkAlias = "glassBubblesBorder"))
-        }
-        items.add(uCheck(AppearanceItem.LOADER_RING, getString(R.string.WgLoaderRing), customLoaderRing, subtext = getString(R.string.WgLoaderRingInfo), linkAlias = "customLoaderRing"))
-        if (customLoaderRing) {
-            items.add(uButton(AppearanceItem.LOADER_RING_THICKNESS, getString(R.string.WgLoaderRingThickness), value = "$loaderRingThickness dp", linkAlias = "loaderRingThickness"))
-            items.add(uCheck(AppearanceItem.LOADER_RING_WAVE, getString(R.string.WgLoaderRingWave), loaderRingWave, linkAlias = "loaderRingWave"))
-        }
         items.add(UItem.asShadow(getString(R.string.SingleCornerRadiusInfo)))
 
         items.add(UItem.asHeader(getString(R.string.ListOfChats)))
@@ -233,6 +235,25 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(AppearanceItem.REMEMBER_LAST_FOLDER, getString(R.string.WgRememberLastFolder), rememberLastFolder, getString(R.string.WgRememberLastFolderInfo), linkAlias = "rememberLastFolder"))
         items.add(uCheck(AppearanceItem.HIDE_ALL_CHATS, LocaleController.formatString(R.string.HideAllChats, getString(R.string.FilterAllChats)), hideAllChats, linkAlias = "hideAllChats"))
         items.add(UItem.asShadow(getString(R.string.FoldersInfo)))
+
+        items.add(UItem.asHeader(getString(R.string.WgFolderSwipeSection)))
+        items.add(UItem.asCustom(AppearanceItem.FOLDER_SWIPE_PREVIEW.id, folderSwipePreviewCell))
+        items.add(uCheck(AppearanceItem.FOLDER_SWIPE, getString(R.string.WgFolderSwipe), folderSwipe, getString(R.string.WgFolderSwipeInfo), linkAlias = "folderSwipe"))
+        if (folderSwipe) {
+            items.add(uSlider(AppearanceItem.FOLDER_SWIPE_SHRINK, getString(R.string.WgFolderSwipeShrink), folderSwipeShrink, folderShrinkRange, "folderSwipeShrink", { "$it%" }) {
+                folderSwipeShrink = it
+                folderSwipePreviewCell?.invalidate()
+            })
+            items.add(uButton(AppearanceItem.FOLDER_SWIPE_SPRING, getString(R.string.WgFolderSwipeSpring), value = folderSwipeSpringOptions[folderSwipeSpring.coerceIn(0, 2)], linkAlias = "folderSwipeSpring"))
+        }
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.BottomNavigationBarMode)))
+        items.add(UItem.asCustom(AppearanceItem.BOTTOM_BAR_PREVIEW.id, mainTabsPreviewCell))
+        items.add(uCheck(AppearanceItem.MUSIC_TAB, getString(R.string.WgMusicTab), showMusicTab, subtext = getString(R.string.WgMusicTabInfo), linkAlias = "showMusicTab"))
+        items.add(uCheck(AppearanceItem.ARCHIVE_TAB, getString(R.string.WgArchiveTab), showArchiveTab, subtext = getString(R.string.WgArchiveTabInfo), linkAlias = "showArchiveTab"))
+        items.add(uCheck(AppearanceItem.CUSTOM_PLAYLISTS, getString(R.string.WgPlaylists), customPlaylistsEnabled, subtext = getString(R.string.WgPlaylistsInfo), linkAlias = "customPlaylistsEnabled"))
+        items.add(UItem.asShadow())
 
         items.add(uButton(AppearanceItem.APP_NAVIGATION_SETTINGS, getString(R.string.AppNavigation), R.drawable.msg_newphone, subtext = getString(R.string.AppNavigationInfo), linkAlias = "appNavigationSettings"))
         if (!com.exteragram.messenger.utils.StealthMode.isStealthBuild()) {
@@ -270,11 +291,6 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(AppearanceItem.DIVIDER_STYLE, getString(R.string.DividerStyle), value = dividerStyles[dividerStyle.ordinal], linkAlias = "dividerStyle"))
         items.add(UItem.asShadow())
 
-        items.add(uCheck(AppearanceItem.MUSIC_TAB, getString(R.string.WgMusicTab), showMusicTab, subtext = getString(R.string.WgMusicTabInfo), linkAlias = "showMusicTab"))
-        items.add(uCheck(AppearanceItem.ARCHIVE_TAB, getString(R.string.WgArchiveTab), showArchiveTab, subtext = getString(R.string.WgArchiveTabInfo), linkAlias = "showArchiveTab"))
-        items.add(uCheck(AppearanceItem.CUSTOM_PLAYLISTS, getString(R.string.WgPlaylists), customPlaylistsEnabled, subtext = getString(R.string.WgPlaylistsInfo), linkAlias = "customPlaylistsEnabled"))
-        items.add(UItem.asShadow())
-
         items.add(UItem.asHeader(getString(R.string.BlurOptions)))
         items.add(uButton(AppearanceItem.GLASS_OUTLINE_STYLE, getString(R.string.GlassOutlineStyle), value = glassOutlineStyles[glassOutlineStyle.ordinal], linkAlias = "glassOutlineStyle"))
         items.add(uCheck(AppearanceItem.GLASS_MESSAGE_MENU, getString(R.string.GlassMessageMenu), glassMessageMenu, getString(R.string.GlassMessageMenuInfo), linkAlias = "glassMessageMenu"))
@@ -289,28 +305,22 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             AppearanceItem.MUSIC_TAB -> toggleBooleanSettingAndRefresh(item) {
                 showMusicTab = it
                 notificationCenter.postNotificationName(org.telegram.messenger.NotificationCenter.musicTabVisibleToggled)
+                mainTabsPreviewCell?.invalidate()
             }
             AppearanceItem.ARCHIVE_TAB -> toggleBooleanSettingAndRefresh(item) {
                 showArchiveTab = it
                 notificationCenter.postNotificationName(org.telegram.messenger.NotificationCenter.musicTabVisibleToggled)
+                mainTabsPreviewCell?.invalidate()
             }
             AppearanceItem.CUSTOM_PLAYLISTS -> toggleBooleanSettingAndRefresh(item) { customPlaylistsEnabled = it }
-            AppearanceItem.GLASS_BUBBLES -> toggleBooleanSettingAndRefresh(item) { glassBubbles = it; parentLayout?.rebuildFragments(0) }
-            AppearanceItem.GLASS_BUBBLES_BORDER -> toggleBooleanSettingAndRefresh(item) { glassBubblesBorder = it }
-            AppearanceItem.GLASS_BUBBLES_TRANSPARENCY -> {
-                val values = intArrayOf(10, 20, 30, 40, 50, 60, 70, 80, 90)
-                showListDialog(item, Array(values.size) { "${values[it]}%" }, getString(R.string.WgGlassBubblesTransparency), values.indexOf(glassBubblesTransparency).coerceAtLeast(0)) { i ->
-                    glassBubblesTransparency = values[i]
-                }
+            AppearanceItem.FOLDER_SWIPE -> {
+                toggleBooleanSettingAndRefresh(item) { folderSwipe = it }
+                folderSwipePreviewCell?.invalidate()
             }
-            AppearanceItem.LOADER_RING -> toggleBooleanSettingAndRefresh(item) { customLoaderRing = it }
-            AppearanceItem.LOADER_RING_WAVE -> toggleBooleanSettingAndRefresh(item) { loaderRingWave = it }
-            AppearanceItem.LOADER_RING_THICKNESS -> {
-                val values = intArrayOf(2, 3, 4, 5, 6, 8)
-                showListDialog(item, Array(values.size) { "${values[it]} dp" }, getString(R.string.WgLoaderRingThickness), values.indexOf(loaderRingThickness).coerceAtLeast(0)) { i ->
-                    loaderRingThickness = values[i]
+            AppearanceItem.FOLDER_SWIPE_SPRING ->
+                showListDialog(item, folderSwipeSpringOptions, getString(R.string.WgFolderSwipeSpring), folderSwipeSpring.coerceIn(0, 2)) { i ->
+                    folderSwipeSpring = i
                 }
-            }
             AppearanceItem.SINGLE_CORNER_RADIUS -> {
                 toggleBooleanSettingAndRefresh(item) { singleCornerRadius = it }
                 parentLayout.rebuildFragments(0)

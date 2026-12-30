@@ -58,6 +58,8 @@ import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl
 import java.util.ArrayList
 import kotlin.math.roundToInt
+import org.telegram.messenger.Utilities
+import org.telegram.ui.Cells.SlideIntChooseView
 
 abstract class BasePreferencesActivity : BaseFragment(), NotificationCenter.NotificationCenterDelegate {
 
@@ -456,6 +458,27 @@ abstract class BasePreferencesActivity : BaseFragment(), NotificationCenter.Noti
         if (checkBoxIcon != 0) setCheckBoxIcon(checkBoxIcon)
         if (searchable) setSearchable(this@BasePreferencesActivity)
         linkAlias?.let { setLinkAlias(it, this@BasePreferencesActivity) }
+    }
+
+    /** Slider that shows its title next to the current value. [steps] are the allowed values, or just the range ends. */
+    internal fun uSlider(
+        enumEntry: Enum<*>,
+        title: String,
+        value: Int,
+        steps: IntArray,
+        linkAlias: String,
+        format: (Int) -> String,
+        onChange: (Int) -> Unit
+    ): UItem {
+        val item = UItem.asIntSlideView(1, steps.first(), value.coerceIn(steps.first(), steps.last()), steps.last(), { format(it) }) { onChange(it) }
+        val toText = Utilities.Callback2Return<Int, Int, CharSequence> { type, current ->
+            if (type == 0) "$title: ${format(current)}" else format(current)
+        }
+        item.`object` = if (steps.size > 2) SlideIntChooseView.Options.make(1, steps, 1, toText)
+        else SlideIntChooseView.Options.make(1, steps.first(), steps.last()) { format(it) }.also { it.toString = toText }
+        item.id = enumEntry.ordinal + 1
+        item.text = title
+        return item.setSearchable(this).setLinkAlias(linkAlias, this)
     }
 
     internal fun uButton(

@@ -161,4 +161,16 @@
     <string name="WgChatBoxStyleClassic">Classic</string>
     <string name="WgChatBoxStylePill">Floating pill</string>
     <string name="WgChatBoxStyleSeparated">Floating, separate send button</string>
+    <string name="WgChatLook">Chat look</string>
+    <string name="WgChatLookPreview">Chat preview with the current settings</string>
+    <string name="WgChatLookIncoming">How does it look?</string>
+    <string name="WgChatLookOutgoing">Looks great!</string>
+    <string name="WgChatBoxStyleClassicShort">Classic</string>
+    <string name="WgChatBoxStylePillShort">Floating</string>
+    <string name="WgChatBoxStyleSeparatedShort">Separate</string>
+    <string name="WgHapticsTryInfo">Tap an effect above to feel it.</string>
+    <string name="WgFolderSwipePreview">Folder swipe preview</string>
+    <string name="WgBottomBarPreview">Bottom bar preview</string>
+    <string name="WgHapticsSection">Haptics</string>
+    <string name="WgFolderSwipeSection">Swiping between folders</string>
 </resources>

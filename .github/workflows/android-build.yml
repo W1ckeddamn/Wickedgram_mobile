@@ -68,6 +68,9 @@ jobs:
       - name: Streamer mode policy tests
         run: |
           bash Tools/test-streamer.sh
+      - name: Settings preview tests
+        run: |
+          bash Tools/test-previews.sh
       - name: Ghost mode policy tests
         run: |
           bash Tools/test-ghost.sh

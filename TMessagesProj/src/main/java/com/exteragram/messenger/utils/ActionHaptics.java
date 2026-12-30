@@ -69,6 +69,15 @@ public final class ActionHaptics {
         return EFFECTS.length;
     }
 
+    public static long[] getTimings(int effect) {
+        return EFFECTS[effect].timings.clone();
+    }
+
+    /** Vibration strength of each timing step, 0..255. */
+    public static int[] getAmplitudes(int effect) {
+        return EFFECTS[effect].amplitudes.clone();
+    }
+
     public static int defaultEffect(String action) {
         for (int i = 0; i < ACTION_NAMES.length; i++) {
             if (ACTION_NAMES[i].equals(action)) {

@@ -161,4 +161,16 @@
     <string name="WgChatBoxStyleClassic">Классический</string>
     <string name="WgChatBoxStylePill">Плавающая «таблетка»</string>
     <string name="WgChatBoxStyleSeparated">Плавающий, отдельная кнопка отправки</string>
+    <string name="WgChatLook">Вид чата</string>
+    <string name="WgChatLookPreview">Предпросмотр чата с текущими настройками</string>
+    <string name="WgChatLookIncoming">Как тебе такой вид?</string>
+    <string name="WgChatLookOutgoing">Отлично смотрится!</string>
+    <string name="WgChatBoxStyleClassicShort">Обычное</string>
+    <string name="WgChatBoxStylePillShort">Плавающее</string>
+    <string name="WgChatBoxStyleSeparatedShort">Раздельное</string>
+    <string name="WgHapticsTryInfo">Нажмите на эффект выше, чтобы почувствовать его.</string>
+    <string name="WgFolderSwipePreview">Предпросмотр перелистывания папок</string>
+    <string name="WgBottomBarPreview">Предпросмотр нижней панели</string>
+    <string name="WgHapticsSection">Вибрация</string>
+    <string name="WgFolderSwipeSection">Перелистывание папок</string>
 </resources>

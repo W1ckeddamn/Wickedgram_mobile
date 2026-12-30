@@ -108,6 +108,7 @@ bash Tools/test-backup-options.sh
 bash Tools/test-export-scope.sh
 bash Tools/test-chat-tools.sh
 bash Tools/test-batch2-media.sh
+bash Tools/test-previews.sh
 ```
 
 Feature parity and implementation readiness are tracked in [`docs/features/registry.json`](docs/features/registry.json) under [`docs/features/WORKFLOW.md`](docs/features/WORKFLOW.md).

@@ -31,6 +31,9 @@ import com.exteragram.messenger.preferences.chats.components.DoubleTapCell
 import com.exteragram.messenger.preferences.chats.components.MessagesPreviewCell
 import com.exteragram.messenger.preferences.chats.components.SliderPreviewCell
 import com.exteragram.messenger.preferences.chats.components.StickerShapeCell
+import com.exteragram.messenger.preferences.components.preview.ChatBoxStyleCell
+import com.exteragram.messenger.preferences.components.preview.ChatLookPreviewCell
+import com.exteragram.messenger.preferences.components.preview.HapticsTryCell
 import com.exteragram.messenger.speech.VoiceRecognitionController
 import com.exteragram.messenger.speech.ui.RecognitionModelDialogs
 import com.exteragram.messenger.translator.TranslatorUtils
@@ -60,6 +63,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
     companion object {
         private const val SWIPE_ACTIONS_SHOWN = 5
+        private val glassTransparencyRange = intArrayOf(10, 90)
+        private val ringThicknessRange = intArrayOf(2, 8)
+        private const val HAPTIC_SAMPLE_EFFECT = 4
+        private val hapticStrengths = intArrayOf(25, 50, 75, 100, 150)
         private val languageCodes = listOf("none", "en", "es", "zh", "hi", "fa", "fr", "ru", "pt", "de", "ja", "ko", "it", "uk", "gu", "pl", "nl", "tr", "vi", "cs", "uz", "eo", "kk", "tg", "ca")
     }
 
@@ -201,10 +208,15 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         HAPTICS_ENABLED,
         HAPTIC_STRENGTH,
         HAPTIC_ACTIONS,
+        HAPTICS_TRY,
         CAMERA_ROUND_SENSOR_16_9,
-        FOLDER_SWIPE,
-        FOLDER_SWIPE_SHRINK,
-        FOLDER_SWIPE_SPRING;
+        CHAT_LOOK_PREVIEW,
+        GLASS_BUBBLES,
+        GLASS_BUBBLES_TRANSPARENCY,
+        GLASS_BUBBLES_BORDER,
+        LOADER_RING,
+        LOADER_RING_THICKNESS,
+        LOADER_RING_WAVE;
 
         val id: Int = ordinal + 1
     }
@@ -225,6 +237,9 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
     private var doubleTapCell: DoubleTapCell? = null
     private var stickerShapeCell: StickerShapeCell? = null
     private var messagesPreviewCell: MessagesPreviewCell? = null
+    private var chatLookPreviewCell: ChatLookPreviewCell? = null
+    private var chatBoxStyleCell: ChatBoxStyleCell? = null
+    private var hapticsTryCell: HapticsTryCell? = null
 
     private val replyElements =
         SwitchGroup(this, ChatsItem.REPLY_ELEMENTS, R.string.RepliesTitle, linkAlias = "replyElements").apply {
@@ -308,18 +323,6 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             add(ChatsItem.AUTOPLAY_ROUND, R.string.WgAutoplayRound, ::autoplayRound)
             add(ChatsItem.AUTOPLAY_MUSIC, R.string.WgAutoplayMusic, ::autoplayMusic)
         }
-
-    private fun chatBoxStyleName(): String = getString(when (chatBoxStyle) {
-        1 -> R.string.WgChatBoxStylePill
-        2 -> R.string.WgChatBoxStyleSeparated
-        else -> R.string.WgChatBoxStyleClassic
-    })
-
-    private fun folderSwipeSpringName(): String = getString(when (folderSwipeSpring) {
-        1 -> R.string.WgFolderSwipeSpringStandard
-        2 -> R.string.WgFolderSwipeSpringExpressive
-        else -> R.string.WgFolderSwipeSpringOff
-    })
 
     private fun hapticActionTitles(): Array<CharSequence> = arrayOf(
         getString(R.string.WgHapticSendMessage), getString(R.string.WgHapticSendMedia), getString(R.string.WgHapticAttach),
@@ -452,6 +455,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         }
         doubleTapCell = DoubleTapCell(context)
         messagesPreviewCell = MessagesPreviewCell(context, parentLayout, MessagesPreviewCell.TYPE_SINGLE)
+        chatLookPreviewCell = ChatLookPreviewCell(context)
+        chatBoxStyleCell = ChatBoxStyleCell(context) {
+            chatLookPreviewCell?.invalidate()
+            parentLayout.rebuildFragments(0)
+        }
+        hapticsTryCell = HapticsTryCell(context)
 
         val contentView = super.createView(context)
 
@@ -500,6 +509,46 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        items.add(UItem.asHeader(getString(R.string.WgChatLook)))
+        items.add(UItem.asCustom(ChatsItem.CHAT_LOOK_PREVIEW.id, chatLookPreviewCell))
+        items.add(uCheck(ChatsItem.GLASS_BUBBLES, getString(R.string.WgGlassBubbles), glassBubbles, subtext = getString(R.string.WgGlassBubblesInfo), linkAlias = "glassBubbles"))
+        if (glassBubbles) {
+            items.add(uSlider(ChatsItem.GLASS_BUBBLES_TRANSPARENCY, getString(R.string.WgGlassBubblesTransparency), glassBubblesTransparency, glassTransparencyRange, "glassBubblesTransparency", { "$it%" }) {
+                glassBubblesTransparency = it
+                chatLookPreviewCell?.invalidate()
+            })
+            items.add(uCheck(ChatsItem.GLASS_BUBBLES_BORDER, getString(R.string.WgGlassBubblesBorder), glassBubblesBorder, linkAlias = "glassBubblesBorder"))
+        }
+        items.add(uCheck(ChatsItem.LOADER_RING, getString(R.string.WgLoaderRing), customLoaderRing, subtext = getString(R.string.WgLoaderRingInfo), linkAlias = "customLoaderRing"))
+        if (customLoaderRing) {
+            items.add(uSlider(ChatsItem.LOADER_RING_THICKNESS, getString(R.string.WgLoaderRingThickness), loaderRingThickness, ringThicknessRange, "loaderRingThickness", { "$it dp" }) {
+                loaderRingThickness = it
+                chatLookPreviewCell?.invalidate()
+            })
+            items.add(uCheck(ChatsItem.LOADER_RING_WAVE, getString(R.string.WgLoaderRingWave), loaderRingWave, linkAlias = "loaderRingWave"))
+        }
+        items.add(uCheck(ChatsItem.CAMERA_ROUND_SQUARE, getString(R.string.WgCameraRoundSquare), cameraRoundSquare, getString(R.string.WgCameraRoundSquareInfo), linkAlias = "cameraRoundSquare"))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.WgChatBoxStyle)))
+        items.add(UItem.asCustom(ChatsItem.CHAT_BOX_STYLE.id, chatBoxStyleCell).apply { text = getString(R.string.WgChatBoxStyle) }.setSearchable(this).setLinkAlias("chatBoxStyle", this))
+        items.add(uCheck(ChatsItem.SWIPE_HIDE_KEYBOARD, getString(R.string.WgSwipeHideKeyboard), swipeHideKeyboard, getString(R.string.WgSwipeHideKeyboardInfo), linkAlias = "swipeHideKeyboard"))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.WgHapticsSection)))
+        items.add(uCheck(ChatsItem.HAPTICS_ENABLED, getString(R.string.WgHaptics), hapticsEnabled, getString(R.string.WgHapticsInfo), linkAlias = "hapticsEnabled"))
+        if (hapticsEnabled) {
+            items.add(UItem.asCustom(ChatsItem.HAPTICS_TRY.id, hapticsTryCell))
+            items.add(uSlider(ChatsItem.HAPTIC_STRENGTH, getString(R.string.WgHapticStrength), hapticStrength, hapticStrengths, "hapticStrength", { "$it%" }) {
+                hapticStrength = it
+                com.exteragram.messenger.utils.ActionHaptics.playEffect(listView, HAPTIC_SAMPLE_EFFECT)
+            })
+            items.add(uButton(ChatsItem.HAPTIC_ACTIONS, getString(R.string.WgHapticActions), linkAlias = "hapticActions"))
+            items.add(UItem.asShadow(getString(R.string.WgHapticsTryInfo)))
+        } else {
+            items.add(UItem.asShadow())
+        }
+
         items.add(UItem.asCustom(ChatsItem.STICKER_SIZE.id, stickerSizeCell).setLinkAlias("stickerSize", this))
         items.add(uButton(ChatsItem.MEDIA_GLOW, getString(R.string.WgMediaGlow), value = glowOptions[mediaGlow.coerceIn(0, 3)], linkAlias = "mediaGlow"))
         items.add(uButton(ChatsItem.STICKER_TIME, getString(R.string.StickerTimeMode), value = stickerTimeModes[stickerTimeMode.ordinal], linkAlias = "stickerTime"))
@@ -517,19 +566,6 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(ChatsItem.VAULT_AND_ANTI_DELETE, getString(R.string.WgVaultTitle), R.drawable.msg_archive, subtext = getString(R.string.WgVaultInfo), linkAlias = "vaultAndAntiDelete"))
         items.add(uCheck(ChatsItem.BYPASS_CONTENT_PROTECTION, getString(R.string.WgBypassContentProtection), bypassContentProtection, getString(R.string.WgBypassContentProtectionInfo), linkAlias = "bypassContentProtection"))
         items.add(uCheck(ChatsItem.UNLOCK_STORY_SAVING, getString(R.string.WgUnlockStorySaving), unlockStorySaving, getString(R.string.WgUnlockStorySavingInfo), linkAlias = "unlockStorySaving"))
-        items.add(uButton(ChatsItem.CHAT_BOX_STYLE, getString(R.string.WgChatBoxStyle), value = chatBoxStyleName(), linkAlias = "chatBoxStyle"))
-        items.add(uCheck(ChatsItem.SWIPE_HIDE_KEYBOARD, getString(R.string.WgSwipeHideKeyboard), swipeHideKeyboard, getString(R.string.WgSwipeHideKeyboardInfo), linkAlias = "swipeHideKeyboard"))
-        items.add(uCheck(ChatsItem.HAPTICS_ENABLED, getString(R.string.WgHaptics), hapticsEnabled, getString(R.string.WgHapticsInfo), linkAlias = "hapticsEnabled"))
-        items.add(uCheck(ChatsItem.CAMERA_ROUND_SENSOR_16_9, getString(R.string.WgCameraRoundSensor169), cameraRoundSensor16to9, getString(R.string.WgCameraRoundSensor169Info), linkAlias = "cameraRoundSensor16to9"))
-        items.add(uCheck(ChatsItem.FOLDER_SWIPE, getString(R.string.WgFolderSwipe), folderSwipe, getString(R.string.WgFolderSwipeInfo), linkAlias = "folderSwipe"))
-        if (folderSwipe) {
-            items.add(uButton(ChatsItem.FOLDER_SWIPE_SHRINK, getString(R.string.WgFolderSwipeShrink), value = "$folderSwipeShrink%", linkAlias = "folderSwipeShrink"))
-            items.add(uButton(ChatsItem.FOLDER_SWIPE_SPRING, getString(R.string.WgFolderSwipeSpring), value = folderSwipeSpringName(), linkAlias = "folderSwipeSpring"))
-        }
-        if (hapticsEnabled) {
-            items.add(uButton(ChatsItem.HAPTIC_STRENGTH, getString(R.string.WgHapticStrength), value = "$hapticStrength%", linkAlias = "hapticStrength"))
-            items.add(uButton(ChatsItem.HAPTIC_ACTIONS, getString(R.string.WgHapticActions), linkAlias = "hapticActions"))
-        }
         items.add(uCheck(ChatsItem.KEEP_SECRET_MEDIA, getString(R.string.WgKeepSecretMedia), keepSecretMedia, getString(R.string.WgKeepSecretMediaInfo), linkAlias = "keepSecretMedia"))
         items.add(uCheck(ChatsItem.ALLOW_SECRET_SCREENSHOTS, getString(R.string.WgAllowSecretScreenshots), allowSecretScreenshots, getString(R.string.WgAllowSecretScreenshotsInfo), linkAlias = "allowSecretScreenshots"))
         items.add(uCheck(ChatsItem.REMOVE_ADS, getString(R.string.WgRemoveAds), removeAds, getString(R.string.WgRemoveAdsInfo), linkAlias = "removeAds"))
@@ -623,7 +659,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(ChatsItem.VIDEO_MESSAGES_CAMERA, getString(R.string.VideoMessagesCamera), value = videoMessagesCameraOptions[videoMessagesCamera.ordinal], linkAlias = "videoMessagesCamera"))
         items.addIf(videoMessagesCamera != VideoMessagesCamera.ASK, uCheck(ChatsItem.REMEMBER_LAST_USED_CAMERA, getString(R.string.RememberLastUsedCamera), rememberLastUsedCamera, getString(R.string.RememberLastUsedCameraInfo), linkAlias = "rememberLastUsedCamera"))
         items.add(uCheck(ChatsItem.CAMERA_ROUND_DISABLE_BLUR, getString(R.string.WgCameraRoundDisableBlur), cameraRoundDisableBlur, getString(R.string.WgCameraRoundDisableBlurInfo), linkAlias = "cameraRoundDisableBlur"))
-        items.add(uCheck(ChatsItem.CAMERA_ROUND_SQUARE, getString(R.string.WgCameraRoundSquare), cameraRoundSquare, getString(R.string.WgCameraRoundSquareInfo), linkAlias = "cameraRoundSquare"))
+        items.add(uCheck(ChatsItem.CAMERA_ROUND_SENSOR_16_9, getString(R.string.WgCameraRoundSensor169), cameraRoundSensor16to9, getString(R.string.WgCameraRoundSensor169Info), linkAlias = "cameraRoundSensor16to9"))
         items.add(uCheck(ChatsItem.ZOOM_SLIDER, getString(R.string.ZoomSlider), zoomSlider, getString(R.string.ZoomSliderInfo), linkAlias = "zoomSlider"))
         items.add(uCheck(ChatsItem.STATIC_ZOOM, getString(R.string.StaticZoom), staticZoom, linkAlias = "staticZoom"))
         items.add(uCheck(ChatsItem.VOIP_DISABLE_BEEPS, getString(R.string.WgVoipDisableBeeps), voipDisableBeeps, linkAlias = "voipDisableBeeps"))
@@ -664,38 +700,11 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.VAULT_AND_ANTI_DELETE -> presentFragment(com.exteragram.messenger.preferences.vault.VaultPreferencesActivity())
             ChatsItem.BYPASS_CONTENT_PROTECTION -> toggleBooleanSettingAndRefresh(item) { bypassContentProtection = it }
             ChatsItem.UNLOCK_STORY_SAVING -> toggleBooleanSettingAndRefresh(item) { unlockStorySaving = it }
-            ChatsItem.CHAT_BOX_STYLE -> showListDialog(
-                item,
-                arrayOf<CharSequence>(getString(R.string.WgChatBoxStyleClassic), getString(R.string.WgChatBoxStylePill), getString(R.string.WgChatBoxStyleSeparated)),
-                getString(R.string.WgChatBoxStyle), chatBoxStyle
-            ) { i ->
-                chatBoxStyle = i
-                parentLayout.rebuildFragments(0)
-            }
             ChatsItem.SWIPE_HIDE_KEYBOARD -> toggleBooleanSettingAndRefresh(item) { swipeHideKeyboard = it }
             ChatsItem.HAPTICS_ENABLED -> toggleBooleanSettingAndRefresh(item) { hapticsEnabled = it }
-            ChatsItem.HAPTIC_STRENGTH -> {
-                val strengths = intArrayOf(25, 50, 75, 100, 150)
-                showListDialog(item, Array(strengths.size) { "${strengths[it]}%" }, getString(R.string.WgHapticStrength), strengths.indexOf(hapticStrength).coerceAtLeast(0)) { i ->
-                    hapticStrength = strengths[i]
-                    com.exteragram.messenger.utils.ActionHaptics.playEffect(listView, 4)
-                }
-            }
             ChatsItem.HAPTIC_ACTIONS -> showHapticActionsDialog(item)
             ChatsItem.CAMERA_ROUND_SENSOR_16_9 -> toggleBooleanSettingAndRefresh(item) { cameraRoundSensor16to9 = it }
             ChatsItem.EXTENDED_RECENT_STICKERS -> toggleBooleanSettingAndRefresh(item) { extendedRecentStickers = it }
-            ChatsItem.FOLDER_SWIPE -> toggleBooleanSettingAndRefresh(item) { folderSwipe = it }
-            ChatsItem.FOLDER_SWIPE_SHRINK -> {
-                val values = intArrayOf(2, 4, 6, 8, 10, 12, 16, 20)
-                showListDialog(item, Array(values.size) { "${values[it]}%" }, getString(R.string.WgFolderSwipeShrink), values.indexOf(folderSwipeShrink).coerceAtLeast(0)) { i ->
-                    folderSwipeShrink = values[i]
-                }
-            }
-            ChatsItem.FOLDER_SWIPE_SPRING -> {
-                showListDialog(item, arrayOf<CharSequence>(getString(R.string.WgFolderSwipeSpringOff), getString(R.string.WgFolderSwipeSpringStandard), getString(R.string.WgFolderSwipeSpringExpressive)), getString(R.string.WgFolderSwipeSpring), folderSwipeSpring) { i ->
-                    folderSwipeSpring = i
-                }
-            }
             ChatsItem.KEEP_SECRET_MEDIA -> toggleBooleanSettingAndRefresh(item) { keepSecretMedia = it }
             ChatsItem.ALLOW_SECRET_SCREENSHOTS -> toggleBooleanSettingAndRefresh(item) { allowSecretScreenshots = it }
             ChatsItem.REMOVE_ADS -> toggleBooleanSettingAndRefresh(item) { removeAds = it }
@@ -791,7 +800,27 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.CAMERA_AUTO_TUNE -> applyCameraAutoTune()
             ChatsItem.MEDIA_GLOW -> showListDialog(item, glowOptions, getString(R.string.WgMediaGlow), mediaGlow.coerceIn(0, 3)) { mediaGlow = it }
             ChatsItem.CAMERA_ROUND_DISABLE_BLUR -> toggleBooleanSettingAndRefresh(item) { cameraRoundDisableBlur = it }
-            ChatsItem.CAMERA_ROUND_SQUARE -> toggleBooleanSettingAndRefresh(item) { cameraRoundSquare = it }
+            ChatsItem.CAMERA_ROUND_SQUARE -> {
+                toggleBooleanSettingAndRefresh(item) { cameraRoundSquare = it }
+                chatLookPreviewCell?.invalidate()
+            }
+            ChatsItem.GLASS_BUBBLES -> {
+                toggleBooleanSettingAndRefresh(item) { glassBubbles = it }
+                chatLookPreviewCell?.invalidate()
+                parentLayout.rebuildFragments(0)
+            }
+            ChatsItem.GLASS_BUBBLES_BORDER -> {
+                toggleBooleanSettingAndRefresh(item) { glassBubblesBorder = it }
+                chatLookPreviewCell?.invalidate()
+            }
+            ChatsItem.LOADER_RING -> {
+                toggleBooleanSettingAndRefresh(item) { customLoaderRing = it }
+                chatLookPreviewCell?.invalidate()
+            }
+            ChatsItem.LOADER_RING_WAVE -> {
+                toggleBooleanSettingAndRefresh(item) { loaderRingWave = it }
+                chatLookPreviewCell?.invalidate()
+            }
             ChatsItem.HIDE_CHAT_SUBTITLE -> toggleBooleanSettingAndRefresh(item) { hideChatSubtitle = it }
             ChatsItem.CLEAR_DRAFT_ACTION -> toggleBooleanSettingAndRefresh(item) { clearDraftAction = it }
             ChatsItem.WEEKDAY_IN_DATE -> toggleBooleanSettingAndRefresh(item) { showWeekdayInDate = it }
