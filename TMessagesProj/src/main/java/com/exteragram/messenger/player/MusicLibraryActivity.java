@@ -3,6 +3,7 @@ package com.exteragram.messenger.player;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -10,11 +11,11 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.ListView;
-import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.backup.PreferencesUtils;
@@ -28,10 +29,15 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.SharedAudioCell;
+import org.telegram.ui.Cells.TextCell;
+import org.telegram.ui.Components.FlickerLoadingView;
+import org.telegram.ui.Components.ItemOptions;
+import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.RecyclerListView;
+import org.telegram.ui.Components.StickerEmptyView;
 import org.telegram.ui.DialogsActivity;
 import org.telegram.ui.MainTabsActivity;
 
@@ -46,14 +52,16 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
     private final HashSet<Integer> seen = new HashSet<>();
     private long owner, peer;
     private int generation, cursor;
-    private boolean loading, end;
-    private ListView list;
+    private boolean loading, end, failed;
+    private RecyclerListView list;
+    private LinearLayoutManager layoutManager;
+    private StickerEmptyView empty;
     private FrameLayout host;
-    private TextView source, footer;
     private final Runnable timeout = () -> {
         generation++;
         loading = false;
-        if (live() && footer != null) footer.setText(getString(R.string.Retry));
+        failed = true;
+        if (live()) refresh();
     };
 
     private boolean live() {
@@ -90,86 +98,152 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
         super.onFragmentDestroy();
     }
 
-    private TextView button(Context context, String title) {
-        TextView view = new TextView(context);
-        view.setText(title);
-        view.setSingleLine(true);
-        view.setEllipsize(TextUtils.TruncateAt.END);
-        view.setTextSize(16);
-        view.setGravity(Gravity.CENTER);
-        view.setPadding(dp(12), 0, dp(12), 0);
-        view.setMinHeight(dp(52));
-        view.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlueText));
-        view.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), 2));
-        return view;
-    }
-
     @Override
     public View createView(Context context) {
         actionBar.setTitle(getString(R.string.Music));
         host = new FrameLayout(context);
         host.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
-        LinearLayout content = new LinearLayout(context);
-        content.setOrientation(LinearLayout.VERTICAL);
-        host.addView(content, new FrameLayout.LayoutParams(-1, -1));
-        source = button(context, "");
-        source.setOnClickListener(v -> chooseSource());
-        content.addView(source, -1, -2);
-        if (ExteraConfig.getCustomPlaylistsEnabled()) {
-            TextView playlists = button(context, getString(R.string.WgPlaylists));
-            playlists.setOnClickListener(v -> {
-                if (live()) PlaylistsSheet.openManager(context, getResourceProvider(), null, host);
-            });
-            content.addView(playlists, -1, -2);
-        }
-        list = new ListView(context);
-        list.setDivider(null);
+
+        empty = new StickerEmptyView(context, null, StickerEmptyView.STICKER_TYPE_NO_CONTACTS, getResourceProvider());
+        empty.title.setText(getString(R.string.WgMusicEmptyTitle));
+        empty.subtitle.setText(getString(R.string.WgMusicEmptyText));
+        empty.button.setText(getString(R.string.SelectChat), false);
+        empty.button.setVisibility(View.VISIBLE);
+        empty.button.setOnClickListener(v -> {
+            if (live()) pick();
+        });
+        empty.setVisibility(View.GONE);
+
+        list = new RecyclerListView(context, getResourceProvider());
+        list.setLayoutManager(layoutManager = new LinearLayoutManager(context));
         list.setPadding(0, 0, 0, dp(108));
         list.setClipToPadding(false);
-        footer = button(context, "");
-        footer.setSingleLine(false);
-        footer.setOnClickListener(v -> {
-            if (end) reload(); else more();
-        });
-        list.addFooterView(footer, null, false);
+        list.setItemAnimator(null);
+        list.setVerticalScrollBarEnabled(false);
         list.setAdapter(adapter);
-        list.setOnItemClickListener((parent, view, position, id) -> {
-            if (live() && view instanceof SharedAudioCell cell) cell.didPressedButton();
+        list.setOnItemClickListener((view, position) -> {
+            if (!live()) return;
+            switch (adapter.getItemViewType(position)) {
+                case TYPE_SOURCE -> chooseSource(view);
+                case TYPE_PLAYLISTS -> PlaylistsSheet.openManager(context, getResourceProvider(), null, host);
+                case TYPE_RETRY -> {
+                    failed = false;
+                    refresh();
+                    more();
+                }
+                case TYPE_SONG -> {
+                    if (view instanceof SharedAudioCell cell) cell.didPressedButton();
+                }
+            }
         });
-        list.setOnItemLongClickListener((parent, view, position, id) -> {
-            if (!live() || !ExteraConfig.getCustomPlaylistsEnabled() || position >= songs.size()) return false;
-            PlaylistsSheet.openAdd(context, getResourceProvider(), songs.get(position), host);
+        list.setOnItemLongClickListener((view, position) -> {
+            if (!live() || !ExteraConfig.getCustomPlaylistsEnabled() || adapter.getItemViewType(position) != TYPE_SONG) return false;
+            PlaylistsSheet.openAdd(context, getResourceProvider(), songs.get(position - headers()), host);
             return true;
         });
-        content.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
+        list.setOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                loadIfNeeded();
+            }
+        });
+        host.addView(list, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        // Below the source rows and above the bottom tabs.
+        host.addView(empty, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL, 0, 100, 0, 72));
         fragmentView = host;
         reload();
         return fragmentView;
     }
 
-    private final BaseAdapter adapter = new BaseAdapter() {
-        @Override public int getCount() { return songs.size(); }
-        @Override public MessageObject getItem(int position) { return songs.get(position); }
-        @Override public long getItemId(int position) { return songs.get(position).getId(); }
-        @Override public View getView(int position, View recycled, ViewGroup parent) {
-            SharedAudioCell cell = recycled instanceof SharedAudioCell existing ? existing :
-                    new SharedAudioCell(parent.getContext(), getResourceProvider());
-            cell.setNeedPlayMessageListener(track -> live() && track.currentAccount == currentAccount
-                    && track.getDialogId() == peer && MediaController.getInstance().setPlaylist(new ArrayList<>(songs), track, 0));
-            cell.setMessageObject(getItem(position), true);
-            return cell;
+    private static final int TYPE_SOURCE = 0, TYPE_PLAYLISTS = 1, TYPE_SONG = 2, TYPE_LOADING = 3, TYPE_RETRY = 4;
+
+    private int headers() {
+        return ExteraConfig.getCustomPlaylistsEnabled() ? 2 : 1;
+    }
+
+    private final RecyclerListView.SelectionAdapter adapter = new RecyclerListView.SelectionAdapter() {
+        @Override
+        public boolean isEnabled(RecyclerView.ViewHolder holder) {
+            return holder.getItemViewType() != TYPE_LOADING;
+        }
+
+        @Override
+        public int getItemCount() {
+            return headers() + songs.size() + (end ? 0 : 1);
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            if (position < headers()) return position == 0 ? TYPE_SOURCE : TYPE_PLAYLISTS;
+            if (position < headers() + songs.size()) return TYPE_SONG;
+            return failed ? TYPE_RETRY : TYPE_LOADING;
+        }
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+            View view;
+            if (type == TYPE_SONG) {
+                SharedAudioCell cell = new SharedAudioCell(parent.getContext(), getResourceProvider());
+                cell.setNeedPlayMessageListener(track -> live() && track.currentAccount == currentAccount
+                        && track.getDialogId() == peer && MediaController.getInstance().setPlaylist(new ArrayList<>(songs), track, 0));
+                view = cell;
+            } else if (type == TYPE_LOADING) {
+                FlickerLoadingView flicker = new FlickerLoadingView(parent.getContext(), getResourceProvider());
+                flicker.setIsSingleCell(true);
+                flicker.setViewType(FlickerLoadingView.AUDIO_TYPE);
+                view = flicker;
+            } else {
+                view = new TextCell(parent.getContext(), getResourceProvider());
+            }
+            view.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            return new RecyclerListView.Holder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+            switch (holder.getItemViewType()) {
+                case TYPE_SOURCE -> ((TextCell) holder.itemView).setTextAndValueAndIcon(getString(R.string.WgMusicSource), sourceName(),
+                        peer == owner ? R.drawable.msg_saved : R.drawable.msg_media, true);
+                case TYPE_PLAYLISTS -> ((TextCell) holder.itemView).setTextAndIcon(getString(R.string.WgPlaylists), R.drawable.msg_list, true);
+                case TYPE_RETRY -> ((TextCell) holder.itemView).setTextAndIcon(getString(R.string.Retry), R.drawable.msg_retry, false);
+                case TYPE_SONG -> ((SharedAudioCell) holder.itemView).setMessageObject(songs.get(position - headers()), true);
+            }
         }
     };
 
-    private void chooseSource() {
-        if (!live()) return;
-        showDialog(new AlertDialog.Builder(getContext(), getResourceProvider()).setTitle(getString(R.string.WgMusicSource))
-                .setItems(new String[]{getString(R.string.SavedMessages), getString(R.string.SelectChat), getString(R.string.Refresh)}, (d, which) -> {
-                    if (!live()) return;
-                    if (which == 0) select(owner);
-                    else if (which == 1) pick();
-                    else reload();
-                }).create());
+    @SuppressLint("NotifyDataSetChanged")
+    private void refresh() {
+        if (list == null) return;
+        adapter.notifyDataSetChanged();
+        final boolean isEmpty = end && songs.isEmpty();
+        if (isEmpty != (empty.getVisibility() == View.VISIBLE)) {
+            empty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        }
+        // A short page may leave the end of the list on screen, where no scroll event will ask for more.
+        list.post(this::loadIfNeeded);
+    }
+
+    private void loadIfNeeded() {
+        if (!failed && list != null && layoutManager.findLastVisibleItemPosition() >= adapter.getItemCount() - 6) more();
+    }
+
+    private String sourceName() {
+        String title = peer == owner ? getString(R.string.SavedMessages) : getMessagesController().getPeerName(peer);
+        return TextUtils.isEmpty(title) ? "ID " + Math.abs(peer) : title;
+    }
+
+    private void chooseSource(View anchor) {
+        ItemOptions.makeOptions(this, anchor)
+                .addChecked(peer == owner, getString(R.string.SavedMessages), () -> {
+                    if (live()) select(owner);
+                })
+                .addChecked(peer != owner, peer == owner ? getString(R.string.SelectChat) : getString(R.string.SelectChat) + " · " + sourceName(), () -> {
+                    if (live()) pick();
+                })
+                .add(R.drawable.msg_retry, getString(R.string.Refresh), this::reload)
+                .setGravity(Gravity.RIGHT)
+                .show();
     }
 
     private void pick() {
@@ -199,22 +273,19 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
     }
 
     private void reload() {
-        if (!live() || source == null) return;
+        if (!live() || list == null) return;
         AndroidUtilities.cancelRunOnUIThread(timeout);
-        String title = peer == owner ? getString(R.string.SavedMessages) : getMessagesController().getPeerName(peer);
-        source.setText(getString(R.string.WgMusicSource) + " · " + (TextUtils.isEmpty(title) ? Long.toString(peer) : title) + " ▾");
         cursor = 0;
-        loading = end = false;
+        loading = end = failed = false;
         songs.clear();
         seen.clear();
-        adapter.notifyDataSetChanged();
+        refresh();
         more();
     }
 
     private void more() {
-        if (!live() || loading || end) return;
+        if (!live() || loading || end || failed) return;
         loading = true;
-        footer.setText(getString(R.string.Loading));
         AndroidUtilities.runOnUIThread(timeout, 15000);
         getMediaDataController().loadMedia(peer, 50, cursor, 0, MediaDataController.MEDIA_MUSIC,
                 0, 1, classGuid, ++generation, null, null);
@@ -235,18 +306,22 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
                 if (song.isMusic() && !song.deleted && seen.add(song.getId())) songs.add(song);
             }
             end = (boolean) args[5] || cursor == previous;
-            footer.setText(getString(!end ? R.string.WgMusicMore : songs.isEmpty() ? R.string.WgMusicEmpty : R.string.Refresh));
         } else if (id == NotificationCenter.messagesDeleted) {
             long channel = (long) args[1];
             if (channel != 0 && peer != -channel) return;
             List<?> ids = (List<?>) args[0];
-            songs.removeIf(song -> song.getChannelId() == channel && ids.contains(song.getId()));
+            if (!songs.removeIf(song -> song.getChannelId() == channel && ids.contains(song.getId()))) return;
+        } else {
+            for (int i = 0; i < list.getChildCount(); i++) {
+                if (list.getChildAt(i) instanceof SharedAudioCell cell && cell.getMessage() != null) cell.updateButtonState(false, true);
+            }
+            return;
         }
-        adapter.notifyDataSetChanged();
+        refresh();
     }
 
     @Override public void onParentScrollToTop() {
-        if (list != null) list.setSelection(0);
+        if (list != null) list.smoothScrollToPosition(0);
     }
 
     @Override public boolean canParentTabsSlide(MotionEvent event, boolean forward) { return true; }

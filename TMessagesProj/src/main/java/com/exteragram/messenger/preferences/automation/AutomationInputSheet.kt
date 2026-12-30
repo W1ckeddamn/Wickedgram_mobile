@@ -2,7 +2,6 @@ package com.exteragram.messenger.preferences.automation
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.text.Editable
@@ -147,7 +146,7 @@ internal object AutomationInputSheet {
                         val matched = compiled.matcher(sampleStr).find()
                         statusTv.text = getString(if (matched) R.string.WgContentFilterRegexMatch else R.string.WgContentFilterRegexNoMatch)
                         statusTv.setTextColor(
-                            if (matched) Color.parseColor("#2E9E5B") else Theme.getColor(Theme.key_text_RedRegular, resourcesProvider)
+                            if (matched) Theme.getColor(Theme.key_windowBackgroundWhiteGreenText, resourcesProvider) else Theme.getColor(Theme.key_text_RedRegular, resourcesProvider)
                         )
                     } catch (_: Exception) {
                         statusTv.text = getString(R.string.WgContentFilterInvalidRegex)

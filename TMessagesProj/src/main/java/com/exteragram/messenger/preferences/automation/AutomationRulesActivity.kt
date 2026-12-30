@@ -15,6 +15,7 @@ import android.widget.ScrollView
 import com.exteragram.messenger.automation.AutomationController
 import com.exteragram.messenger.automation.AutomationRuleModel
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.utils.ui.PopupUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ContactsController
@@ -92,7 +93,7 @@ class AutomationRulesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow(getString(R.string.WgAutomationRulesInfo)))
 
         if (displayedRules.isEmpty()) {
-            items.add(UItem.asShadow(getString(R.string.WgAutomationRulesEmpty)))
+            items.add(UItem.asTopView(getString(R.string.WgAutomationRulesEmpty), R.raw.utyan_empty))
         } else {
             items.add(UItem.asHeader(getString(R.string.WgAutomationRulesListHeader)))
             displayedRules.forEachIndexed { idx, rule ->
@@ -281,14 +282,10 @@ class AutomationRulesActivity : BasePreferencesActivity() {
         }
         refreshMediaCell()
         mediaCell.setOnClickListener {
-            AlertDialog.Builder(activity, resourceProvider)
-                .setTitle(getString(R.string.WgAutomationMediaType))
-                .setItems(mediaTypeLabels) { _, which ->
-                    draft.mediaType = AutomationRuleModel.MediaType.fromCode(which)
-                    refreshMediaCell()
-                }
-                .setNegativeButton(getString(R.string.Cancel), null)
-                .show()
+            PopupUtils.showDialog(mediaTypeLabels, null, getString(R.string.WgAutomationMediaType), draft.mediaType.code, activity, { which ->
+                draft.mediaType = AutomationRuleModel.MediaType.fromCode(which)
+                refreshMediaCell()
+            }, resourceProvider)
         }
         root.addView(mediaCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
 

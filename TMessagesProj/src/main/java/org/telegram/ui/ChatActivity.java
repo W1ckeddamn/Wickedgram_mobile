@@ -4490,7 +4490,7 @@ public class ChatActivity extends BaseFragment implements
                 } else if (id == to_beginning) {
                     scrollToMessageId(1, 0, false, 0, true, 0);
                 } else if (id == wg_regex_search) {
-                    newChatTools().search("");
+                    newChatTools().search();
                 } else if (id == wg_delete_mine) {
                     com.exteragram.messenger.utils.chats.DeleteMyMessages.show(ChatActivity.this, dialog_id);
                 } else if (id == wg_clear_chat_cache) {

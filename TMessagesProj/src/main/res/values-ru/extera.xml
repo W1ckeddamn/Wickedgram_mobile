@@ -1558,9 +1558,6 @@
     <string name="WgNotifyAllContactsOnlineInfo">Присылать уведомления не только по списку отслеживаемых, но и для всех контактов.</string>
     <string name="WgOnlineNotificationChannel">Уведомления об онлайне</string>
     <string name="WgUserOnlineNow">%1$s сейчас в сети</string>
-    <string name="WgUserActivityTotalToday">В сети сегодня</string>
-    <string name="WgMyActivityTotalToday">В приложении сегодня</string>
-    <string name="WgUserActivitySessionsCount">Сессий сегодня</string>
     <string name="WgUserActivityLastSeen">Последний сигнал: %1$s</string>
     <string name="WgActivityHistoryHeader">История сессий</string>
     <string name="WgUserActivityEmpty">Для этого пользователя ещё нет записанных сессий активности.</string>
@@ -1968,11 +1965,10 @@
     <string name="WgPrivacyLocksInfo">Блокировка отдельных чатов, архива, секретных и Избранного</string>
     <string name="WgPrivacySimInfo">Быть в сети по расписанию</string>
     <string name="WgPrivacyDeviceInfo">Проверки при входе, модель устройства и установщик</string>
-    <string name="WgRegexSearch">Поиск по регулярному выражению в загруженных сообщениях</string>
+    <string name="WgRegexSearch">Поиск по шаблону (RegEx)</string>
     <string name="WgRegexHint">Шаблон RE2, без учёта регистра</string>
     <string name="WgRegexInvalid">Ошибочное или неподдерживаемое выражение (1–256 символов)</string>
     <string name="WgRegexFull">Можно сохранить до 40 разных шаблонов.</string>
-    <string name="WgRegexPresets">Шаблоны</string>
     <string name="WgRegexLinks">Ссылки</string>
     <string name="WgRegexMentions">Упоминания</string>
     <string name="WgRegexPhones">Номера телефонов</string>
@@ -1982,8 +1978,6 @@
     <string name="WgMusicTab">Вкладка «Музыка»</string>
     <string name="WgMusicTabInfo">Показывать музыку из Избранного или выбранного чата. У каждого аккаунта свой источник.</string>
     <string name="WgMusicSource">Источник музыки</string>
-    <string name="WgMusicMore">Загрузить ещё</string>
-    <string name="WgMusicEmpty">Здесь нет музыки. Нажмите на источник сверху, чтобы выбрать другой чат.</string>
     <string name="WgMediaGlow">Свечение медиа</string>
     <string name="WgGlowOff">Выключено</string>
     <string name="WgGlowSoft">Слабое</string>

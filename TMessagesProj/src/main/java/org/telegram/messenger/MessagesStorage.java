@@ -19670,40 +19670,6 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-    public void getWickedgramTodayTotalOnlineTime(long userId, long dayStart, long activeStartSec, int activeTriggerType, boolean activeNow, Utilities.Callback<Long> callback) {
-        long owner = getWickedgramOwnerId();
-        long nowSec = System.currentTimeMillis() / 1000L;
-        storageQueue.postRunnable(() -> {
-            ArrayList<com.exteragram.messenger.logs.ActivityLogModel.ActivityEntry> todayEntries = new ArrayList<>();
-            SQLiteCursor cursor = null;
-            try {
-                if (database != null) {
-                    closeStaleWickedgramActivitySessionsLocked();
-                    cursor = database.queryFinalized(
-                            "SELECT time_start, time_end, trigger_type FROM wg_user_activity_log WHERE owner_id = ? AND user_id = ? AND (time_start >= ? OR time_end >= ?)",
-                            owner, userId, dayStart, dayStart);
-                    while (cursor.next()) {
-                        todayEntries.add(new com.exteragram.messenger.logs.ActivityLogModel.ActivityEntry(
-                                cursor.longValue(0),
-                                cursor.longValue(1),
-                                cursor.intValue(2)));
-                    }
-                }
-            } catch (Exception e) {
-                FileLog.e(e);
-            } finally {
-                if (cursor != null) {
-                    cursor.dispose();
-                }
-            }
-            long total = com.exteragram.messenger.logs.ActivityLogModel.computeTodayTotalSeconds(
-                    todayEntries, dayStart, activeStartSec, activeTriggerType, activeNow, nowSec);
-            if (callback != null) {
-                AndroidUtilities.runOnUIThread(() -> callback.run(total));
-            }
-        });
-    }
-
     public void clearWickedgramUserActivityLogs(long userId, Runnable callback) {
         long owner = getWickedgramOwnerId();
         storageQueue.postRunnable(() -> {

@@ -497,13 +497,9 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
                     getString(R.string.WgVaultPresetAll),
                     getString(R.string.WgVaultPresetSaver),
                 )
-                AlertDialog.Builder(act, resourceProvider)
-                    .setTitle(getString(R.string.WgVaultPreset))
-                    .setItems(labels) { _, which ->
+                showListDialog(item, labels, getString(R.string.WgVaultPreset), vaultPreset) { which ->
                         VaultPreferences.applyPreset(which)
-                        listView.adapter?.update(true)
                     }
-                    .show()
             }
             VaultItem.SAVE_ANTI_DELETE -> {
                 toggleBooleanSettingAndRefresh(item) { checked -> saveAntiDeleteText = checked }
@@ -523,37 +519,25 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
                     getString(R.string.WgDeletedMarkCross),
                     getString(R.string.WgDeletedMarkEye),
                 )
-                AlertDialog.Builder(act, resourceProvider)
-                    .setTitle(getString(R.string.WgDeletedMarkIcon))
-                    .setItems(labels) { _, which ->
+                showListDialog(item, labels, getString(R.string.WgDeletedMarkIcon), deletedMarkIcon) { which ->
                         deletedMarkIcon = which
-                        listView.adapter?.update(true)
                     }
-                    .show()
             }
             VaultItem.DELETED_COLOR -> {
                 val labels = arrayOf<CharSequence>(
                     getString(R.string.WgDeletedMarkColorTheme),
                     getString(R.string.WgDeletedMarkColorRed),
                 )
-                AlertDialog.Builder(act, resourceProvider)
-                    .setTitle(getString(R.string.WgDeletedMarkColor))
-                    .setItems(labels) { _, which ->
+                showListDialog(item, labels, getString(R.string.WgDeletedMarkColor), deletedMarkColor) { which ->
                         deletedMarkColor = which
-                        listView.adapter?.update(true)
                     }
-                    .show()
             }
             VaultItem.DELETED_OPACITY -> {
                 val alphaVals = intArrayOf(255, 191, 128, 64)
                 val labels = arrayOf<CharSequence>("100%", "75%", "50%", "25%")
-                AlertDialog.Builder(act, resourceProvider)
-                    .setTitle(getString(R.string.WgDeletedMarkOpacity))
-                    .setItems(labels) { _, which ->
+                showListDialog(item, labels, getString(R.string.WgDeletedMarkOpacity), alphaVals.indexOf(deletedMarkAlpha)) { which ->
                         deletedMarkAlpha = alphaVals[which]
-                        listView.adapter?.update(true)
                     }
-                    .show()
             }
             VaultItem.SCOPE_DMS -> {
                 markCustomAndRefresh(item) { checked -> vaultScopeDms = checked }
@@ -594,14 +578,10 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
             VaultItem.MAX_SIZE_MB -> {
                 val vals = intArrayOf(5, 20, 50, 100, 0)
                 val labels = arrayOf<CharSequence>("5 MB", "20 MB", "50 MB", "100 MB", getString(R.string.WgVaultUnlimited))
-                AlertDialog.Builder(act, resourceProvider)
-                    .setTitle(getString(R.string.WgVaultMaxSizeMb))
-                    .setItems(labels) { _, which ->
+                showListDialog(item, labels, getString(R.string.WgVaultMaxSizeMb), vals.indexOf(vaultAutoDownloadMaxSizeMb)) { which ->
                         vaultAutoDownloadMaxSizeMb = vals[which]
-                        vaultPreset = VaultPolicy.PRESET_CUSTOM
-                        listView.adapter?.update(true)
+                    vaultPreset = VaultPolicy.PRESET_CUSTOM
                     }
-                    .show()
             }
             VaultItem.BACKGROUND_ARCHIVER -> {
                 toggleBooleanSettingAndRefresh(item) { checked ->
@@ -619,16 +599,12 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
                     getString(R.string.WgVaultArchiverNewOnly),
                     getString(R.string.WgVaultArchiverFullSync),
                 )
-                AlertDialog.Builder(act, resourceProvider)
-                    .setTitle(getString(R.string.WgVaultArchiverMode))
-                    .setItems(labels) { _, which ->
+                showListDialog(item, labels, getString(R.string.WgVaultArchiverMode), vaultBackgroundArchiverMode) { which ->
                         vaultBackgroundArchiverMode = which
-                        if (vaultBackgroundArchiverEnabled && which == VaultPolicy.ARCHIVER_FULL_SYNC) {
-                            BackgroundArchiver.getInstance(currentAccount).triggerSync(true)
-                        }
-                        listView.adapter?.update(true)
+                    if (vaultBackgroundArchiverEnabled && which == VaultPolicy.ARCHIVER_FULL_SYNC) {
+                        BackgroundArchiver.getInstance(currentAccount).triggerSync(true)
                     }
-                    .show()
+                    }
             }
             VaultItem.TTL_DAYS -> {
                 val vals = intArrayOf(0, 7, 30, 60, 90)
@@ -639,13 +615,9 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
                     formatString(R.string.WgVaultDaysCount, 60),
                     formatString(R.string.WgVaultDaysCount, 90),
                 )
-                AlertDialog.Builder(act, resourceProvider)
-                    .setTitle(getString(R.string.WgVaultTtlDays))
-                    .setItems(labels) { _, which ->
+                showListDialog(item, labels, getString(R.string.WgVaultTtlDays), vals.indexOf(vaultTtlDays)) { which ->
                         vaultTtlDays = vals[which]
-                        listView.adapter?.update(true)
                     }
-                    .show()
             }
             VaultItem.MAX_SIZE_GB -> {
                 val vals = intArrayOf(0, 2, 5, 10, 20)
@@ -656,13 +628,9 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
                     formatString(R.string.WgVaultGbCount, 10),
                     formatString(R.string.WgVaultGbCount, 20),
                 )
-                AlertDialog.Builder(act, resourceProvider)
-                    .setTitle(getString(R.string.WgVaultMaxSizeGb))
-                    .setItems(labels) { _, which ->
+                showListDialog(item, labels, getString(R.string.WgVaultMaxSizeGb), vals.indexOf(vaultMaxSizeGb)) { which ->
                         vaultMaxSizeGb = vals[which]
-                        listView.adapter?.update(true)
                     }
-                    .show()
             }
             VaultItem.OPEN_GALLERY -> presentFragment(VaultViewerActivity())
             VaultItem.EXCEPTIONS -> presentFragment(VaultExceptionsActivity())

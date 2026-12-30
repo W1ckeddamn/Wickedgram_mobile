@@ -44,9 +44,15 @@ public final class LogsCoreTest {
                 new ActivityEntry(2500L, 0L, ActivityLogModel.TRIGGER_ONLINE),
                 new ActivityEntry(1900L, 2100L, ActivityLogModel.TRIGGER_ONLINE)
         );
-        long total = ActivityLogModel.computeTodayTotalSeconds(entries, dayStart, 2500L, ActivityLogModel.TRIGGER_ONLINE, true, 2620L);
-        check(total, 220L, "Today total clips midnight and avoids active double-count");
-        check(ActivityLogModel.countTodaySessions(entries, dayStart, true, 2620L), 2, "Both overlapping midnight & active count today");
+        List<long[]> today = ActivityLogModel.mergedSegments(entries, dayStart, dayStart + 86_400L, 2500L, 2620L);
+        check(ActivityLogModel.totalSeconds(today), 220L, "Today total clips midnight and avoids active double-count");
+        check(today.size(), 2, "Both overlapping midnight & active count today");
+        check(ActivityLogModel.totalSeconds(ActivityLogModel.mergedSegments(entries, 0L, dayStart, 2500L, 2620L)), 100L, "Part before midnight belongs to yesterday");
+        check(ActivityLogModel.totalSeconds(ActivityLogModel.mergedSegments(new ArrayList<>(), dayStart, 9000L, 2500L, 2620L)), 120L, "Open session missing in the log still counts");
+        List<ActivityEntry> overlapping = Arrays.asList(
+                new ActivityEntry(3050L, 3070L, ActivityLogModel.TRIGGER_TYPING),
+                new ActivityEntry(3000L, 3100L, ActivityLogModel.TRIGGER_ONLINE));
+        check(ActivityLogModel.totalSeconds(ActivityLogModel.mergedSegments(overlapping, 0L, 9000L, 0L, 9000L)), 100L, "Typing while online counts once");
 
         check(ActivityLogModel.formatDurationMinutes(0L, "0m", "h", "m"), "0m", "Zero duration");
         check(ActivityLogModel.formatDurationMinutes(3900L, "0m", "h", "m"), "1 h 5 m", "Hours + minutes format");

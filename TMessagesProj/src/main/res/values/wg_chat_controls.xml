@@ -215,4 +215,16 @@
     <string name="WgLogsRetention">Keep logs for</string>
     <string name="WgLogsRetentionSuggested">%1$d days (recommended)</string>
     <string name="WgLogsRetentionInfo">Activity, read times and profile changes older than this period are deleted at app launch. Avatars are not affected.</string>
+    <string name="WgActivityInApp">In the app · %1$s</string>
+    <string name="WgActivityOnline">Online · %1$s</string>
+    <string name="WgTimeZero">0 min</string>
+    <string name="WgTimeHour">h</string>
+    <string name="WgTimeMinute">min</string>
+    <string name="WgTimeSecond">sec</string>
+    <string name="WgUnknownPeer">Unknown chat</string>
+    <string name="WgRegexScope">Searches the messages already loaded in this chat: %1$d</string>
+    <string name="WgRegexFound">Found: %1$d</string>
+    <string name="WgRegexDeleteAsk">Delete this saved pattern?</string>
+    <string name="WgMusicEmptyTitle">No music here</string>
+    <string name="WgMusicEmptyText">Songs from the selected chat appear here.</string>
 </resources>

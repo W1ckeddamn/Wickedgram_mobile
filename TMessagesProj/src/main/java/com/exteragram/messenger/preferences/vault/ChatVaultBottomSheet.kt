@@ -2,6 +2,7 @@ package com.exteragram.messenger.preferences.vault
 
 import android.content.DialogInterface
 import android.text.TextUtils
+import com.exteragram.messenger.utils.ui.PopupUtils
 import com.exteragram.messenger.vault.BackgroundArchiver
 import com.exteragram.messenger.vault.VaultManager
 import com.exteragram.messenger.vault.VaultPolicy
@@ -127,13 +128,10 @@ class ChatVaultBottomSheet(
                     getString(R.string.WgChatVaultModeAlways),
                     getString(R.string.WgChatVaultModeNever),
                 )
-                AlertDialog.Builder(ctx, resourcesProvider)
-                    .setTitle(getString(R.string.WgChatVaultMode))
-                    .setItems(labels) { _, which ->
-                        prefs.setChatMode(dialogId, which)
-                        notifyAndRefresh()
-                    }
-                    .show()
+                PopupUtils.showDialog(labels, null, getString(R.string.WgChatVaultMode), o.mode, ctx, { which ->
+                    prefs.setChatMode(dialogId, which)
+                    notifyAndRefresh()
+                }, resourcesProvider)
             }
             ID_MAX_SIZE -> {
                 val values = intArrayOf(0, 5, 20, 50, 100, -1)
@@ -145,13 +143,10 @@ class ChatVaultBottomSheet(
                     "100 MB",
                     getString(R.string.WgVaultUnlimited),
                 )
-                AlertDialog.Builder(ctx, resourcesProvider)
-                    .setTitle(getString(R.string.WgVaultMaxSizeMb))
-                    .setItems(labels) { _, which ->
-                        prefs.setChatMaxSizeMb(dialogId, values[which])
-                        notifyAndRefresh()
-                    }
-                    .show()
+                PopupUtils.showDialog(labels, null, getString(R.string.WgVaultMaxSizeMb), values.indexOf(o.maxSizeMb), ctx, { which ->
+                    prefs.setChatMaxSizeMb(dialogId, values[which])
+                    notifyAndRefresh()
+                }, resourcesProvider)
             }
             ID_NEVER_EXPIRE -> {
                 prefs.setChatNeverExpire(dialogId, !o.neverExpire)

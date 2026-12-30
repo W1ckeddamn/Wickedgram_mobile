@@ -3,6 +3,7 @@ package com.exteragram.messenger.preferences.vault
 import android.os.Bundle
 import android.view.View
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.preferences.components.PeerRow
 import com.exteragram.messenger.vault.VaultPolicy
 import com.exteragram.messenger.vault.VaultPreferences
 import org.telegram.messenger.ContactsController
@@ -48,7 +49,7 @@ class VaultExceptionsActivity : BasePreferencesActivity() {
         )
 
         if (displayedDialogIds.isEmpty()) {
-            items.add(UItem.asShadow(getString(R.string.WgVaultExceptionsEmpty)))
+            items.add(UItem.asTopView(getString(R.string.WgVaultExceptionsEmpty), R.raw.utyan_empty))
             return
         }
 
@@ -60,16 +61,8 @@ class VaultExceptionsActivity : BasePreferencesActivity() {
                 VaultPolicy.MODE_NEVER -> getString(R.string.WgChatVaultModeNever)
                 else -> getString(R.string.WgChatVaultModeDefault)
             }
-            val value = if (override.neverExpire) "$modeTxt • ∞" else modeTxt
-            items.add(
-                uButton(
-                    id = ENTRY_BASE_ID + idx,
-                    text = resolveTitle(did),
-                    icon = if (did > 0) R.drawable.msg_contacts else R.drawable.msg_folders_groups,
-                    value = value,
-                    searchable = false,
-                )
-            )
+            val status = if (override.neverExpire) "$modeTxt • ${getString(R.string.WgVaultTtlForever)}" else modeTxt
+            items.add(PeerRow.of(ENTRY_BASE_ID + idx, did, resolveTitle(did), status))
         }
         items.add(UItem.asShadow())
     }
@@ -113,9 +106,9 @@ class VaultExceptionsActivity : BasePreferencesActivity() {
                 val n = ContactsController.formatName(user.first_name, user.last_name)
                 if (n.isNotEmpty()) return n
             }
-            return "User $dialogId"
+            return getString(R.string.WgUnknownPeer)
         }
         val chat = messagesController.getChat(-dialogId)
-        return chat?.title?.takeIf { it.isNotEmpty() } ?: "Chat $dialogId"
+        return chat?.title?.takeIf { it.isNotEmpty() } ?: getString(R.string.WgUnknownPeer)
     }
 }

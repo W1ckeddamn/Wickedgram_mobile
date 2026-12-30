@@ -194,7 +194,7 @@ class EditHistoryBottomSheet(
         if (segments.isEmpty()) return ""
         val redColor = Theme.getColor(Theme.key_text_RedRegular, resourcesProvider)
         val redBg = ColorUtils.setAlphaComponent(redColor, 0x1E)
-        val addColor = Color.parseColor("#2E9E5B")
+        val addColor = Theme.getColor(Theme.key_windowBackgroundWhiteGreenText, resourcesProvider)
         val addBg = ColorUtils.setAlphaComponent(addColor, 0x1E)
 
         val ssb = SpannableStringBuilder()
@@ -497,7 +497,7 @@ class EditHistoryBottomSheet(
             }
             val accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)
             val badgeColor = when {
-                rev.isCurrent -> Color.parseColor("#2E9E5B")
+                rev.isCurrent -> Theme.getColor(Theme.key_windowBackgroundWhiteGreenText, resourcesProvider)
                 rev.isOriginal -> Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider)
                 else -> accent
             }

@@ -4,6 +4,7 @@ import android.content.DialogInterface
 import android.text.TextUtils
 import com.exteragram.messenger.logs.ActivityLogModel
 import com.exteragram.messenger.logs.ActivityTracker
+import com.exteragram.messenger.preferences.components.ChipsRow
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.ContactsController
@@ -19,6 +20,7 @@ import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BottomSheetWithRecyclerListView
 import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.Components.FlickerLoadingView
 import org.telegram.ui.Components.RecyclerListView
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -33,10 +35,13 @@ class UserActivityBottomSheet(
     NotificationCenter.NotificationCenterDelegate {
 
     companion object {
-        private const val ID_TODAY_DURATION = 1
-        private const val ID_TODAY_SESSIONS = 2
+        private const val ID_OVERVIEW = 1
         private const val ID_TRACK_TOGGLE = 3
         private const val ID_FILTER = 4
+
+        /** Enough for a week of the chart; the list below shows only the latest records. */
+        private const val LOAD_LIMIT = 3000
+        private const val LIST_LIMIT = 150
         private const val ID_CLEAR = 999
         private const val ID_ENTRY_BASE = 100
         private const val FILTER_ALL = -1
@@ -44,7 +49,15 @@ class UserActivityBottomSheet(
 
     private var adapter: UniversalAdapter? = null
     private val entries = ArrayList<ActivityLogModel.ActivityEntry>()
-    private var todayDurationSec = 0L
+    private val self = userId == UserConfig.getInstance(currentAccount).clientUserId
+    private val overview by lazy { ActivityOverviewView(context, resourcesProvider, self) }
+    private val filterTypes = ArrayList<Int>()
+    private val filters by lazy {
+        ChipsRow(context, resourcesProvider) { index ->
+            filterTriggerType = filterTypes[index]
+            adapter?.update(true)
+        }
+    }
     private var loaded = false
     private var filterTriggerType = FILTER_ALL
 
@@ -77,7 +90,7 @@ class UserActivityBottomSheet(
             val item = universal.getItem(position - 1) ?: return@setOnItemClickListener
             when (item.id) {
                 ID_CLEAR -> showClearConfirmDialog()
-                ID_FILTER -> cycleFilter()
+                ID_OVERVIEW, ID_FILTER -> Unit
                 ID_TRACK_TOGGLE -> {
                     val tracker = ActivityTracker.getInstance(currentAccount)
                     val nowTracked = !tracker.isUserTracked(userId)
@@ -119,17 +132,14 @@ class UserActivityBottomSheet(
 
     private fun loadData() {
         val tracker = ActivityTracker.getInstance(currentAccount)
-        tracker.getActivityLogs(userId, 120) { result ->
+        tracker.getActivityLogs(userId, LOAD_LIMIT) { result ->
             entries.clear()
             if (result != null) {
                 entries.addAll(result)
             }
-            tracker.getTodayTotalOnlineTimeAsync(userId) { todaySec ->
-                todayDurationSec = todaySec ?: 0L
-                loaded = true
-                updateTitle()
-                adapter?.update(true)
-            }
+            loaded = true
+            updateTitle()
+            adapter?.update(true)
         }
     }
 
@@ -161,38 +171,26 @@ class UserActivityBottomSheet(
 
     private fun fillItems(items: ArrayList<UItem>, universalAdapter: UniversalAdapter) {
         if (!loaded) {
-            items.add(UItem.asHeader(getString(R.string.Loading)))
+            items.add(UItem.asFlicker(FlickerLoadingView.USERS_TYPE))
             return
         }
 
-        val self = userId == UserConfig.getInstance(currentAccount).clientUserId
         val tracker = ActivityTracker.getInstance(currentAccount)
 
         if (!self) {
             val tracked = tracker.isUserTracked(userId)
             items.add(
-                UItem.asButton(
-                    ID_TRACK_TOGGLE,
-                    if (tracked) R.drawable.msg_notifications else R.drawable.msg_add,
-                    getString(if (tracked) R.string.WgTrackUserDisable else R.string.WgTrackUserEnable),
-                )
+                UItem.asCheck(ID_TRACK_TOGGLE, getString(R.string.WgTrackUserEnable)).setChecked(tracked)
             )
             items.add(UItem.asShadow(null))
         }
 
         if (entries.isEmpty()) {
-            items.add(UItem.asShadow(getString(R.string.WgUserActivityEmpty)))
+            items.add(UItem.asTopView(getString(R.string.WgUserActivityEmpty), R.raw.utyan_empty))
             return
         }
 
         val nowSec = System.currentTimeMillis() / 1000L
-        val cal = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        val dayStartSec = cal.timeInMillis / 1000L
         val isOnlineOrForeground = if (self) {
             !ApplicationLoader.mainInterfacePaused
         } else {
@@ -201,54 +199,25 @@ class UserActivityBottomSheet(
         }
         val isActiveNow = (isOnlineOrForeground || tracker.isSessionActive(userId)) && tracker.isSessionActive(userId)
 
-        val liveTotal = if (isActiveNow) {
-            val activeStart = tracker.getActiveSessionStart(userId)
-            ActivityLogModel.computeTodayTotalSeconds(
-                entries,
-                dayStartSec,
-                activeStart,
-                tracker.getActiveSessionType(userId),
-                true,
-                nowSec,
-            )
-        } else {
-            todayDurationSec
-        }
-        val todaySessions = ActivityLogModel.countTodaySessions(entries, dayStartSec, isActiveNow, nowSec)
-
-        val isRu = LocaleController.getInstance().currentLocale.language == "ru"
-        val zeroLbl = if (isRu) "0 мин" else "0m"
-        val hourLbl = if (isRu) "ч" else "h"
-        val minLbl = if (isRu) "мин" else "m"
-        val secLbl = if (isRu) "сек" else "s"
-
-        val todayTimeLabel = getString(if (self) R.string.WgMyActivityTotalToday else R.string.WgUserActivityTotalToday)
-        items.add(
-            UItem.asButton(
-                ID_TODAY_DURATION,
-                R.drawable.msg_calendar2,
-                todayTimeLabel,
-                ActivityLogModel.formatDurationMinutes(liveTotal, zeroLbl, hourLbl, minLbl),
-            )
-        )
-        items.add(
-            UItem.asButton(
-                ID_TODAY_SESSIONS,
-                R.drawable.msg_usersearch,
-                getString(R.string.WgUserActivitySessionsCount),
-                todaySessions.toString(),
-            )
-        )
+        overview.set(entries, if (isActiveNow) tracker.getActiveSessionStart(userId) else 0L, nowSec)
+        items.add(UItem.asCustom(ID_OVERVIEW, overview))
         items.add(UItem.asShadow(null))
-        val filterLabel = when (filterTriggerType) {
-            ActivityLogModel.TRIGGER_ONLINE -> getString(R.string.WgActivityFilterOnline)
-            ActivityLogModel.TRIGGER_TYPING -> getString(R.string.WgActivityFilterTyping)
-            ActivityLogModel.TRIGGER_MESSAGE -> getString(R.string.WgActivityFilterMessages)
-            ActivityLogModel.TRIGGER_REACTION -> getString(R.string.WgActivityFilterReactions)
-            else -> getString(R.string.WgActivityFilterAll)
-        }
+
+        val zeroLbl = getString(R.string.WgTimeZero)
+        val hourLbl = getString(R.string.WgTimeHour)
+        val minLbl = getString(R.string.WgTimeMinute)
+        val secLbl = getString(R.string.WgTimeSecond)
+
+        // Only kinds of activity that this log contains are worth a chip.
+        filterTypes.clear()
+        filterTypes.add(FILTER_ALL)
+        filterTypes.addAll(entries.map { it.triggerType }.distinct().sorted())
+        if (filterTriggerType !in filterTypes) filterTriggerType = FILTER_ALL
         items.add(UItem.asHeader(getString(R.string.WgActivityHistoryHeader)))
-        items.add(UItem.asButton(ID_FILTER, R.drawable.msg_search, getString(R.string.Filters), filterLabel))
+        if (filterTypes.size > 2) {
+            filters.setChips(filterTypes.map(::filterLabel), filterTypes.indexOf(filterTriggerType))
+            items.add(UItem.asCustom(ID_FILTER, filters))
+        }
 
         val filtered = if (filterTriggerType == FILTER_ALL) {
             entries
@@ -264,7 +233,7 @@ class UserActivityBottomSheet(
         val calItem = Calendar.getInstance()
         var lastDayHeader = ""
 
-        filtered.forEachIndexed { idx, entry ->
+        filtered.take(LIST_LIMIT).forEachIndexed { idx, entry ->
             calItem.timeInMillis = entry.timeStart * 1000L
             val y = calItem.get(Calendar.YEAR)
             val d = calItem.get(Calendar.DAY_OF_YEAR)
@@ -308,18 +277,16 @@ class UserActivityBottomSheet(
         items.add(UItem.asButton(ID_CLEAR, R.drawable.msg_delete, getString(R.string.WgUserActivityClear)).red())
     }
 
-    private fun cycleFilter() {
-        val types = intArrayOf(
-            FILTER_ALL,
-            ActivityLogModel.TRIGGER_ONLINE,
-            ActivityLogModel.TRIGGER_TYPING,
-            ActivityLogModel.TRIGGER_MESSAGE,
-            ActivityLogModel.TRIGGER_REACTION,
-        )
-        val curIdx = types.indexOf(filterTriggerType)
-        filterTriggerType = types[(curIdx + 1) % types.size]
-        adapter?.update(true)
-    }
+    private fun filterLabel(type: Int): String = getString(
+        when (type) {
+            ActivityLogModel.TRIGGER_ONLINE -> R.string.WgActivityFilterOnline
+            ActivityLogModel.TRIGGER_TYPING -> R.string.WgActivityFilterTyping
+            ActivityLogModel.TRIGGER_MESSAGE -> R.string.WgActivityFilterMessages
+            ActivityLogModel.TRIGGER_REACTION -> R.string.WgActivityFilterReactions
+            ActivityLogModel.TRIGGER_APP_OPEN -> R.string.WgActivityTriggerAppOpen
+            else -> R.string.WgActivityFilterAll
+        }
+    )
 
     private fun showClearConfirmDialog() {
         val ctx = context ?: return
@@ -329,7 +296,6 @@ class UserActivityBottomSheet(
             .setPositiveButton(getString(R.string.Delete)) { _: DialogInterface?, _: Int ->
                 ActivityTracker.getInstance(currentAccount).clearHistory(userId) {
                     entries.clear()
-                    todayDurationSec = 0L
                     adapter?.update(true)
                     if (BulletinFactory.canShowBulletin(fragment)) {
                         BulletinFactory.of(fragment).createSimpleBulletin(R.raw.ic_delete, getString(R.string.WgLogsCleared)).show()

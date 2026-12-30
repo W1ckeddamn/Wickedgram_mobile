@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.TextView
 import com.exteragram.messenger.automation.ShadowbanController
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.preferences.components.PeerRow
 import org.telegram.messenger.ContactsController
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
@@ -53,15 +54,7 @@ class ShadowbanActivity : BasePreferencesActivity() {
         if (displayedIds.isNotEmpty()) {
             items.add(UItem.asHeader(getString(R.string.WgShadowbanListHeader)))
             displayedIds.forEachIndexed { idx, peerId ->
-                items.add(
-                    uButton(
-                        id = ENTRY_BASE_ID + idx,
-                        text = resolvePeerTitle(peerId),
-                        icon = R.drawable.msg_block2,
-                        value = peerId.toString(),
-                        searchable = false,
-                    )
-                )
+                items.add(PeerRow.of(ENTRY_BASE_ID + idx, peerId, resolvePeerTitle(peerId), "ID $peerId"))
             }
             items.add(UItem.asShadow())
         }
@@ -74,13 +67,13 @@ class ShadowbanActivity : BasePreferencesActivity() {
                 val name = ContactsController.formatName(user.first_name, user.last_name)
                 if (name.isNotEmpty()) return name
             }
-            return "User $peerId"
+            return getString(R.string.WgUnknownPeer)
         }
         val chat = messagesController.getChat(-peerId)
         if (chat != null && !chat.title.isNullOrEmpty()) {
             return chat.title
         }
-        return "Chat $peerId"
+        return getString(R.string.WgUnknownPeer)
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {

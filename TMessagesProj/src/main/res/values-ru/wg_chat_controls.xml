@@ -215,4 +215,16 @@
     <string name="WgLogsRetention">Хранить журналы</string>
     <string name="WgLogsRetentionSuggested">%1$d дней (рекомендуется)</string>
     <string name="WgLogsRetentionInfo">Активность, время прочтения и изменения профилей старше этого срока удаляются при запуске приложения. Аватаров это не касается.</string>
+    <string name="WgActivityInApp">В приложении · %1$s</string>
+    <string name="WgActivityOnline">В сети · %1$s</string>
+    <string name="WgTimeZero">0 мин</string>
+    <string name="WgTimeHour">ч</string>
+    <string name="WgTimeMinute">мин</string>
+    <string name="WgTimeSecond">сек</string>
+    <string name="WgUnknownPeer">Неизвестный чат</string>
+    <string name="WgRegexScope">Ищет среди уже загруженных сообщений этого чата: %1$d</string>
+    <string name="WgRegexFound">Найдено: %1$d</string>
+    <string name="WgRegexDeleteAsk">Удалить этот сохранённый шаблон?</string>
+    <string name="WgMusicEmptyTitle">Здесь нет музыки</string>
+    <string name="WgMusicEmptyText">Здесь появятся песни из выбранного чата.</string>
 </resources>

@@ -1604,9 +1604,6 @@
     <string name="WgNotifyAllContactsOnlineInfo">Notify for all contacts in addition to the tracked list.</string>
     <string name="WgOnlineNotificationChannel">Online Alerts</string>
     <string name="WgUserOnlineNow">%1$s is online now</string>
-    <string name="WgUserActivityTotalToday">Online Today</string>
-    <string name="WgMyActivityTotalToday">App Usage Today</string>
-    <string name="WgUserActivitySessionsCount">Sessions Today</string>
     <string name="WgUserActivityLastSeen">Last tracked: %1$s</string>
     <string name="WgActivityHistoryHeader">Activity Sessions</string>
     <string name="WgUserActivityEmpty">No recorded activity sessions for this user yet.</string>
@@ -2014,11 +2011,10 @@
     <string name="WgPrivacyLocksInfo">Lock individual chats, archive, secret and saved chats</string>
     <string name="WgPrivacySimInfo">Look online on a schedule</string>
     <string name="WgPrivacyDeviceInfo">Login checks, device model and installer</string>
-    <string name="WgRegexSearch">Search loaded messages by regex</string>
+    <string name="WgRegexSearch">Pattern search (RegEx)</string>
     <string name="WgRegexHint">RE2 pattern, case insensitive</string>
     <string name="WgRegexInvalid">Invalid or unsupported pattern (1–256 characters)</string>
     <string name="WgRegexFull">You can save up to 40 different patterns.</string>
-    <string name="WgRegexPresets">Patterns</string>
     <string name="WgRegexLinks">Links</string>
     <string name="WgRegexMentions">Mentions</string>
     <string name="WgRegexPhones">Phone numbers</string>
@@ -2028,8 +2024,6 @@
     <string name="WgMusicTab">Music tab</string>
     <string name="WgMusicTabInfo">Show songs from Saved Messages or a chat of your choice. Each account has its own source.</string>
     <string name="WgMusicSource">Music source</string>
-    <string name="WgMusicMore">Load more songs</string>
-    <string name="WgMusicEmpty">No music here. Tap the source above to choose another chat.</string>
     <string name="WgMediaGlow">Media glow</string>
     <string name="WgGlowOff">Off</string>
     <string name="WgGlowSoft">Subtle</string>

@@ -1,5 +1,6 @@
 package com.exteragram.messenger.logs;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Pure Java model and session math for activity, typing, message, reaction, and self app usage logs. */
@@ -58,64 +59,59 @@ public final class ActivityLogModel {
         return REACTION_DURATION_SEC;
     }
 
-    public static long computeTodayTotalSeconds(
-            List<ActivityEntry> entries,
-            long dayStartSec,
-            long activeStartSec,
-            int activeTriggerType,
-            boolean isActiveNow,
-            long nowSec) {
-        long total = 0L;
-        boolean accountedActive = false;
-        if (entries != null) {
-            for (ActivityEntry entry : entries) {
-                if (entry == null || entry.timeStart <= 0L) {
-                    continue;
-                }
-                boolean matchesActive = isActiveNow && activeStartSec > 0L && entry.timeStart == activeStartSec;
-                long end;
-                if (matchesActive) {
-                    end = nowSec;
-                    accountedActive = true;
-                } else if (entry.timeEnd > entry.timeStart) {
-                    end = entry.timeEnd;
-                } else {
-                    end = entry.timeStart + (entry.triggerType == TRIGGER_REACTION ? REACTION_DURATION_SEC : FALLBACK_DURATION_SEC);
-                }
-                long effectiveStart = Math.max(entry.timeStart, dayStartSec);
-                if (end > effectiveStart) {
-                    total += (end - effectiveStart);
-                }
-            }
-        }
-        if (isActiveNow && !accountedActive && activeStartSec > 0L && activeTriggerType != TRIGGER_REACTION) {
-            long effectiveStart = Math.max(activeStartSec, dayStartSec);
-            if (nowSec > effectiveStart) {
-                total += (nowSec - effectiveStart);
-            }
-        }
-        return total;
-    }
-
-    public static int countTodaySessions(List<ActivityEntry> entries, long dayStartSec, boolean isActiveFirst, long nowSec) {
-        if (entries == null || entries.isEmpty()) {
-            return 0;
-        }
-        int count = 0;
-        for (int i = 0; i < entries.size(); i++) {
-            ActivityEntry entry = entries.get(i);
+    /**
+     * Activity inside [from, to) as sorted, non-overlapping {start, end} pairs, so typing while online counts once.
+     *
+     * @param activeStart start of the session that is still open, or 0
+     */
+    public static List<long[]> mergedSegments(List<ActivityEntry> entries, long from, long to, long activeStart, long nowSec) {
+        List<long[]> all = new ArrayList<>();
+        boolean activeFound = false;
+        for (ActivityEntry entry : entries) {
             if (entry == null || entry.timeStart <= 0L) {
                 continue;
             }
-            long sessionEnd = (i == 0 && isActiveFirst) ? nowSec : entry.timeEnd;
-            if (sessionEnd <= entry.timeStart) {
-                sessionEnd = entry.timeStart + REACTION_DURATION_SEC;
+            long end;
+            if (activeStart > 0L && entry.timeStart == activeStart) {
+                activeFound = true;
+                end = nowSec;
+            } else if (entry.timeEnd > entry.timeStart) {
+                end = entry.timeEnd;
+            } else {
+                end = entry.timeStart + (entry.triggerType == TRIGGER_REACTION ? REACTION_DURATION_SEC : FALLBACK_DURATION_SEC);
             }
-            if (sessionEnd > dayStartSec) {
-                count++;
+            addClipped(all, entry.timeStart, end, from, to);
+        }
+        if (activeStart > 0L && !activeFound) {
+            addClipped(all, activeStart, nowSec, from, to);
+        }
+        all.sort((a, b) -> Long.compare(a[0], b[0]));
+        List<long[]> merged = new ArrayList<>();
+        for (long[] segment : all) {
+            long[] last = merged.isEmpty() ? null : merged.get(merged.size() - 1);
+            if (last != null && segment[0] <= last[1]) {
+                last[1] = Math.max(last[1], segment[1]);
+            } else {
+                merged.add(segment);
             }
         }
-        return count;
+        return merged;
+    }
+
+    private static void addClipped(List<long[]> out, long start, long end, long from, long to) {
+        start = Math.max(start, from);
+        end = Math.min(end, to);
+        if (end > start) {
+            out.add(new long[]{start, end});
+        }
+    }
+
+    public static long totalSeconds(List<long[]> segments) {
+        long total = 0L;
+        for (long[] segment : segments) {
+            total += segment[1] - segment[0];
+        }
+        return total;
     }
 
     public static String formatDurationMinutes(long seconds, String zeroLabel, String hourUnit, String minUnit) {

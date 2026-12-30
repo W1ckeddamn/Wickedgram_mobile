@@ -2,7 +2,6 @@ package com.exteragram.messenger.preferences.logs
 
 import android.content.Context
 import android.content.DialogInterface
-import android.graphics.Color
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
@@ -243,11 +242,12 @@ class ProfileLogActivity(private val userId: Long) : BaseFragment() {
             } else {
                 ssb.append(oldText)
             }
-            ssb.append("  →  ")
+            // Long values such as a bio read better one under another.
+            ssb.append(if (oldText.length + newText.length > 40) "\n↓\n" else "  →  ")
             if (entry.newValue.isNotEmpty()) {
                 val s = ssb.length
                 ssb.append(newText)
-                ssb.setSpan(ForegroundColorSpan(Color.parseColor("#2E9E5B")), s, ssb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                ssb.setSpan(ForegroundColorSpan(Theme.getColor(Theme.key_windowBackgroundWhiteGreenText, resourceProvider)), s, ssb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             } else {
                 ssb.append(newText)
             }

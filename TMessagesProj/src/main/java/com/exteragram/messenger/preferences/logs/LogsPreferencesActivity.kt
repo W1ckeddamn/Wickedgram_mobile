@@ -17,6 +17,7 @@ import com.exteragram.messenger.showRealName
 import com.exteragram.messenger.trackOnlineStatus
 import com.exteragram.messenger.trackReadDate
 import com.exteragram.messenger.trackSelfActivity
+import com.exteragram.messenger.utils.ui.PopupUtils
 import org.telegram.messenger.LocaleController.formatString
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
@@ -74,16 +75,11 @@ class LogsPreferencesActivity : BasePreferencesActivity() {
     private fun showRetentionDialog() {
         val activity = parentActivity ?: return
         val choices = LogRetentionPolicy.CHOICES
-        showDialog(
-            AlertDialog.Builder(activity, resourceProvider)
-                .setTitle(getString(R.string.WgLogsRetention))
-                .setItems(choices.map { retentionLabel(it) as CharSequence }.toTypedArray()) { _, which ->
-                    logRetentionDays = choices[which]
-                    listView.adapter?.update(true)
-                }
-                .setNegativeButton(getString(R.string.Cancel), null)
-                .create()
-        )
+        val labels = choices.map { retentionLabel(it) as CharSequence }.toTypedArray()
+        PopupUtils.showDialog(labels, null, getString(R.string.WgLogsRetention), choices.indexOf(logRetentionDays), activity, { which ->
+            logRetentionDays = choices[which]
+            listView.adapter?.update(true)
+        }, resourceProvider)
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {

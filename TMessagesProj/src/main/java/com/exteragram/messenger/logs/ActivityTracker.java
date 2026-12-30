@@ -31,7 +31,6 @@ import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.LaunchActivity;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -443,27 +442,6 @@ public final class ActivityTracker implements NotificationCenter.NotificationCen
             }
         });
         return 0L;
-    }
-
-    public void getTodayTotalOnlineTimeAsync(long userId, Utilities.Callback<Long> callback) {
-        if (userId <= 0L) {
-            if (callback != null) {
-                callback.run(0L);
-            }
-            return;
-        }
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        long dayStart = cal.getTimeInMillis() / 1000L;
-
-        boolean active = isSessionActive(userId);
-        long activeStart = active ? getActiveSessionStart(userId) : 0L;
-        int activeType = getActiveSessionType(userId);
-        MessagesStorage.getInstance(currentAccount).getWickedgramTodayTotalOnlineTime(
-                userId, dayStart, activeStart, activeType, active, callback);
     }
 
     public void getActivityLogs(long userId, int limit, Utilities.Callback<ArrayList<ActivityLogModel.ActivityEntry>> callback) {

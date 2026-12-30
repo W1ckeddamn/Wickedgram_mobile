@@ -4,8 +4,8 @@ import android.os.Bundle
 import android.view.View
 import com.exteragram.messenger.logs.ActivityTracker
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.preferences.components.PeerRow
 import org.telegram.messenger.ContactsController
-import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.formatString
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
@@ -67,32 +67,14 @@ class TrackedUsersActivity : BasePreferencesActivity(), NotificationCenter.Notif
         )
 
         if (displayedUserIds.isEmpty()) {
-            items.add(UItem.asShadow(getString(R.string.WgTrackedUsersEmpty)))
+            items.add(UItem.asTopView(getString(R.string.WgTrackedUsersEmpty), R.raw.utyan_empty))
             return
         }
 
         items.add(UItem.asHeader(formatString(R.string.WgTrackedUsersCount, displayedUserIds.size)))
         displayedUserIds.forEachIndexed { idx, uid ->
-            val user = messagesController.getUser(uid)
-            val name = if (user != null) {
-                ContactsController.formatName(user.first_name, user.last_name).ifEmpty { "User $uid" }
-            } else {
-                "User $uid"
-            }
-            val status = if (user != null) {
-                LocaleController.formatUserStatus(currentAccount, user)
-            } else {
-                "ID $uid"
-            }
-            items.add(
-                uButton(
-                    id = ENTRY_BASE_ID + idx,
-                    text = name,
-                    icon = R.drawable.msg_usersearch,
-                    value = status,
-                    searchable = false,
-                )
-            )
+            val name = messagesController.getUser(uid)?.let { ContactsController.formatName(it.first_name, it.last_name) }
+            items.add(PeerRow.of(ENTRY_BASE_ID + idx, uid, name?.takeIf { it.isNotEmpty() } ?: getString(R.string.WgUnknownPeer), null))
         }
         items.add(UItem.asShadow())
     }
