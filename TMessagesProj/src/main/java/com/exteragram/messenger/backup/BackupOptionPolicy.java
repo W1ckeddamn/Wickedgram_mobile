@@ -10,6 +10,8 @@ final class BackupOptionPolicy {
     /** All bits of ExportSettings.types and ExportSettings.MediaSettings.types. */
     static final int EXPORT_CHAT_TYPES = 0x1fff;
     static final int EXPORT_MEDIA_TYPES = 0x7f;
+    /** Number of QuickActions.Action entries. */
+    static final int QUICK_ACTIONS = 5;
     static final long MAX_EXPORT_FILE_SIZE = 4000L * 1024 * 1024;
 
     private BackupOptionPolicy() {}
@@ -42,6 +44,7 @@ final class BackupOptionPolicy {
             case "vaultTtlDays", "vaultMaxSizeGb" -> value >= 0 && value <= 365;
             case "exportTypes", "exportFullChats" -> value >= 0 && value <= EXPORT_CHAT_TYPES;
             case "exportMediaTypes" -> value >= 0 && value <= EXPORT_MEDIA_TYPES;
+            case "quickActions" -> value >= 0 && value < 1 << QUICK_ACTIONS;
             case "mediaGlow" -> value >= 0 && value <= 3;
             case "selectionAnimationSpeed" -> value >= 0 && value <= 4;
             case "ghostStories" -> value == GhostPolicy.normalizeStoriesMode(value);

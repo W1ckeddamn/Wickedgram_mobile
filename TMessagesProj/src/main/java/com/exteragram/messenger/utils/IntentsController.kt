@@ -54,6 +54,8 @@ object IntentsController {
     const val VAULT_INTENT: String = "com.wickedgram.vault.open"
     const val STREAMER_INTENT: String = "com.wickedgram.streamer.toggle"
     const val GHOST_INTENT: String = "com.wickedgram.ghost.toggle"
+    const val FEED_INTENT: String = "com.wickedgram.feed.open"
+    const val MUSIC_INTENT: String = "com.wickedgram.music.open"
     const val PLUGIN_REPOSITORY_LINK: String = "exteraPluginRepo"
     const val PLUGIN_REPOSITORY_QUERY_KEY: String = "c"
     const val PLUGIN_REPOSITORY_GIT_QUERY_KEY: String = "git"
@@ -73,6 +75,12 @@ object IntentsController {
         "feed" to {
             AndroidUtilities.runOnUIThread {
                 FeedActivity.presentFeed(getSafeLastFragment())
+            }
+        },
+        // Links only open screens: any site or message can carry one, so they never switch a mode.
+        "music" to {
+            AndroidUtilities.runOnUIThread {
+                if (StealthMode.isUnlocked()) LaunchActivity.instance?.openMusicTab()
             }
         },
         "support" to {

@@ -26,6 +26,16 @@ public final class PlaylistPolicyTest {
   check(!PlaylistPolicy.backupFits(1048577, 50), "oversized library must be reported, not silently filtered");
   check(!PlaylistPolicy.backupFits(100, 4194305), "exported encoded file must fit import limit");
   check(PlaylistPolicy.backupFits(100, 1000), "bounded backup roundtrip");
+  for (int size = 1; size <= 4; size++) for (int i = 0; i < size; i++) {
+   check(PlaylistPolicy.listPosition(i, size, true, false) == i, "direct list");
+   check(PlaylistPolicy.listPosition(i, size, false, false) == size - 1 - i, "reversed list scrolls to the same row the adapter binds");
+   check(PlaylistPolicy.listPosition(i, size, false, true) == size - i, "header moves every row by one");
+   check(PlaylistPolicy.trackNumber(i, size, size, true, false) == i + 1, "direct number");
+   check(PlaylistPolicy.trackNumber(i, size, size, false, false) == size - i, "reversed number");
+   check(PlaylistPolicy.trackNumber(i, size, size, true, true) == size - i, "shuffle counts in playing order");
+  }
+  check(PlaylistPolicy.listPosition(-1, 3, true, true) == -1 && PlaylistPolicy.listPosition(-1, 3, false, false) == -1, "missing track is not a row");
+  check(PlaylistPolicy.trackNumber(2, 3, 3, false, true) == 1 && PlaylistPolicy.trackNumber(0, 3, 10, true, false) == 8, "first shuffled track; partly loaded chat");
   PlaylistPolicy.VersionGate gate = new PlaylistPolicy.VersionGate();
   long response = gate.token();
   gate.changed();

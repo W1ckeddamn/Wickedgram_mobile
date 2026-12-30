@@ -23,7 +23,6 @@ import com.exteragram.messenger.backup.PreferencesUtils
 import com.exteragram.messenger.security.ChatLocks
 import com.exteragram.messenger.export.ui.ExportActivity
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
@@ -43,8 +42,6 @@ import java.util.Locale
 class OtherPreferencesActivity : BasePreferencesActivity() {
 
     enum class OtherItem {
-        CRASHLYTICS,
-        ANALYTICS,
         EXTERA_SERVER,
         EXPORT_SETTINGS,
         EXPORT_DATA,
@@ -58,11 +55,6 @@ class OtherPreferencesActivity : BasePreferencesActivity() {
     override fun getTitle(): String = getString(R.string.LocalOther)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        items.add(UItem.asHeader("Google"))
-        items.add(uCheck(OtherItem.CRASHLYTICS, "Crashlytics", useGoogleCrashlytics, icon = R.drawable.msg_report, linkAlias = "crashlytics"))
-        items.add(uCheck(OtherItem.ANALYTICS, "Analytics", useGoogleAnalytics, icon = R.drawable.msg_data, linkAlias = "analytics"))
-        items.add(UItem.asShadow(getString(R.string.AnalyticsInfo)))
-
         items.add(UItem.asHeader(getString(R.string.WgExteraServerHeader)))
         items.add(uCheck(OtherItem.EXTERA_SERVER, getString(R.string.WgExteraServer), exteraServerRequests, icon = R.drawable.msg_info, linkAlias = "exteraServer"))
         items.add(UItem.asShadow(getString(R.string.WgExteraServerInfo)))
@@ -80,14 +72,6 @@ class OtherPreferencesActivity : BasePreferencesActivity() {
         if (id <= 0 || id > OtherItem.entries.size) return
         val clickedItem = OtherItem.entries[id - 1]
         when (clickedItem) {
-            OtherItem.CRASHLYTICS -> {
-                toggleBooleanSettingAndRefresh(item) { useGoogleCrashlytics = it }
-                handleCrashlyticsClick()
-            }
-            OtherItem.ANALYTICS -> {
-                toggleBooleanSettingAndRefresh(item) { useGoogleAnalytics = it }
-                handleAnalyticsClick()
-            }
             OtherItem.EXTERA_SERVER -> toggleBooleanSettingAndRefresh(item) { exteraServerRequests = it }
             OtherItem.RESET_SETTINGS -> handleResetSettingsClick()
             OtherItem.KILL_APP -> {
@@ -100,17 +84,10 @@ class OtherPreferencesActivity : BasePreferencesActivity() {
         }
     }
 
-    private fun handleCrashlyticsClick() =
-        ApplicationLoader.getFirebaseCrashlytics()?.isCrashlyticsCollectionEnabled = useGoogleCrashlytics
-
-    private fun handleAnalyticsClick() = ApplicationLoader.getFirebaseAnalytics()?.let {
-        it.setAnalyticsCollectionEnabled(useGoogleAnalytics)
-        if (!useGoogleAnalytics) it.resetAnalyticsData()
-    }
-
     private fun resetSettings() {
         PreferencesUtils.clearPreferences()
         ChatLocks.refreshPreviews()
+        mediaDataController.buildShortcuts()
         parentLayout.rebuildFragments(0)
         notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
         notificationCenter.postNotificationName(NotificationCenter.dialogFiltersUpdated)

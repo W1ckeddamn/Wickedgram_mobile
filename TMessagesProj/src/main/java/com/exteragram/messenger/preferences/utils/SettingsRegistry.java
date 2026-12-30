@@ -88,6 +88,7 @@ public class SettingsRegistry {
             Map.entry(OtherPreferencesActivity.class, R.drawable.msg_fave),
             Map.entry(AiPreferencesActivity.class, R.drawable.msg_bot),
             Map.entry(AppNavigationPreferencesActivity.class, R.drawable.msg_list),
+            Map.entry(com.exteragram.messenger.preferences.appearance.QuickActionsPreferencesActivity.class, R.drawable.msg_home),
             Map.entry(PillStackPreferencesActivity.class, R.drawable.outline_header_search),
             Map.entry(FeedChannelsActivity.class, R.drawable.ic_feed),
             Map.entry(SwipeActionsPreferencesActivity.class, R.drawable.menu_reply),

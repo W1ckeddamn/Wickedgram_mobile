@@ -204,7 +204,7 @@
     <string name="WgSectionProtectedContent">Protected content</string>
     <string name="WgSectionScreenshots">Screenshots</string>
     <string name="WgSectionRestrictions">Restrictions and ads</string>
-    <string name="WgResetKeeps">Your playlists, the Vault archive and logs are kept. Chat locks, feed settings and custom widgets are reset too.</string>
+    <string name="WgResetKeeps">Your playlists, the Vault archive and logs are kept. Chat locks, sending settings of separate chats, feed settings and custom widgets are reset too.</string>
     <string name="WgVaultLimitAskTitle">Limit the archive size?</string>
     <string name="WgVaultLimitAskText">The Vault archive takes %1$s now and has no size limit. With a limit of %2$s, the oldest files above it are deleted at every app launch. Chats marked to keep forever are not affected.</string>
     <string name="WgVaultLimitAskSet">Limit to %1$s</string>
@@ -264,4 +264,13 @@
     <string name="WgChatTranslateAlways">translate</string>
     <string name="WgChatTranslateNever">do not offer</string>
     <string name="WgChatResetOwn">Reset to general settings</string>
+    <string name="WgQuickActions">Quick actions</string>
+    <string name="WgQuickActionsMenu">Menu of the app icon</string>
+    <string name="WgQuickActionsMenuInfo">Hold the app icon to see these actions. The launcher may show only the first ones.</string>
+    <string name="WgQuickActionsPin">Add to Home screen</string>
+    <string name="WgQuickActionsPinInfo">A chat can be added from its profile menu: “Add to Home screen”. “Open music” appears when the Music tab is on.</string>
+    <string name="WgQuickActionsPinFailed">Your launcher does not support this</string>
+    <string name="WgOpenFeed">Open feed</string>
+    <string name="WgOpenMusic">Open music</string>
+    <string name="WgMusicTabOff">Turn on the Music tab in Appearance first</string>
 </resources>

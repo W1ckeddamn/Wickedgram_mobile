@@ -17,6 +17,28 @@ public final class ChatSendBehavior {
     private ChatSendBehavior() {
     }
 
+    /** Name of the backup section; each account is stored there under its own id. */
+    public static final String BACKUP_NAME = "wg_chat_send";
+
+    public static String exportState(int account) {
+        return ChatSendPolicy.encodeChatChoices(prefs(account).getAll());
+    }
+
+    /** Adds the choices from a backup; chats that are not in it keep theirs. */
+    public static void importState(int account, String raw) {
+        final java.util.Map<String, Integer> choices = ChatSendPolicy.decodeChatChoices(raw);
+        if (choices == null) {
+            return;
+        }
+        final SharedPreferences.Editor editor = prefs(account).edit();
+        choices.forEach(editor::putInt);
+        editor.apply();
+    }
+
+    public static void reset(int account) {
+        prefs(account).edit().clear().apply();
+    }
+
     private static long ownerIdFor(int account) {
         int safe = account >= 0 && account < UserConfig.MAX_ACCOUNT_COUNT ? account : 0;
         UserConfig uc = UserConfig.getInstance(safe);

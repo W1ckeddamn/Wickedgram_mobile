@@ -1051,6 +1051,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
     }
 
+    public void openMusicTab() {
+        if (viewPager == null || tabsView == null || !ExteraConfig.getShowMusicTab()) {
+            return;
+        }
+        final int position = getPositionMusic();
+        if (viewPager.getCurrentPosition() != position) {
+            selectTab(position, true);
+            viewPager.scrollToPosition(position);
+        }
+    }
+
     public void setGestureSelectedOverride(float animatedPosition, boolean allow) {
         for (int index = 0; index < tabs.length; index++) {
             final int position = indexToPosition(index);

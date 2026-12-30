@@ -333,6 +333,7 @@ open class AppearancePreferencesActivity(private val section: Int = SECTION_MAIN
         when (clickedItem) {
             AppearanceItem.MUSIC_TAB -> toggleBooleanSettingAndRefresh(item) {
                 showMusicTab = it
+                org.telegram.messenger.MediaDataController.getInstance(currentAccount).buildShortcuts()
                 notificationCenter.postNotificationName(org.telegram.messenger.NotificationCenter.musicTabVisibleToggled)
                 mainTabsPreviewCell?.invalidate()
             }

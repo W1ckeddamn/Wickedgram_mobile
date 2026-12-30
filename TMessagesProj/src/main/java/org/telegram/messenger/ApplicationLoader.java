@@ -55,8 +55,6 @@ import com.exteragram.messenger.utils.system.AppProcess;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GooglePlayServicesUtil;
 import com.google.firebase.FirebaseApp;
-import com.google.firebase.analytics.FirebaseAnalytics;
-import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import org.json.JSONObject;
 import org.telegram.messenger.utils.Choreographer60FpsContent;
@@ -430,7 +428,6 @@ public class ApplicationLoader extends Application implements Provider {
         // extera debug
 
         ApplicationLoader app = (ApplicationLoader) ApplicationLoader.applicationContext;
-        app.initFirebase();
 
         //if (BuildConfig.DEBUG_PRIVATE_VERSION) {
         //    Choreographer60FpsContent.getInstance().addFrameCallback(debugEverySecondChecks, 1);
@@ -502,8 +499,6 @@ public class ApplicationLoader extends Application implements Provider {
     }
 
     private static volatile Boolean firebaseAvailable;
-    private static FirebaseAnalytics firebaseAnalytics;
-    private static FirebaseCrashlytics firebaseCrashlytics;
 
     public static boolean isFirebaseAvailable() {
         Boolean cached = firebaseAvailable;
@@ -526,31 +521,6 @@ public class ApplicationLoader extends Application implements Provider {
             firebaseAvailable = available;
             return available;
         }
-    }
-
-    private void initFirebase() {
-        AndroidUtilities.runOnUIThread(() -> {
-            if (!isFirebaseAvailable()) {
-                return;
-            }
-            try {
-                firebaseAnalytics = FirebaseAnalytics.getInstance(this);
-                firebaseCrashlytics = FirebaseCrashlytics.getInstance();
-                firebaseCrashlytics.setCustomKey("app_flavor", BuildVars.IS_LITE_VERSION ? "lite" : "full");
-                firebaseAnalytics.setAnalyticsCollectionEnabled(ExteraConfig.getUseGoogleAnalytics());
-                firebaseCrashlytics.setCrashlyticsCollectionEnabled(ExteraConfig.getUseGoogleCrashlytics());
-            } catch (Throwable e) {
-                FileLog.e(e);
-            }
-        });
-    }
-
-    public static FirebaseAnalytics getFirebaseAnalytics() {
-        return firebaseAnalytics;
-    }
-
-    public static FirebaseCrashlytics getFirebaseCrashlytics() {
-        return firebaseCrashlytics;
     }
 
     private void initPushServices() {

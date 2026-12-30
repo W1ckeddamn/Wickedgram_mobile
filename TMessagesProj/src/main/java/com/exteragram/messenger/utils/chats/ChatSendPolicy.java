@@ -28,6 +28,56 @@ public final class ChatSendPolicy {
     private ChatSendPolicy() {
     }
 
+    private static final java.util.regex.Pattern CHAT_CHOICE = java.util.regex.Pattern.compile("(silent|photo_size|video_doc)_(-?[1-9]\\d{0,18})");
+
+    /** One stored choice of a chat, e.g. {@code silent_-100123 = 1}. The default is never stored. */
+    public static boolean isChatChoice(String key, Object value) {
+        if (key == null || !(value instanceof Integer choice)) {
+            return false;
+        }
+        final java.util.regex.Matcher matcher = CHAT_CHOICE.matcher(key);
+        if (!matcher.matches()) {
+            return false;
+        }
+        try {
+            Long.parseLong(matcher.group(2));
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        return choice > 0 && choice <= ("photo_size".equals(matcher.group(1)) ? PHOTO_3840 : SILENT_NEVER);
+    }
+
+    /** Backup form of the choices of one account; null when there are none. */
+    public static String encodeChatChoices(java.util.Map<String, ?> stored) {
+        final StringBuilder out = new StringBuilder();
+        for (java.util.Map.Entry<String, ?> entry : new java.util.TreeMap<>(stored).entrySet()) {
+            if (isChatChoice(entry.getKey(), entry.getValue())) {
+                out.append(out.length() == 0 ? "" : ";").append(entry.getKey()).append('=').append(entry.getValue());
+            }
+        }
+        return out.length() == 0 ? null : out.toString();
+    }
+
+    /** Null when any part is damaged, so a broken backup never applies a choice to the wrong chat. */
+    public static java.util.Map<String, Integer> decodeChatChoices(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return null;
+        }
+        final java.util.TreeMap<String, Integer> choices = new java.util.TreeMap<>();
+        for (String part : raw.split(";", -1)) {
+            final int eq = part.indexOf('=');
+            if (eq <= 0 || part.length() != eq + 2) {
+                return null;
+            }
+            final String key = part.substring(0, eq);
+            final Integer choice = part.charAt(eq + 1) - '0';
+            if (!isChatChoice(key, choice) || choices.put(key, choice) != null) {
+                return null;
+            }
+        }
+        return choices;
+    }
+
     private static boolean resolveTriState(boolean globalDefault, int chatOverride) {
         return switch (chatOverride) {
             case 1 -> true;

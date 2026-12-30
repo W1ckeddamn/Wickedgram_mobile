@@ -116,9 +116,6 @@ import com.exteragram.messenger.utils.network.RemoteUtils;
 import com.exteragram.messenger.utils.chats.WidePosts;
 import com.google.android.gms.common.api.Status;
 import com.google.common.primitives.Longs;
-import com.google.firebase.appindexing.Action;
-import com.google.firebase.appindexing.FirebaseUserActions;
-import com.google.firebase.appindexing.builders.AssistActionBuilder;
 
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.AccountInstance;
@@ -1782,6 +1779,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         int open_widget_edit_type = -1;
         int open_new_dialog = 0;
         int open_vault = 0;
+        boolean open_feed = false;
+        boolean open_music = false;
         long dialogId = 0;
         boolean checkUpdates = false;
         boolean showDialogsList = false;
@@ -2110,12 +2109,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     final LinkManager linkManager = new LinkManager(this, intentAccount[0], progress, openedTelegram);
                     if (linkManager.handle(data)) {
                         if (intent.hasExtra(EXTRA_ACTION_TOKEN)) {
-                            final boolean success = true;
-                            final Action assistAction = new AssistActionBuilder()
-                                .setActionToken(intent.getStringExtra(EXTRA_ACTION_TOKEN))
-                                .setActionStatus(success ? Action.Builder.STATUS_TYPE_COMPLETED : Action.Builder.STATUS_TYPE_FAILED)
-                                .build();
-                            FirebaseUserActions.getInstance(this).end(assistAction);
                             intent.removeExtra(EXTRA_ACTION_TOKEN);
                         }
                         return true;
@@ -3036,12 +3029,6 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                             }
                         }
                         if (intent.hasExtra(EXTRA_ACTION_TOKEN)) {
-                            final boolean success = UserConfig.getInstance(currentAccount).isClientActivated() && "tg".equals(scheme) && unsupportedUrl == null;
-                            final Action assistAction = new AssistActionBuilder()
-                                    .setActionToken(intent.getStringExtra(EXTRA_ACTION_TOKEN))
-                                    .setActionStatus(success ? Action.Builder.STATUS_TYPE_COMPLETED : Action.Builder.STATUS_TYPE_FAILED)
-                                    .build();
-                            FirebaseUserActions.getInstance(this).end(assistAction);
                             intent.removeExtra(EXTRA_ACTION_TOKEN);
                         }
                         if (code != null || UserConfig.getInstance(currentAccount).isClientActivated()) {
@@ -3129,6 +3116,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                         final boolean ghostOn = com.exteragram.messenger.ghost.GhostController.toggleMaster();
                         Toast.makeText(this, LocaleController.getString(ghostOn ? R.string.WgGhostEnabled : R.string.WgGhostDisabled), Toast.LENGTH_SHORT).show();
                     }
+                } else if (intent.getAction().equals(IntentsController.FEED_INTENT)) {
+                    open_feed = com.exteragram.messenger.utils.StealthMode.isUnlocked();
+                } else if (intent.getAction().equals(IntentsController.MUSIC_INTENT)) {
+                    open_music = com.exteragram.messenger.utils.StealthMode.isUnlocked();
                 } else if (intent.getAction().equals(IntentsController.VAULT_INTENT)) {
                     if (com.exteragram.messenger.utils.StealthMode.isUnlocked()) {
                         open_vault = 1;
@@ -3454,6 +3445,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                     rightActionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
                 }
                 pushOpened = true;
+            } else if (open_feed) {
+                AndroidUtilities.runOnUIThread(() -> com.exteragram.messenger.feed.ui.FeedActivity.presentFeed(getSafeLastFragment()), 100);
+            } else if (open_music) {
+                AndroidUtilities.runOnUIThread(this::openMusicTab, 100);
             } else if (open_new_dialog != 0) {
                 Bundle args = new Bundle();
                 args.putBoolean("destroyAfterSelect", true);
@@ -8390,6 +8385,31 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             }
         } else {
             wasMutedByAdminRaisedHand = false;
+        }
+    }
+
+    /** Returns to the main screen and shows the Music tab. */
+    public void openMusicTab() {
+        if (actionBarLayout == null) {
+            return;
+        }
+        if (!com.exteragram.messenger.ExteraConfig.getShowMusicTab()) {
+            Toast.makeText(this, LocaleController.getString(R.string.WgMusicTabOff), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final List<BaseFragment> stack = actionBarLayout.getFragmentStack();
+        for (int i = stack.size() - 1; i >= 0; i--) {
+            if (stack.get(i) instanceof MainTabsActivity tabs) {
+                while (stack.size() > i + 1) {
+                    final int size = stack.size();
+                    actionBarLayout.removeFragmentFromStack(stack.get(size - 1), true);
+                    if (stack.size() == size) {
+                        return;
+                    }
+                }
+                tabs.openMusicTab();
+                return;
+            }
         }
     }
 

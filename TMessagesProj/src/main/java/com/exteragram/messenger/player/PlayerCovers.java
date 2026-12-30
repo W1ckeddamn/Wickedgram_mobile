@@ -159,7 +159,7 @@ public final class PlayerCovers {
 
     private static void forEachNeighbor(Utilities.Callback<MessageObject> action) {
         final MediaController controller = MediaController.getInstance();
-        final ArrayList<MessageObject> playlist = controller.getPlaylist();
+        final ArrayList<MessageObject> playlist = controller.getPlayingQueue();
         if (playlist.size() <= 1) {
             return;
         }

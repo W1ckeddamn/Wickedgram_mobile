@@ -36,6 +36,8 @@ import com.exteragram.messenger.plugins.PluginsController;
 import com.exteragram.messenger.translator.TranslationProviders;
 import com.exteragram.messenger.utils.chats.ChatUtils;
 import com.exteragram.messenger.vault.VaultRotator;
+import com.exteragram.messenger.utils.chats.ChatSendBehavior;
+import com.exteragram.messenger.utils.chats.ChatSendPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -51,6 +53,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
@@ -72,6 +75,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.Set;
 
 public class PreferencesUtils {
@@ -183,7 +188,10 @@ public class PreferencesUtils {
         ExteraConfig.getEditor().clear().apply();
         getPreferences(MusicSource.CONFIG).edit().clear().apply();
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
-            if (UserConfig.getInstance(account).isClientActivated()) FeedConfig.getInstance(account).reset();
+            if (UserConfig.getInstance(account).isClientActivated()) {
+                FeedConfig.getInstance(account).reset();
+                ChatSendBehavior.reset(account);
+            }
         }
         getPreferences(CustomPillStore.CONFIG_NAME).edit().clear().apply();
         CustomPillStore.reload();
@@ -216,7 +224,7 @@ public class PreferencesUtils {
         if (TextUtils.isEmpty(config) || TextUtils.isEmpty(key)) {
             return null;
         }
-        if (PlaylistRepository.CONFIG_NAME.equals(config) || MusicSource.CONFIG.equals(config) || FeedConfig.BACKUP_NAME.equals(config)) {
+        if (PlaylistRepository.CONFIG_NAME.equals(config) || MusicSource.CONFIG.equals(config) || FeedConfig.BACKUP_NAME.equals(config) || ChatSendBehavior.BACKUP_NAME.equals(config)) {
             for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
                 UserConfig user = UserConfig.getInstance(account);
                 if (user.isClientActivated() && key.equals("owner_" + user.getClientUserId())) return new BackupItem(key, String.class);
@@ -376,6 +384,7 @@ public class PreferencesUtils {
             return false;
         }
         if (FeedConfig.BACKUP_NAME.equals(config)) return FeedConfig.isValidState(value);
+        if (ChatSendBehavior.BACKUP_NAME.equals(config)) return ChatSendPolicy.decodeChatChoices(value) != null;
         switch (key) {
             case "chatRegexPresets" -> {
                 return value.equals(String.join("\n", com.exteragram.messenger.utils.chats.ChatPattern.presets(value)));
@@ -576,11 +585,17 @@ public class PreferencesUtils {
             }
         }
 
+        JsonObject chatSend = new JsonObject();
         JsonObject feed = new JsonObject();
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
             UserConfig user = UserConfig.getInstance(account);
             String state = user.isClientActivated() ? FeedConfig.getInstance(account).exportState() : null;
             if (state != null) feed.addProperty("owner_" + user.getClientUserId(), state);
+            String choices = user.isClientActivated() ? ChatSendBehavior.exportState(account) : null;
+            if (choices != null) chatSend.addProperty("owner_" + user.getClientUserId(), choices);
+        }
+        if (!chatSend.isEmpty()) {
+            jsonPrefs.add(ChatSendBehavior.BACKUP_NAME, chatSend);
         }
         if (!feed.isEmpty()) {
             jsonPrefs.add(FeedConfig.BACKUP_NAME, feed);
@@ -623,7 +638,8 @@ public class PreferencesUtils {
         for (String config : configs) {
             importConfig(jsonObject, config);
         }
-        importFeed(jsonObject);
+        importAccounts(jsonObject, FeedConfig.BACKUP_NAME, (account, state) -> FeedConfig.getInstance(account).importState(state));
+        importAccounts(jsonObject, ChatSendBehavior.BACKUP_NAME, ChatSendBehavior::importState);
         PlaylistRepository.onRestore();
 
         ExteraConfig.reloadConfig();
@@ -637,6 +653,7 @@ public class PreferencesUtils {
         LocaleController.getInstance().recreateFormatters();
         Theme.reloadAllResources(activity);
 
+        MediaDataController.getInstance(UserConfig.selectedAccount).buildShortcuts();
         parentLayout.rebuildFragments(0);
 
         NotificationCenter currentAccount = AccountInstance.getInstance(UserConfig.selectedAccount).getNotificationCenter();
@@ -647,17 +664,17 @@ public class PreferencesUtils {
         currentAccount.postNotificationName(NotificationCenter.musicTabVisibleToggled);
     }
 
-    /** Feed settings live in one file per account slot, so they are matched by account id like playlists. */
-    private void importFeed(JsonObject jsonObject) {
-        JsonObject feed = getConfigObject(jsonObject, FeedConfig.BACKUP_NAME);
-        if (feed == null) {
+    /** These settings live in one file per account, so they are matched by account id like playlists. */
+    private void importAccounts(JsonObject jsonObject, String config, Utilities.Callback2<Integer, String> apply) {
+        JsonObject states = getConfigObject(jsonObject, config);
+        if (states == null) {
             return;
         }
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
             UserConfig user = UserConfig.getInstance(account);
             String key = "owner_" + user.getClientUserId();
-            if (user.isClientActivated() && feed.has(key) && isExpectedValue(FeedConfig.BACKUP_NAME, key, feed.get(key))) {
-                FeedConfig.getInstance(account).importState(feed.get(key).getAsString());
+            if (user.isClientActivated() && states.has(key) && isExpectedValue(config, key, states.get(key))) {
+                apply.run(account, states.get(key).getAsString());
             }
         }
     }
@@ -750,7 +767,10 @@ public class PreferencesUtils {
     }
 
     private boolean checkKeys(JsonObject jsonObject) {
-        for (String config : configs) {
+        List<String> sections = new ArrayList<>(List.of(configs));
+        sections.add(FeedConfig.BACKUP_NAME);
+        sections.add(ChatSendBehavior.BACKUP_NAME);
+        for (String config : sections) {
             JsonObject configObject = getConfigObject(jsonObject, config);
             if (configObject != null) {
                 for (String key : configObject.keySet()) {

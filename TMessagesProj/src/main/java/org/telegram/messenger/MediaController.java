@@ -2869,6 +2869,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         return playingMessageObject;
     }
 
+    /** Tracks in the order they are played; {@link #getPlayingMessageObjectNum()} is an index in this list. */
+    public ArrayList<MessageObject> getPlayingQueue() {
+        return SharedConfig.shuffleMusic ? shuffledPlaylist : playlist;
+    }
+
     public int getPlayingMessageObjectNum() {
         final int index = findPlaylistNum(SharedConfig.shuffleMusic ? shuffledPlaylist : playlist);
         return index >= 0 ? index : currentPlaylistNum;

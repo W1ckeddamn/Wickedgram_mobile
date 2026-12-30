@@ -6451,7 +6451,7 @@
         "MUS06",
         "MUS07"
       ],
-      "notes": "Исправления свежего code review внесены. Финальная feature CI этой ревизии ожидает выполнения; build/device acceptance не завершены. Runtime на устройстве не проверен. Серверная проверка сообщений нужна онлайн; офлайн разрешены локальные файлы, кроме известных удалённых. Размер backup ограничен 1 MiB/string и 4 MiB/file; при превышении экспорт показывает ошибку, неполная копия не выдаётся."
+      "notes": "Исправления свежего code review внесены. Финальная feature CI этой ревизии ожидает выполнения; build/device acceptance не завершены. Runtime на устройстве не проверен. Серверная проверка сообщений нужна онлайн; офлайн разрешены локальные файлы, кроме известных удалённых. Размер backup ограничен 1 MiB/string и 4 MiB/file; при превышении экспорт показывает ошибку, неполная копия не выдаётся. 2026-12-30: исправлены прокрутка к текущему треку в классическом плеере и номер трека при перемешивании; предзагрузка обложек идёт по порядку воспроизведения."
     },
     {
       "id": "MUS04",
@@ -6559,7 +6559,7 @@
         "MUS05",
         "MUS07"
       ],
-      "notes": "Исправления свежего code review внесены. Финальная feature CI этой ревизии ожидает выполнения; build/device acceptance не завершены. Runtime на устройстве не проверен. Серверная проверка сообщений нужна онлайн; офлайн разрешены локальные файлы, кроме известных удалённых. Размер backup ограничен 1 MiB/string и 4 MiB/file; при превышении экспорт показывает ошибку, неполная копия не выдаётся."
+      "notes": "Исправления свежего code review внесены. Финальная feature CI этой ревизии ожидает выполнения; build/device acceptance не завершены. Runtime на устройстве не проверен. Серверная проверка сообщений нужна онлайн; офлайн разрешены локальные файлы, кроме известных удалённых. Размер backup ограничен 1 MiB/string и 4 MiB/file; при превышении экспорт показывает ошибку, неполная копия не выдаётся. 2026-12-30: исправлены прокрутка к текущему треку в классическом плеере и номер трека при перемешивании; предзагрузка обложек идёт по порядку воспроизведения."
     },
     {
       "id": "MUS07",
@@ -7897,19 +7897,24 @@
       "title": "Отключение Google/Firebase/Huawei трекеров и телеметрии (Telegraher dfb4d3a6b/e3230802a)",
       "area": "Аккаунты уведомления значки и служебные действия",
       "parity": "partial",
-      "parity_note": "Firebase/Crashlytics/FCM отключены при несовпадении package_name с безопасным fallback на сервисы Telegram; полная зачистка MLKit/Maps/Play SDK в планах.",
+      "parity_note": "Удалены Analytics, Crashlytics, Remote Config и App Indexing; у остальных библиотек Google удалена служба отправки статистики (datatransport), рекламный идентификатор не запрашивается. Остались ML Kit, карты, вход, Wallet и Play Services: они нужны функциям и могут обращаться к Google сами.",
       "target_revision": "f768c81c5d66c3837461945aba081f2de9eed88f",
       "readiness": "in_progress",
       "target_evidence": [
         {
           "path": "TMessagesProj/build.gradle",
-          "symbol": "hasGoogleServicesForPackage",
-          "summary": "Применяет плагины google-services и crashlytics только при совпадении пакета в google-services.json."
+          "symbol": "dependencies",
+          "summary": "Нет библиотек статистики"
         },
         {
-          "path": "TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java",
-          "symbol": "isFirebaseAvailable, initFirebase",
-          "summary": "Предотвращает инициализацию и падения Firebase Analytics/Crashlytics без конфигурации; PushListenerController переходит на встроенный сервис Telegram."
+          "path": "TMessagesProj/src/main/AndroidManifest.xml",
+          "symbol": "TransportBackendDiscovery",
+          "summary": "tools:node=\"remove\""
+        },
+        {
+          "path": "Tools/check_trackers.py",
+          "symbol": "check_trackers",
+          "summary": "Проверка в CI"
         }
       ],
       "acceptance": [
@@ -7927,7 +7932,7 @@
       "related_ids": [
         "SYS04"
       ],
-      "notes": "Частично реализовано в b96447324. Полное удаление оставшихся зависимостей MLKit/SafetyNet/Play/Huawei вынесено в дальнейший перенос."
+      "notes": "Huawei SDK в проекте нет, есть только разрешения значка лаунчера. Проверка сети на устройстве не проводилась."
     },
     {
       "id": "SYS19",
@@ -8084,10 +8089,16 @@
       "title": "Категорийные данные AI, playlists, message menu, shadowban, feed и прочих отдельных хранилищ",
       "area": "Настройки экспорт и данные отдельных чатов",
       "parity": "partial",
-      "parity_note": "Сверено резервное копирование: в PreferencesUtils попадают exteraconfig, aiConfig, pillstackconfig, custompills, mainconfig, playlists и источники музыки. Не попадает feedconfig (лента). Сброс (clearPreferences) не очищает playlists, custompills и feedconfig. Решение о добавлении ленты в бэкап и о том, должен ли сброс стирать плейлисты, ожидает владельца. Решение владельца 2026-12-16: оставить как есть (feedconfig не в бэкапе, сброс не стирает плейлисты). 2026-12-30, новое решение владельца: лента входит в копию (по id аккаунта); сброс очищает ленту и свои виджеты, плейлисты сохраняет, о чём сказано в окне сброса. Сроки и лимит Vault из копии применяются, только если архив пуст.",
+      "parity_note": "Сверено резервное копирование: в PreferencesUtils попадают exteraconfig, aiConfig, pillstackconfig, custompills, mainconfig, playlists и источники музыки. Лента и настройки отправки отдельных чатов (звук, размер фото, видео файлом) тоже попадают в копию и очищаются сбросом. Не попадают списки автоматизации, антиспама, фильтров и теневого бана.",
       "target_revision": "bc9c9279922fb0e6df27ec40e6e352fcd55eda0a",
       "readiness": "unverified",
-      "target_evidence": [],
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/backup/PreferencesUtils.java",
+          "symbol": "importAccounts",
+          "summary": "Разделы, привязанные к аккаунту"
+        }
+      ],
       "acceptance": [],
       "checks": [],
       "related_ids": [],
@@ -8126,7 +8137,7 @@
       ],
       "checks": [],
       "related_ids": [],
-      "notes": "Размер не действует на фото после редактора. Настройки отдельных чатов (кроме невидимки и блокировок) не входят в резервную копию. На устройстве не проверено."
+      "notes": "Размер не действует на фото после редактора. Настройки отправки чата входят в резервную копию. На устройстве не проверено."
     },
     {
       "id": "SET07",
@@ -8276,15 +8287,36 @@
       "id": "SET12",
       "title": "Deep links/launcher intent в быстрые действия",
       "area": "Настройки экспорт и данные отдельных чатов",
-      "parity": "partial",
-      "parity_note": "Частично: инфраструктура есть, старые действия нужно регистрировать отдельно",
+      "parity": "present",
+      "parity_note": "Экран «Быстрые действия»: выбор действий для меню иконки и закрепление на главном экране (Vault, стример, невидимка, лента, музыка). Чат закрепляется штатным «Добавить на экран».",
       "target_revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
-      "readiness": "unverified",
-      "target_evidence": [],
-      "acceptance": [],
+      "readiness": "in_progress",
+      "target_evidence": [
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/QuickActions.java",
+          "symbol": "QuickActions",
+          "summary": "Список действий и ярлыки лаунчера"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/preferences/appearance/QuickActionsPreferencesActivity.kt",
+          "symbol": "QuickActionsPreferencesActivity",
+          "summary": "Экран с предпросмотром меню"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/IntentsController.kt",
+          "symbol": "deeplinkCallbacks",
+          "summary": "tg://music открывает вкладку «Музыка»"
+        }
+      ],
+      "acceptance": [
+        "Выбор сохраняется после перезапуска и попадает в копию",
+        "Ссылки только открывают экраны и не переключают режимы",
+        "В Stealth-сборке нет ни экрана, ни ярлыков",
+        "Общее число ярлыков не превышает предел лаунчера"
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Импорт статического аудита; готовность и сценарии устройства не проверены."
+      "notes": "По умолчанию включены Vault, стример и невидимка. На устройстве не проверено."
     },
     {
       "id": "SYS21",

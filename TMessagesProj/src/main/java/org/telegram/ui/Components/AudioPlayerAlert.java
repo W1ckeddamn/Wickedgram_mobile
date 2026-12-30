@@ -1601,16 +1601,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 }
             }
             if (!found) {
-                int idx = playlist.indexOf(playingMessageObject);
-                if (padWithItem) {
-                    idx++;
-                }
-                if (idx >= 0) {
-                    if (MediaController.getInstance().isCustomPlaylist() ? !SharedConfig.playOrderReversed : SharedConfig.playOrderReversed) {
-                        layoutManager.scrollToPosition(idx);
-                    } else {
-                        layoutManager.scrollToPosition(playlist.size() - idx);
-                    }
+                final boolean direct = savedMusicList != null || MediaController.getInstance().isCustomPlaylist() ? !SharedConfig.playOrderReversed : SharedConfig.playOrderReversed;
+                final int position = com.exteragram.messenger.player.playlists.PlaylistPolicy.listPosition(playlist.indexOf(playingMessageObject), playlist.size(), direct, padWithItem);
+                if (position >= 0) {
+                    layoutManager.scrollToPosition(position);
                     return true;
                 }
             }
@@ -2465,7 +2459,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
     private void preloadNeighboringThumbs() {
         final MediaController mediaController = MediaController.getInstance();
-        final List<MessageObject> playlist = mediaController.getPlaylist();
+        final List<MessageObject> playlist = mediaController.getPlayingQueue();
         if (playlist.size() <= 1) {
             return;
         }

@@ -2031,7 +2031,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
         headerTitle.setText(title);
         CharSequence subtitle = null;
         if (messageObject != null) {
-            final ArrayList<MessageObject> playlist = MediaController.getInstance().getPlaylist();
+            final ArrayList<MessageObject> playlist = MediaController.getInstance().getPlayingQueue();
             final int index = playlist.indexOf(messageObject);
             final long dialogId = list == null && !MediaController.getInstance().isCustomPlaylist() && !MediaController.getInstance().currentPlaylistIsGlobalSearch() ? messageObject.getDialogId() : 0;
             if (dialogId != musicCountDialogId) {
@@ -2044,7 +2044,7 @@ public class MusicPlayerSheet extends BottomSheet implements NotificationCenter.
             final int total = Math.max(playlist.size(), musicCount);
             if (index >= 0 && total > 1) {
                 final boolean direct = MediaController.getInstance().isCustomPlaylist() ? !SharedConfig.playOrderReversed : (list == null) == SharedConfig.playOrderReversed;
-                final int number = direct ? total - playlist.size() + index + 1 : playlist.size() - index;
+                final int number = com.exteragram.messenger.player.playlists.PlaylistPolicy.trackNumber(index, playlist.size(), total, direct, SharedConfig.shuffleMusic);
                 subtitle = formatString(R.string.PlayerTrackOf, number, total);
             }
         }

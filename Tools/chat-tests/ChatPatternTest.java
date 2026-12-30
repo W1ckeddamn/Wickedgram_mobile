@@ -41,6 +41,7 @@ public class ChatPatternTest {
         System.out.println("Chat search, templates passed");
         bulkDelete();
         photoSize();
+        chatChoices();
         System.out.println("Bulk deletion and photo size passed");
     }
 
@@ -57,6 +58,23 @@ public class ChatPatternTest {
         assert BulkDeletePolicy.hasNextPage(100, 500, 0) && BulkDeletePolicy.hasNextPage(1, 499, 500);
         assert !BulkDeletePolicy.hasNextPage(0, 5, 0) && !BulkDeletePolicy.hasNextPage(5, 500, 500) && !BulkDeletePolicy.hasNextPage(5, 501, 500);
         assert BulkDeletePolicy.progress(5, 0) == 0f && BulkDeletePolicy.progress(5, 10) == 0.5f && BulkDeletePolicy.progress(12, 10) == 1f;
+    }
+
+    private static void chatChoices() {
+        java.util.Map<String, Object> stored = new java.util.HashMap<>();
+        assert ChatSendPolicy.encodeChatChoices(stored) == null;
+        stored.put("silent_-1001234567890", 1);
+        stored.put("photo_size_42", 3);
+        stored.put("video_doc_42", 2);
+        String raw = ChatSendPolicy.encodeChatChoices(stored);
+        assert ChatSendPolicy.decodeChatChoices(raw).equals(stored) : raw;
+        stored.put("something_else", "text");
+        stored.put("silent_7", 0);
+        assert raw.equals(ChatSendPolicy.encodeChatChoices(stored)) : "foreign and default values are not exported";
+        for (String bad : new String[]{null, "", ";", "silent_42", "silent_42=", "silent_42=0", "silent_42=3", "video_doc_42=3", "photo_size_42=4", "silent_0=1",
+                "silent_42=1;", "silent_42=1;silent_42=2", "silent_42=11", "silent_9999999999999999999=1", "other_42=1", "silent_x=1", raw + ";silent_=1"}) {
+            assert ChatSendPolicy.decodeChatChoices(bad) == null : bad;
+        }
     }
 
     private static void photoSize() {
