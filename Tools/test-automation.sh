@@ -23,6 +23,7 @@ javac --release 17 -encoding UTF-8 -cp "$classpath" -d "$out" \
     "$main/ContentFilterPolicy.java" \
     "$main/AntiSpamPolicy.java" \
     "$main/AutomationRuleModel.java" \
+    "$main/AutomationBackup.java" \
     "$tests/AutomationCoreTest.java"
 
 java -ea -cp "$classpath" com.exteragram.messenger.automation.AutomationCoreTest

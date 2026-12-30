@@ -36,6 +36,8 @@ import com.exteragram.messenger.plugins.PluginsController;
 import com.exteragram.messenger.translator.TranslationProviders;
 import com.exteragram.messenger.utils.chats.ChatUtils;
 import com.exteragram.messenger.vault.VaultRotator;
+import com.exteragram.messenger.automation.AutomationBackup;
+import com.exteragram.messenger.automation.AutomationBackupStore;
 import com.exteragram.messenger.utils.chats.ChatSendBehavior;
 import com.exteragram.messenger.utils.chats.ChatSendPolicy;
 import com.google.gson.Gson;
@@ -224,7 +226,7 @@ public class PreferencesUtils {
         if (TextUtils.isEmpty(config) || TextUtils.isEmpty(key)) {
             return null;
         }
-        if (PlaylistRepository.CONFIG_NAME.equals(config) || MusicSource.CONFIG.equals(config) || FeedConfig.BACKUP_NAME.equals(config) || ChatSendBehavior.BACKUP_NAME.equals(config)) {
+        if (PlaylistRepository.CONFIG_NAME.equals(config) || MusicSource.CONFIG.equals(config) || FeedConfig.BACKUP_NAME.equals(config) || ChatSendBehavior.BACKUP_NAME.equals(config) || AutomationBackupStore.BACKUP_NAME.equals(config)) {
             for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
                 UserConfig user = UserConfig.getInstance(account);
                 if (user.isClientActivated() && key.equals("owner_" + user.getClientUserId())) return new BackupItem(key, String.class);
@@ -385,6 +387,7 @@ public class PreferencesUtils {
         }
         if (FeedConfig.BACKUP_NAME.equals(config)) return FeedConfig.isValidState(value);
         if (ChatSendBehavior.BACKUP_NAME.equals(config)) return ChatSendPolicy.decodeChatChoices(value) != null;
+        if (AutomationBackupStore.BACKUP_NAME.equals(config)) return AutomationBackup.decode(value) != null;
         switch (key) {
             case "chatRegexPresets" -> {
                 return value.equals(String.join("\n", com.exteragram.messenger.utils.chats.ChatPattern.presets(value)));
@@ -585,6 +588,7 @@ public class PreferencesUtils {
             }
         }
 
+        JsonObject automation = new JsonObject();
         JsonObject chatSend = new JsonObject();
         JsonObject feed = new JsonObject();
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
@@ -593,6 +597,15 @@ public class PreferencesUtils {
             if (state != null) feed.addProperty("owner_" + user.getClientUserId(), state);
             String choices = user.isClientActivated() ? ChatSendBehavior.exportState(account) : null;
             if (choices != null) chatSend.addProperty("owner_" + user.getClientUserId(), choices);
+            String rules = user.isClientActivated() ? AutomationBackupStore.exportState(account) : null;
+            if (rules != null) {
+                // The import refuses longer or invalid text, so say it now instead of losing the lists later.
+                if (encrypt && (rules.length() > MAX_STRING_LENGTH || AutomationBackup.decode(rules) == null)) throw new BackupTooLargeException();
+                automation.addProperty("owner_" + user.getClientUserId(), rules);
+            }
+        }
+        if (!automation.isEmpty()) {
+            jsonPrefs.add(AutomationBackupStore.BACKUP_NAME, automation);
         }
         if (!chatSend.isEmpty()) {
             jsonPrefs.add(ChatSendBehavior.BACKUP_NAME, chatSend);
@@ -640,6 +653,11 @@ public class PreferencesUtils {
         }
         importAccounts(jsonObject, FeedConfig.BACKUP_NAME, (account, state) -> FeedConfig.getInstance(account).importState(state));
         importAccounts(jsonObject, ChatSendBehavior.BACKUP_NAME, ChatSendBehavior::importState);
+        boolean[] switchedOff = {false};
+        importAccounts(jsonObject, AutomationBackupStore.BACKUP_NAME, (account, state) -> switchedOff[0] |= AutomationBackupStore.importState(account, state));
+        if (switchedOff[0]) {
+            android.widget.Toast.makeText(activity, LocaleController.getString(R.string.WgAutomationRestoredOff), android.widget.Toast.LENGTH_LONG).show();
+        }
         PlaylistRepository.onRestore();
 
         ExteraConfig.reloadConfig();
@@ -770,6 +788,7 @@ public class PreferencesUtils {
         List<String> sections = new ArrayList<>(List.of(configs));
         sections.add(FeedConfig.BACKUP_NAME);
         sections.add(ChatSendBehavior.BACKUP_NAME);
+        sections.add(AutomationBackupStore.BACKUP_NAME);
         for (String config : sections) {
             JsonObject configObject = getConfigObject(jsonObject, config);
             if (configObject != null) {

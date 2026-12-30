@@ -11,7 +11,52 @@ public final class AutomationCoreTest {
         testAntiSpamPolicy();
         testAutomationRuleMatchingAndCodec();
         testDeduplicationWindow();
+        testBackup();
         System.out.println("Automation core: 18 behavioral assertions passed");
+    }
+
+    private static void testBackup() {
+        assertTrue(new AutomationBackup().encode() == null, "untouched settings are not exported");
+        AutomationRuleModel forward = new AutomationRuleModel();
+        forward.id = 7;
+        forward.name = "Правило \"1\"";
+        forward.keyword = "regex:a+";
+        forward.dialogId = -1001234567890L;
+        forward.forwardToChatId = 55;
+        AutomationRuleModel read = new AutomationRuleModel();
+        read.id = 8;
+        read.markAsRead = true;
+        AutomationBackup state = new AutomationBackup();
+        state.rules = List.of(forward, read);
+        state.spamEnabled = true;
+        state.spamAction = AntiSpamPolicy.Action.BLOCK;
+        state.spamKeywords = "a, b";
+        state.filterDms = true;
+        state.filterKeywords = List.of("two", "one");
+        state.filterRegex = List.of("x\\d+");
+        state.shadowBanned = List.of(5L, -1009999999999L);
+        String raw = state.encode();
+        AutomationBackup copy = AutomationBackup.decode(raw);
+        assertTrue(copy != null && raw.equals(copy.encode()), "round trip keeps everything");
+        assertTrue(copy.shadowBanned.contains(-1009999999999L) && copy.rules.get(0).dialogId == -1001234567890L, "long ids survive");
+        assertTrue(!copy.filterEnabled && copy.filterDms && copy.spamAction == AntiSpamPolicy.Action.BLOCK, "switches survive");
+
+        for (String bad : new String[]{null, "", "[]", "{}", raw.substring(0, raw.length() - 2), raw.replace("\"version\":1", "\"version\":2"),
+                raw.replace("x\\\\d+", "[x"), raw.replace("\"action\":2", "\"action\":9"), raw.replace("\"id\":8", "\"id\":7"), raw.replace("[-1009999999999,5]", "[0]")}) {
+            assertTrue(!raw.equals(bad) && AutomationBackup.decode(bad) == null, "damaged backup is refused: " + bad);
+        }
+
+        assertFalse(AutomationBackup.restoredRule(forward, null).enabled, "a file cannot switch on forwarding");
+        assertTrue(AutomationBackup.restoredRule(forward, forward.copy()).enabled, "a rule that already works stays on");
+        AutomationRuleModel other = forward.copy();
+        other.forwardToChatId = 56;
+        assertFalse(AutomationBackup.restoredRule(forward, other).enabled, "a file cannot redirect a working rule");
+        assertTrue(AutomationBackup.restoredRule(read, null).enabled, "other rules keep their state");
+        assertFalse(state.restoredSpamEnabled(false, AntiSpamPolicy.Action.MUTE, true, ""), "a file cannot switch on blocking");
+        assertFalse(state.restoredSpamEnabled(true, AntiSpamPolicy.Action.BLOCK, true, "a"), "a file cannot widen blocking");
+        assertTrue(state.restoredSpamEnabled(true, AntiSpamPolicy.Action.BLOCK, true, "a, b"), "the same blocking stays on");
+        state.spamAction = AntiSpamPolicy.Action.MUTE;
+        assertTrue(state.restoredSpamEnabled(false, AntiSpamPolicy.Action.MUTE, true, ""), "muting is restored");
     }
 
     private static void testContentFilterKeywordsAndRegex() {

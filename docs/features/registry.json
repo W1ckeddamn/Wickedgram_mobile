@@ -8088,21 +8088,31 @@
       "id": "SET05",
       "title": "Категорийные данные AI, playlists, message menu, shadowban, feed и прочих отдельных хранилищ",
       "area": "Настройки экспорт и данные отдельных чатов",
-      "parity": "partial",
-      "parity_note": "Сверено резервное копирование: в PreferencesUtils попадают exteraconfig, aiConfig, pillstackconfig, custompills, mainconfig, playlists и источники музыки. Лента и настройки отправки отдельных чатов (звук, размер фото, видео файлом) тоже попадают в копию и очищаются сбросом. Не попадают списки автоматизации, антиспама, фильтров и теневого бана.",
+      "parity": "present",
+      "parity_note": "В копию входят настройки ИИ, плейлисты, виджеты, лента, отправка в отдельных чатах, автоматизация, антиспам, фильтры и теневой бан; всё, что привязано к аккаунту, хранится под его ID.",
       "target_revision": "bc9c9279922fb0e6df27ec40e6e352fcd55eda0a",
-      "readiness": "unverified",
+      "readiness": "in_progress",
       "target_evidence": [
         {
           "path": "TMessagesProj/src/main/java/com/exteragram/messenger/backup/PreferencesUtils.java",
           "symbol": "importAccounts",
           "summary": "Разделы, привязанные к аккаунту"
+        },
+        {
+          "path": "TMessagesProj/src/main/java/com/exteragram/messenger/automation/AutomationBackup.java",
+          "symbol": "AutomationBackup",
+          "summary": "Проверка и формат раздела автоматизации; пересылка и блокировка из файла не включаются сами"
         }
       ],
-      "acceptance": [],
+      "acceptance": [
+        "Повреждённый раздел отклоняется целиком",
+        "Раздел чужого аккаунта не применяется",
+        "Правило с пересылкой и антиспам с блокировкой после восстановления выключены, если точно такие же уже не работали",
+        "Имеющиеся правила, слова и баны не удаляются"
+      ],
       "checks": [],
       "related_ids": [],
-      "notes": "Сверено чтением кода обеих баз; не проверено на устройстве."
+      "notes": "Общий сброс не очищает правила автоматизации, фильтры, теневые баны, плейлисты; об этом сказано в окне сброса. На устройстве не проверено."
     },
     {
       "id": "SET06",

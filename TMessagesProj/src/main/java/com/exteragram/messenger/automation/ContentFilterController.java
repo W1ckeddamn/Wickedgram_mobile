@@ -153,6 +153,54 @@ public final class ContentFilterController {
         rulesVersion.incrementAndGet();
     }
 
+    void fill(AutomationBackup state) {
+        ensureLoaded();
+        synchronized (stateLock) {
+            state.filterEnabled = enabled;
+            state.filterChannels = filterChannels;
+            state.filterGroups = filterGroups;
+            state.filterDms = filterDms;
+            state.presetCrypto = presetCrypto;
+            state.presetLinks = presetLinks;
+            state.filterKeywords = keywords;
+            state.filterRegex = regexPatterns;
+        }
+    }
+
+    /** Switches come from the backup, its words and patterns are added to the present ones. */
+    void restore(AutomationBackup state) {
+        ensureLoaded();
+        synchronized (stateLock) {
+            enabled = state.filterEnabled;
+            filterChannels = state.filterChannels;
+            filterGroups = state.filterGroups;
+            filterDms = state.filterDms;
+            presetCrypto = state.presetCrypto;
+            presetLinks = state.presetLinks;
+            LinkedHashSet<String> words = new LinkedHashSet<>(keywords);
+            words.addAll(state.filterKeywords);
+            keywords = Collections.unmodifiableList(new ArrayList<>(words));
+            LinkedHashSet<String> patterns = new LinkedHashSet<>(regexPatterns);
+            patterns.addAll(state.filterRegex);
+            regexPatterns = Collections.unmodifiableList(new ArrayList<>(patterns));
+            SharedPreferences sp = prefs();
+            if (sp != null) {
+                sp.edit()
+                        .putBoolean(KEY_ENABLED, enabled)
+                        .putBoolean(KEY_CHANNELS, filterChannels)
+                        .putBoolean(KEY_GROUPS, filterGroups)
+                        .putBoolean(KEY_DMS, filterDms)
+                        .putBoolean(KEY_PRESET_CRYPTO, presetCrypto)
+                        .putBoolean(KEY_PRESET_LINKS, presetLinks)
+                        .putStringSet(KEY_KEYWORDS, words)
+                        .putStringSet(KEY_REGEX, patterns)
+                        .apply();
+            }
+            rebuildPolicyLocked();
+        }
+        notifyChanged();
+    }
+
     private void notifyChanged() {
         AndroidUtilities.runOnUIThread(() -> NotificationCenter.getInstance(currentAccount)
                 .postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL));

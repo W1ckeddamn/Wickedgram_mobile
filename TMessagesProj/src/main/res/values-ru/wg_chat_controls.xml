@@ -204,7 +204,7 @@
     <string name="WgSectionProtectedContent">Защищённый контент</string>
     <string name="WgSectionScreenshots">Скриншоты</string>
     <string name="WgSectionRestrictions">Ограничения и реклама</string>
-    <string name="WgResetKeeps">Свои плейлисты, архив Vault и журналы останутся. Блокировки чатов, настройки отправки в отдельных чатах, настройки ленты и свои виджеты тоже сбросятся.</string>
+    <string name="WgResetKeeps">Свои плейлисты, архив Vault, журналы, правила автоматизации, фильтры и теневые баны останутся. Блокировки чатов, настройки отправки в отдельных чатах, настройки ленты и свои виджеты тоже сбросятся.</string>
     <string name="WgVaultLimitAskTitle">Ограничить размер архива?</string>
     <string name="WgVaultLimitAskText">Архив Vault сейчас занимает %1$s, лимита у него нет. С лимитом %2$s самые старые файлы сверх него будут удаляться при каждом запуске приложения. Чаты с пометкой «Не удалять по сроку/квоте» не затрагиваются.</string>
     <string name="WgVaultLimitAskSet">Лимит %1$s</string>
@@ -273,4 +273,5 @@
     <string name="WgOpenFeed">Открыть ленту</string>
     <string name="WgOpenMusic">Открыть музыку</string>
     <string name="WgMusicTabOff">Сначала включите вкладку «Музыка» в оформлении</string>
+    <string name="WgAutomationRestoredOff">Правила с пересылкой и антиспам с блокировкой восстановлены выключенными. Проверьте и включите их сами.</string>
 </resources>

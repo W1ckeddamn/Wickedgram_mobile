@@ -180,6 +180,29 @@ public final class AutomationController implements NotificationCenter.Notificati
         }
     }
 
+    /** Adds rules from a backup, replacing those with the same id; true when any was switched off. */
+    boolean restore(List<AutomationRuleModel> restored) {
+        ensureLoaded();
+        boolean switchedOff = false;
+        synchronized (stateLock) {
+            for (AutomationRuleModel rule : restored) {
+                int index = -1;
+                for (int i = 0; i < rules.size() && index < 0; i++) {
+                    if (rules.get(i).id == rule.id) index = i;
+                }
+                AutomationRuleModel next = AutomationBackup.restoredRule(rule, index >= 0 ? rules.get(index) : null);
+                switchedOff |= rule.enabled && !next.enabled;
+                if (index >= 0) {
+                    rules.set(index, next);
+                } else {
+                    rules.add(next);
+                }
+            }
+            saveLocked();
+        }
+        return switchedOff;
+    }
+
     public void deleteRule(long ruleId) {
         ensureLoaded();
         synchronized (stateLock) {

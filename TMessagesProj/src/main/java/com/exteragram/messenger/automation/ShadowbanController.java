@@ -157,6 +157,16 @@ public final class ShadowbanController {
         }
     }
 
+    void addAll(java.util.Collection<Long> peerIds) {
+        ensureLoaded();
+        synchronized (stateLock) {
+            LinkedHashSet<Long> next = new LinkedHashSet<>(shadowBannedIds);
+            if (next.addAll(peerIds)) {
+                saveLocked(next);
+            }
+        }
+    }
+
     public boolean removeShadowBan(long peerId) {
         if (peerId == 0L) {
             return false;
