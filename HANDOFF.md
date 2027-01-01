@@ -34,7 +34,7 @@
 
 - CI: [run 52562025286](https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/52562025286) на `6bfaeb65e` — success: host-checks, apk full/lite/stealth.
 - Реестр: 331 функция; readiness `in_progress` 179, `unverified` 138, `implemented` 14, `verified` 0.
-- С 2027-01-01 приложение проверяется на телефоне через ADB (Galaxy A55, Android 16). Проверки `device` есть у `UX28` (pass), `MUS01` и `MUS02` (fail, исправлено в коде, перепроверить).
+- С 2027-01-01 приложение проверяется на телефоне через ADB (Galaxy A55, Android 16). Проверки `device` есть у `UX28` и `MUS01` (pass, частичные), `MUS02` (fail до исправления отступа; выбор другого чата не проверен).
 
 ## Что осталось
 
