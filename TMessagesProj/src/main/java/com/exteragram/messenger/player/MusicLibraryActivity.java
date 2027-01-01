@@ -47,6 +47,7 @@ import org.telegram.ui.DialogsActivity;
 import org.telegram.ui.MainTabsActivity;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
@@ -55,6 +56,8 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
         NotificationCenter.NotificationCenterDelegate {
     private final ArrayList<MessageObject> songs = new ArrayList<>();
     private final HashSet<Integer> seen = new HashSet<>();
+    /** Own songs still being sent, by their temporary id. */
+    private final HashMap<Integer, MessageObject> sending = new HashMap<>();
     private long owner, peer;
     private int generation, cursor;
     private boolean loading, end, failed;
@@ -84,6 +87,8 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
         if (!live() || !super.onFragmentCreate()) return false;
         peer = savedPeer();
         getNotificationCenter().addObserver(this, NotificationCenter.mediaDidLoad);
+        getNotificationCenter().addObserver(this, NotificationCenter.didReceiveNewMessages);
+        getNotificationCenter().addObserver(this, NotificationCenter.messageReceivedByServer);
         getNotificationCenter().addObserver(this, NotificationCenter.messagesDeleted);
         getNotificationCenter().addObserver(this, NotificationCenter.messagePlayingDidStart);
         getNotificationCenter().addObserver(this, NotificationCenter.messagePlayingDidReset);
@@ -96,6 +101,8 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
         generation++;
         AndroidUtilities.cancelRunOnUIThread(timeout);
         getNotificationCenter().removeObserver(this, NotificationCenter.mediaDidLoad);
+        getNotificationCenter().removeObserver(this, NotificationCenter.didReceiveNewMessages);
+        getNotificationCenter().removeObserver(this, NotificationCenter.messageReceivedByServer);
         getNotificationCenter().removeObserver(this, NotificationCenter.messagesDeleted);
         getNotificationCenter().removeObserver(this, NotificationCenter.messagePlayingDidStart);
         getNotificationCenter().removeObserver(this, NotificationCenter.messagePlayingDidReset);
@@ -296,6 +303,7 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
         loading = end = failed = false;
         songs.clear();
         seen.clear();
+        sending.clear();
         refresh();
         more();
     }
@@ -323,6 +331,21 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
                 if (song.isMusic() && !song.deleted && seen.add(song.getId())) songs.add(song);
             }
             end = (boolean) args[5] || cursor == previous;
+        } else if (id == NotificationCenter.didReceiveNewMessages) {
+            if ((long) args[0] != peer || (boolean) args[2]) return;
+            boolean added = false;
+            for (Object entry : (ArrayList<?>) args[1]) {
+                if (!(entry instanceof MessageObject song) || !song.isMusic() || song.getDialogId() != peer) continue;
+                if (song.getId() > 0) added |= addNew(song);
+                else sending.put(song.getId(), song);
+            }
+            if (!added) return;
+        } else if (id == NotificationCenter.messageReceivedByServer) {
+            if ((long) args[3] != peer || (boolean) args[6]) return;
+            MessageObject song = sending.remove((Integer) args[0]);
+            if (song == null) return;
+            song.messageOwner.id = (Integer) args[1];
+            if (!addNew(song)) return;
         } else if (id == NotificationCenter.messagesDeleted) {
             long channel = (long) args[1];
             if (channel != 0 && peer != -channel) return;
@@ -335,6 +358,15 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
             return;
         }
         refresh();
+    }
+
+    /** Newest first, as the server returns them. */
+    private boolean addNew(MessageObject song) {
+        if (song.deleted || !seen.add(song.getId())) return false;
+        int index = 0;
+        while (index < songs.size() && songs.get(index).getId() > song.getId()) index++;
+        songs.add(index, song);
+        return true;
     }
 
     @Override public void onParentScrollToTop() {

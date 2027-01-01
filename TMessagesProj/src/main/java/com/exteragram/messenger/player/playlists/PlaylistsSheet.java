@@ -272,7 +272,6 @@ public final class PlaylistsSheet implements NotificationCenter.NotificationCent
                 super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(capped, MeasureSpec.AT_MOST));
             }
         };
-        sheetRoot.setBackgroundColor(color(Theme.key_dialogBackground));
 
         LinearLayout column = new LinearLayout(context);
         column.setOrientation(LinearLayout.VERTICAL);
