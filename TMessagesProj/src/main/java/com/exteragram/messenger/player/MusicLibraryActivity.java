@@ -38,7 +38,10 @@ import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.SharedAudioCell;
 import org.telegram.ui.Cells.TextCell;
+import org.telegram.ui.Components.Bulletin;
+import org.telegram.ui.Components.DialogsActivityTopPanelLayout;
 import org.telegram.ui.Components.FlickerLoadingView;
+import org.telegram.ui.Components.FragmentContextView;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RecyclerListView;
@@ -65,6 +68,8 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
     private LinearLayoutManager layoutManager;
     private StickerEmptyView empty;
     private FrameLayout host;
+    private DialogsActivityTopPanelLayout playerPanel;
+    private int bottomInset;
     private final Runnable timeout = () -> {
         generation++;
         loading = false;
@@ -107,6 +112,8 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
         getNotificationCenter().removeObserver(this, NotificationCenter.messagePlayingDidStart);
         getNotificationCenter().removeObserver(this, NotificationCenter.messagePlayingDidReset);
         getNotificationCenter().removeObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
+        Bulletin.removeDelegate(this);
+        if (host != null) Bulletin.removeDelegate(host);
         super.onFragmentDestroy();
     }
 
@@ -161,6 +168,15 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
         host.addView(list, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         // Below the source rows and above the bottom tabs.
         host.addView(empty, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL, 0, 100, 0, 72));
+        addPlayerPanel(context);
+        final Bulletin.Delegate aboveTabs = new Bulletin.Delegate() {
+            @Override
+            public int getBottomOffset(int tag) {
+                return bottomInset + MainTabsUiHelper.getTabsFabOffset(true);
+            }
+        };
+        Bulletin.addDelegate(this, aboveTabs);
+        Bulletin.addDelegate(host, aboveTabs);
         // The tab pager draws the title bar over the page, so the page itself has to start below it.
         applyInsets(AndroidUtilities.statusBarHeight, AndroidUtilities.navigationBarHeight);
         ViewCompat.setOnApplyWindowInsetsListener(host, (view, insets) -> {
@@ -173,7 +189,42 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
         return fragmentView;
     }
 
+    /** The same mini player as above the chat list: without it the full player could not be opened from here. */
+    private void addPlayerPanel(Context context) {
+        playerPanel = new DialogsActivityTopPanelLayout(context);
+        playerPanel.setPadding(dp(12), dp(4), dp(12), dp(4));
+        // Posted: the height also changes during layout, where a new layout request would be lost.
+        playerPanel.setOnAnimatedHeightChangedListener(() -> host.post(this::placeBelowPlayer));
+        final FrameLayout wrapper = new FrameLayout(context);
+        wrapper.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundGray));
+        playerPanel.addView(wrapper);
+        playerPanel.setViewVisible(wrapper, true, false);
+        final FragmentContextView player = new FragmentContextView(context, this, host, false, getResourceProvider()) {
+            @Override
+            public void setVisibility(int visibility) {
+                playerPanel.setViewVisible(wrapper, visibility == VISIBLE);
+            }
+        };
+        wrapper.addView(player);
+        playerPanel.setCallFragmentContextView(player);
+        host.addView(playerPanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
+    }
+
+    private void placeBelowPlayer() {
+        final int height = (int) playerPanel.getAnimatedHeightWithPadding();
+        setTopMargin(list, height);
+        setTopMargin(empty, height + dp(100));
+    }
+
+    private static void setTopMargin(View view, int margin) {
+        final ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        if (params == null || params.topMargin == margin) return;
+        params.topMargin = margin;
+        view.requestLayout();
+    }
+
     private void applyInsets(int top, int bottom) {
+        bottomInset = bottom;
         host.setPadding(0, top + ActionBar.getCurrentActionBarHeight(), 0, 0);
         list.setPadding(0, 0, 0, bottom + dp(8) + MainTabsUiHelper.getAdditionalNavigationBarHeight(true)
                 + MainTabsUiHelper.getFloatingTabsPadding(true));
