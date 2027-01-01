@@ -1472,7 +1472,6 @@
     <string name="WgPlaylistAdd">Add to local playlist</string>
     <string name="WgPlaylistCreate">Create playlist</string>
     <string name="WgPlaylistName">Playlist name</string>
-    <string name="WgPlaylistNameRequired">Enter a playlist name</string>
     <string name="WgPlaylistRename">Rename playlist</string>
     <string name="WgPlaylistDelete">Delete playlist</string>
     <string name="WgPlaylistDeleteConfirm">Delete this local playlist? The original messages and audio files will be kept.</string>
@@ -1532,7 +1531,7 @@
     <string name="WgContentFilterFilteredCount">Hidden Messages</string>
     <string name="WgAntiSpamTitle">Anti-Spam</string>
     <string name="WgAntiSpamEnable">Block Unknown DM Spam</string>
-    <string name="WgAntiSpamEnableInfo">Filters private messages from non-contacts that match spam rules.</string>
+    <string name="WgAntiSpamEnableInfo">Filters private messages from people you do not know that match spam rules.</string>
     <string name="WgAntiSpamBlockLinks">Block Links from Non-Contacts</string>
     <string name="WgAntiSpamBlockLinksInfo">Triggers when an unknown sender includes any external link or t.me link.</string>
     <string name="WgAntiSpamKeywords">Spam Keywords</string>
@@ -1544,7 +1543,7 @@
     <string name="WgAntiSpamBlockedCount">Blocked Messages</string>
     <string name="WgAntiSpamResetTitle">Reset Anti-Spam Counter</string>
     <string name="WgAntiSpamResetConfirm">Reset the blocked anti-spam messages counter to zero?</string>
-    <string name="WgAntiSpamFooterInfo">Checks run locally on incoming messages from non-contacts. Tap Blocked Messages to reset the counter.</string>
+    <string name="WgAntiSpamFooterInfo">Checks run locally on messages from strangers: people who are not in your contacts and whom you have never written to. Tap Blocked Messages to reset the counter.</string>
     <string name="WgAntiSpamBlockedAlert">Anti-Spam filtered message from **%1$s**</string>
     <string name="WgShadowbanTitle">Shadowban</string>
     <string name="WgShadowbanInfo">Messages and notifications from shadowbanned users or channels are hidden locally for the active account.</string>
@@ -1557,7 +1556,6 @@
     <string name="WgShadowbanRemove">Remove Shadowban</string>
     <string name="WgShadowbanAdded">**%1$s** added to shadowban</string>
     <string name="WgShadowbanRemoved">**%1$s** removed from shadowban</string>
-    <string name="WgShadowbanRemovedShort">Removed from shadowban</string>
     <string name="WgAutomationRulesTitle">Automation Rules</string>
     <string name="WgAutomationRulesInfo">Run automatic actions when incoming messages match chat, keyword (or regex:), and media conditions.</string>
     <string name="WgAutomationRulesListHeader">Saved Rules</string>
@@ -1623,7 +1621,6 @@
     <string name="WgAvatarHistoryEnableInfo">Archives profile photos viewed in user, group, and channel profiles locally per account.</string>
     <string name="WgShowRealName">Show Real Telegram Name</string>
     <string name="WgShowRealNameInfo">Displays a contact\'s cached original Telegram name next to or inside their profile.</string>
-    <string name="WgProfileRealNameHint">Telegram: %1$s</string>
     <string name="WgProfileChangeLogTitle">Profile History</string>
     <string name="WgProfileChangeLogEmpty">No profile changes recorded for this user yet.</string>
     <string name="WgProfileChangeLogClearConfirm">Clear recorded profile changes for this user?</string>
@@ -1748,7 +1745,6 @@
     <string name="WgVaultPathCopied">Path copied</string>
     <string name="WgVaultShortcut">Media Vault</string>
     <string name="WgVaultDashboardCleanupBtn">Cleanup</string>
-    <string name="WgVaultDashboardUsed">%1$s used</string>
     <string name="WgStealthUnlocked">Extended features unlocked for this session</string>
     <string name="WgStealthLock">Lock Stealth Mode</string>
     <string name="WgStealthLockInfo">Hide extended settings, badges, and preserved messages immediately without closing the app.</string>
@@ -1785,7 +1781,6 @@
     <string name="WgFixSocialLinksInfo">Automatically rewrites outgoing X/Twitter, Instagram, TikTok, Pixiv, and Reddit links to preview-friendly mirrors.</string>
     <string name="WgCopyAsMarkdown">Copy as Markdown</string>
     <string name="WgPrettyJson">Pretty JSON</string>
-    <string name="WgJsonCopied">JSON copied</string>
     <string name="WgSilentSendByDefault">Send Silently by Default</string>
     <string name="WgSilentSendByDefaultInfo">Sends messages without sound notifications by default; long-press Send to send with sound.</string>
     <string name="WgSendWithSound">Send with Sound</string>
@@ -1853,7 +1848,6 @@
     <string name="WgDisableDuressCode">Remove Duress Passcode</string>
     <string name="WgCreateDuressTitle">Create Duress Code</string>
     <string name="WgEnterNewDuressTitle">New Duress Code</string>
-    <string name="WgDuressConfirmHint">Re-enter Duress Code</string>
     <string name="WgDuressSameAsMain">Duress code must differ from main passcode.</string>
     <string name="WgDisableDuressConfirm">Turn off and clear the duress wipe passcode?</string>
     <string name="WgShufflePinButtons">Scramble PIN Keypad</string>
@@ -1908,7 +1902,6 @@
     <string name="WgCameraRoundDisableBlur">Disable Blur During Round Recording</string>
     <string name="WgCameraRoundDisableBlurInfo">Keep the chat background sharp instead of dimming/blurring while recording video messages.</string>
     <string name="WgCameraPerformanceMode">Camera Performance Mode</string>
-    <string name="WgCameraPerformanceModeInfo">Prioritize lower capture latency and stable 30 FPS over multi-frame HDR/post-processing or 60 FPS.</string>
     <string name="WgSendVideoAsDocument">Send Videos as Document</string>
     <string name="WgSendVideoAsDocumentInfo">Send gallery and camera videos uncompressed as files by default (per-chat override is available in chat menu).</string>
     <string name="WgAutoplayNext">Autoplay Next</string>

@@ -14,7 +14,10 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.R;
+import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.UserObject;
+import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.Components.BulletinFactory;
 
@@ -235,7 +238,7 @@ public final class AntiSpamController implements NotificationCenter.Notification
 
         boolean isContact = ContactsController.getInstance(currentAccount).isContact(fromId);
         TLRPC.User sender = MessagesController.getInstance(currentAccount).getUser(fromId);
-        boolean trusted = sender != null && (sender.verified || sender.bot || sender.self || sender.contact);
+        boolean trusted = UserObject.isService(fromId) || sender != null && (sender.verified || sender.bot || sender.self || sender.contact);
 
         String text = AutomationFacade.extractText(msg);
         String caption = AutomationFacade.extractCaption(msg);
@@ -247,7 +250,40 @@ public final class AntiSpamController implements NotificationCenter.Notification
         if (!dedup.markIfNew(currentOwnerId(), dialogId, msg.getId())) {
             return;
         }
-        applyAction(msg, sender, fromId, dialogId);
+        final long owner = currentOwnerId();
+        final long userId = fromId;
+        ifNeverWrote(dialogId, () -> {
+            if (enabled && currentOwnerId() == owner) {
+                applyAction(msg, sender, userId, dialogId);
+            }
+        });
+    }
+
+    /** A person the user has written to is not a stranger, even without a saved contact. */
+    private void ifNeverWrote(long dialogId, Runnable action) {
+        Integer readByPeer = MessagesController.getInstance(currentAccount).dialogs_read_outbox_max.get(dialogId);
+        if (readByPeer != null && readByPeer > 0) {
+            return;
+        }
+        MessagesStorage storage = MessagesStorage.getInstance(currentAccount);
+        storage.getStorageQueue().postRunnable(() -> {
+            // When the history cannot be read nothing is done: the action may delete the chat.
+            boolean wrote = true;
+            SQLiteCursor cursor = null;
+            try {
+                cursor = storage.getDatabase().queryFinalized("SELECT mid FROM messages_v2 WHERE uid = " + dialogId + " AND out = 1 LIMIT 1");
+                wrote = cursor.next();
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+            }
+            if (!wrote) {
+                AndroidUtilities.runOnUIThread(action);
+            }
+        });
     }
 
     private void applyAction(MessageObject msg, TLRPC.User sender, long userId, long dialogId) {
