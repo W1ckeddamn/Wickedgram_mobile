@@ -1512,7 +1512,7 @@
     <string name="WgNone">None</string>
     <string name="WgCounterResetDone">Counter reset</string>
     <string name="WgContentFilter">Content Filter</string>
-    <string name="WgContentFilterSummary">%1$d rules · %2$d hidden</string>
+    <string name="WgContentFilterSummary">Rules: %1$d · hidden: %2$d</string>
     <string name="WgContentFilterEnable">Enable Content Filter</string>
     <string name="WgContentFilterEnableInfo">Hides matching incoming messages inside chats and notifications.</string>
     <string name="WgContentFilterScopes">Apply To</string>

@@ -29,6 +29,15 @@ import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.OutlineTextContainerView
 import org.telegram.ui.Stories.recorder.ButtonWithCounterView
 
+/** A tall sheet with the keyboard open would push its title under the clock, so the content gives up that height. */
+internal class BelowStatusBarScrollView(context: Context) : ScrollView(context) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val mode = MeasureSpec.getMode(heightMeasureSpec)
+        val height = (MeasureSpec.getSize(heightMeasureSpec) - AndroidUtilities.statusBarHeight).coerceAtLeast(0)
+        super.onMeasure(widthMeasureSpec, if (mode == MeasureSpec.AT_MOST) MeasureSpec.makeMeasureSpec(height, mode) else heightMeasureSpec)
+    }
+}
+
 /** Native Telegram outlined input BottomSheet shared across automation/filter/shadowban screens. */
 internal object AutomationInputSheet {
 
@@ -57,7 +66,7 @@ internal object AutomationInputSheet {
         sheet.fixNavigationBar()
         sheet.setTitle(title, true)
 
-        val scrollView = ScrollView(context)
+        val scrollView = BelowStatusBarScrollView(context)
         val contentLayout = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20f), dp(4f), dp(20f), dp(4f))

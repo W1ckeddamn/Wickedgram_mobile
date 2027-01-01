@@ -861,7 +861,7 @@
     <string name="SettingsSaved">Файл настроек успешно сохранён.</string>
     <string name="SettingsImported">Настройки успешно применены.</string>
     <string name="ImportChanges_one">**1** изменение будет применено к текущим настройкам.</string>
-    <string name="ImportChanges_few">**%1$d** изменения будет применено к текущим настройкам.</string>
+    <string name="ImportChanges_few">**%1$d** изменения будут применены к текущим настройкам.</string>
     <string name="ImportChanges_many">**%1$d** изменений будет применено к текущим настройкам.</string>
     <string name="ImportChanges_other">**%1$d** изменений будет применено к текущим настройкам.</string>
     <string name="SameSettings">Похоже, эти настройки не отличаются от текущих.</string>
@@ -1466,7 +1466,7 @@
     <string name="WgNone">Нет</string>
     <string name="WgCounterResetDone">Счётчик сброшен</string>
     <string name="WgContentFilter">Фильтр контента</string>
-    <string name="WgContentFilterSummary">%1$d правил · скрыто %2$d</string>
+    <string name="WgContentFilterSummary">Правил: %1$d · скрыто: %2$d</string>
     <string name="WgContentFilterEnable">Включить фильтр контента</string>
     <string name="WgContentFilterEnableInfo">Скрывает подходящие входящие сообщения в чатах и уведомлениях.</string>
     <string name="WgContentFilterScopes">Применять в</string>

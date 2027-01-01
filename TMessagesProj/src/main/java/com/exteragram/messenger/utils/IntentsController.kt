@@ -268,6 +268,9 @@ object IntentsController {
         if (!tempDir.exists()) {
             tempDir.mkdirs()
         }
+        // Android rarely runs deleteOnExit, so copies left by earlier launches are removed here.
+        val dayAgo = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
+        tempDir.listFiles { file -> file.name.startsWith("temp_file_") && file.lastModified() < dayAgo }?.forEach { it.delete() }
 
         val tempFile = File(tempDir, "temp_file_${System.currentTimeMillis()}.$extension")
         ApplicationLoader.applicationContext.contentResolver.openInputStream(uri)?.use { input ->

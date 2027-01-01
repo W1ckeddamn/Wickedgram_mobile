@@ -15,6 +15,8 @@
 package com.exteragram.messenger.backup;
 
 import android.app.Activity;
+
+import com.exteragram.messenger.preferences.BasePreferencesActivity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
@@ -675,10 +677,11 @@ public class PreferencesUtils {
         Theme.reloadAllResources(activity);
 
         MediaDataController.getInstance(UserConfig.selectedAccount).buildShortcuts();
-        parentLayout.rebuildFragments(0);
+        // A settings page on top shows the old values until it is built again; a chat keeps its place.
+        parentLayout.rebuildFragments(parentLayout.getLastFragment() instanceof BasePreferencesActivity ? INavigationLayout.REBUILD_FLAG_REBUILD_LAST : 0);
 
         NotificationCenter currentAccount = AccountInstance.getInstance(UserConfig.selectedAccount).getNotificationCenter();
-        currentAccount.postNotificationName(NotificationCenter.reloadInterface);
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface);
         currentAccount.postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_CHAT);
         currentAccount.postNotificationName(NotificationCenter.mainUserInfoChanged);
         currentAccount.postNotificationName(NotificationCenter.dialogFiltersUpdated);

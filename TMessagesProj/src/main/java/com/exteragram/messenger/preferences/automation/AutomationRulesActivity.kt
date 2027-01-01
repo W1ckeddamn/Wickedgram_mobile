@@ -11,7 +11,6 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import com.exteragram.messenger.automation.AutomationController
 import com.exteragram.messenger.automation.AutomationRuleModel
 import com.exteragram.messenger.preferences.BasePreferencesActivity
@@ -212,7 +211,7 @@ class AutomationRulesActivity : BasePreferencesActivity() {
         sheet.fixNavigationBar()
         sheet.setTitle(getString(if (existing == null) R.string.WgAutomationCreateRule else R.string.WgAutomationEditRule), true)
 
-        val scroll = ScrollView(activity)
+        val scroll = BelowStatusBarScrollView(activity)
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16f), dp(4f), dp(16f), dp(8f))
