@@ -5926,7 +5926,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             sb.append(getString(R.string.AccDescrMentionReaction));
             sb.append(". ");
         }
-        if (message == null || currentDialogFolderId != 0) {
+        if (message == null || currentDialogFolderId != 0 || hidesLockedContent()) {
             event.setContentDescription(sb);
             setContentDescription(sb);
             return;

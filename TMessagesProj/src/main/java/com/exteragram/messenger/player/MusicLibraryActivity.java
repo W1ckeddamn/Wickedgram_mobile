@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.backup.PreferencesUtils;
 import com.exteragram.messenger.player.playlists.PlaylistsSheet;
+import com.exteragram.messenger.security.ChatLocks;
 import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -58,6 +59,10 @@ import java.util.List;
 public final class MusicLibraryActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate,
         NotificationCenter.NotificationCenterDelegate {
     private final ArrayList<MessageObject> songs = new ArrayList<>();
+    /** The locked source opened here, until the app goes to the background. */
+    private long unlockedPeer;
+    private int unlockedSession;
+    private boolean shownLocked;
     private final HashSet<Integer> seen = new HashSet<>();
     /** Own songs still being sent, by their temporary id. */
     private final HashMap<Integer, MessageObject> sending = new HashMap<>();
@@ -124,12 +129,12 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
         host.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundWhite));
 
         empty = new StickerEmptyView(context, null, StickerEmptyView.STICKER_TYPE_NO_CONTACTS, getResourceProvider());
-        empty.title.setText(getString(R.string.WgMusicEmptyTitle));
-        empty.subtitle.setText(getString(R.string.WgMusicEmptyText));
-        empty.button.setText(getString(R.string.SelectChat), false);
+        fillEmpty(isLocked());
         empty.button.setVisibility(View.VISIBLE);
         empty.button.setOnClickListener(v -> {
-            if (live()) pick();
+            if (!live()) return;
+            if (isLocked()) unlock();
+            else pick();
         });
         empty.setVisibility(View.GONE);
 
@@ -244,7 +249,7 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
 
         @Override
         public int getItemCount() {
-            return headers() + songs.size() + (end ? 0 : 1);
+            return isLocked() ? headers() : headers() + songs.size() + (end ? 0 : 1);
         }
 
         @Override
@@ -291,12 +296,48 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
     private void refresh() {
         if (list == null) return;
         adapter.notifyDataSetChanged();
-        final boolean isEmpty = end && songs.isEmpty();
+        final boolean locked = isLocked();
+        if (locked != shownLocked) fillEmpty(locked);
+        final boolean isEmpty = locked || end && songs.isEmpty();
         if (isEmpty != (empty.getVisibility() == View.VISIBLE)) {
             empty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         }
         // A short page may leave the end of the list on screen, where no scroll event will ask for more.
         list.post(this::loadIfNeeded);
+    }
+
+    /** Songs of a locked chat are its content too, so they wait for the same unlock. */
+    private boolean isLocked() {
+        return ChatLocks.hidesContent(currentAccount, peer) && ChatLocks.isDeviceSecure()
+                && (unlockedPeer != peer || unlockedSession != ChatLocks.session());
+    }
+
+    private void fillEmpty(boolean locked) {
+        shownLocked = locked;
+        empty.title.setText(getString(locked ? R.string.WgLockChatLocked : R.string.WgMusicEmptyTitle));
+        empty.subtitle.setText(locked ? sourceName() : getString(R.string.WgMusicEmptyText));
+        empty.button.setText(getString(locked ? R.string.WgLockUnlock : R.string.SelectChat), false);
+    }
+
+    private void unlock() {
+        final long asked = peer;
+        ChatLocks.authenticate(getString(R.string.WgLockUnlockTitle), null, () -> {
+            unlockedPeer = asked;
+            unlockedSession = ChatLocks.session();
+            ChatLocks.onContentShown();
+            if (live() && asked == peer) reload();
+        });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (list == null) return;
+        // The lock may have been switched, or the app may have been away, since the list was drawn.
+        if (isLocked() != shownLocked) {
+            refresh();
+            if (!shownLocked) more();
+        }
     }
 
     private void loadIfNeeded() {
@@ -360,7 +401,7 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
     }
 
     private void more() {
-        if (!live() || loading || end || failed) return;
+        if (!live() || loading || end || failed || isLocked()) return;
         loading = true;
         AndroidUtilities.runOnUIThread(timeout, 15000);
         getMediaDataController().loadMedia(peer, 50, cursor, 0, MediaDataController.MEDIA_MUSIC,

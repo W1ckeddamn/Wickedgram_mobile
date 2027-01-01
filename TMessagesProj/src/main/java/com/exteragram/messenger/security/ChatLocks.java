@@ -52,6 +52,9 @@ public final class ChatLocks {
     private static java.lang.ref.WeakReference<BaseFragment> unlockedScreen;
     private static long unlockedDialogId;
 
+    private static boolean contentShown;
+    private static int session;
+
     /** Parsed locked set of one owner; chat lists and notifications read it from different threads. */
     private record LockedSet(String raw, long owner, Set<Long> ids) {
     }
@@ -89,6 +92,25 @@ public final class ChatLocks {
     public static void resetGrace() {
         lastUnlockElapsed = 0L;
         unlockedScreen = null;
+        contentShown = false;
+        session++;
+    }
+
+    /** Changes each time the app goes to the background; an unlock remembered with an older value is over. */
+    public static int session() {
+        return session;
+    }
+
+    /** Called when something guarded is on screen: the system must not keep a picture of it in the recent apps. */
+    public static void onContentShown() {
+        contentShown = true;
+        updateRecentsPicture(LaunchActivity.instance);
+    }
+
+    public static void updateRecentsPicture(LaunchActivity activity) {
+        if (activity != null && Build.VERSION.SDK_INT >= 33) {
+            activity.setRecentsScreenshotEnabled(!contentShown);
+        }
     }
 
     private static long ownerId(int account) {
@@ -213,6 +235,7 @@ public final class ChatLocks {
     private static void rememberUnlocked(BaseFragment fragment, long dialogId) {
         unlockedScreen = new java.lang.ref.WeakReference<>(fragment);
         unlockedDialogId = dialogId;
+        onContentShown();
     }
 
     /** Guards every screen with the content of one chat: the chat itself, its profile and its media. */
@@ -225,6 +248,9 @@ public final class ChatLocks {
             return;
         }
         if (!shouldAsk()) {
+            if (hidesContent(fragment.getCurrentAccount(), dialogId)) {
+                onContentShown();
+            }
             return;
         }
         showOverlay(fragment, LocaleController.getString(R.string.WgLockChatLocked), () -> rememberUnlocked(fragment, dialogId));
@@ -234,7 +260,7 @@ public final class ChatLocks {
         if (fragment == null || justUnlocked() || !ExteraConfig.getLockArchive() || !shouldAsk()) {
             return;
         }
-        showOverlay(fragment, LocaleController.getString(R.string.WgLockArchiveLocked), null);
+        showOverlay(fragment, LocaleController.getString(R.string.WgLockArchiveLocked), ChatLocks::onContentShown);
     }
 
     private static void showOverlay(BaseFragment fragment, CharSequence text, Runnable onUnlock) {
@@ -261,6 +287,9 @@ public final class ChatLocks {
         private final BaseFragment fragment;
         private final int actionBarVisibility;
         private final Runnable onUnlock;
+        private final ImageView back;
+        /** What lies under the overlay, with the accessibility mode to give back: screen readers must not read it. */
+        private final java.util.LinkedHashMap<View, Integer> covered = new java.util.LinkedHashMap<>();
 
         LockOverlay(Context context, BaseFragment fragment, CharSequence text, int actionBarVisibility, Runnable onUnlock) {
             super(context);
@@ -274,7 +303,8 @@ public final class ChatLocks {
             setClickable(true);
             setFocusable(true);
 
-            ImageView back = new ImageView(context);
+            back = new ImageView(context);
+            back.setContentDescription(LocaleController.getString(R.string.AccDescrGoBack));
             back.setScaleType(ImageView.ScaleType.CENTER);
             back.setImageResource(R.drawable.ic_ab_back);
             back.setColorFilter(new PorterDuffColorFilter(
@@ -291,6 +321,7 @@ public final class ChatLocks {
             icon.setAnimation(R.raw.passcode_lock_close, 112, 112);
             icon.setColorFilter(new PorterDuffColorFilter(
                     Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon, fragment.getResourceProvider()), PorterDuff.Mode.SRC_IN));
+            icon.playAnimation();
             box.addView(icon, LayoutHelper.createLinear(112, 112, Gravity.CENTER_HORIZONTAL));
 
             TextView title = new TextView(context);
@@ -318,6 +349,28 @@ public final class ChatLocks {
             addView(box, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
         }
 
+        @Override
+        protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            final ViewGroup parent = (ViewGroup) getParent();
+            for (int i = 0; i < parent.getChildCount(); i++) {
+                final View child = parent.getChildAt(i);
+                if (child != this && !covered.containsKey(child)) {
+                    covered.put(child, child.getImportantForAccessibility());
+                    child.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                }
+            }
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+            super.onLayout(changed, left, top, right, bottom);
+            // Most screens start behind the status bar, some below it.
+            final int[] location = new int[2];
+            getLocationInWindow(location);
+            back.setTranslationY(Math.max(0, AndroidUtilities.statusBarHeight - location[1]));
+        }
+
         void requestUnlock() {
             authenticate(LocaleController.getString(R.string.WgLockUnlockTitle), null, this::dismiss);
         }
@@ -326,6 +379,10 @@ public final class ChatLocks {
             if (onUnlock != null) {
                 onUnlock.run();
             }
+            for (java.util.Map.Entry<View, Integer> entry : covered.entrySet()) {
+                entry.getKey().setImportantForAccessibility(entry.getValue());
+            }
+            covered.clear();
             if (getParent() instanceof ViewGroup) {
                 ((ViewGroup) getParent()).removeView(this);
             }
