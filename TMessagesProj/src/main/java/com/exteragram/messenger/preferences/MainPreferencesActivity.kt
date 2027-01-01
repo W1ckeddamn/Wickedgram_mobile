@@ -85,7 +85,7 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.Links)))
-        items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", showDivider = false, linkAlias = "sourceCode"))
+        items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.pillstack_github, "GitHub", showDivider = false, linkAlias = "sourceCode"))
         items.add(UItem.asShadow())
     }
 

@@ -232,7 +232,7 @@ public class MainMenuHelper {
                             }, null)
                     : null;
             case STREAMER -> StealthMode.isUnlocked()
-                    ? new MenuItemInfo(R.drawable.msg_views,
+                    ? new MenuItemInfo(R.drawable.msg_message,
                             getString(com.exteragram.messenger.streamer.StreamerController.isActive() ? R.string.WgStreamerMenuOn : R.string.WgStreamerMenuOff),
                             () -> {
                                 boolean active = com.exteragram.messenger.streamer.StreamerController.toggleAndRefresh();

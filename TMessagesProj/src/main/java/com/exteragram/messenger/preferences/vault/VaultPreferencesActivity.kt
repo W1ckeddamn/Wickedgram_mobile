@@ -218,7 +218,6 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
             maxLines = 1
         }
         dashboardPresetChip = chip
-        titleLine.addView(chip, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 8f, 0f, 0f, 0f))
         titleCol.addView(titleLine, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
 
         val statsLbl = TextView(ctx).apply {
@@ -229,6 +228,8 @@ class VaultPreferencesActivity : BasePreferencesActivity() {
         }
         dashboardStatsLabel = statsLbl
         titleCol.addView(statsLbl, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 2f, 0f, 0f))
+        // On its own line: next to the title a long preset name would cut the title off.
+        titleCol.addView(chip, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0f, 6f, 0f, 0f))
         headerRow.addView(titleCol, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.CENTER_VERTICAL, 12, 0, 0, 0))
         card.addView(headerRow, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
 

@@ -571,7 +571,7 @@ open class ChatsPreferencesActivity(private val section: Int = SECTION_HUB) : Ba
 
     private fun fillHubItems(items: ArrayList<UItem>) {
         items.add(uButton(ChatsItem.OPEN_LOOK, getString(R.string.WgPageChatLook), R.drawable.msg_colors, subtext = getString(R.string.WgPageChatLookInfo), linkAlias = "chatLookPage"))
-        items.add(uButton(ChatsItem.OPEN_MESSAGES, getString(R.string.WgPageMessages), R.drawable.msg_message, subtext = getString(R.string.WgPageMessagesInfo), linkAlias = "chatMessagesPage"))
+        items.add(uButton(ChatsItem.OPEN_MESSAGES, getString(R.string.WgPageMessages), R.drawable.msg_discuss, subtext = getString(R.string.WgPageMessagesInfo), linkAlias = "chatMessagesPage"))
         items.add(uButton(ChatsItem.OPEN_STICKERS, getString(R.string.WgPageStickers), R.drawable.msg_sticker, subtext = getString(R.string.WgPageStickersInfo), linkAlias = "chatStickersPage"))
         items.add(uButton(ChatsItem.OPEN_GESTURES, getString(R.string.WgPageGestures), R.drawable.menu_reply, subtext = getString(R.string.WgPageGesturesInfo), linkAlias = "chatGesturesPage"))
         items.add(uButton(ChatsItem.OPEN_CAMERA, getString(R.string.WgPageCamera), R.drawable.msg_camera, subtext = getString(R.string.WgPageCameraInfo), linkAlias = "chatCameraPage"))

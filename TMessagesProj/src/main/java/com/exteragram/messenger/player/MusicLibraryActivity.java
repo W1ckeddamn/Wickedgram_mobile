@@ -14,12 +14,16 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.backup.PreferencesUtils;
 import com.exteragram.messenger.player.playlists.PlaylistsSheet;
+import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.DialogObject;
@@ -29,6 +33,7 @@ import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
+import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.SharedAudioCell;
@@ -116,7 +121,6 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
 
         list = new RecyclerListView(context, getResourceProvider());
         list.setLayoutManager(layoutManager = new LinearLayoutManager(context));
-        list.setPadding(0, 0, 0, dp(108));
         list.setClipToPadding(false);
         list.setItemAnimator(null);
         list.setVerticalScrollBarEnabled(false);
@@ -150,9 +154,22 @@ public final class MusicLibraryActivity extends BaseFragment implements MainTabs
         host.addView(list, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         // Below the source rows and above the bottom tabs.
         host.addView(empty, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL, 0, 100, 0, 72));
+        // The tab pager draws the title bar over the page, so the page itself has to start below it.
+        applyInsets(AndroidUtilities.statusBarHeight, AndroidUtilities.navigationBarHeight);
+        ViewCompat.setOnApplyWindowInsetsListener(host, (view, insets) -> {
+            final Insets system = AndroidUtilities.getDefaultWindowInsets(insets, false);
+            applyInsets(system.top, system.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
         fragmentView = host;
         reload();
         return fragmentView;
+    }
+
+    private void applyInsets(int top, int bottom) {
+        host.setPadding(0, top + ActionBar.getCurrentActionBarHeight(), 0, 0);
+        list.setPadding(0, 0, 0, bottom + dp(8) + MainTabsUiHelper.getAdditionalNavigationBarHeight(true)
+                + MainTabsUiHelper.getFloatingTabsPadding(true));
     }
 
     private static final int TYPE_SOURCE = 0, TYPE_PLAYLISTS = 1, TYPE_SONG = 2, TYPE_LOADING = 3, TYPE_RETRY = 4;

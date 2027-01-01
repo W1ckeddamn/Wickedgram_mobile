@@ -31,7 +31,7 @@ public final class QuickActions {
     // The order is stored as bits of ExteraConfig.quickActions: add new actions at the end.
     public enum Action {
         VAULT("vault_gallery", IntentsController.VAULT_INTENT, R.drawable.msg_archive, R.string.WgVaultShortcut, R.string.WgVaultOpenGallery),
-        STREAMER("streamer_toggle", IntentsController.STREAMER_INTENT, R.drawable.msg_views, R.string.WgStreamerShortcut, R.string.WgStreamerShortcutLong),
+        STREAMER("streamer_toggle", IntentsController.STREAMER_INTENT, R.drawable.msg_message, R.string.WgStreamerShortcut, R.string.WgStreamerShortcutLong),
         GHOST("ghost_toggle", IntentsController.GHOST_INTENT, R.drawable.msg_stories_stealth, R.string.WgGhostShortcut, R.string.WgGhostShortcutLong),
         FEED("open_feed", IntentsController.FEED_INTENT, R.drawable.ic_feed, R.string.Feed, R.string.WgOpenFeed),
         MUSIC("open_music", IntentsController.MUSIC_INTENT, R.drawable.files_music, R.string.Music, R.string.WgOpenMusic);

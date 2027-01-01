@@ -212,7 +212,7 @@ open class GeneralPreferencesActivity(private val section: Int = SECTION_GENERAL
     private fun fillPrivacyHub(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.WgPrivacyCategory)))
         items.add(uButton(GeneralItem.OPEN_GHOST, getString(R.string.WgGhostSection), R.drawable.msg_stories_stealth, subtext = getString(if (GhostController.isMasterActive()) R.string.WgGhostEnabled else R.string.WgGhostDisabled), linkAlias = "ghostSection"))
-        items.add(uButton(GeneralItem.OPEN_STREAMER, getString(R.string.WgStreamerSection), R.drawable.msg_views, subtext = getString(if (streamerMode) R.string.WgStreamerEnabled else R.string.WgStreamerDisabled), linkAlias = "streamerSection"))
+        items.add(uButton(GeneralItem.OPEN_STREAMER, getString(R.string.WgStreamerSection), R.drawable.msg_message, subtext = getString(if (streamerMode) R.string.WgStreamerEnabled else R.string.WgStreamerDisabled), linkAlias = "streamerSection"))
         items.add(uButton(GeneralItem.OPEN_LOCKS, getString(R.string.WgChatLocksSection), R.drawable.msg_secret, subtext = getString(R.string.WgPrivacyLocksInfo), linkAlias = "chatLocksSection"))
         items.add(uButton(GeneralItem.OPEN_SIMULATOR, getString(R.string.WgSimSection), R.drawable.msg_online, subtext = getString(R.string.WgPrivacySimInfo), linkAlias = "simulatorSection"))
         items.add(uButton(GeneralItem.OPEN_DEVICE, getString(R.string.WgDeviceSpoofing), R.drawable.msg_policy, subtext = getString(R.string.WgPrivacyDeviceInfo), linkAlias = "deviceSection"))
