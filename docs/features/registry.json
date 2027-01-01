@@ -1100,6 +1100,12 @@
           "result": "pass",
           "revision": "91342b41b0355577b4b0389b997e15730b396baf",
           "detail": "Galaxy A55, Android 16, full arm64, 2027-01-01: перетаскивание, предпросмотр, порядок в меню своего текстового сообщения в Избранном и сброс к обычному порядку. Остальные типы сообщений, копия настроек и перезапуск не проверены."
+        },
+        {
+          "kind": "device",
+          "result": "pass",
+          "revision": "02b84cf6460b1bbde976678eaadeb6e9a93a85f9",
+          "detail": "Galaxy A55, Android 16, full arm64, 2027-01-01: свой порядок пунктов сохранён в резервной копии и восстановлен."
         }
       ],
       "related_ids": [],
@@ -5487,6 +5493,12 @@
           "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
           "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
           "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        },
+        {
+          "kind": "device",
+          "result": "pass",
+          "revision": "02b84cf6460b1bbde976678eaadeb6e9a93a85f9",
+          "detail": "Galaxy A55, Android 16, full arm64, 2027-01-01: слово и включённый фильтр сохранены в резервной копии и восстановлены. Само скрытие сообщений не проверено."
         }
       ],
       "related_ids": [],
@@ -5631,6 +5643,12 @@
           "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
           "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
           "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        },
+        {
+          "kind": "device",
+          "result": "pass",
+          "revision": "02b84cf6460b1bbde976678eaadeb6e9a93a85f9",
+          "detail": "Galaxy A55, Android 16, full arm64, 2027-01-01: спам-слово сохранено в резервной копии и восстановлено. Срабатывание антиспама не проверено."
         }
       ],
       "related_ids": [],
@@ -5848,6 +5866,12 @@
           "revision": "571a7477d6d72a8eef605d31a5117f3520c3e065",
           "detail": "Компиляция и сборка Full, Lite и Stealth (arm64 debug) прошли в GitHub Actions; запуск на устройстве не выполнялся, поведение функции этим не подтверждено.",
           "artifact": "https://github.com/W1ckeddamn/Wickedgram_mobile/actions/runs/47893350882"
+        },
+        {
+          "kind": "device",
+          "result": "pass",
+          "revision": "02b84cf6460b1bbde976678eaadeb6e9a93a85f9",
+          "detail": "Galaxy A55, Android 16, full arm64, 2027-01-01: создание и удаление правила, восстановление из резервной копии. Срабатывание правила и второй аккаунт не проверены."
         }
       ],
       "related_ids": [],
